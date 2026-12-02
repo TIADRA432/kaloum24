@@ -141,6 +141,12 @@ Reprise possible : sortir ces listes pour relecture, ajuster `importer.py` (vers
 - **Expressions à plusieurs mots** (48 entrées) : non liables mot à mot.
 - Les exemples et les traductions ne sont pas hypertextualisés (extension possible).
 
+**Mise à jour du 2026-12-02 — règles verbales et formes fléchies (en production)** :
+- *Règles de terminaison proposées* (R1 -ee → +de ; R2 -i et R3 -a → -de/-ude ; R4 -aa et R5 -noo → -de/-ude), issues d'un travail du propriétaire avec une IA, **à valider par un lexicographe**. Elles ne lient une forme que si le verbe candidat **existe** dans le dictionnaire et qu'il est **unique** (sinon rien : *woni* → *wonde* ou *wonude* reste ambigu). Lien marqué `data-match="flexion"` (trait en tirets). Interrupteur : réglage `LIENS_FLEXIONS`. Mesure : environ 9 200 occurrences retrouvables avant branchement ; 5 650 liens créés en production.
+- *Table « Formes fléchies (liens) »* (`PulaarFormeFlechie`, menu Dictionnaire Pulaar) : correspondances explicites forme → entrée, ne modifie jamais le mot vedette ni les variantes de la source. 35 lignes importées du fichier `formes_frequentes_sans_entree_complete-v2.csv` (propriétaire) ; 5 248 liens. Un changement de la table recalcule les définitions au prochain déploiement (version `liens-v2.<n>`).
+- *Non rattachées* : 7 cibles du fichier n'existent pas dans le dictionnaire (*wiyireede, soowireede, waɗeede, gollaade, heltaade, gooto, newuya*) ; *waɗa* et *waɗi* sont gérées par la règle (deux homonymes *Waɗde*, le n° 1 est le lien principal). 15 mots sont à créer (*innde, gootel, ngel, ngal, ƴettude, heen, kuutorgal, reedu, junngo, laawol, ngol, kosam, ngaska, ngesa, kaalis*). *ƴettude* ≠ *Yettude* (paire minimale) : ne pas fusionner.
+- À relire : *gollude → gollaade*, *wayino → wayde*, *ngonaaka → ngonka*, *gootol → gooto*, *tokosere → tokosel*, *comcol → comci* (formes dont la correspondance est moins sûre).
+
 **Pour monter en précision plus tard** : (1) remplir la classe nominale des noms, (2) fournir à la base les paires singulier/pluriel (relations « pluriel » / « singulier » déjà prévues), (3) valider un tableau de suffixes verbaux avec la source citée. Chaque règle validée alimente le palier suivant sans toucher au reste.
 
 ## 7. Risques
