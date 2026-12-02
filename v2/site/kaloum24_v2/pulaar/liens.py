@@ -56,10 +56,11 @@ def suspendu():
 
 
 def version():
-    """Version des liens stockés : change quand les règles changent ou quand la table des formes
-    fléchies change de taille (le build recalcule alors les définitions)."""
-    from .models import PulaarFormeFlechie
-    return f"{VERSION}.{PulaarFormeFlechie.objects.count()}"
+    """Version des liens stockés : change quand les règles changent, quand la table des formes fléchies
+    change de taille ou quand le nombre d'entrées change (ajout hors admin, ex. insertion SQL) : le
+    build recalcule alors les définitions."""
+    from .models import PulaarEntry, PulaarFormeFlechie
+    return f"{VERSION}.{PulaarFormeFlechie.objects.count()}.{PulaarEntry.objects.count()}"
 
 
 def _reglage(nom, defaut):

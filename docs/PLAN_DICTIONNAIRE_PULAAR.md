@@ -147,6 +147,9 @@ Reprise possible : sortir ces listes pour relecture, ajuster `importer.py` (vers
 - *Non rattachées* : 7 cibles du fichier n'existent pas dans le dictionnaire (*wiyireede, soowireede, waɗeede, gollaade, heltaade, gooto, newuya*) ; *waɗa* et *waɗi* sont gérées par la règle (deux homonymes *Waɗde*, le n° 1 est le lien principal). 15 mots sont à créer (*innde, gootel, ngel, ngal, ƴettude, heen, kuutorgal, reedu, junngo, laawol, ngol, kosam, ngaska, ngesa, kaalis*). *ƴettude* ≠ *Yettude* (paire minimale) : ne pas fusionner.
 - À relire : *gollude → gollaade*, *wayino → wayde*, *ngonaaka → ngonka*, *gootol → gooto*, *tokosere → tokosel*, *comcol → comci* (formes dont la correspondance est moins sûre).
 
+- *Entrées créées le 2026-12-02* : *innde, gootel, ngel, ngal, ƴettude* (variété `fuf`, statut « validée »). Définitions proposées avec l'aide d'une IA, reprises mot pour mot et validées par le propriétaire ; source « Rédaction Kaloum24 » aux droits « à vérifier » (donc non publiques tant que les droits ne sont pas fixés). Classe grammaticale « à préciser » pour *gootel, ngel, ngal*. *ƴettude* (`yettude-2`) est distinct de *Yettude*.
+- *CSV v3 (2026-12-02)* : ajout à la table des formes fléchies de *wiyiree → wiyeede* et de *waɗa, waɗi, waɗee → waɗde* (deux entrées homonymes : le lecteur choisit). Restent « à créer » (définition à fournir par le propriétaire) : heen, kuutorgal, reedu, junngo, laawol, ngol, kosam, ngaska, ngesa, kaalis, newuya, gooto, soowireede, heltaade, gollaade.
+
 **Pour monter en précision plus tard** : (1) remplir la classe nominale des noms, (2) fournir à la base les paires singulier/pluriel (relations « pluriel » / « singulier » déjà prévues), (3) valider un tableau de suffixes verbaux avec la source citée. Chaque règle validée alimente le palier suivant sans toucher au reste.
 
 ## 7. Risques
