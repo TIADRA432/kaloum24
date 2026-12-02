@@ -4,7 +4,7 @@ from django.db.models.signals import post_delete, post_save, pre_save
 from django.dispatch import receiver
 
 from . import liens
-from .models import PulaarEntry, PulaarEntryVariant, PulaarSense, PulaarSource, PulaarStopword
+from .models import PulaarEntry, PulaarEntryVariant, PulaarFormeFlechie, PulaarSense, PulaarSource, PulaarStopword
 from .slug import cle_recherche
 
 
@@ -70,3 +70,10 @@ def source_enregistree(sender, instance, **kw):
 def mot_outil_modifie(sender, instance, **kw):
     if instance.origine == PulaarStopword.MANUEL:
         _plus_tard(lambda: _relier(liens.sens_qui_mentionnent([cle_recherche(instance.forme)])))
+
+
+@receiver(post_save, sender=PulaarFormeFlechie)
+@receiver(post_delete, sender=PulaarFormeFlechie)
+def forme_flechie_modifiee(sender, instance, **kw):
+    cle = cle_recherche(instance.forme)
+    _plus_tard(lambda: _relier(liens.sens_qui_mentionnent([cle])))

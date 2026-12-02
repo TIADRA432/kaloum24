@@ -631,3 +631,29 @@ class PulaarMutation(models.Model):
 
     def __str__(self):
         return f"{self.initiale_a} ↔ {self.initiale_b}"
+
+
+class PulaarFormeFlechie(models.Model):
+    """Forme d'un mot (conjuguée, pluriel, accord de classe…) rattachée à une entrée du dictionnaire,
+    pour que les définitions qui l'emploient y mènent. Table EXPLICITE, remplie par l'équipe : elle
+    ne change jamais le mot vedette et ne se confond pas avec les formes variantes données par la
+    source. Elle sert surtout aux cas ambigus que les règles automatiques refusent de trancher."""
+
+    forme = models.CharField("forme telle qu'elle apparaît", max_length=80)
+    cle = models.CharField(max_length=80, editable=False)
+    entry = models.ForeignKey(PulaarEntry, verbose_name="entrée", on_delete=models.CASCADE,
+                              related_name="formes_flechies")
+    note = models.CharField("nature de la forme / remarque", max_length=200, blank=True)
+
+    class Meta:
+        ordering = ["forme"]
+        verbose_name = "forme fléchie"
+        verbose_name_plural = "formes fléchies (liens)"
+        constraints = [models.UniqueConstraint(fields=["cle", "entry"], name="uq_forme_flechie")]
+
+    def save(self, *args, **kwargs):
+        self.cle = forme_exacte(self.forme)
+        super().save(*args, **kwargs)
+
+    def __str__(self):
+        return f"{self.forme} → {self.entry.lemma}"

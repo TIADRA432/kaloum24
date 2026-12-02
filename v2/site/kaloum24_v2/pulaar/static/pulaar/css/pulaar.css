@@ -283,3 +283,4 @@ a.tc-lien[data-homonyms]::after { content: "\00a0\2026"; font-size: .7em; color:
   max-width: 18rem; line-height: 1.4; }
 .tc-homonymes strong { display: block; font-size: .75rem; color: var(--tc-gris-doux, #8A7B76); font-weight: 600; }
 .tc-homonymes a { display: block; padding: .1rem 0; }
+a.tc-lien[data-match="flexion"] { text-decoration-style: dashed; }

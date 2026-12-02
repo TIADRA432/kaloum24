@@ -6,7 +6,7 @@ from wagtail.snippets.views.snippets import SnippetViewSet, SnippetViewSetGroup
 
 from .models import (
     PulaarDialect, PulaarDomain, PulaarEntry, PulaarExternalDictionary, PulaarNounClass, PulaarPos,
-    PulaarMutation, PulaarProposal, PulaarSource, PulaarStopword,
+    PulaarFormeFlechie, PulaarMutation, PulaarProposal, PulaarSource, PulaarStopword,
 )
 
 
@@ -128,9 +128,18 @@ class MutationViewSet(SnippetViewSet):
     panels = [FieldPanel("initiale_a"), FieldPanel("initiale_b"), FieldPanel("actif"), FieldPanel("note")]
 
 
+class FormeFlechieViewSet(SnippetViewSet):
+    model = PulaarFormeFlechie
+    icon = "link"
+    menu_label = "Formes fléchies (liens)"
+    list_display = ["forme", "entry", "note"]
+    search_fields = ["forme", "note"]
+    panels = [FieldPanel("forme"), FieldPanel("entry"), FieldPanel("note")]
+
+
 class PulaarGroup(SnippetViewSetGroup):
     items = [EntryViewSet, ProposalViewSet, SourceViewSet, DialectViewSet, PosViewSet, NounClassViewSet,
-             ExternalDictionaryViewSet, DomainViewSet, StopwordViewSet, MutationViewSet]
+             ExternalDictionaryViewSet, DomainViewSet, StopwordViewSet, MutationViewSet, FormeFlechieViewSet]
     menu_icon = "globe"
     menu_label = "Dictionnaire Pulaar"
     menu_name = "pulaar"

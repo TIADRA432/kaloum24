@@ -24,10 +24,17 @@ class Command(BaseCommand):
         p.add_argument("--simuler", action="store_true")
         p.add_argument("--seuil", type=int, help="occurrences au-delà desquelles un mot n'est plus lié (défaut 500)")
         p.add_argument("--rapport", action="store_true")
+        p.add_argument("--rapport-flexions", action="store_true", help="ce que les règles verbales retrouvent (lecture seule)")
         p.add_argument("--paires", default="", help="ex. g:w,f:p (hypothèses à mesurer, jamais appliquées)")
 
     def handle(self, *a, **o):
         debut = time.time()
+        if o["rapport_flexions"]:
+            r = liens.rapport_flexions()
+            self.stdout.write(f"{r['formes']} formes, {r['occurrences']} occurrences retrouvées par les règles verbales.")
+            for f, n, lemme in r["exemples"]:
+                self.stdout.write(f"  {f} ({n}) → {lemme}")
+            return
         if o["rapport"]:
             paires = [tuple(x.split(":", 1)) for x in o["paires"].split(",") if ":" in x]
             if not paires:

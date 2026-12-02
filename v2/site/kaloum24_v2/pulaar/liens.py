@@ -27,7 +27,7 @@ from django.urls import reverse
 
 from .slug import cle_recherche, forme_exacte
 
-VERSION = "liens-v1"
+VERSION = "liens-v2"
 LONGUEUR_MIN = 3
 MAX_ALTERNATIVES = 5
 
@@ -55,6 +55,13 @@ def suspendu():
     return _SUSPENDU
 
 
+def version():
+    """Version des liens stockés : change quand les règles changent ou quand la table des formes
+    fléchies change de taille (le build recalcule alors les définitions)."""
+    from .models import PulaarFormeFlechie
+    return f"{VERSION}.{PulaarFormeFlechie.objects.count()}"
+
+
 def _reglage(nom, defaut):
     return getattr(settings, nom, defaut)
 
@@ -67,12 +74,16 @@ class Cible:
     dialect_id: int
     homonym: int
     public: bool
+    verbal: bool = False
 
 
 @dataclass
 class Index:
     formes: dict = field(default_factory=dict)            # forme exacte -> [Cible]
     approx: dict = field(default_factory=dict)            # clé sans lettres spéciales -> [Cible]
+    verbes: dict = field(default_factory=dict)            # forme -> [Cible] des verbes seulement
+    explicites: dict = field(default_factory=dict)        # forme fléchie validée -> [Cible]
+    flexions: bool = True
     formes_par_entree: dict = field(default_factory=dict)  # id -> {formes de l'entrée}
     exclus: set = field(default_factory=set)
     forces: set = field(default_factory=set)
@@ -82,18 +93,24 @@ class Index:
 
     @classmethod
     def construire(cls, avec_approx=None):
-        from .models import PulaarEntry, PulaarEntryVariant, PulaarMutation, PulaarSource, PulaarStopword
-        idx = cls(avec_approx=_reglage("LIENS_APPROX", False) if avec_approx is None else avec_approx)
+        from .models import (PulaarEntry, PulaarEntryVariant, PulaarFormeFlechie, PulaarMutation, PulaarSource,
+                             PulaarStopword)
+        idx = cls(avec_approx=_reglage("LIENS_APPROX", False) if avec_approx is None else avec_approx,
+                  flexions=_reglage("LIENS_FLEXIONS", True))
         idx.base_url = reverse("pulaar:terme", kwargs={"slug": "SLUGMARQUE"}).replace("SLUGMARQUE/", "")
         publiables = set(PulaarSource.PUBLIABLES)
         cibles = {}
-        for i, slug, lemma, d, h, droits in (PulaarEntry.objects.exclude(status=PulaarEntry.BROUILLON)
-                                             .values_list("id", "slug", "lemma", "dialect_id", "homonym_index",
-                                                          "source__rights_status")):
-            cibles[i] = Cible(i, slug, lemma, d, h, droits in publiables)
+        for i, slug, lemma, d, h, droits, verbal in (PulaarEntry.objects.exclude(status=PulaarEntry.BROUILLON)
+                                                     .values_list("id", "slug", "lemma", "dialect_id", "homonym_index",
+                                                                  "source__rights_status", "pos__is_verbal")):
+            cibles[i] = Cible(i, slug, lemma, d, h, droits in publiables, bool(verbal))
             idx._ajouter(cibles[i], lemma)
         for entry_id, form in PulaarEntryVariant.objects.filter(entry_id__in=list(cibles)).values_list("entry_id", "form"):
             idx._ajouter(cibles[entry_id], form)
+        for cle, entry_id in PulaarFormeFlechie.objects.filter(entry_id__in=list(cibles)).values_list("cle", "entry_id"):
+            lst = idx.explicites.setdefault(cle, [])
+            if cibles[entry_id] not in lst:
+                lst.append(cibles[entry_id])
         for s in PulaarStopword.objects.all():
             (idx.exclus if s.mode == PulaarStopword.EXCLURE else idx.forces).add(s.cle)
         idx.mutations = [(m.initiale_a.casefold(), m.initiale_b.casefold())
@@ -108,6 +125,10 @@ class Index:
         liste = self.formes.setdefault(f, [])
         if cible not in liste:
             liste.append(cible)
+        if cible.verbal:
+            v = self.verbes.setdefault(f, [])
+            if cible not in v:
+                v.append(cible)
         if self.avec_approx:
             k = cle_recherche(f)
             if k and k != f:
@@ -120,6 +141,11 @@ class Index:
         """(niveau, [Cible]) pour la forme `f`, ou (None, [])."""
         if f in self.formes:
             return "exact", self.formes[f]
+        if f in self.explicites:
+            return "table", self.explicites[f]
+        trouves = self._flexion_verbale(f)
+        if trouves:
+            return "flexion", trouves
         for a, b in self.mutations:
             for src, dst in ((a, b), (b, a)):
                 if f.startswith(src) and (dst + f[len(src):]) in self.formes:
@@ -131,6 +157,28 @@ class Index:
             if trouves and len({forme_exacte(c.lemma) for c in trouves}) == 1:
                 return "approx", trouves
         return None, []
+
+    def _flexion_verbale(self, f):
+        """Règles de terminaison PROPOSÉES (à valider par un lexicographe) : une forme conjuguée est
+        rattachée à un verbe seulement si le verbe candidat EXISTE dans le dictionnaire et qu'il n'y en
+        a qu'un. R1 -ee → +de (passif) ; R2 -i, R3 -a → -de / -ude ; R4 -aa (négatif) et R5 -noo (passé)
+        → -de / -ude."""
+        if not self.flexions or len(f) < 4:
+            return []
+        if f.endswith("ee"):
+            cands = [f + "de"]
+        elif f.endswith("aa"):
+            cands = [f[:-2] + "de", f[:-2] + "ude"]
+        elif f.endswith("noo"):
+            cands = [f[:-3] + "de", f[:-3] + "ude"]
+        elif f.endswith(("i", "a")):
+            cands = [f[:-1] + "de", f[:-1] + "ude"]
+        else:
+            return []
+        trouves = [c for cand in cands for c in self.verbes.get(cand, [])]
+        if len({forme_exacte(c.lemma) for c in trouves}) != 1:  # aucun, ou ambigu : on ne devine pas
+            return []
+        return trouves
 
     def resoudre(self, mot, *, entree_id, dialecte_id, propres, public_only):
         """(principal, alternatives, niveau) ou None si le mot reste en texte brut."""
@@ -207,6 +255,7 @@ def relier_sens(ids=None, *, index=None, simuler=False, tous=False):
     """Calcule et enregistre `text_html` pour les sens `ids` (ou tous). Retourne (sens traités, liens)."""
     from .models import PulaarSense
     index = index or Index.construire()
+    v = version()
     qs = _qs_sens()
     if not tous:
         ids = list(ids or [])
@@ -217,7 +266,7 @@ def relier_sens(ids=None, *, index=None, simuler=False, tous=False):
     for s in qs.iterator(chunk_size=1000):
         s.text_html, nb = index.lier(s.text, entree_id=s.entry_id, dialecte_id=s.entry.dialect_id,
                                      public_only=_public(s.entry))
-        s.liens_version = VERSION
+        s.liens_version = v
         lot.append(s)
         traites += 1
         liens += nb
@@ -232,7 +281,7 @@ def relier_sens(ids=None, *, index=None, simuler=False, tous=False):
 def relier_en_retard(index=None):
     """Sens jamais calculés ou calculés par une ancienne version : ce que fait le build à chaque déploiement."""
     from .models import PulaarSense
-    ids = list(PulaarSense.objects.exclude(liens_version=VERSION).values_list("id", flat=True))
+    ids = list(PulaarSense.objects.exclude(liens_version=version()).values_list("id", flat=True))
     return relier_sens(ids, index=index)
 
 
@@ -309,6 +358,21 @@ def rapport_mutations(paires):
 def stats():
     from .models import PulaarSense
     total = PulaarSense.objects.count()
-    calcules = PulaarSense.objects.filter(liens_version=VERSION).count()
-    avec = PulaarSense.objects.filter(liens_version=VERSION, text_html__contains="<a ").count()
+    calcules = PulaarSense.objects.filter(liens_version=version()).count()
+    avec = PulaarSense.objects.filter(liens_version=version(), text_html__contains="<a ").count()
     return {"sens": total, "calcules": calcules, "avec_liens": avec}
+
+
+def rapport_flexions(limite=40):
+    """Ce que les règles verbales retrouvent, SANS rien écrire : pour relecture par un lexicographe."""
+    idx = Index.construire()
+    freq = compter_frequences()
+    trouves = []
+    for f, n in freq.items():
+        if f in idx.formes or f in idx.explicites or f in idx.exclus:
+            continue
+        cands = idx._flexion_verbale(f)
+        if cands:
+            trouves.append((f, n, cands[0].lemma))
+    trouves.sort(key=lambda t: -t[1])
+    return {"formes": len(trouves), "occurrences": sum(t[1] for t in trouves), "exemples": trouves[:limite]}

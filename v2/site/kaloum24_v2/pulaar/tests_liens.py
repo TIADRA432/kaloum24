@@ -5,7 +5,7 @@ from django.test import TestCase
 from django.urls import reverse
 
 from . import liens
-from .models import PulaarDialect, PulaarEntry, PulaarMutation, PulaarPos, PulaarSense, PulaarSource, PulaarStopword
+from .models import PulaarDialect, PulaarEntry, PulaarFormeFlechie, PulaarMutation, PulaarPos, PulaarSense, PulaarSource, PulaarStopword
 
 
 def cree(lemma, definition="", source=None, d="fuf", pos="nom", homonyme=1, statut="documented"):
@@ -260,3 +260,75 @@ class PremierPassageTests(LiensBase):
             call_command("hypertextualiser", verbosity=0)
         self.assertTrue(PulaarStopword.objects.filter(cle="neɗɗo", origine="auto").exists())
         self.assertNotIn("<a ", self.html(PulaarEntry.objects.get(lemma="mot0x")))
+
+
+class FlexionsTests(LiensBase):
+    def test_regles_verbales_vers_un_verbe_existant_et_unique(self):
+        waɗde = cree("Waɗde", source=self.libre, pos="verbe")
+        tawde = cree("Tawde", source=self.libre, pos="verbe")
+        e = cree("alpha", "waɗa tawi tawaa wiyee", source=self.libre)
+        self.relier()
+        h = self.html(e)
+        self.assertIn(f'data-entry-id="{waɗde.id}"', h)
+        self.assertIn(f'data-entry-id="{tawde.id}"', h)
+        self.assertIn('data-match="flexion"', h)
+        self.assertNotIn(">wiyee</a>", h)  # wiyeede n'existe pas : rien n'est deviné
+
+    def test_passif_ee_et_negatif_aa_et_passe_noo(self):
+        wiyeede = cree("Wiyeede", source=self.libre, pos="verbe")
+        wonde = cree("Wonde", source=self.libre, pos="verbe")
+        e = cree("alpha", "wiyee wonaa wonnoo", source=self.libre)
+        self.relier()
+        h = self.html(e)
+        self.assertIn(f'data-entry-id="{wiyeede.id}"', h)
+        self.assertEqual(h.count(f'data-entry-id="{wonde.id}"'), 1)  # un lien par cible
+
+    def test_deux_verbes_possibles_donc_pas_de_lien(self):
+        cree("Wonde", source=self.libre, pos="verbe")
+        cree("Wonude", source=self.libre, pos="verbe")
+        e = cree("alpha", "woni", source=self.libre)
+        self.relier()
+        self.assertNotIn("<a ", self.html(e))
+
+    def test_un_nom_n_est_jamais_une_cible_de_flexion(self):
+        cree("Tawde", source=self.libre, pos="nom")
+        e = cree("alpha", "tawa", source=self.libre)
+        self.relier()
+        self.assertNotIn("<a ", self.html(e))
+
+    def test_table_explicite_tranche_les_cas_ambigus(self):
+        wonde = cree("Wonde", source=self.libre, pos="verbe")
+        cree("Wonude", source=self.libre, pos="verbe")
+        e = cree("alpha", "woni", source=self.libre)
+        with self.captureOnCommitCallbacks(execute=True):
+            self.relier()
+            PulaarFormeFlechie.objects.create(forme="woni", entry=wonde, note="verbe conjugué")
+        h = self.html(e)
+        self.assertIn(f'data-entry-id="{wonde.id}"', h)
+        self.assertIn('data-match="table"', h)
+
+    def test_table_pour_les_participes_et_pluriels(self):
+        wonde = cree("Wonde", source=self.libre, pos="verbe")
+        e = cree("alpha", "neɗɗo gonɗo", source=self.libre)
+        with self.captureOnCommitCallbacks(execute=True):
+            PulaarFormeFlechie.objects.create(forme="Gonɗo", entry=wonde)
+            self.relier()
+        self.assertIn(f'data-entry-id="{wonde.id}"', self.html(e))
+
+    def test_changement_de_la_table_declenche_le_rattrapage(self):
+        wonde = cree("Wonde", source=self.libre, pos="verbe")
+        e = cree("alpha", "gonɗo", source=self.libre)
+        call_command("hypertextualiser", verbosity=0)
+        self.assertNotIn("<a ", self.html(e))
+        PulaarFormeFlechie.objects.create(forme="gonɗo", entry=wonde)  # hors signaux (ex. insertion SQL)
+        call_command("hypertextualiser", verbosity=0)
+        self.assertIn(f'data-entry-id="{wonde.id}"', self.html(e))
+
+    def test_interrupteur_et_rapport(self):
+        cree("Tawde", source=self.libre, pos="verbe")
+        e = cree("alpha", "tawa tawa", source=self.libre)
+        r = liens.rapport_flexions()
+        self.assertEqual((r["formes"], r["occurrences"]), (1, 2))
+        with self.settings(LIENS_FLEXIONS=False):
+            self.relier()
+        self.assertNotIn("<a ", self.html(e))
