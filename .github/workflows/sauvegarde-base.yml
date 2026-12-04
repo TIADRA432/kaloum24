@@ -1,11 +1,15 @@
 name: Sauvegarde de la base Kaloum24
 
-# Export quotidien de la base Supabase (schéma public), chiffré, puis TEST DE RESTAURATION
-# sur un PostgreSQL éphémère. Secrets à créer par le propriétaire dans
-# Settings > Secrets and variables > Actions :
-#   SUPABASE_DB_URL      chaîne « Session pooler » (port 5432) de la base
-#   BACKUP_PASSPHRASE    phrase secrète de chiffrement (à conserver ailleurs !)
-# ATTENTION : si le dépôt est public, l'archive n'est pas conservée (seul le test de restauration tourne).
+# Export quotidien de la base Supabase (schéma public), TEST DE RESTAURATION sur un PostgreSQL
+# éphémère, chiffrement (GPG AES256), puis envoi dans un bucket PRIVÉ Cloudflare R2.
+# L'archive n'est jamais déposée dans GitHub : le dépôt est public.
+# Secrets à créer par le propriétaire dans Settings > Secrets and variables > Actions :
+#   SUPABASE_DB_URL        chaîne « Session pooler » (port 5432) de la base
+#   BACKUP_PASSPHRASE      phrase secrète de chiffrement (à conserver AUSSI hors de GitHub !)
+#   R2_ACCOUNT_ID          identifiant de compte Cloudflare
+#   R2_ACCESS_KEY_ID       clé d'accès R2 (droit « Object Read & Write » limité au bucket)
+#   R2_SECRET_ACCESS_KEY   secret de cette clé
+#   R2_BUCKET              nom du bucket privé
 # Aucun secret n'apparaît dans ce fichier.
 
 on:
@@ -15,6 +19,9 @@ on:
 
 permissions:
   contents: read
+
+env:
+  GARDER: 30   # nombre d'archives conservées dans le bucket
 
 jobs:
   sauvegarde:
@@ -30,11 +37,22 @@ jobs:
     steps:
       - name: Vérifier les secrets
         env:
-          URL: ${{ secrets.SUPABASE_DB_URL }}
-          PASS: ${{ secrets.BACKUP_PASSPHRASE }}
+          S1: ${{ secrets.SUPABASE_DB_URL }}
+          S2: ${{ secrets.BACKUP_PASSPHRASE }}
+          S3: ${{ secrets.R2_ACCOUNT_ID }}
+          S4: ${{ secrets.R2_ACCESS_KEY_ID }}
+          S5: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          S6: ${{ secrets.R2_BUCKET }}
         run: |
-          test -n "$URL" || { echo "::error::Secret SUPABASE_DB_URL absent"; exit 1; }
-          test -n "$PASS" || { echo "::error::Secret BACKUP_PASSPHRASE absent"; exit 1; }
+          manque=0
+          for n in 1 2 3 4 5 6; do
+            v="S$n"
+            if [ -z "${!v}" ]; then
+              case $n in 1) nom=SUPABASE_DB_URL;; 2) nom=BACKUP_PASSPHRASE;; 3) nom=R2_ACCOUNT_ID;; 4) nom=R2_ACCESS_KEY_ID;; 5) nom=R2_SECRET_ACCESS_KEY;; 6) nom=R2_BUCKET;; esac
+              echo "::error::Secret $nom absent"; manque=1
+            fi
+          done
+          exit $manque
       - name: Export (pg_dump 17, format custom)
         env:
           URL: ${{ secrets.SUPABASE_DB_URL }}
@@ -48,23 +66,34 @@ jobs:
             pg_restore --no-owner --no-acl -h localhost -p 5433 -U test -d restore < kaloum24.dump
           T=$(docker run --rm --network host -e PGPASSWORD=test postgres:17 psql -h localhost -p 5433 -U test -d restore -Atc "select count(*) from information_schema.tables where table_schema='public'")
           P=$(docker run --rm --network host -e PGPASSWORD=test postgres:17 psql -h localhost -p 5433 -U test -d restore -Atc "select count(*) from wagtailcore_page")
-          echo "Tables restaurées : $T ; pages Wagtail : $P"
-          test "$T" -ge 50 && test "$P" -ge 1
-      - name: Avertissement dépôt public
-        if: ${{ !github.event.repository.private }}
-        run: |
-          echo "::warning::Depot public, la sauvegarde n'est PAS conservee (une archive y serait telechargeable). Passer le depot en prive ou brancher un stockage prive."
+          E=$(docker run --rm --network host -e PGPASSWORD=test postgres:17 psql -h localhost -p 5433 -U test -d restore -Atc "select count(*) from pulaar_pulaarentry")
+          echo "Tables restaurées : $T ; pages Wagtail : $P ; entrées du dictionnaire : $E"
+          test "$T" -ge 50 && test "$P" -ge 1 && test "$E" -ge 1
       - name: Chiffrer
-        if: ${{ github.event.repository.private }}
         env:
           PASS: ${{ secrets.BACKUP_PASSPHRASE }}
         run: |
           gpg --batch --yes --passphrase "$PASS" --pinentry-mode loopback --symmetric --cipher-algo AES256 \
-            -o "kaloum24-$(date -u +%Y%m%d).dump.gpg" kaloum24.dump
+            -o "kaloum24-$(date -u +%Y%m%d-%H%M).dump.gpg" kaloum24.dump
           rm kaloum24.dump
-      - uses: actions/upload-artifact@v4
-        if: ${{ github.event.repository.private }}
-        with:
-          name: sauvegarde-base
-          path: kaloum24-*.dump.gpg
-          retention-days: 30
+          ls -l kaloum24-*.dump.gpg
+      - name: Envoyer dans Cloudflare R2 et ne garder que les dernières archives
+        env:
+          AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          AWS_DEFAULT_REGION: auto
+          ACCOUNT: ${{ secrets.R2_ACCOUNT_ID }}
+          BUCKET: ${{ secrets.R2_BUCKET }}
+        run: |
+          EP="https://${ACCOUNT}.r2.cloudflarestorage.com"
+          F=$(ls kaloum24-*.dump.gpg | head -1)
+          aws s3 cp "$F" "s3://${BUCKET}/${F}" --endpoint-url "$EP"
+          aws s3 ls "s3://${BUCKET}/" --endpoint-url "$EP" | awk '{print $4}' | grep '^kaloum24-.*\.dump\.gpg$' | sort > liste.txt
+          echo "Archives dans le bucket : $(wc -l < liste.txt)"
+          grep -qx "$F" liste.txt || { echo "::error::Archive absente du bucket après envoi"; exit 1; }
+          N=$(wc -l < liste.txt)
+          if [ "$N" -gt "$GARDER" ]; then
+            head -n $((N - GARDER)) liste.txt | while read -r vieux; do
+              aws s3 rm "s3://${BUCKET}/${vieux}" --endpoint-url "$EP"
+            done
+          fi
