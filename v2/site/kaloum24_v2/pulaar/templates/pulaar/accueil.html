@@ -8,7 +8,7 @@
   <form class="tc-recherche" method="get" action="{% url 'pulaar:accueil' %}" role="search">
     <input type="hidden" name="lang" value="{{ langue_ui }}">
     <input type="search" name="q" value="{{ q }}" aria-label="Chercher un mot" autocomplete="off"
-           placeholder="{% t 'chercher' %} {% t 'mot' %} pulaar {% t 'ou' %} français">
+           placeholder="{% t 'mot' %} pulaar {% t 'ou' %} français">
     <button type="submit">{% t 'chercher' %}</button>
   </form>
   <p class="tc-aide-recherche">Sans clavier pulaar : <em>d</em> trouve aussi <em>ɗ</em>, <em>b</em> trouve <em>ɓ</em>, <em>y</em> trouve <em>ƴ</em>.</p>

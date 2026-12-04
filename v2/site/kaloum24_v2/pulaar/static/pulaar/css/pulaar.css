@@ -198,7 +198,7 @@ a.tc-cl:hover { border-color: var(--tc-or); color: inherit; }
 .tc-fiche__cote { flex: 1 1 260px; border-left: 4px solid var(--tc-or); padding-left: 1.5rem; font-size: .9rem; }
 .tc-fiche__cote h2 { font-size: .95rem; margin: 0 0 .3rem; font-family: var(--tc-corps); }
 .tc-fiche__cote p { margin: 0 0 1.4rem; }
-.tc-fiche__principal > h2:first-of-type { margin-top: 2rem; }
+.tc-fiche__principal > h2:first-of-type { margin-top: .5rem; }
 .tc-sens { font-size: 1.15rem; max-width: 62ch; }
 .tc-sans-def { color: var(--tc-gris-encre); }
 .tc-sans-def a { font-weight: 600; }
@@ -228,6 +228,8 @@ a.tc-cl:hover { border-color: var(--tc-or); color: inherit; }
 .tc-pied { border-top: 1px solid var(--tc-trait); background: var(--tc-ivoire); padding: 1.2rem 0; font-size: .85rem; color: var(--tc-gris-doux); }
 
 @media (max-width: 640px) {
+  .tc-navmot__recherche { width: 100%; box-sizing: border-box; }
+  .tc-navmot__recherche input { flex: 1; }
   .tc-ligne { grid-template-columns: 1fr; padding: .85rem 0; }
   .tc-ligne__meta { justify-content: flex-start; }
   .tc-fiche__cote { border-left: 0; border-top: 4px solid var(--tc-or); padding: 1rem 0 0; }
