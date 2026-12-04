@@ -9,7 +9,7 @@ from urllib.parse import parse_qsl, urlencode
 from django.views.decorators.http import require_http_methods
 
 from .forms import ProposalForm
-from .models import PulaarDialect, PulaarDomain, PulaarEntry, PulaarPos, PulaarProposal, PulaarRelation
+from .models import PulaarDialect, PulaarDomain, PulaarEntry, PulaarNounClass, PulaarPos, PulaarProposal, PulaarRelation
 from .recherche import RAISONS, chercher
 from .slug import cle_recherche, slugify_pulaar
 
@@ -37,7 +37,7 @@ def _termes(request=None, detail=False):
     """Entrées visibles : le public ne voit ni brouillon ni source aux droits non établis ;
     un compte d'équipe connecté voit tout (aperçu avant publication, bandeau « non public »)."""
     qs = PulaarEntry.objects.visibles_pour(getattr(request, "user", None))
-    qs = (qs.select_related("domain", "source", "dialect", "pos")
+    qs = (qs.select_related("domain", "source", "dialect", "pos", "noun_class")
           .prefetch_related("senses", "variants", "translations__external_dictionary"))
     if detail:  # fiche d'un mot : médias et liens (inutiles pour une liste de cartes)
         qs = qs.prefetch_related("pronunciations", "audios__audio", "images__image", "relations",
@@ -52,7 +52,7 @@ def _lettres(base):
     return sorted(initiales, key=lambda c: (cle_recherche(c) or c, c))
 
 
-CLES_RETOUR = ("q", "dialecte", "classe", "lettre", "page", "lang")
+CLES_RETOUR = ("q", "dialecte", "classe", "cn", "lettre", "page", "lang")
 
 
 def _retour(request):
@@ -79,12 +79,29 @@ def _qs(request, **sauf):
     return urlencode(pr)
 
 
+def _pluriels(request, entrees):
+    """Pour une liste d'entrées : {id: [pluriels visibles]} (un seul passage en base)."""
+    ids = [e.pk for e in entrees]
+    if not ids:
+        return {}
+    visibles = _termes(request)
+    rel = (PulaarRelation.objects.filter(entry_id__in=ids, kind="plural")
+           .filter(target__in=visibles.values("pk")).select_related("target"))
+    res = {}
+    for r in rel:
+        res.setdefault(r.entry_id, []).append(r.target)
+    return res
+
+
 def accueil(request):
     q = request.GET.get("q", "").strip()[:100]
     code_dialecte = request.GET.get("dialecte", "").strip()[:10]
     code_classe = request.GET.get("classe", "").strip()[:30]
     lettre = request.GET.get("lettre", "").strip()[:2]
+    code_cn = request.GET.get("cn", "").strip()[:30]
     base = _termes(request)
+    if code_cn:
+        base = base.filter(noun_class__marker=code_cn)
     if code_dialecte:
         base = base.filter(dialect__code=code_dialecte)
     if code_classe:
@@ -111,8 +128,14 @@ def accueil(request):
         page = Paginator(liste.order_by("lemma", "homonym_index"), PAR_PAGE).get_page(request.GET.get("page"))
         resultats = list(page)
         nb_resultats = page.paginator.count
+    pl = _pluriels(request, resultats)
+    for e in resultats:
+        e.pluriels = pl.get(e.pk, [])
+    classes_presentes = sorted(
+        PulaarNounClass.objects.filter(entries__in=_termes(request).values("pk")).distinct(),
+        key=lambda c: (cle_recherche(c.marker) or c.marker, c.marker))
     return render(request, "pulaar/accueil.html", _ctx(
-        request, q=q, resultats=resultats, domaines=PulaarDomain.objects.all(),
+        request, q=q, resultats=resultats, classes_nominales=classes_presentes, cn=code_cn, domaines=PulaarDomain.objects.all(),
         dialectes=PulaarDialect.objects.filter(entries__isnull=False).distinct(), dialecte=code_dialecte,
         classes=PulaarPos.objects.filter(entries__isnull=False).distinct(), classe=code_classe,
         lettres=lettres, lettre=lettre, nb_resultats=nb_resultats,
@@ -129,7 +152,7 @@ ETIQUETTES_LIENS = dict(PulaarRelation.TYPES, base="mot de base")
 ORDRE_LIENS = ["synonym", "antonym", "plural", "singular", "derived", "base", "family", "see_also"]
 
 
-def _liens(request, t):
+def _liens(request, t, sans=()):
     """Liens vers d'autres entrées visibles, dans les deux sens, regroupés par type."""
     bruts = [(r.kind, r.target_id) for r in t.relations.all()]
     bruts += [(LIEN_INVERSE[r.kind], r.entry_id) for r in t.relations_entrantes.all()]
@@ -139,7 +162,7 @@ def _liens(request, t):
         e = visibles.get(pk)
         if e and e not in groupes.setdefault(kind, []):
             groupes[kind].append(e)
-    return [(ETIQUETTES_LIENS[k], groupes[k]) for k in ORDRE_LIENS if k in groupes]
+    return groupes if sans is None else [(ETIQUETTES_LIENS[k], groupes[k]) for k in ORDRE_LIENS if k in groupes and k not in sans]
 
 
 def terme(request, slug):
@@ -153,9 +176,12 @@ def terme(request, slug):
     audios = [a for a in t.audios.all() if equipe or a.public]
     images = [i for i in t.images.all() if equipe or i.public]
     avant, apres = _voisins(PulaarEntry.objects.visibles_pour(request.user), t)
+    groupes = _liens(request, t, sans=None)
+    pluriels, singuliers = groupes.get("plural", []), groupes.get("singular", [])
     return render(request, "pulaar/terme.html", _ctx(
         request, retour=_retour(request), mot_avant=avant, mot_apres=apres, terme=t, traductions=traductions, non_public=non_public, audios=audios, images=images,
-        prononciations=list(t.pronunciations.all()), liens=_liens(request, t)))
+        prononciations=list(t.pronunciations.all()), liens=_liens(request, t, sans=("plural", "singular")),
+        pluriels=pluriels, singuliers=singuliers))
 
 
 def domaine(request, slug):

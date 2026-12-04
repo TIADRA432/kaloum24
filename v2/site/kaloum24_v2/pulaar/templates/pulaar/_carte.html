@@ -1,13 +1,17 @@
-<div class="tc-carte">
-  <div class="tc-carte__meta">
-    {{ t.pos.name_fr }} · {{ t.dialect.name }}
-    {% if not t.source.is_publishable or t.status == 'draft' %}<span class="tc-pastille">Non public</span>{% endif %}
-    {% if t.status == 'validated' %}<span class="tc-pastille tc-pastille--validee">Validé</span>{% else %}<span class="tc-pastille">Documenté</span>{% endif %}
-  </div>
-  {% if t.raison and t.raison != "mot exact" %}<span class="tc-raison">{{ t.raison }}</span>{% endif %}
+{% load pulaar_tags %}<li class="tc-ligne">
   <h3 lang="ff"><a href="{% url 'pulaar:terme' t.slug %}{% if depuis %}?depuis={{ depuis|urlencode:'' }}{% endif %}">{{ t.lemma }}{% if t.homonym_index > 1 %}<sup>{{ t.homonym_index }}</sup>{% endif %}</a></h3>
-  {% with premier=t.senses.all.0 %}
-    {% if premier %}<p lang="ff">{{ premier.text }}</p>
-    {% else %}<p class="tc-vide">Définition en pulaar à venir.{% for tr in t.translations.all %}{% if forloop.first %} Traduction : {% endif %}{{ tr.term }}{% if not forloop.last %}, {% endif %}{% endfor %}</p>{% endif %}
-  {% endwith %}
-</div>
+  <div class="tc-ligne__sens">
+    {% with premier=t.senses.all.0 %}
+      {% if premier %}<span lang="ff">{{ premier.text }}</span>
+      {% else %}<span class="tc-ligne__vide">Définition en pulaar à venir{% for tr in t.translations.all %}{% if forloop.first %} · {% endif %}{{ tr.term }}{% if not forloop.last %}, {% endif %}{% endfor %}</span>{% endif %}
+    {% endwith %}
+    {% if t.raison and t.raison != "mot exact" %}<span class="tc-raison">{{ t.raison }}</span>{% endif %}
+  </div>
+  <div class="tc-ligne__meta">
+    {% if t.noun_class %}{% pastille_classe t.noun_class %}{% endif %}
+    {% if t.pluriels %}<span>pl. {% for p in t.pluriels %}<a href="{% url 'pulaar:terme' p.slug %}" lang="ff">{{ p.lemma }}</a>{% if not forloop.last %}, {% endif %}{% endfor %}</span>{% endif %}
+    <span class="tc-ligne__nature">{{ t.pos.name_fr|lower }}</span>
+    {% if not t.source.is_publishable or t.status == 'draft' %}<span class="tc-pastille">Non public</span>{% endif %}
+    {% if t.status == 'validated' %}<span class="tc-pastille tc-pastille--validee">Validé</span>{% endif %}
+  </div>
+</li>

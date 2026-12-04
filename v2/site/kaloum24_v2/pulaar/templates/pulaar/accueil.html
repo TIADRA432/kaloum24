@@ -3,47 +3,62 @@
 {% block titre %}Dictionnaire Pulaar{% endblock %}
 
 {% block entete %}
-  <h1>Dictionnaire Pulaar</h1>
-  <p>Un dictionnaire pulaar en construction, avec provenance vérifiée pour
-    chaque terme — {{ total_termes }} terme{{ total_termes|pluralize }} documenté{{ total_termes|pluralize }} pour l'instant.</p>
-  <p class="tc-avis-traduction">
-    <strong>Objectif : un dictionnaire monolingue</strong> — expliquer le pulaar par le pulaar.
-    {{ termes_monolingues }} terme{{ termes_monolingues|pluralize }} sur {{ total_termes }}
-    {% if termes_monolingues == 1 %}a{% else %}ont{% endif %} une définition en pulaar.
-    Seuls des locuteurs peuvent combler cet écart —
-    <a href="{% url 'pulaar:proposer' %}?lang={{ langue_ui }}" style="color:var(--tc-or);">contribue une définition</a>.
-  </p>
+  <h1 class="tc-grand-titre" lang="ff">Pulaar</h1>
+  <p class="tc-chapeau">{{ total_termes }} terme{{ total_termes|pluralize }} documenté{{ total_termes|pluralize }}. Chaque mot garde sa classe et sa source.</p>
   <form class="tc-recherche" method="get" action="{% url 'pulaar:accueil' %}" role="search">
     <input type="hidden" name="lang" value="{{ langue_ui }}">
     <input type="search" name="q" value="{{ q }}" aria-label="Chercher un mot" autocomplete="off"
-           placeholder="{% t 'chercher' %} — {% t 'mot' %} pulaar {% t 'ou' %} français…">
+           placeholder="{% t 'chercher' %} {% t 'mot' %} pulaar {% t 'ou' %} français">
     <button type="submit">{% t 'chercher' %}</button>
-    <div class="tc-filtres">
-      {% if dialectes|length > 1 %}<select name="dialecte" aria-label="Variété">
-        <option value="">Toutes les variétés</option>
-        {% for d in dialectes %}<option value="{{ d.code }}"{% if d.code == dialecte %} selected{% endif %}>{{ d.name }}</option>{% endfor %}
-      </select>{% endif %}
-      {% if classes|length > 1 %}<select name="classe" aria-label="Classe grammaticale">
-        <option value="">Toutes les classes</option>
-        {% for c in classes %}<option value="{{ c.code }}"{% if c.code == classe %} selected{% endif %}>{{ c.name_fr }}</option>{% endfor %}
-      </select>{% endif %}
-    </div>
   </form>
-  <p class="tc-aide-recherche">Tu peux taper sans les lettres spéciales : <em>d</em> trouve aussi <em>ɗ</em>, <em>b</em> trouve <em>ɓ</em>, <em>y</em> trouve <em>ƴ</em>.</p>
+  <p class="tc-aide-recherche">Sans clavier pulaar : <em>d</em> trouve aussi <em>ɗ</em>, <em>b</em> trouve <em>ɓ</em>, <em>y</em> trouve <em>ƴ</em>.</p>
 {% endblock %}
 
 {% block contenu %}
 {% if apercu_equipe %}<p class="tc-note"><strong>Aperçu équipe.</strong> Tu es connecté à l'administration : tu vois aussi les entrées dont les droits de la source ne sont pas établis. Le public ne les voit pas.</p>{% endif %}
-{% if lettres %}
-<nav class="tc-alphabet" aria-label="Index alphabétique">
-  <a href="?{% if qs_lettre %}{{ qs_lettre }}{% else %}lang={{ langue_ui }}{% endif %}"{% if not lettre and not q %} aria-current="true"{% endif %}>Tout</a>
-  {% for l in lettres %}<a href="?{{ qs_lettre }}{% if qs_lettre %}&{% endif %}lettre={{ l|urlencode }}"{% if l == lettre|upper %} aria-current="true"{% endif %}>{{ l }}</a>{% endfor %}
-</nav>
+
+<div class="tc-entrees">
+  <section aria-labelledby="h-lettre">
+    <h2 id="h-lettre">Par lettre</h2>
+    {% if lettres %}
+    <nav class="tc-alphabet" aria-label="Index alphabétique">
+      <a href="?{% if qs_lettre %}{{ qs_lettre }}{% else %}lang={{ langue_ui }}{% endif %}"{% if not lettre and not q %} aria-current="true"{% endif %}>Tout</a>
+      {% for l in lettres %}<a href="?{{ qs_lettre }}{% if qs_lettre %}&{% endif %}lettre={{ l|urlencode }}"{% if l == lettre|upper %} aria-current="true"{% endif %}>{{ l }}</a>{% endfor %}
+    </nav>
+    {% endif %}
+  </section>
+  {% if classes_nominales %}
+  <section aria-labelledby="h-classe">
+    <h2 id="h-classe">Par classe</h2>
+    <p class="tc-classes">
+      {% for c in classes_nominales %}{% pastille_classe c lien=True %} {% endfor %}
+    </p>
+    {% if cn %}<p class="tc-aide-recherche"><a href="?lang={{ langue_ui }}">Retirer le filtre « {{ cn }} »</a></p>{% endif %}
+  </section>
+  {% endif %}
+</div>
+
+{% if dialectes|length > 1 or classes|length > 1 %}
+<form class="tc-filtres" method="get" action="{% url 'pulaar:accueil' %}">
+  <input type="hidden" name="lang" value="{{ langue_ui }}">{% if q %}<input type="hidden" name="q" value="{{ q }}">{% endif %}
+  {% if dialectes|length > 1 %}<label>Variété <select name="dialecte">
+    <option value="">Toutes</option>
+    {% for d in dialectes %}<option value="{{ d.code }}"{% if d.code == dialecte %} selected{% endif %}>{{ d.name }}</option>{% endfor %}
+  </select></label>{% endif %}
+  {% if classes|length > 1 %}<label>Nature <select name="classe">
+    <option value="">Toutes</option>
+    {% for c in classes %}<option value="{{ c.code }}"{% if c.code == classe %} selected{% endif %}>{{ c.name_fr }}</option>{% endfor %}
+  </select></label>{% endif %}
+  <button type="submit">Filtrer</button>
+</form>
 {% endif %}
+
 {% if q %}
-  <h2>Résultats pour « {{ q }} » <span class="tc-compteur">({{ nb_resultats }})</span></h2>
+  <h2 class="tc-liste-titre">Résultats pour « {{ q }} » <span class="tc-compteur">({{ nb_resultats }})</span></h2>
 {% elif lettre %}
-  <h2>Mots en « {{ lettre|upper }} » <span class="tc-compteur">({{ nb_resultats }})</span></h2>
+  <h2 class="tc-liste-titre">Mots en « {{ lettre|upper }} » <span class="tc-compteur">({{ nb_resultats }})</span></h2>
+{% elif cn %}
+  <h2 class="tc-liste-titre">Classe « {{ cn }} » <span class="tc-compteur">({{ nb_resultats }})</span></h2>
 {% else %}
   {% if domaines %}
   <h2>{% t 'domaine' %}s</h2>
@@ -51,13 +66,14 @@
     {% for d in domaines %}<a href="{% url 'pulaar:domaine' d.slug %}">{{ d.name }}</a>{% endfor %}
   </div>
   {% endif %}
-  <h2>{% t 'tous_les_termes' %} <span class="tc-compteur">({{ nb_resultats }})</span></h2>
+  <h2 class="tc-liste-titre">{% t 'tous_les_termes' %} <span class="tc-compteur">({{ nb_resultats }})</span></h2>
 {% endif %}
+<ul class="tc-liste">
 {% for t in resultats %}{% include "pulaar/_carte.html" %}
 {% empty %}
-  {% if q %}<p class="tc-vide">Aucun résultat pour « {{ q }} ». <a href="{% url 'pulaar:proposer' %}">Propose ce mot</a> si tu connais sa définition.</p>
-  {% else %}<p class="tc-vide">Aucune entrée pour ce filtre.</p>{% endif %}
+  <li class="tc-vide">{% if q %}Aucun résultat pour « {{ q }} ». <a href="{% url 'pulaar:proposer' %}">Propose ce mot</a> si tu connais sa définition.{% else %}Aucune entrée pour ce filtre.{% endif %}</li>
 {% endfor %}
+</ul>
 {% if page and page.paginator.num_pages > 1 %}
 <nav class="tc-fil" aria-label="Pages">
   {% if page.has_previous %}<a href="?{{ qs }}&page={{ page.previous_page_number }}" rel="prev">← Précédent</a>{% endif %}
@@ -65,7 +81,6 @@
   {% if page.has_next %}<a href="?{{ qs }}&page={{ page.next_page_number }}" rel="next">Suivant →</a>{% endif %}
 </nav>
 {% endif %}
-
-<hr class="tc-separateur--fin">
-<p><a href="{% url 'pulaar:proposer' %}?lang={{ langue_ui }}" class="tc-bouton tc-bouton--secondaire">{% t 'proposer_un_mot' %}</a></p>
+<p class="tc-pied-liste">{{ termes_monolingues }} terme{{ termes_monolingues|pluralize }} sur {{ total_termes }} {% if termes_monolingues == 1 %}a{% else %}ont{% endif %} une définition en pulaar.
+  <a href="{% url 'pulaar:proposer' %}?lang={{ langue_ui }}">{% t 'proposer_un_mot' %}</a></p>
 {% endblock %}

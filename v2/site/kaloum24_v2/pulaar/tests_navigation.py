@@ -95,14 +95,35 @@ class PolicePulaarTests(TestCase):
         self.assertContains(r, '<h1 lang="ff">')
 
 
-class DecorTests(TestCase):
-    def test_decor_present_et_decoratif(self):
+class MiseEnPageTests(TestCase):
+    def test_accueil_sans_decor_avec_entrees_lettre_et_classe(self):
         from django.contrib.staticfiles import finders
         r = self.client.get(reverse("pulaar:accueil"))
-        for nom in ("anneaux-or", "leppi", "vache-or", "calebasse-bordeaux", "gourde-bordeaux"):
-            self.assertContains(r, nom)
-        self.assertContains(r, 'class="tc-pied" aria-hidden="true"')
-        for f in ("leppi-h", "leppi-v", "anneaux-or", "vannerie-or", "vache-or", "calebasse-bordeaux", "gourde-bordeaux"):
-            self.assertIsNotNone(finders.find(f"pulaar/img/decor/{f}.svg"), f)
+        self.assertNotContains(r, "tc-decor")
+        self.assertNotContains(r, "Retour à Kaloum24")
+        self.assertContains(r, 'role="search"')
+        self.assertContains(r, 'class="tc-pied"')
         css = open(finders.find("pulaar/css/pulaar.css"), encoding="utf-8").read()
         self.assertIn("prefers-reduced-motion", css)
+
+    def test_fiche_montre_classe_et_singulier_pluriel(self):
+        from .models import PulaarNounClass, PulaarRelation
+        call_command("seed_pulaar", verbosity=0)
+        src = PulaarSource.objects.create(name="Src", rights_status="open_license")
+        d, nom = PulaarDialect.objects.get(code="fuf"), PulaarPos.objects.get(code="nom")
+        ngal = PulaarNounClass.objects.create(marker="ngal")
+        dee = PulaarNounClass.objects.create(marker="ɗee")
+        sing = PulaarEntry.objects.create(lemma="Baagal", dialect=d, pos=nom, source=src, noun_class=ngal)
+        plur = PulaarEntry.objects.create(lemma="Baage", dialect=d, pos=nom, source=src, noun_class=dee)
+        PulaarRelation.objects.create(entry=sing, kind="plural", target=plur)
+        r = self.client.get(reverse("pulaar:terme", args=[sing.slug]))
+        self.assertContains(r, "tc-forme")
+        self.assertContains(r, "Pluriel")
+        self.assertContains(r, plur.slug)
+        self.assertContains(r, "tc-cl--s1")
+        r2 = self.client.get(reverse("pulaar:terme", args=[plur.slug]))
+        self.assertContains(r2, "Singulier")
+        # la liste montre le pluriel et le filtre par classe fonctionne
+        r3 = self.client.get(reverse("pulaar:accueil"), {"cn": "ngal"})
+        self.assertContains(r3, "Baagal")
+        self.assertNotContains(r3, '/terme/baage/?depuis')

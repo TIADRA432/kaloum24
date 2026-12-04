@@ -8,8 +8,10 @@
 
 {% block contenu %}
 <p class="tc-fil"><a href="{% url 'pulaar:accueil' %}">← Tous les domaines</a></p>
+<ul class="tc-liste">
 {% for t in termes %}{% include "pulaar/_carte.html" %}
 {% empty %}
-<p class="tc-vide">Aucun terme dans ce domaine pour l'instant.</p>
+<li class="tc-vide">Aucun terme dans ce domaine pour l'instant.</li>
 {% endfor %}
+</ul>
 {% endblock %}
