@@ -9,11 +9,84 @@
     <div class="site-padding site-container">
         <div class="flex flex-col md:flex-row md:items-center py-20">
             <h1 class="min-w-fit font-serif4 [word-spacing:-6px] font-bold text-8xl lg:text-10xl border-grey-200 md:pr-16 lg:pr-20 md:border-r-[1px] md:basis-2/6">
-                {% if search_results %}
-                    {% with count=search_results.paginator.count %}
-                        {{ count }} résultat{{ count|pluralize }}
-                    {% endwith %}
+                {% if total_resultats %}
+                    {{ total_resultats }} résultat{{ total_resultats|pluralize }}
                 {% elif search_query %}
+                    Aucun résultat
+                {% else %}
+                    Rechercher
+                {% endif %}
+            </h1>
+            <div class="max-w-[636px] rich-text pt-5 md:w-2/3 md:pl-16 lg:pl-20">
+                <form action="{% url 'search' %}" method="get" role="search">
+                    <div class="flex flex-col md:flex-row pt-5">
+                        <input
+                            type="search"
+                            aria-label="Rechercher sur le site"
+                            placeholder="Rechercher sur le site"
+                            name="query"
+
+                            {% if search_query %}value="{{ search_query }}"{% endif %}
+                            class="placeholder:text-base text-base border border-mackerel-200 bg-white dark:bg-mackerel-100 dark:text-white w-full md:max-w-[500px] h-[50px] rounded-[30px] px-4 pt-3 pb-2 mr-3 mb-3 md:mb-0"
+                        />
+                        <button class="px-5 py-3 justify-center items-center text-sm md:text-base font-codepro uppercase inline-flex text-white bg-mackerel-300 dark:text-mackerel-400 rounded-[30px]">
+                            Rechercher
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <div class="pb-20 md:pb-40">
+
+            {% if total_resultats %}
+                {% if search_results %}
+                <section class="grid grid-cols-1 gap-8 lg:gap-10">
+                    <h2 class="text-2xl font-bold">Articles et pages</h2>
+                    {% for page in search_results %}
+                        {% include "components/card--search.html" with page=page.specific %}
+                    {% endfor %}
+
+
+                    {% include "components/pagination.html" with paginator_page=search_results %}
+                </section>
+                {% endif %}
+
+                {% if entrees %}
+                <section class="mt-12" aria-labelledby="res-dico">
+                    <h2 id="res-dico" class="text-2xl font-bold mb-4">Dictionnaire pulaar</h2>
+                    <ul class="grid gap-4">
+                        {% for e in entrees %}
+                        <li>
+                            <a href="{% url 'pulaar:terme' e.slug %}" lang="ff" class="text-xl font-bold underline underline-offset-4">{{ e.lemma }}{% if e.homonym_index > 1 %}<sup>{{ e.homonym_index }}</sup>{% endif %}</a>
+                            <span class="text-sm text-grey-700">{{ e.pos.name_fr }} · {{ e.raison }}{% if e.non_public %} · non public (aperçu équipe){% endif %}</span>
+                            {% with s=e.senses.all|first %}{% if s %}<p lang="ff" class="text-grey-700 pt-1">{{ s.text|truncatechars:160 }}</p>{% endif %}{% endwith %}
+                        </li>
+                        {% endfor %}
+                    </ul>
+                    {% if nb_entrees > entrees|length %}
+                    <p class="pt-3"><a class="underline" href="{% url 'pulaar:accueil' %}?q={{ search_query|urlencode }}">Voir les {{ nb_entrees }} entrées du dictionnaire</a></p>
+                    {% endif %}
+                </section>
+                {% endif %}
+
+                {% if titres_presse %}
+                <section class="mt-12" aria-labelledby="res-presse">
+                    <h2 id="res-presse" class="text-2xl font-bold mb-4">Revue de presse</h2>
+                    <ul class="grid gap-4">
+                        {% for a in titres_presse %}
+                        <li>
+                            <a href="{{ a.lien }}" rel="noopener nofollow" class="font-bold underline underline-offset-4">{{ a.titre }}</a>
+                            <span class="text-sm text-grey-700">{{ a.source.nom }} · {{ a.publie_le|date:"j F Y" }}</span>
+                        </li>
+                        {% endfor %}
+                    </ul>
+                    {% if nb_presse > titres_presse|length %}
+                    <p class="pt-3"><a class="underline" href="{% url 'revue_de_presse' %}">Voir toute la revue de presse</a></p>
+                    {% endif %}
+                </section>
+                {% endif %}
+            {% elif search_query %}
                     Aucun résultat
                 {% else %}
                     Rechercher
