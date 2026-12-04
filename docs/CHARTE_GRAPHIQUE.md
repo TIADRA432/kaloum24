@@ -48,7 +48,7 @@ Détails complets dans l'aperçu HTML.
 
 1. Variables CSS uniques `--k24-*` (couleurs, polices, espacements) ; suppression des couleurs en dur (`#c8102e` etc.).
 2. Auto-hébergement des polices retenues (`static/fonts/`, `@font-face` avec `font-display: swap`) ; correction du chargement actuel.
-3. Application : bandeau, accueil, cartes, article, étiquettes (Rédaction / Tribune / Contribution / Décryptage), boutons, formulaires. Gabarit `/pulaar/` inchangé (charte Tiadra).
+3. Application : bandeau, accueil, cartes, article, étiquettes (Rédaction / Tribune / Contribution / Décryptage), boutons, formulaires. Gabarit `/pulaar/` : charte Tiadra, allégée le 2026-12-04 (plus de décors, pastilles de classes nominales en couleur, voir HANDOFF).
 4. Tests : présence des `@font-face`, contraste, rendu des quatre lettres ; vérification en production sur téléphone.
 5. Mettre à jour ce document avec la direction retenue et les jetons définitifs.
 
