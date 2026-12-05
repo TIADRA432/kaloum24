@@ -6,7 +6,7 @@ from django.contrib import messages
 from django.contrib.auth.decorators import permission_required
 from django.core.paginator import Paginator
 from django.db import IntegrityError, transaction
-from django.db.models import Count, Q
+from django.db.models import Count, Exists, OuterRef, Q
 from django.http import HttpResponse, JsonResponse
 from django.shortcuts import redirect, render
 from django.urls import reverse
@@ -69,7 +69,14 @@ def retirer(request, pk):
 
 # ---------------------------------------------------------------- tableau de bord du travail ---
 # Chaque filtre = « ce qu'il manque » : la file de travail des équipes.
+_RENVOI_MEME_MOT = Exists(PulaarEntry.objects.filter(
+    status=PulaarEntry.RENVOI, dialect=OuterRef("dialect"), lemma=OuterRef("lemma")).exclude(pk=OuterRef("pk")))
+PAS_RENVOI = ~Q(status=PulaarEntry.RENVOI)
+
 MANQUES = {
+    "definition": ("Sans définition en pulaar (à définir)", Q(senses__isnull=True) & PAS_RENVOI),
+    "homographe_pluriel": ("Mot qui est aussi le pluriel d'un autre (à trier)", Q(_RENVOI_MEME_MOT) & PAS_RENVOI),
+    "renvoi": ("Renvois (pluriels rattachés au singulier)", Q(status=PulaarEntry.RENVOI)),
     "douteux": ("Lemme douteux (espace ou majuscule interne)", Q(lemma__contains=" ") | Q(lemma__regex=r".[A-ZƁƊƳŊÑ]")),
     "validation": ("À valider par un lexicographe", Q(status=PulaarEntry.DOCUMENTE)),
     "classe": ("Classe grammaticale à préciser", Q(pos__code="a-preciser")),
@@ -117,8 +124,18 @@ def tableau(request):
         "couverture": couverture, "par_dialecte": par_dialecte, "par_source": par_source,
         "manques": [(k, v[0]) for k, v in MANQUES.items()], "manque": manque,
         "manque_libelle": MANQUES[manque][0] if manque in MANQUES else "", "page": page,
-        "classes": PulaarPos.objects.all(), "liens": liens.stats(),
+        "classes": PulaarPos.objects.all(), "liens": liens.stats(), "controle": _controle(),
     })
+
+
+def _controle():
+    """Résultat de verifier_dictionnaire pour le tableau de bord ; jamais d'erreur 500."""
+    try:
+        from .management.commands.verifier_dictionnaire import verifier
+        violations, infos = verifier()
+        return {"violations": violations, "infos": infos}
+    except Exception as exc:  # pragma: no cover - filet de sécurité
+        return {"violations": [], "infos": [f"Contrôle indisponible : {type(exc).__name__}"]}
 
 
 @permission_required("pulaar.change_pulaarentry", raise_exception=True)
@@ -162,11 +179,17 @@ def tableau_csv(request):
     rep["Content-Disposition"] = f'attachment; filename="dictionnaire-pulaar-{manque}.csv"'
     rep.write("\ufeff")  # BOM : Excel lit correctement l'UTF-8 (ɓ ɗ ŋ ƴ)
     w = csv.writer(rep)
-    w.writerow(["id", "mot", "n_homonyme", "variete", "classe", "statut", "source", "definition"])
+    w.writerow(["id", "mot", "n_homonyme", "variete", "classe", "statut", "source", "definition",
+                "autres_sens", "exemples", "traductions", "renvoie_vers", "decision_lexicographe"])
+    qs = qs.select_related("redirect_to").prefetch_related("examples", "translations")
     for e in qs.iterator(chunk_size=500):
-        sens = next(iter(e.senses.all()), None)
+        sens = [s.text for s in e.senses.all()]
         w.writerow([e.pk, e.lemma, e.homonym_index, e.dialect.name, e.pos.name_fr, e.status,
-                    e.source.name if e.source_id else "", (sens.text if sens else "")[:300]])
+                    e.source.name if e.source_id else "", (sens[0] if sens else "")[:300],
+                    " || ".join(t[:300] for t in sens[1:]),
+                    " || ".join(x.text[:200] for x in e.examples.all()),
+                    " ; ".join(f"{t.language_code}:{t.term}" for t in e.translations.all()),
+                    f"{e.redirect_to.lemma} (n° {e.redirect_to_id})" if e.redirect_to_id else "", ""])
     return rep
 
 
@@ -178,3 +201,26 @@ def tableau_liens(request):
     messages.success(request, f"Liens recalculés : {r['sens']} définition(s), {r['liens']} lien(s) ; "
                               f"{r['mots_outils']} mot(s) très fréquent(s) laissé(s) sans lien.")
     return redirect(reverse("pulaar_tableau"))
+
+
+@permission_required("pulaar.change_pulaarproposal", raise_exception=True)
+def proposition_fichier(request, pk, quoi):
+    """Fichier joint à une proposition (bucket privé), lu pour l'équipe seulement."""
+    import mimetypes
+    from django.http import FileResponse, Http404
+    from .models import PulaarProposal
+    p = PulaarProposal.objects.filter(pk=pk).first()
+    champ = {"audio": "audio_file", "image": "image_file"}.get(quoi)
+    if p is None or champ is None or not getattr(p, champ):
+        raise Http404
+    f = getattr(p, champ)
+    try:
+        flux = f.open("rb")
+    except Exception:  # fichier absent du stockage : pas d'erreur 500
+        raise Http404
+    nom = f.name.rsplit("/", 1)[-1]
+    rep = FileResponse(flux, content_type=mimetypes.guess_type(nom)[0] or "application/octet-stream")
+    rep["Content-Disposition"] = f'inline; filename="{nom}"'
+    rep["Cache-Control"] = "private, no-store"
+    rep["X-Content-Type-Options"] = "nosniff"
+    return rep
