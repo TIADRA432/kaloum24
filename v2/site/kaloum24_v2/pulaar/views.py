@@ -43,7 +43,8 @@ def _termes(request=None, detail=False):
           .prefetch_related("senses", "variants", "translations__external_dictionary"))
     if detail:  # fiche d'un mot : médias et liens (inutiles pour une liste de cartes)
         qs = qs.prefetch_related("pronunciations", "audios__audio", "images__image", "relations",
-                                 "relations_entrantes")
+                                 "relations_entrantes", "examples", "conjugations__voice", "extensions")
+        qs = qs.select_related("root", "voice")
     return qs
 
 
@@ -207,9 +208,21 @@ def terme(request, slug):
         cible = get_object_or_404(_termes(request), pk=t.redirect_to_id)
         return redirect(reverse("pulaar:terme", args=[cible.slug]) + "?" + urlencode(
             {"forme": t.lemma, "lang": _langue(request)}), permanent=True)
-    traductions = {}
+    # Comme un dictionnaire de référence : exemples et traductions sous le sens qu'ils illustrent
+    # (`sense_number` = rang du sens) ; sans numéro, ou numéro hors limites, ils restent groupés à part.
+    senses = list(t.senses.all())
+    sens = [{"sens": s, "exemples": [], "traductions": {}} for s in senses]
+    exemples, traductions = [], {}
+    for ex in t.examples.all():
+        n = ex.sense_number
+        (sens[n - 1]["exemples"] if n and 1 <= n <= len(sens) else exemples).append(ex)
     for tr in t.translations.all():
-        traductions.setdefault(tr.language_code, []).append(tr)
+        n = tr.sense_number
+        cible = sens[n - 1]["traductions"] if n and 1 <= n <= len(sens) else traductions
+        cible.setdefault(tr.language_code, []).append(tr)
+    conjugaison = {}
+    for c in t.conjugations.all():
+        conjugaison.setdefault((c.tense, c.voice.name_fr if c.voice else ""), []).append(c)
     non_public = not (t.status != t.BROUILLON and t.source.is_publishable)
     equipe = _apercu(request)
     # Média : public seulement avec consentement / droits vérifiés ; l'équipe voit tout, marqué.
@@ -229,7 +242,9 @@ def terme(request, slug):
         elif any(v.search_key == cle_recherche(forme) for v in variantes):
             forme_de = (forme, "une autre forme")
     return render(request, "pulaar/terme.html", _ctx(
-        request, retour=_retour(request), mot_avant=avant, mot_apres=apres, terme=t, traductions=traductions, non_public=non_public, audios=audios, images=images,
+        request, retour=_retour(request), mot_avant=avant, mot_apres=apres, terme=t, traductions=traductions,
+        sens=sens, exemples=exemples, conjugaison=[(k[0], k[1], v) for k, v in conjugaison.items()],
+        extensions=list(t.extensions.all()), non_public=non_public, audios=audios, images=images,
         prononciations=list(t.pronunciations.all()), liens=_liens(request, t, sans=("plural", "singular")),
         pluriels=pluriels, singuliers=singuliers, variantes=variantes, forme_de=forme_de))
 

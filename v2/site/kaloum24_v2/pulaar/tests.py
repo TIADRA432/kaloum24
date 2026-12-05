@@ -297,7 +297,7 @@ class AdminEntreeTests(DictionnaireBase):
             "translations-TOTAL_FORMS": 0, "translations-INITIAL_FORMS": 0, "translations-MIN_NUM_FORMS": 0,
             "translations-MAX_NUM_FORMS": 1000,
         }
-        for nom in ("variants", "pronunciations", "audios", "images", "relations"):
+        for nom in ("variants", "pronunciations", "audios", "images", "relations", "conjugations"):
             d.update({f"{nom}-TOTAL_FORMS": 0, f"{nom}-INITIAL_FORMS": 0, f"{nom}-MIN_NUM_FORMS": 0,
                       f"{nom}-MAX_NUM_FORMS": 1000})
         if sens:
