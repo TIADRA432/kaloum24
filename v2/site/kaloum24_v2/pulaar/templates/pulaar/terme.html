@@ -17,6 +17,11 @@
   </div>
   <p class="tc-chapeau">{{ terme.pos.name_fr }}, {{ terme.dialect.name|lower }}
     {% if terme.domain %} · <a href="{% url 'pulaar:domaine' terme.domain.slug %}">{{ terme.domain.name }}</a>{% endif %}</p>
+  {% if terme.root or terme.voice or extensions %}<p class="tc-meta tc-morpho">
+    {% if terme.root %}Racine : <span lang="ff">{{ terme.root.form }}</span>{% endif %}
+    {% if terme.voice %}{% if terme.root %} · {% endif %}Voix : {{ terme.voice.name_fr|lower }}{% endif %}
+    {% if extensions %}{% if terme.root or terme.voice %} · {% endif %}Extensions : {% for x in extensions %}<span lang="ff">-{{ x.marker }}-</span>{% if x.name_fr %} ({{ x.name_fr }}){% endif %}{% if not forloop.last %}, {% endif %}{% endfor %}{% endif %}
+  </p>{% endif %}
   {% if prononciations or audios %}
   <p class="tc-prononciation">
     {% for pr in prononciations %}<span class="tc-ipa" title="Prononciation (alphabet phonétique)">{{ pr.ipa }}</span>{% if pr.dialect %} <small>({{ pr.dialect.name }})</small>{% endif %}{% if not forloop.last %} · {% endif %}{% endfor %}
@@ -61,16 +66,20 @@
 {% if variantes %}<p class="tc-meta">Autres formes : {% for v in variantes %}<span lang="ff">{{ v.form }}</span>{% if v.kind != 'variant' %} <small>({{ v.get_kind_display }})</small>{% endif %}{% if not forloop.last %}, {% endif %}{% endfor %}</p>{% endif %}
 
 <h2>Définition en pulaar</h2>
-{% for s in terme.senses.all %}
-  <p lang="ff" class="tc-sens">{% if terme.senses.all|length > 1 %}<strong>{{ forloop.counter }}.</strong> {% endif %}{{ s.rendu }}
-    <span class="tc-meta">{{ s.effective_source.name }}{% if s.source_locator %}, {{ s.source_locator }}{% endif %}</span></p>
+{% for b in sens %}
+  <div class="tc-sensbloc">
+  <p lang="ff" class="tc-sens">{% if sens|length > 1 %}<strong>{{ forloop.counter }}.</strong> {% endif %}{{ b.sens.rendu }}
+    <span class="tc-meta">{{ b.sens.effective_source.name }}{% if b.sens.source_locator %}, {{ b.sens.source_locator }}{% endif %}</span></p>
+  {% for e in b.exemples %}<p lang="ff" class="tc-exemple">« {{ e.text }} »{% if e.translation %}<br><em lang="fr">{{ e.translation }}</em>{% endif %}</p>{% endfor %}
+  {% if b.traductions %}<p class="tc-meta tc-equiv-sens">{% for langue, liste in b.traductions.items %}<strong>{{ langue }}</strong> {% for tr in liste %}{% if tr.lien %}<a href="{{ tr.lien }}" target="_blank" rel="noopener noreferrer nofollow">{{ tr.term }}</a>{% else %}{{ tr.term }}{% endif %}{% if not forloop.last %}, {% endif %}{% endfor %}{% if not forloop.last %} · {% endif %}{% endfor %}</p>{% endif %}
+  </div>
 {% empty %}
   <p class="tc-sans-def">Ce mot n'a pas encore de définition en pulaar. <a href="{% url 'pulaar:proposer' %}">Proposer une définition</a></p>
 {% endfor %}
 
-{% if terme.examples.all %}
+{% if exemples %}
 <h2>Exemples</h2>
-{% for e in terme.examples.all %}<p lang="ff">{{ e.text }}{% if e.translation %}<br><em>{{ e.translation }}</em>{% endif %}</p>{% endfor %}
+{% for e in exemples %}<p lang="ff">{{ e.text }}{% if e.translation %}<br><em>{{ e.translation }}</em>{% endif %}</p>{% endfor %}
 {% endif %}
 
 {% if traductions %}
@@ -83,6 +92,17 @@
   </li>
 {% endfor %}
 </ul>
+{% endif %}
+
+{% if conjugaison %}
+<h2>Conjugaison</h2>
+<p class="tc-meta">Formes attestées par les sources citées ; aucune forme n'est générée automatiquement.</p>
+{% for temps, voix, formes in conjugaison %}
+<table class="tc-conj">
+  <caption>{{ temps }}{% if voix %} — {{ voix|lower }}{% endif %}</caption>
+  <tbody>{% for c in formes %}<tr><th scope="row">{{ c.person }}</th><td lang="ff">{{ c.form }}{% if c.note %} <small>({{ c.note }})</small>{% endif %}</td></tr>{% endfor %}</tbody>
+</table>
+{% endfor %}
 {% endif %}
 
 {% if terme.origin or terme.etymology %}

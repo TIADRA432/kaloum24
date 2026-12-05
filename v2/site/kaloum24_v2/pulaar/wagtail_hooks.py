@@ -6,6 +6,7 @@ from wagtail.snippets.views.snippets import SnippetViewSet, SnippetViewSetGroup
 
 from .models import (
     PulaarDialect, PulaarDomain, PulaarEntry, PulaarExternalDictionary, PulaarNounClass, PulaarPos,
+    PulaarRoot, PulaarVerbalExtension, PulaarVoice,
     PulaarFormeFlechie, PulaarMutation, PulaarProposal, PulaarSource, PulaarStopword,
 )
 
@@ -31,6 +32,11 @@ class EntryViewSet(SnippetViewSet):
         InlinePanel("examples", label="Exemple", classname="collapsed"),
         InlinePanel("translations", label="Traduction", classname="collapsed"),
         InlinePanel("relations", label="Lien vers une autre entrée (synonyme, contraire, dérivé…)", classname="collapsed"),
+        MultiFieldPanel(
+            [FieldPanel("root"), FieldPanel("voice"), FieldPanel("extensions")],
+            heading="Morphologie (racine, voix, extensions — seulement d'après une source citée)", classname="collapsed",
+        ),
+        InlinePanel("conjugations", label="Forme conjuguée (verbe, d'après une source citée)", classname="collapsed"),
         MultiFieldPanel(
             [FieldPanel("origin"), FieldPanel("origin_language"), FieldPanel("etymology"), FieldPanel("usage_note")],
             heading="Origine, étymologie et usage (à remplir par le lexicographe)", classname="collapsed",
@@ -62,6 +68,33 @@ class NounClassViewSet(SnippetViewSet):
     menu_label = "Classes nominales"
     list_display = ["marker", "dialect"]
     panels = [FieldPanel("marker"), FieldPanel("dialect"), FieldPanel("note")]
+
+
+class VoiceViewSet(SnippetViewSet):
+    model = PulaarVoice
+    icon = "tag"
+    menu_label = "Voix verbales"
+    list_display = ["name_fr", "name_ff", "code"]
+    panels = [FieldPanel("code"), FieldPanel("name_fr"), FieldPanel("name_ff"), FieldPanel("note")]
+
+
+class VerbalExtensionViewSet(SnippetViewSet):
+    model = PulaarVerbalExtension
+    icon = "tag"
+    menu_label = "Extensions verbales"
+    list_display = ["marker", "name_fr", "dialect"]
+    panels = [FieldPanel("marker"), FieldPanel("name_fr"), FieldPanel("name_ff"), FieldPanel("dialect"),
+              FieldPanel("note")]
+
+
+class RootViewSet(SnippetViewSet):
+    model = PulaarRoot
+    icon = "tag"
+    menu_label = "Racines"
+    list_display = ["form", "dialect", "source"]
+    search_fields = ["form", "note"]
+    panels = [FieldPanel("form"), FieldPanel("dialect"), FieldPanel("note"), FieldPanel("source"),
+              FieldPanel("source_locator")]
 
 
 class DomainViewSet(SnippetViewSet):
@@ -160,6 +193,7 @@ class FormeFlechieViewSet(SnippetViewSet):
 
 class PulaarGroup(SnippetViewSetGroup):
     items = [EntryViewSet, ProposalViewSet, SourceViewSet, DialectViewSet, PosViewSet, NounClassViewSet,
+             VoiceViewSet, VerbalExtensionViewSet, RootViewSet,
              ExternalDictionaryViewSet, DomainViewSet, StopwordViewSet, MutationViewSet, FormeFlechieViewSet]
     menu_icon = "globe"
     menu_label = "Dictionnaire Pulaar"

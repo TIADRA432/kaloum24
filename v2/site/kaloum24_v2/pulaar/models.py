@@ -17,7 +17,7 @@ from django.conf import settings
 from django.core.exceptions import ValidationError
 from django.core.validators import RegexValidator
 from django.db import models, transaction
-from modelcluster.fields import ParentalKey
+from modelcluster.fields import ParentalKey, ParentalManyToManyField
 from modelcluster.models import ClusterableModel
 from wagtail.models import Orderable
 
@@ -104,6 +104,67 @@ class PulaarNounClass(models.Model):
 
     def __str__(self):
         return self.marker
+
+
+class PulaarVoice(models.Model):
+    """Voix verbale (active, moyenne, passive… selon la source). Structure seulement : la liste et
+    les noms viennent d'une source citée, jamais de mémoire."""
+
+    code = models.SlugField("code", max_length=30, unique=True)
+    name_fr = models.CharField("nom en français", max_length=60)
+    name_ff = models.CharField("nom en pulaar", max_length=60, blank=True)
+    note = models.TextField("description / source", blank=True)
+
+    class Meta:
+        ordering = ["name_fr"]
+        verbose_name = "voix verbale"
+        verbose_name_plural = "voix verbales"
+
+    def __str__(self):
+        return self.name_fr
+
+
+class PulaarVerbalExtension(models.Model):
+    """Extension verbale (suffixe dérivationnel : causatif, réciproque…). Structure seulement :
+    marqueurs et valeurs viennent d'une source citée, jamais de mémoire."""
+
+    marker = models.CharField("marqueur (forme du suffixe)", max_length=30)
+    name_fr = models.CharField("valeur en français", max_length=80, blank=True)
+    name_ff = models.CharField("nom en pulaar", max_length=80, blank=True)
+    dialect = models.ForeignKey(PulaarDialect, verbose_name="dialecte", null=True, blank=True,
+                                on_delete=models.PROTECT, related_name="+")
+    note = models.TextField("description / source", blank=True)
+
+    class Meta:
+        ordering = ["marker"]
+        verbose_name = "extension verbale"
+        verbose_name_plural = "extensions verbales"
+        constraints = [models.UniqueConstraint(fields=["dialect", "marker"], name="uq_extension_dialect_marker")]
+
+    def __str__(self):
+        return f"-{self.marker.strip('-')}-" + (f" ({self.name_fr})" if self.name_fr else "")
+
+
+class PulaarRoot(models.Model):
+    """Racine (radical) commune à plusieurs entrées. Structure seulement : une racine n'est
+    saisie que si une source citée l'atteste (champ source obligatoire en pratique)."""
+
+    form = models.CharField("racine", max_length=80)
+    dialect = models.ForeignKey(PulaarDialect, verbose_name="dialecte", null=True, blank=True,
+                                on_delete=models.PROTECT, related_name="+")
+    note = models.TextField("sens général / remarque", blank=True)
+    source = models.ForeignKey("PulaarSource", verbose_name="source", null=True, blank=True,
+                               on_delete=models.PROTECT, related_name="+")
+    source_locator = models.CharField("page / n° d'entrée", max_length=100, blank=True)
+
+    class Meta:
+        ordering = ["form"]
+        verbose_name = "racine"
+        verbose_name_plural = "racines"
+        constraints = [models.UniqueConstraint(fields=["dialect", "form"], name="uq_root_dialect_form")]
+
+    def __str__(self):
+        return f"√{self.form}"
 
 
 class PulaarSource(models.Model):
@@ -275,6 +336,12 @@ class PulaarEntry(ClusterableModel):
         related_name="renvois",
         help_text="Statut « renvoi » seulement (ex. pluriel rattaché à son singulier) : la fiche de ce mot "
                   "redirige vers cette entrée. Rien n'est supprimé, le contenu reste ici.")
+    root = models.ForeignKey(PulaarRoot, verbose_name="racine", null=True, blank=True,
+                             on_delete=models.SET_NULL, related_name="entries")
+    voice = models.ForeignKey(PulaarVoice, verbose_name="voix (verbe)", null=True, blank=True,
+                              on_delete=models.SET_NULL, related_name="+")
+    extensions = ParentalManyToManyField(PulaarVerbalExtension, verbose_name="extensions verbales",
+                                         blank=True, related_name="entries")
     search_key = models.CharField(max_length=220, blank=True, default="", db_index=True, editable=False)
     created_at = models.DateTimeField(auto_now_add=True)
 
@@ -509,6 +576,31 @@ class PulaarTranslation(Orderable):
 
     def __str__(self):
         return f"{self.language_code}: {self.term}"
+
+
+class PulaarConjugation(Orderable):
+    """Forme conjuguée d'un verbe, telle qu'une source l'atteste (tableau de conjugaison façon
+    dictionnaire de référence). Structure seulement : aucun paradigme n'est généré ni deviné ;
+    le bloc reste masqué sur la fiche tant qu'aucune ligne n'existe."""
+
+    entry = ParentalKey(PulaarEntry, on_delete=models.CASCADE, related_name="conjugations")
+    tense = models.CharField("temps / aspect / mode", max_length=80,
+                             help_text="Libellé de la source (ex. celui de la grammaire citée).")
+    voice = models.ForeignKey(PulaarVoice, verbose_name="voix", null=True, blank=True,
+                              on_delete=models.SET_NULL, related_name="+")
+    person = models.CharField("personne", max_length=40, blank=True)
+    form = models.CharField("forme", max_length=200)
+    note = models.CharField("note", max_length=200, blank=True)
+    source = models.ForeignKey(PulaarSource, verbose_name="source", null=True, blank=True,
+                               on_delete=models.PROTECT, related_name="+")
+    source_locator = models.CharField("page / n° d'entrée", max_length=100, blank=True)
+
+    class Meta(Orderable.Meta):
+        verbose_name = "forme conjuguée"
+        verbose_name_plural = "conjugaison"
+
+    def __str__(self):
+        return f"{self.tense} {self.person} {self.form}".strip()
 
 
 from .stockage import stockage_propositions  # noqa: E402

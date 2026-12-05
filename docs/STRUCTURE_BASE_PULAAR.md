@@ -248,10 +248,19 @@ File de relecture des propositions du public. Jamais publiée directement.
 - `pulaar_pulaarproposal` : `plural_form`, `contenu` (JSON : sens, traductions, autres formes, classes nominales, API, locuteur, consentement, origine, étymologie, mots liés, usage, crédit/droits image), `audio_file`, `image_file` (dossier `propositions/<aléatoire>/`), `show_name`.
 - Migration 0009 (données) : relations « pluriel » sûres → forme `plural` sur le singulier + entrée plurielle en renvoi. Voir `SPEC_FICHE_ET_CONTRIBUTION_PULAAR.md`.
 
-## 6. Ce qui n'est pas encore modélisé (phases suivantes)
+## 5 sexies. Morphologie et conjugaison (migration 0012, 2026-12-05) — structure seule, tables vides
 
-- Zone d'import : lots faits ; reste le texte brut conservé, l'auteur parseur / IA / humain et le relecteur nominatif.
-- Racines, mutations consonantiques, extensions verbales, voix verbale.
-- Relations entre entrées (synonymes, dérivés) et **variantes dialectales d'un même mot**.
-- **Origine du mot** (hérité du peul ou emprunt) pour mettre en avant les mots authentiques : choix du lexicographe, jamais calculé.
-- Import / export LIFT.
+- `pulaar_pulaarvoice` (code unique, nom fr/ff, note), `pulaar_pulaarverbalextension` (marqueur, valeur fr/ff, dialecte, note ; unique dialecte + marqueur), `pulaar_pulaarroot` (racine, dialecte, note, source, localisation ; unique dialecte + forme).
+- `pulaar_pulaarentry` : `root` (→ racine, SET_NULL), `voice` (→ voix), `extensions` (plusieurs extensions).
+- `pulaar_pulaarconjugation` (Orderable, par entrée) : temps / aspect / mode (libellé de la source), voix, personne, forme, note, source + localisation.
+- **Aucune donnée semée** : paradigmes, voix, extensions et racines viennent d'un linguiste et d'une source citée. Sur la fiche : ligne « Racine · Voix · Extensions » et tableau « Conjugaison » **masqués tant qu'ils sont vides**.
+- Fiche : exemples et traductions portant un `sense_number` s'affichent **sous leur sens** ; sans numéro, dans les blocs « Exemples » / « Traductions » (avant le 2026-12-05 ils étaient tous groupés à part, malgré le champ).
+
+## 6. État de ce qui était listé « pas encore modélisé » (revu le 2026-12-05 sur le code)
+
+- Zone d'import : lots faits (`PulaarImportBatch`) ; la file de propositions sert de zone de relecture ; reste le texte brut conservé et le relecteur nominatif.
+- Racines, extensions verbales, voix verbale, conjugaison : **structure faite** (§5 sexies), tables vides.
+- Mutations consonantiques : `PulaarMutation` existe (§5 quater) mais c'est un **outil de liens** (paires d'initiales globales, désactivées), pas une description lexicale : ni série à trois degrés, ni dialecte, ni classe nominale, ni source en clé. Une forme mutée attestée se range comme forme de l'entrée (`PulaarEntryVariant`) ; une table des séries d'alternance ne sera créée que sur la base d'une source fournie par un linguiste.
+- Relations entre entrées : faites (`PulaarRelation` : synonyme, contraire, dérivé, famille, pluriel, singulier, voir aussi). **Reste** : lien « variante dialectale » entre entrées de deux variétés.
+- Origine du mot : faite (`origin`, `origin_language`, `etymology`, migration 0005).
+- Import / export **LIFT** : en attente du format exact de la copie Webonary du propriétaire (LIFT de FieldWorks ou pages HTML) ; l'export ne sera construit qu'après un import validé.
