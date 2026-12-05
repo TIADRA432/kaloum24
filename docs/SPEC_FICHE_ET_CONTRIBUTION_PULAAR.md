@@ -47,7 +47,15 @@ Admin « Propositions à relire » : aperçu lisible de la fiche proposée (sens
 
 ## 6. Réalisation (2026-12-05, branche `agent/pulaar-fiche-contribution`)
 
-- Migrations `pulaar/0008` (champs) et `pulaar/0009` (reprise des pluriels, réversible : `migrate pulaar 0008` remet les statuts d'origine et retire les formes créées). La 0009 ne convertit que les cas sûrs : un seul singulier, même variété, pluriel jamais lui-même singulier, ni « validé » ni déjà renvoi. Contrôle en base avant déploiement : 255 relations, toutes dans ces conditions ; 21 pluriels ont un contenu en plus de « innde keewal X » (15 avec plusieurs sens, 6 avec exemples/traductions) : contenu conservé sur l'entrée renvoi, à reporter au besoin sur le singulier par un lexicographe.
+- Migrations `pulaar/0008` (champs) et `pulaar/0009` (reprise des pluriels, réversible : `migrate pulaar 0008` remet les statuts d'origine et retire les formes créées). La 0009 ne convertit que les cas sûrs : un seul singulier, même variété, pluriel jamais lui-même singulier, ni « validé » ni déjà renvoi. Contrôle en base avant déploiement : 255 relations, toutes dans ces conditions ; 21 pluriels ont un contenu en plus de « innde keewal X » (15 avec plusieurs sens, 6 avec exemples/traductions) : **18 de ces entrées ont été remises en fiche normale le 2026-12-05** (SQL, statut « documenté », `redirect_to` vidé ; la forme pluriel reste sur le singulier) : leur contenu en plus est en fait un **autre mot de même écriture** (ex. *Nayi* « quatre », *Ɓale* « noir », *Baaɗe* 2ᵉ sens), que le renvoi cachait. À trier par un lexicographe : séparer le sens « pluriel de X » (renvoi) de l'homonyme (fiche propre). Ids : 450, 501, 1239, 2012, 2454, 7319, 7978, 8748, 9671, 9871, 10547, 10713, 10717, 10851, 11024, 13004, 13025, 13043.
+
+**Séparation faite le 2026-12-05 (SQL, demande du propriétaire), règle mécanique sans rédaction :** le sens contenant « innde keewal X » (et l'exemple rattaché à ce sens par son numéro) est déplacé sur une **nouvelle entrée homonyme en renvoi** vers le singulier (slug `<slug>-pluriel`, ids 17107–17121 et la suivante pour *Pergitte*) ; la relation « pluriel » pointe vers elle ; l'entrée d'origine garde les autres sens, exemples et traductions.
+- 14 homographes gardent une vraie fiche (Baaɗe 2, Cekke, Cowe, Kaake, Koɗi, Liɓe, Mute, Pergitte, Perle, Poɗɗe, Purge, Tagge, Takke, Talki).
+- **Ɓale** (1239) et **Nayi** (9871) n'avaient pas d'autre définition, seulement un exemple et une traduction (« noir », « quatre ») : passés en **brouillon** (non publics) en attente d'une définition en pulaar.
+- **Baawɗe** (501) n'avait que le sens pluriel : de nouveau renvoi.
+- **Pale** (10547) est le pluriel de deux mots (*palal*, *falo*) : laissé tel quel, fiche avec deux sens.
+- *Baaɗe* (450) garde la traduction erronée « Puisque » (id 538), toujours à supprimer sur décision.
+Renvois : 254.
 - Tests : `pulaar/tests_contribution.py` (20 tests).
 
 **Écarts avec la première version de la spec, assumés :**
