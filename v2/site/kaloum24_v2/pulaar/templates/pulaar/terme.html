@@ -30,6 +30,7 @@
 {% endblock %}
 
 {% block contenu %}
+{% if forme_de %}<p class="tc-note"><span lang="ff">« {{ forme_de.0 }} »</span> est {{ forme_de.1 }} de <span lang="ff">« {{ terme.lemma }} »</span>.</p>{% endif %}
 {% if non_public %}<p class="tc-note"><strong>Non public.</strong> Aperçu réservé à l'équipe : les droits de réutilisation de la source ({{ terme.source.get_rights_status_display|lower }}) ne sont pas établis.</p>{% endif %}
 
 <div class="tc-fiche">
@@ -57,7 +58,7 @@
 </figure>
 {% endfor %}
 
-{% if terme.variants.all %}<p class="tc-meta">Autres formes : {% for v in terme.variants.all %}<span lang="ff">{{ v.form }}</span>{% if not forloop.last %}, {% endif %}{% endfor %}</p>{% endif %}
+{% if variantes %}<p class="tc-meta">Autres formes : {% for v in variantes %}<span lang="ff">{{ v.form }}</span>{% if v.kind != 'variant' %} <small>({{ v.get_kind_display }})</small>{% endif %}{% if not forloop.last %}, {% endif %}{% endfor %}</p>{% endif %}
 
 <h2>Définition en pulaar</h2>
 {% for s in terme.senses.all %}

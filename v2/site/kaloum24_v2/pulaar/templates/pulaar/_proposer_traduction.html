@@ -1,0 +1,8 @@
+<div class="tc-repetable tc-deux" data-element>
+  <div class="tc-champ"><label>Langue</label>
+    <select name="tr_langue">{% for code, nom in langues %}<option value="{{ code }}"{% if t.tr_langue == code %} selected{% endif %}>{{ nom }}</option>{% endfor %}</select>
+    <input type="text" name="tr_code" maxlength="3" placeholder="code ISO, ex. ful" value="{{ t.tr_code|default:'' }}" aria-label="Code de la langue (si « autre »)"></div>
+  <div class="tc-champ"><label>Mot ou expression</label>
+    <input type="text" name="tr_mot" maxlength="300" value="{{ t.tr_mot|default:'' }}"></div>
+  <button type="button" class="tc-retirer" data-retirer>Retirer</button>
+</div>

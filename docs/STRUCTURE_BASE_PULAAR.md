@@ -241,6 +241,13 @@ File de relecture des propositions du public. Jamais publiée directement.
 - `pulaar_pulaarmutation` : alternances d'initiales `(initiale_a, initiale_b, actif)`, désactivées par défaut.
 - Code : `liens.py` (tokenisation, index, résolution, stockage), `signaux.py` (recalcul après validation de la transaction), commande `hypertextualiser`. Voir `PLAN_DICTIONNAIRE_PULAAR.md` §6 bis.
 
+## 5 quinquies. Formes, renvois, contributions (migrations 0008 et 0009, 2026-12-05)
+
+- `pulaar_pulaarentryvariant` : `kind` (`variant`, `plural`, `agreement`, `verbal` ; défaut `variant`), `noun_class` (→ classe nominale, facultatif). Le pluriel d'un nom est une forme de l'entrée singulier.
+- `pulaar_pulaarentry` : statut `redirect` (renvoi) + `redirect_to` (→ entrée, `SET_NULL`). Un renvoi doit pointer vers une autre entrée (refusé sinon).
+- `pulaar_pulaarproposal` : `plural_form`, `contenu` (JSON : sens, traductions, autres formes, classes nominales, API, locuteur, consentement, origine, étymologie, mots liés, usage, crédit/droits image), `audio_file`, `image_file` (dossier `propositions/<aléatoire>/`), `show_name`.
+- Migration 0009 (données) : relations « pluriel » sûres → forme `plural` sur le singulier + entrée plurielle en renvoi. Voir `SPEC_FICHE_ET_CONTRIBUTION_PULAAR.md`.
+
 ## 6. Ce qui n'est pas encore modélisé (phases suivantes)
 
 - Zone d'import : lots faits ; reste le texte brut conservé, l'auteur parseur / IA / humain et le relecteur nominatif.

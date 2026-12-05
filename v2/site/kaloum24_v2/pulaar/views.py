@@ -5,11 +5,13 @@ from django.db.models import Q
 from django.db.models.functions import Substr, Upper
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
+from types import SimpleNamespace
 from urllib.parse import parse_qsl, urlencode
 from django.views.decorators.http import require_http_methods
 
 from .forms import ProposalForm
-from .models import PulaarDialect, PulaarDomain, PulaarEntry, PulaarNounClass, PulaarPos, PulaarProposal, PulaarRelation
+from .models import (PulaarDialect, PulaarDomain, PulaarEntry, PulaarEntryVariant, PulaarNounClass, PulaarPos,
+                     PulaarProposal, PulaarRelation)
 from .recherche import RAISONS, chercher
 from .slug import cle_recherche, slugify_pulaar
 
@@ -79,18 +81,46 @@ def _qs(request, **sauf):
     return urlencode(pr)
 
 
+def _forme(lemma, slug=None, noun_class=None):
+    """Forme affichée dans le bloc singulier/pluriel : lien seulement si elle a sa propre fiche."""
+    return SimpleNamespace(lemma=lemma, slug=slug, noun_class=noun_class)
+
+
+def _ajouter_forme(liste, forme):
+    if all(f.lemma.lower() != forme.lemma.lower() for f in liste):
+        liste.append(forme)
+
+
 def _pluriels(request, entrees):
-    """Pour une liste d'entrées : {id: [pluriels visibles]} (un seul passage en base)."""
+    """Pour une liste d'entrées : {id: [pluriels]} — formes « pluriel » de l'entrée, puis entrées
+    liées par une relation « pluriel » (un renvoi n'a pas de fiche propre : pas de lien)."""
     ids = [e.pk for e in entrees]
     if not ids:
         return {}
+    res = {}
+    for v in (PulaarEntryVariant.objects.filter(entry_id__in=ids, kind=PulaarEntryVariant.PLURIEL)
+              .select_related("noun_class").order_by("sort_order")):
+        _ajouter_forme(res.setdefault(v.entry_id, []), _forme(v.form, None, v.noun_class))
     visibles = _termes(request)
     rel = (PulaarRelation.objects.filter(entry_id__in=ids, kind="plural")
-           .filter(target__in=visibles.values("pk")).select_related("target"))
-    res = {}
+           .filter(target__in=visibles.values("pk")).select_related("target", "target__noun_class"))
     for r in rel:
-        res.setdefault(r.entry_id, []).append(r.target)
+        t = r.target
+        _ajouter_forme(res.setdefault(r.entry_id, []),
+                       _forme(t.lemma, None if t.status == PulaarEntry.RENVOI else t.slug, t.noun_class))
     return res
+
+
+def _singulier_du_pluriel(base, q):
+    """Si la saisie est exactement le pluriel d'un seul mot (et pas un mot vedette), renvoie ce mot."""
+    k = cle_recherche(q)
+    if not k or base.filter(search_key=k).exists():
+        return None
+    ids = set(base.filter(variants__kind=PulaarEntryVariant.PLURIEL, variants__search_key=k).values_list("pk", flat=True))
+    ids |= set(base.filter(renvois__search_key=k, renvois__status=PulaarEntry.RENVOI).values_list("pk", flat=True))
+    if len(ids) != 1:
+        return None
+    return base.filter(pk__in=ids).first()
 
 
 def accueil(request):
@@ -99,7 +129,12 @@ def accueil(request):
     code_classe = request.GET.get("classe", "").strip()[:30]
     lettre = request.GET.get("lettre", "").strip()[:2]
     code_cn = request.GET.get("cn", "").strip()[:30]
-    base = _termes(request)
+    base = _termes(request).sans_renvois()
+    if q and not request.GET.get("page"):
+        cible = _singulier_du_pluriel(base, q)
+        if cible is not None:  # « worɓe » → fiche de « gorko »
+            return redirect(reverse("pulaar:terme", args=[cible.slug]) + "?" + urlencode(
+                {"forme": q, "lang": _langue(request), "depuis": urlencode({"q": q})}))
     if code_cn:
         base = base.filter(noun_class__marker=code_cn)
     if code_dialecte:
@@ -132,7 +167,7 @@ def accueil(request):
     for e in resultats:
         e.pluriels = pl.get(e.pk, [])
     classes_presentes = sorted(
-        PulaarNounClass.objects.filter(entries__in=_termes(request).values("pk")).distinct(),
+        PulaarNounClass.objects.filter(entries__in=_termes(request).sans_renvois().values("pk")).distinct(),
         key=lambda c: (cle_recherche(c.marker) or c.marker, c.marker))
     return render(request, "pulaar/accueil.html", _ctx(
         request, q=q, resultats=resultats, classes_nominales=classes_presentes, cn=code_cn, domaines=PulaarDomain.objects.all(),
@@ -167,6 +202,11 @@ def _liens(request, t, sans=()):
 
 def terme(request, slug):
     t = get_object_or_404(_termes(request, detail=True), slug=slug)
+    if t.status == PulaarEntry.RENVOI:
+        # Un pluriel rattaché n'a pas de fiche propre : on va au singulier (s'il est visible).
+        cible = get_object_or_404(_termes(request), pk=t.redirect_to_id)
+        return redirect(reverse("pulaar:terme", args=[cible.slug]) + "?" + urlencode(
+            {"forme": t.lemma, "lang": _langue(request)}), permanent=True)
     traductions = {}
     for tr in t.translations.all():
         traductions.setdefault(tr.language_code, []).append(tr)
@@ -175,18 +215,28 @@ def terme(request, slug):
     # Média : public seulement avec consentement / droits vérifiés ; l'équipe voit tout, marqué.
     audios = [a for a in t.audios.all() if equipe or a.public]
     images = [i for i in t.images.all() if equipe or i.public]
-    avant, apres = _voisins(PulaarEntry.objects.visibles_pour(request.user), t)
+    avant, apres = _voisins(PulaarEntry.objects.visibles_pour(request.user).sans_renvois(), t)
     groupes = _liens(request, t, sans=None)
-    pluriels, singuliers = groupes.get("plural", []), groupes.get("singular", [])
+    pluriels = _pluriels(request, [t]).get(t.pk, [])
+    singuliers = [_forme(e.lemma, e.slug, e.noun_class) for e in groupes.get("singular", [])
+                  if e.status != PulaarEntry.RENVOI]
+    variantes = [v for v in t.variants.all() if v.kind != PulaarEntryVariant.PLURIEL]
+    forme = request.GET.get("forme", "").strip()[:200]
+    forme_de = None  # bandeau « worɓe est le pluriel de gorko »
+    if forme and cle_recherche(forme) != t.search_key:
+        if any(cle_recherche(p.lemma) == cle_recherche(forme) for p in pluriels):
+            forme_de = (forme, "le pluriel")
+        elif any(v.search_key == cle_recherche(forme) for v in variantes):
+            forme_de = (forme, "une autre forme")
     return render(request, "pulaar/terme.html", _ctx(
         request, retour=_retour(request), mot_avant=avant, mot_apres=apres, terme=t, traductions=traductions, non_public=non_public, audios=audios, images=images,
         prononciations=list(t.pronunciations.all()), liens=_liens(request, t, sans=("plural", "singular")),
-        pluriels=pluriels, singuliers=singuliers))
+        pluriels=pluriels, singuliers=singuliers, variantes=variantes, forme_de=forme_de))
 
 
 def domaine(request, slug):
     d = get_object_or_404(PulaarDomain, slug=slug)
-    termes = _termes(request).filter(domain=d).order_by("lemma")
+    termes = _termes(request).sans_renvois().filter(domain=d).order_by("lemma")
     return render(request, "pulaar/domaine.html", _ctx(request, domaine=d, termes=termes))
 
 
@@ -196,7 +246,7 @@ def _ip(request):
 
 @require_http_methods(["GET", "POST"])
 def proposer(request):
-    form = ProposalForm(request.POST or None)
+    form = ProposalForm(request.POST or None, request.FILES or None)
     if request.method == "POST":
         if request.POST.get("site_web"):  # robot : on fait semblant de réussir
             return redirect(reverse("pulaar:accueil"))
@@ -205,18 +255,30 @@ def proposer(request):
             messages.error(request, "Trop de propositions en peu de temps. Réessaie dans une heure.")
         elif form.is_valid():
             d = form.cleaned_data
+            contenu = form.contenu()
+            sens = contenu.get("sens", [])
+            fra = next((t["mot"] for t in contenu.get("traductions", []) if t["langue"] == "fra"), "")
             PulaarProposal.objects.create(
                 term_lemma=d["term_lemma"].strip(),
-                definition_ff=d["definition_ff"].strip(),
-                translation_fr=d["translation_fr"].strip(),
+                definition_ff=sens[0]["definition"] if sens else "",
+                plural_form=d["plural_form"].strip(),
+                translation_fr=fra,
                 dialect=d["dialect"],
+                pos=d["pos"],
                 domain=d["domain"],
                 justification=d["justification"].strip(),
+                contenu=contenu,
+                audio_file=d.get("audio_file") or "",
+                image_file=d.get("image_file") or "",
                 contributor_name=d["contributor_name"].strip(),
                 contributor_contact=d["contributor_contact"].strip(),
+                show_name=d["show_name"],
                 proposed_by=request.user if request.user.is_authenticated else None,
             )
             cache.set(cle, cache.get(cle, 0) + 1, 3600)
             messages.success(request, "Merci — ta proposition part en relecture avant toute publication.")
             return redirect(reverse("pulaar:accueil"))
-    return render(request, "pulaar/proposer.html", _ctx(request, form=form))
+    from .forms import LANGUES
+    return render(request, "pulaar/proposer.html", _ctx(
+        request, form=form, langues=LANGUES, types_formes=[t for t in PulaarEntryVariant.TYPES if t[0] != "plural"],
+        sens=form.sens or [{}], traductions=form.traductions or [{}], autres_formes=form.autres_formes))

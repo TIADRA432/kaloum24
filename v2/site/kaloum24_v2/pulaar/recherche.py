@@ -12,7 +12,7 @@ RAISONS = {
     1: "mot exact",
     2: "commence par",
     3: "contient",
-    4: "forme variante",
+    4: "autre forme (pluriel, variante…)",
     5: "dans une définition",
     6: "dans une traduction",
 }

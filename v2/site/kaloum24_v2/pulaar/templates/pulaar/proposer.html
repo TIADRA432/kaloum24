@@ -1,57 +1,121 @@
 {% extends "pulaar/base.html" %}
+{% load static %}
 {% block titre %}Proposer un mot — Dictionnaire Pulaar{% endblock %}
 
 {% block entete %}
   <h1>Proposer un mot</h1>
-  <p>Ta proposition part en relecture avant toute publication — jamais visible directement.</p>
+  <p>Remplis ce que tu sais. Les champs marqués <span class="tc-requis">*</span> sont obligatoires, tout le reste est facultatif.
+    Ta proposition est relue avant toute publication.</p>
 {% endblock %}
 
 {% block contenu %}
 <p class="tc-fil"><a href="{% url 'pulaar:accueil' %}">← Retour à la recherche</a></p>
 
-{% if form.non_field_errors %}<div class="tc-note">{{ form.non_field_errors.0 }}</div>{% endif %}
+{% if form.errors %}
+<div class="tc-note" role="alert"><strong>À corriger :</strong>
+  <ul>{% for e in form.non_field_errors %}<li>{{ e }}</li>{% endfor %}
+  {% for champ in form %}{% for e in champ.errors %}<li>{{ champ.label }} : {{ e }}</li>{% endfor %}{% endfor %}</ul>
+</div>
+{% endif %}
 
-<form method="post">
+<form method="post" enctype="multipart/form-data" class="tc-proposer" novalidate>
   {% csrf_token %}
-  <div class="tc-champ">
-    <label for="id_term_lemma">Mot en pulaar</label>
-    <input type="text" id="id_term_lemma" name="term_lemma" value="{{ form.term_lemma.value|default:'' }}" required>
-  </div>
-  <div class="tc-champ">
-    <label for="id_definition_ff">Définition en pulaar</label>
-    <textarea id="id_definition_ff" name="definition_ff" required placeholder="Expliquer ce mot en pulaar même — c'est ce qui fait un dictionnaire monolingue.">{{ form.definition_ff.value|default:'' }}</textarea>
-    {% if form.definition_ff.errors %}<p class="tc-note">{{ form.definition_ff.errors.0 }}</p>{% endif %}
-  </div>
-  <div class="tc-champ">
-    <label for="id_translation_fr">Traduction en français (facultatif)</label>
-    <input type="text" id="id_translation_fr" name="translation_fr" value="{{ form.translation_fr.value|default:'' }}">
-    <p class="tc-fil" style="margin-top:0.3rem;">Un ou deux mots français qui correspondent. Ce n'est pas une définition :
-      le dictionnaire explique le pulaar par le pulaar.</p>
-  </div>
-  <div class="tc-champ">
-    <label for="id_dialect">Variété du pulaar (facultatif)</label>
-    {{ form.dialect }}
-  </div>
-  <div class="tc-champ">
-    <label for="id_domain">Domaine (facultatif)</label>
-    {{ form.domain }}
-  </div>
-  <div class="tc-champ">
-    <label for="id_justification">D'où vient ce mot ? (facultatif, mais aide beaucoup la relecture)</label>
-    <textarea id="id_justification" name="justification" placeholder="Ex. : entendu dans ma famille, tiré d'un livre, variante régionale…">{{ form.justification.value|default:'' }}</textarea>
-  </div>
-  <div class="tc-champ">
-    <label for="id_contributor_name">Ton nom (facultatif)</label>
-    <input type="text" id="id_contributor_name" name="contributor_name" value="{{ form.contributor_name.value|default:'' }}">
-  </div>
-  <div class="tc-champ">
-    <label for="id_contributor_contact">Contact (facultatif — jamais publié, sert seulement à te poser une question)</label>
-    <input type="text" id="id_contributor_contact" name="contributor_contact" value="{{ form.contributor_contact.value|default:'' }}">
-  </div>
+
+  <fieldset class="tc-bloc">
+    <legend>Le mot</legend>
+    <div class="tc-champ"><label for="id_term_lemma">Mot en pulaar <span class="tc-requis">*</span></label>
+      <input type="text" id="id_term_lemma" name="term_lemma" lang="ff" value="{{ form.term_lemma.value|default:'' }}" required maxlength="200"></div>
+    <div class="tc-champ"><label for="id_dialect">Variété <span class="tc-requis">*</span></label>{{ form.dialect }}</div>
+    <div class="tc-champ"><label for="id_pos">Classe grammaticale <span class="tc-requis">*</span></label>{{ form.pos }}
+      <p class="tc-aide">« À préciser » si tu ne sais pas.</p></div>
+    <div class="tc-champ" data-si-nom>
+      <label for="id_plural_form">Pluriel <span class="tc-requis">*</span> <small>(pour un nom)</small></label>
+      <input type="text" id="id_plural_form" name="plural_form" lang="ff" value="{{ form.plural_form.value|default:'' }}" maxlength="200">
+    </div>
+    <div class="tc-deux" data-si-nom>
+      <div class="tc-champ"><label for="id_classe_singulier">Classe nominale du singulier</label>{{ form.classe_singulier }}</div>
+      <div class="tc-champ"><label for="id_classe_pluriel">Classe nominale du pluriel</label>{{ form.classe_pluriel }}</div>
+    </div>
+  </fieldset>
+
+  <fieldset class="tc-bloc">
+    <legend>Définition en pulaar</legend>
+    <p class="tc-aide">Explique le mot en pulaar même : c'est un dictionnaire monolingue. Ajoute un sens par signification.</p>
+    <div data-liste="sens">
+      {% for s in sens %}{% include "pulaar/_proposer_sens.html" with numero=forloop.counter %}{% endfor %}
+    </div>
+    <button type="button" class="tc-bouton tc-bouton--secondaire" data-ajouter="sens">+ Ajouter un sens</button>
+    <template data-modele="sens">{% include "pulaar/_proposer_sens.html" with s=None numero=0 %}</template>
+  </fieldset>
+
+  <details class="tc-bloc"{% if traductions.0.tr_mot %} open{% endif %}>
+    <summary>Traductions <small>(facultatif)</small></summary>
+    <p class="tc-aide">Mots équivalents dans d'autres langues. Ce ne sont pas des définitions.</p>
+    <div data-liste="traduction">
+      {% for t in traductions %}{% include "pulaar/_proposer_traduction.html" %}{% endfor %}
+    </div>
+    <button type="button" class="tc-bouton tc-bouton--secondaire" data-ajouter="traduction">+ Ajouter une traduction</button>
+    <template data-modele="traduction">{% include "pulaar/_proposer_traduction.html" with t=None %}</template>
+  </details>
+
+  <details class="tc-bloc"{% if autres_formes %} open{% endif %}>
+    <summary>Autres formes <small>(variante d'écriture, forme d'accord, forme verbale…)</small></summary>
+    <div data-liste="forme">
+      {% for f in autres_formes %}{% include "pulaar/_proposer_forme.html" %}{% endfor %}
+    </div>
+    <button type="button" class="tc-bouton tc-bouton--secondaire" data-ajouter="forme">+ Ajouter une forme</button>
+    <template data-modele="forme">{% include "pulaar/_proposer_forme.html" with f=None %}</template>
+  </details>
+
+  <details class="tc-bloc"{% if form.api.value or form.audio_file.errors or form.consentement_audio.errors %} open{% endif %}>
+    <summary>Prononciation et enregistrement</summary>
+    <div class="tc-champ"><label for="id_api">Prononciation (alphabet phonétique, si tu le connais)</label>{{ form.api }}</div>
+    <div class="tc-champ"><label for="id_audio_file">Enregistrement audio (mp3, m4a, ogg, wav… 10 Mo au plus)</label>
+      <input type="file" id="id_audio_file" name="audio_file" accept="audio/*"></div>
+    <div class="tc-champ"><label for="id_locuteur">Qui parle ? (nom ou pseudonyme)</label>{{ form.locuteur }}</div>
+    <div class="tc-champ tc-case">{{ form.consentement_audio }}<label for="id_consentement_audio">{{ form.consentement_audio.label }}</label></div>
+    <p class="tc-aide">Avec un audio, un contact est obligatoire (en bas du formulaire).</p>
+  </details>
+
+  <details class="tc-bloc"{% if form.etymologie.value or form.origine.value %} open{% endif %}>
+    <summary>Origine du mot</summary>
+    <div class="tc-champ"><label for="id_origine">Origine</label>{{ form.origine }}</div>
+    <div class="tc-champ"><label for="id_langue_origine">Langue d'origine (si c'est un emprunt)</label>{{ form.langue_origine }}</div>
+    <div class="tc-champ"><label for="id_etymologie">Étymologie</label>{{ form.etymologie }}</div>
+  </details>
+
+  <details class="tc-bloc"{% if form.synonymes.value or form.contraires.value or form.famille.value %} open{% endif %}>
+    <summary>Mots liés et usage</summary>
+    <div class="tc-champ"><label for="id_synonymes">Synonymes (séparés par des virgules)</label>{{ form.synonymes }}</div>
+    <div class="tc-champ"><label for="id_contraires">Contraires</label>{{ form.contraires }}</div>
+    <div class="tc-champ"><label for="id_famille">Mots de la même famille</label>{{ form.famille }}</div>
+    <div class="tc-champ"><label for="id_domain">Domaine</label>{{ form.domain }}</div>
+    <div class="tc-champ"><label for="id_note_usage">Note d'usage (registre, région, emploi)</label>{{ form.note_usage }}</div>
+  </details>
+
+  <details class="tc-bloc"{% if form.image_file.errors or form.droits_image.errors %} open{% endif %}>
+    <summary>Image</summary>
+    <div class="tc-champ"><label for="id_image_file">Image (jpg, png, webp, 10 Mo au plus)</label>
+      <input type="file" id="id_image_file" name="image_file" accept="image/jpeg,image/png,image/webp"></div>
+    <div class="tc-champ"><label for="id_credit_image">Auteur de l'image / licence</label>{{ form.credit_image }}</div>
+    <div class="tc-champ tc-case">{{ form.droits_image }}<label for="id_droits_image">{{ form.droits_image.label }}</label></div>
+    <p class="tc-aide">Avec une image, un contact est obligatoire (en bas du formulaire).</p>
+  </details>
+
+  <fieldset class="tc-bloc">
+    <legend>Provenance et contact</legend>
+    <div class="tc-champ"><label for="id_justification">D'où vient ce mot ? (livre, région, famille… aide beaucoup la relecture)</label>{{ form.justification }}</div>
+    <div class="tc-champ"><label for="id_contributor_name">Ton nom (facultatif)</label>{{ form.contributor_name }}</div>
+    <div class="tc-champ tc-case">{{ form.show_name }}<label for="id_show_name">{{ form.show_name.label }} <small>(sinon : « Contribution anonyme »)</small></label></div>
+    <div class="tc-champ"><label for="id_contributor_contact">Contact — téléphone ou e-mail, jamais publié</label>{{ form.contributor_contact }}
+      <p class="tc-aide">Facultatif, sauf si tu envoies un audio ou une image. Sert seulement à te poser une question.</p></div>
+  </fieldset>
+
   <div style="position:absolute;left:-9999px;" aria-hidden="true">
     <label for="id_site_web">Ne pas remplir</label>
     <input type="text" id="id_site_web" name="site_web" tabindex="-1" autocomplete="off">
   </div>
   <button type="submit" class="tc-bouton">Envoyer la proposition</button>
 </form>
+<script src="{% static 'pulaar/js/proposer.js' %}" defer></script>
 {% endblock %}

@@ -1,0 +1,23 @@
+{% if p.pk %}
+<div class="help-block" style="line-height:1.5">
+  <p><strong lang="ff" style="font-size:1.3em">{{ p.term_lemma }}</strong>
+    — {{ p.pos.name_fr|default:"classe ?" }}, {{ p.dialect.name|default:"variété par défaut (fuf)" }}
+    {% if p.plural_form %} · <strong>pluriel :</strong> <span lang="ff">{{ p.plural_form }}</span>{% endif %}
+    {% if c.classe_singulier or c.classe_pluriel %} · classes : {{ c.classe_singulier|default:"?" }} / {{ c.classe_pluriel|default:"?" }}{% endif %}</p>
+  {% if doublons %}<p><strong>⚠ Mot déjà présent :</strong> {% for e in doublons %}{{ e.lemma }} ({{ e.pos.name_fr }}, {{ e.dialect.code }}, {{ e.get_status_display }}){% if not forloop.last %} ; {% endif %}{% endfor %}.
+    Si la classe et la variété sont les mêmes, la validation <em>complète</em> l'entrée existante au lieu d'en créer une.</p>{% endif %}
+  {% if doublons_pluriel %}<p><strong>⚠ Le pluriel existe déjà comme mot vedette :</strong> {% for e in doublons_pluriel %}{{ e.lemma }} ({{ e.get_status_display }}){% if not forloop.last %} ; {% endif %}{% endfor %}.</p>{% endif %}
+  <ol>{% for s in sens %}<li lang="ff">{{ s.definition }}{% if s.exemple %}<br><em>Ex. : {{ s.exemple }}</em>{% if s.exemple_trad %} — {{ s.exemple_trad }}{% endif %}{% endif %}</li>{% empty %}<li>(aucune définition)</li>{% endfor %}</ol>
+  {% if c.traductions %}<p><strong>Traductions :</strong> {% for t in c.traductions %}{{ t.langue }} : {{ t.mot }}{% if not forloop.last %} ; {% endif %}{% endfor %}</p>{% endif %}
+  {% if c.autres_formes %}<p><strong>Autres formes :</strong> {% for f in c.autres_formes %}{{ f.forme }} ({{ f.type }}){% if not forloop.last %} ; {% endif %}{% endfor %}</p>{% endif %}
+  {% if c.api %}<p><strong>Prononciation :</strong> {{ c.api }}</p>{% endif %}
+  {% if p.audio_file %}<p><strong>Audio :</strong> <audio controls preload="none" src="{{ p.audio_file.url }}"></audio>
+    {% if c.locuteur %}({{ c.locuteur }}){% endif %} — consentement : {{ c.consentement_audio|yesno:"oui,NON" }}</p>{% endif %}
+  {% if p.image_file %}<p><strong>Image :</strong><br><img src="{{ p.image_file.url }}" alt="" style="max-width:240px"><br>
+    {{ c.credit_image }} — droits déclarés : {{ c.droits_image|yesno:"oui,NON" }}. Reste non publique tant que « droits vérifiés » n'est pas coché sur l'entrée.</p>{% endif %}
+  {% if c.origine or c.langue_origine or c.etymologie %}<p><strong>Origine :</strong> {{ c.origine }} {{ c.langue_origine }} {{ c.etymologie|linebreaksbr }}</p>{% endif %}
+  {% if c.synonymes or c.contraires or c.famille %}<p><strong>Mots liés</strong> (liés seulement s'ils existent une seule fois dans la variété) : {% if c.synonymes %}syn. {{ c.synonymes }} {% endif %}{% if c.contraires %}· contr. {{ c.contraires }} {% endif %}{% if c.famille %}· famille {{ c.famille }}{% endif %}</p>{% endif %}
+  {% if c.note_usage %}<p><strong>Usage :</strong> {{ c.note_usage|linebreaksbr }}</p>{% endif %}
+  <p><strong>Affichage du contributeur :</strong> {{ p.credit }}</p>
+</div>
+{% else %}<p>Aperçu disponible après enregistrement.</p>{% endif %}

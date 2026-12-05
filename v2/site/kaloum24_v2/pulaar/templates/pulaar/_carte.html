@@ -9,7 +9,7 @@
   </div>
   <div class="tc-ligne__meta">
     {% if t.noun_class %}{% pastille_classe t.noun_class %}{% endif %}
-    {% if t.pluriels %}<span>pl. {% for p in t.pluriels %}<a href="{% url 'pulaar:terme' p.slug %}" lang="ff">{{ p.lemma }}</a>{% if not forloop.last %}, {% endif %}{% endfor %}</span>{% endif %}
+    {% if t.pluriels %}<span>pl. {% for p in t.pluriels %}{% if p.slug %}<a href="{% url 'pulaar:terme' p.slug %}" lang="ff">{{ p.lemma }}</a>{% else %}<span lang="ff">{{ p.lemma }}</span>{% endif %}{% if not forloop.last %}, {% endif %}{% endfor %}</span>{% endif %}
     <span class="tc-ligne__nature">{{ t.pos.name_fr|lower }}</span>
     {% if not t.source.is_publishable or t.status == 'draft' %}<span class="tc-pastille">Non public</span>{% endif %}
     {% if t.status == 'validated' %}<span class="tc-pastille tc-pastille--validee">Validé</span>{% endif %}

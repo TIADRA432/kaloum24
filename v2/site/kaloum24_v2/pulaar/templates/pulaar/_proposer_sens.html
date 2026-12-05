@@ -1,0 +1,11 @@
+<div class="tc-repetable" data-element>
+  <div class="tc-champ"><label>Sens <span data-numero>{% if numero %}{{ numero }}{% endif %}</span> — définition en pulaar{% if numero == 1 %} <span class="tc-requis">*</span>{% endif %}</label>
+    <textarea name="sens_definition" lang="ff" maxlength="2000">{{ s.sens_definition|default:'' }}</textarea></div>
+  <div class="tc-deux">
+    <div class="tc-champ"><label>Exemple en pulaar (facultatif)</label>
+      <input type="text" name="sens_exemple" lang="ff" maxlength="2000" value="{{ s.sens_exemple|default:'' }}"></div>
+    <div class="tc-champ"><label>Traduction de l'exemple (facultatif)</label>
+      <input type="text" name="sens_exemple_trad" maxlength="2000" value="{{ s.sens_exemple_trad|default:'' }}"></div>
+  </div>
+  <button type="button" class="tc-retirer" data-retirer>Retirer ce sens</button>
+</div>
