@@ -56,4 +56,4 @@ Admin « Propositions à relire » : aperçu lisible de la fiche proposée (sens
 - Après validation, l'entrée reprend la source existante « Contribution communautaire » (droits « autorisation obtenue », donc publique) : comportement déjà en place, le contributeur publie en connaissance de cause.
 - Pas de champ `source` sur les formes.
 
-**Défaut existant repéré, non corrigé :** `PulaarImage.image` pointe vers `wagtailimages.Image` alors que le site utilise `images.CustomImage` (`WAGTAILIMAGES_IMAGE_MODEL`). Le code de publication s'aligne sur le champ ; le sélecteur d'image de l'admin peut ne pas proposer les images de la médiathèque. À corriger par une migration dédiée.
+**Défaut antérieur corrigé le 2026-12-05 (migration `pulaar/0010`) :** `PulaarImage.image` pointait vers `wagtailimages.Image` au lieu de la médiathèque du site (`images.CustomImage`, `WAGTAILIMAGES_IMAGE_MODEL`) ; aucune illustration n'était encore enregistrée, aucune reprise de données.

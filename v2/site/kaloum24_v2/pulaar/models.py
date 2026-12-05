@@ -418,7 +418,7 @@ class PulaarImage(Orderable):
     """Illustration d'une entrée (un instrument, un objet…). Publique seulement si les droits sont vérifiés."""
 
     entry = ParentalKey(PulaarEntry, on_delete=models.CASCADE, related_name="images")
-    image = models.ForeignKey("wagtailimages.Image", verbose_name="image", on_delete=models.CASCADE, related_name="+")
+    image = models.ForeignKey(settings.WAGTAILIMAGES_IMAGE_MODEL, verbose_name="image", on_delete=models.CASCADE, related_name="+")
     caption = models.CharField("légende", max_length=300, blank=True)
     credit = models.CharField("crédit (auteur, licence)", max_length=300, blank=True)
     rights_ok = models.BooleanField("droits de l'image vérifiés", default=False,
