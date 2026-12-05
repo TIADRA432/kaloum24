@@ -226,3 +226,9 @@ class AdminPropositionTests(TestCase):
         self.assertContains(r, "Fiche proposée")
         self.assertContains(r, "Nagge am")
         self.assertContains(r, "Contribution anonyme")
+
+
+class IllustrationModeleTests(TestCase):
+    def test_illustration_utilise_la_mediatheque_du_site(self):
+        from wagtail.images import get_image_model
+        self.assertIs(PulaarImage._meta.get_field("image").related_model, get_image_model())

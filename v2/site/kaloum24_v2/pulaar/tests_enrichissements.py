@@ -6,7 +6,7 @@ from django.core.management import call_command
 from django.test import TestCase, override_settings
 from django.urls import reverse
 from wagtail.documents.models import Document
-from wagtail.images.models import Image
+from wagtail.images import get_image_model
 from wagtail.images.tests.utils import get_test_image_file
 
 from .models import (PulaarAudio, PulaarDialect, PulaarEntry, PulaarImage, PulaarPos, PulaarPronunciation,
@@ -35,7 +35,7 @@ class EnrichissementTests(TestCase):
         cls.doc = Document.objects.create(title="son", file=ContentFile(b"ID3", name="hoddu.mp3"))
         cls.audio_ok = PulaarAudio.objects.create(entry=cls.mot, audio=cls.doc, speaker="Mariama", consent_given=True)
         cls.audio_sans = PulaarAudio.objects.create(entry=cls.mot, audio=cls.doc, speaker="Inconnu")
-        img = Image.objects.create(title="i", file=get_test_image_file())
+        img = get_image_model().objects.create(title="i", file=get_test_image_file())
         cls.img_ok = PulaarImage.objects.create(entry=cls.mot, image=img, caption="Un hoddu", credit="Photo X, CC0", rights_ok=True)
         cls.img_sans = PulaarImage.objects.create(entry=cls.mot, image=img, caption="Image sans droits")
         PulaarRelation.objects.create(entry=cls.mot, kind="plural", target=cls.pluriel)
