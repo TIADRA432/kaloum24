@@ -16,7 +16,7 @@ PRESSE_EXAMINEES = 400  # on ne regarde que les titres récents gardés en base
 def _dictionnaire(request, q):
     """Entrées du dictionnaire visibles pour ce lecteur (le public ne voit que les sources aux droits
     établis ; l'équipe connectée voit tout, avec la mention « non public »). Même classement que /pulaar/."""
-    base = PulaarEntry.objects.visibles_pour(request.user).select_related("pos", "dialect", "source")
+    base = PulaarEntry.objects.visibles_pour(request.user).sans_renvois().select_related("pos", "dialect", "source")
     trouves = chercher(base, q)
     rangs = dict(trouves[:MAX_DICTIONNAIRE])
     par_id = {e.pk: e for e in base.filter(pk__in=rangs).prefetch_related("senses")}

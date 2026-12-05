@@ -225,6 +225,11 @@ class EntreeQuerySet(models.QuerySet):
         """Ce que voit le public : ni brouillon, ni source aux droits non établis."""
         return self.exclude(status=PulaarEntry.BROUILLON).filter(source__rights_status__in=PulaarSource.PUBLIABLES)
 
+    def sans_renvois(self):
+        """Pour les listes, la recherche, le plan du site : une entrée « renvoi » (ex. un pluriel
+        rattaché à son singulier) n'a pas de fiche propre, on n'en montre que la cible."""
+        return self.exclude(status=PulaarEntry.RENVOI)
+
 
 class PulaarEntry(ClusterableModel):
     """Une entrée du dictionnaire (lemme).
@@ -234,8 +239,9 @@ class PulaarEntry(ClusterableModel):
     Jamais présumé validé.
     """
 
-    BROUILLON, DOCUMENTE, VALIDE = "draft", "documented", "validated"
-    STATUTS = [(BROUILLON, "Brouillon (non public)"), (DOCUMENTE, "Documenté"), (VALIDE, "Validé")]
+    BROUILLON, DOCUMENTE, VALIDE, RENVOI = "draft", "documented", "validated", "redirect"
+    STATUTS = [(BROUILLON, "Brouillon (non public)"), (DOCUMENTE, "Documenté"), (VALIDE, "Validé"),
+               (RENVOI, "Renvoi vers une autre entrée")]
 
     lemma = models.CharField("mot (lemme)", max_length=200)
     slug = models.SlugField(max_length=220, unique=True, editable=False)
@@ -264,6 +270,11 @@ class PulaarEntry(ClusterableModel):
     etymology = models.TextField("étymologie", blank=True, help_text="Texte rédigé, avec ses sources.")
     usage_note = models.TextField("note d'usage", blank=True,
                                   help_text="Emploi, registre, remarque (rédigé par le lexicographe).")
+    redirect_to = models.ForeignKey(
+        "self", verbose_name="renvoie vers", null=True, blank=True, on_delete=models.SET_NULL,
+        related_name="renvois",
+        help_text="Statut « renvoi » seulement (ex. pluriel rattaché à son singulier) : la fiche de ce mot "
+                  "redirige vers cette entrée. Rien n'est supprimé, le contenu reste ici.")
     search_key = models.CharField(max_length=220, blank=True, default="", db_index=True, editable=False)
     created_at = models.DateTimeField(auto_now_add=True)
 
@@ -283,6 +294,8 @@ class PulaarEntry(ClusterableModel):
     def save(self, *args, **kwargs):
         if self.status == self.VALIDE and not self.a_un_sens():
             raise ValidationError("Une entrée ne peut être validée sans définition en pulaar.")
+        if self.status == self.RENVOI and (self.redirect_to_id is None or self.redirect_to_id == self.pk):
+            raise ValidationError("Un renvoi doit pointer vers une autre entrée.")
         if not self.slug:
             self.slug = slug_unique(PulaarEntry, self.lemma, self.pk)
         self.search_key = cle_recherche(self.lemma)
@@ -330,11 +343,19 @@ class PulaarSense(Orderable):
 
 
 class PulaarEntryVariant(Orderable):
-    """Autre forme du mot vedette (variante écrite, forme voisine) telle que la donne la source.
-    Aucune étiquette de dialecte n'est supposée."""
+    """Autre forme du mot vedette : variante écrite, pluriel, forme d'accord ou forme verbale.
+    Le pluriel d'un nom est une forme de l'entrée singulier (une seule définition, portée par le
+    singulier) ; chercher le pluriel mène au singulier. Aucune étiquette de dialecte n'est supposée."""
+
+    VARIANTE, PLURIEL, ACCORD, VERBALE = "variant", "plural", "agreement", "verbal"
+    TYPES = [(VARIANTE, "variante"), (PLURIEL, "pluriel"), (ACCORD, "forme d'accord"),
+             (VERBALE, "forme verbale")]
 
     entry = ParentalKey(PulaarEntry, on_delete=models.CASCADE, related_name="variants")
     form = models.CharField("forme", max_length=200)
+    kind = models.CharField("type de forme", max_length=10, choices=TYPES, default=VARIANTE)
+    noun_class = models.ForeignKey(PulaarNounClass, verbose_name="classe nominale", null=True, blank=True,
+                                   on_delete=models.SET_NULL, related_name="+")
     note = models.CharField("note", max_length=200, blank=True)
     search_key = models.CharField(max_length=220, blank=True, default="", db_index=True, editable=False)
 
@@ -490,15 +511,27 @@ class PulaarTranslation(Orderable):
         return f"{self.language_code}: {self.term}"
 
 
+def _chemin_proposition(instance, nom):
+    """Fichier envoyé avec une proposition : dossier au nom imprévisible, nom d'origine assaini."""
+    import uuid
+    from django.utils.text import get_valid_filename
+    return f"propositions/{uuid.uuid4().hex}/{get_valid_filename(nom)[-80:]}"
+
+
 class PulaarProposal(models.Model):
     """Suggestion communautaire : jamais publiée directement, toujours passée
-    par une file de relecture distincte du contenu final."""
+    par une file de relecture distincte du contenu final.
+
+    Les champs simples servent au tri dans l'admin ; le reste de la fiche proposée (sens et
+    exemples, traductions, autres formes, prononciation, origine, mots liés, usage…) est dans
+    `contenu` (voir `forms.CONTENU_CLES`). Rien n'est affiché au public avant la relecture."""
 
     EN_ATTENTE, VALIDE, REJETE = "en_attente", "valide", "rejete"
     STATUTS = [(EN_ATTENTE, "En attente"), (VALIDE, "Validée"), (REJETE, "Rejetée")]
 
     term_lemma = models.CharField("mot proposé", max_length=200)
-    definition_ff = models.TextField("définition en pulaar", blank=True)
+    definition_ff = models.TextField("définition en pulaar (1er sens)", blank=True)
+    plural_form = models.CharField("pluriel", max_length=200, blank=True)
     translation_fr = models.CharField("traduction en français (facultatif)", max_length=300, blank=True)
     dialect = models.ForeignKey(PulaarDialect, verbose_name="dialecte", null=True, blank=True,
                                 on_delete=models.SET_NULL, related_name="+")
@@ -508,8 +541,13 @@ class PulaarProposal(models.Model):
     domain = models.ForeignKey(PulaarDomain, verbose_name="domaine", null=True, blank=True,
                                on_delete=models.SET_NULL)
     justification = models.TextField("d'où vient ce mot ?", blank=True)
+    contenu = models.JSONField("reste de la fiche proposée", default=dict, blank=True,
+                               help_text="Modifiable avant validation (format JSON).")
+    audio_file = models.FileField("enregistrement audio envoyé", upload_to=_chemin_proposition, blank=True)
+    image_file = models.FileField("image envoyée", upload_to=_chemin_proposition, blank=True)
     contributor_name = models.CharField("nom du contributeur", max_length=120, blank=True)
     contributor_contact = models.CharField("contact du contributeur", max_length=200, blank=True)
+    show_name = models.BooleanField("le contributeur accepte que son nom soit affiché", default=False)
     proposed_by = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, blank=True,
                                     on_delete=models.SET_NULL, related_name="+", editable=False)
     status = models.CharField("statut", max_length=20, choices=STATUTS, default=EN_ATTENTE)
@@ -523,6 +561,17 @@ class PulaarProposal(models.Model):
 
     def __str__(self):
         return f"{self.term_lemma} ({self.get_status_display()})"
+
+    def sens(self):
+        """Sens proposés : [{definition, exemple, exemple_trad}] (le 1er reprend `definition_ff`)."""
+        liste = [dict(x) for x in (self.contenu or {}).get("sens", []) if (x.get("definition") or "").strip()]
+        if not liste and self.definition_ff.strip():
+            liste = [{"definition": self.definition_ff.strip()}]
+        return liste
+
+    def credit(self):
+        nom = self.contributor_name.strip()
+        return f"Contribution de {nom}" if (nom and self.show_name) else "Contribution anonyme"
 
     @transaction.atomic
     def save(self, *args, **kwargs):
@@ -541,22 +590,109 @@ class PulaarProposal(models.Model):
                       "rights_status": PulaarSource.ACCORD,
                       "rights_note": "Le contributeur a proposé le mot via le formulaire public, en connaissance de sa publication."},
         )
+        c = self.contenu or {}
         dialecte = self.dialect or PulaarDialect.objects.filter(code=DIALECTE_PAR_DEFAUT).first()
         pos = self.pos or PulaarPos.objects.filter(code="a-preciser").first()
         if dialecte is None or pos is None:
             raise ValidationError("Dialecte ou classe grammaticale introuvable : lancer seed_pulaar.")
+        sens = self.sens()
+
+        def classe(marqueur):
+            marqueur = (marqueur or "").strip()
+            if not marqueur:
+                return None
+            return (PulaarNounClass.objects.filter(marker=marqueur, dialect=dialecte).first()
+                    or PulaarNounClass.objects.filter(marker=marqueur, dialect__isnull=True).first())
+
+        # Doublon : même mot (même variété, même classe) → on enrichit l'entrée existante.
         entree = PulaarEntry.objects.filter(lemma__iexact=self.term_lemma, dialect=dialecte, pos=pos).first()
-        if entree is None:
+        nouvelle = entree is None
+        if nouvelle:
             entree = PulaarEntry(lemma=self.term_lemma, dialect=dialecte, pos=pos, domain=self.domain,
-                                 source=source,
-                                 status=PulaarEntry.DOCUMENTE if self.definition_ff.strip() else PulaarEntry.BROUILLON)
+                                 source=source, noun_class=classe(c.get("classe_singulier")),
+                                 status=PulaarEntry.DOCUMENTE if sens else PulaarEntry.BROUILLON)
             entree.save()
-        if self.definition_ff.strip():
-            PulaarSense.objects.create(entry=entree, text=self.definition_ff.strip(), source=source)
+        # Champs de texte de l'entrée : remplis seulement s'ils sont vides (jamais d'écrasement).
+        maj = []
+        for champ, cle in (("etymology", "etymologie"), ("origin_language", "langue_origine"),
+                           ("usage_note", "note_usage")):
+            val = (c.get(cle) or "").strip()
+            if val and not getattr(entree, champ):
+                setattr(entree, champ, val)
+                maj.append(champ)
+        if c.get("origine") in dict(PulaarEntry.ORIGINES) and not entree.origin:
+            entree.origin = c["origine"]
+            maj.append("origin")
+        if self.domain_id and not entree.domain_id:
+            entree.domain = self.domain
+            maj.append("domain")
+        if maj:
+            entree.save()
+
+        mention = self.credit()
+        premier = entree.senses.count()
+        for i, s in enumerate(sens, start=1):
+            PulaarSense.objects.create(entry=entree, text=s["definition"].strip(), source=source,
+                                       source_locator=mention[:100])
+            if (s.get("exemple") or "").strip():
+                PulaarExample.objects.create(entry=entree, sense_number=premier + i, text=s["exemple"].strip(),
+                                             translation=(s.get("exemple_trad") or "").strip(), source=source,
+                                             source_locator=mention[:100])
         if self.translation_fr.strip():
             PulaarTranslation.objects.get_or_create(
                 entry=entree, language_code="fra", term=self.translation_fr.strip(), defaults={"source": source})
+        for t in c.get("traductions", []):
+            langue, mot = (t.get("langue") or "").strip().lower(), (t.get("mot") or "").strip()
+            if len(langue) == 3 and langue.isalpha() and mot:
+                PulaarTranslation.objects.get_or_create(entry=entree, language_code=langue, term=mot[:300],
+                                                        defaults={"source": source})
+        formes = []
+        if self.plural_form.strip():
+            formes.append((self.plural_form.strip(), PulaarEntryVariant.PLURIEL, classe(c.get("classe_pluriel"))))
+        for f in c.get("autres_formes", []):
+            if (f.get("forme") or "").strip() and f.get("type") in dict(PulaarEntryVariant.TYPES):
+                formes.append((f["forme"].strip(), f["type"], None))
+        for forme, kind, nc in formes:
+            if forme.lower() != entree.lemma.lower() and not entree.variants.filter(form=forme[:200]).exists():
+                PulaarEntryVariant.objects.create(entry=entree, form=forme[:200], kind=kind, noun_class=nc)
+        if (c.get("api") or "").strip() and not entree.pronunciations.filter(ipa=c["api"].strip()[:200]).exists():
+            PulaarPronunciation.objects.create(entry=entree, ipa=c["api"].strip()[:200], dialect=dialecte)
+        self._lier(entree, c)
+        self._medias(entree, source, c)
         return entree
+
+    def _lier(self, entree, c):
+        """Mots liés écrits par le contributeur : lien créé seulement si le mot existe une seule fois
+        dans la même variété (sinon le lexicographe tranche à la main)."""
+        for cle, kind in (("synonymes", PulaarRelation.SYNONYME), ("contraires", PulaarRelation.CONTRAIRE),
+                          ("famille", PulaarRelation.FAMILLE)):
+            for mot in [m.strip() for m in (c.get(cle) or "").replace(";", ",").split(",") if m.strip()]:
+                cibles = list(PulaarEntry.objects.sans_renvois().filter(dialect=entree.dialect, lemma__iexact=mot)
+                              .exclude(pk=entree.pk)[:2])
+                if len(cibles) == 1:
+                    PulaarRelation.objects.get_or_create(entry=entree, kind=kind, target=cibles[0])
+
+    def _medias(self, entree, source, c):
+        """Audio et image envoyés : versés dans les médias Wagtail, rattachés à l'entrée.
+        L'audio est public si le locuteur a donné son accord ; l'image reste non publique tant que
+        le lexicographe n'a pas coché « droits vérifiés »."""
+        from django.core.files.base import ContentFile
+        if self.audio_file:
+            with self.audio_file.open("rb") as f:
+                doc = PulaarAudio._meta.get_field("audio").related_model(title=f"{entree.lemma} — audio (contribution)")
+                doc.file.save(self.audio_file.name.rsplit("/", 1)[-1], ContentFile(f.read()), save=True)
+            PulaarAudio.objects.create(entry=entree, audio=doc, source=source,
+                                       speaker=(c.get("locuteur") or "").strip()[:120],
+                                       consent_given=bool(c.get("consentement_audio")))
+        if self.image_file:
+            from io import BytesIO
+            from django.core.files.images import ImageFile
+            with self.image_file.open("rb") as f:
+                fichier = ImageFile(BytesIO(f.read()), name=self.image_file.name.rsplit("/", 1)[-1])
+                img = PulaarImage._meta.get_field("image").related_model(title=f"{entree.lemma} (contribution)", file=fichier)
+                img.save()
+            PulaarImage.objects.create(entry=entree, image=img, source=source, rights_ok=False,
+                                       credit=(c.get("credit_image") or "").strip()[:300])
 
 
 def mot_du_jour(jour=None):
@@ -566,7 +702,7 @@ def mot_du_jour(jour=None):
     from datetime import date
 
     jour = jour or date.today()
-    qs = (PulaarEntry.objects.publiques().filter(senses__isnull=False).distinct()
+    qs = (PulaarEntry.objects.publiques().sans_renvois().filter(senses__isnull=False).distinct()
           .select_related("source", "domain", "pos", "dialect").prefetch_related("senses").order_by("pk"))
     total = qs.count()
     if not total:

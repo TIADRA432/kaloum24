@@ -1,1 +1,1 @@
-{% load pulaar_tags %}<p class="tc-forme__mot" lang="ff"><a href="{% url 'pulaar:terme' e.slug %}">{{ e.lemma }}</a></p>{% if e.noun_class %}{% pastille_classe e.noun_class %}{% endif %}
+{% load pulaar_tags %}<p class="tc-forme__mot" lang="ff">{% if e.slug %}<a href="{% url 'pulaar:terme' e.slug %}">{{ e.lemma }}</a>{% else %}{{ e.lemma }}{% endif %}</p>{% if e.noun_class %}{% pastille_classe e.noun_class %}{% endif %}

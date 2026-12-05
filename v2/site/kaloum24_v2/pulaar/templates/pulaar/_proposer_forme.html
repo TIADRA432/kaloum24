@@ -1,0 +1,6 @@
+<div class="tc-repetable tc-deux" data-element>
+  <div class="tc-champ"><label>Forme</label><input type="text" name="forme" lang="ff" maxlength="200" value="{{ f.forme|default:'' }}"></div>
+  <div class="tc-champ"><label>Type</label>
+    <select name="forme_type">{% for code, nom in types_formes %}<option value="{{ code }}"{% if f.forme_type == code %} selected{% endif %}>{{ nom }}</option>{% endfor %}</select></div>
+  <button type="button" class="tc-retirer" data-retirer>Retirer</button>
+</div>

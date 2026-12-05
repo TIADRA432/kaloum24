@@ -1,6 +1,6 @@
 """Administration du dictionnaire dans Wagtail (snippets) : rien à coder pour
 ajouter une entrée, une traduction, une source ou relire une proposition."""
-from wagtail.admin.panels import FieldPanel, InlinePanel, MultiFieldPanel
+from wagtail.admin.panels import FieldPanel, InlinePanel, MultiFieldPanel, Panel
 from wagtail.snippets.models import register_snippet
 from wagtail.snippets.views.snippets import SnippetViewSet, SnippetViewSetGroup
 
@@ -27,7 +27,7 @@ class EntryViewSet(SnippetViewSet):
         InlinePanel("pronunciations", label="Prononciation (API)", classname="collapsed"),
         InlinePanel("audios", label="Enregistrement audio", classname="collapsed"),
         InlinePanel("images", label="Illustration", classname="collapsed"),
-        InlinePanel("variants", label="Forme variante", classname="collapsed"),
+        InlinePanel("variants", label="Forme (pluriel, variante, forme d'accord…)", classname="collapsed"),
         InlinePanel("examples", label="Exemple", classname="collapsed"),
         InlinePanel("translations", label="Traduction", classname="collapsed"),
         InlinePanel("relations", label="Lien vers une autre entrée (synonyme, contraire, dérivé…)", classname="collapsed"),
@@ -35,7 +35,8 @@ class EntryViewSet(SnippetViewSet):
             [FieldPanel("origin"), FieldPanel("origin_language"), FieldPanel("etymology"), FieldPanel("usage_note")],
             heading="Origine, étymologie et usage (à remplir par le lexicographe)", classname="collapsed",
         ),
-        MultiFieldPanel([FieldPanel("source"), FieldPanel("status")], heading="Provenance et statut"),
+        MultiFieldPanel([FieldPanel("source"), FieldPanel("status"), FieldPanel("redirect_to")],
+                        heading="Provenance et statut"),
     ]
 
 
@@ -89,24 +90,46 @@ class ExternalDictionaryViewSet(SnippetViewSet):
               FieldPanel("url_template"), FieldPanel("notes")]
 
 
+class ApercuPropositionPanel(Panel):
+    """Fiche proposée, lisible comme sur le site, avant validation."""
+
+    class BoundPanel(Panel.BoundPanel):
+        template_name = "pulaar/admin_apercu_proposition.html"
+
+        def get_context_data(self, parent_context=None):
+            ctx = super().get_context_data(parent_context)
+            p = self.instance
+            ctx["p"] = p
+            ctx["c"] = p.contenu or {}
+            ctx["sens"] = p.sens() if p.pk else []
+            if p.pk:
+                ctx["doublons"] = list(PulaarEntry.objects.filter(lemma__iexact=p.term_lemma)
+                                       .select_related("dialect", "pos")[:5])
+                if p.plural_form:
+                    ctx["doublons_pluriel"] = list(PulaarEntry.objects.filter(lemma__iexact=p.plural_form)[:5])
+            return ctx
+
+
 class ProposalViewSet(SnippetViewSet):
     model = PulaarProposal
     icon = "comment"
     menu_label = "Propositions à relire"
-    list_display = ["term_lemma", "status", "contributor_name", "created_at"]
+    list_display = ["term_lemma", "plural_form", "pos", "status", "contributor_name", "created_at"]
     list_filter = ["status"]
     search_fields = ["term_lemma", "definition_ff", "translation_fr"]
     panels = [
-        FieldPanel("status"),
-        FieldPanel("term_lemma"),
-        FieldPanel("definition_ff"),
-        FieldPanel("translation_fr"),
-        FieldPanel("dialect"),
-        FieldPanel("pos"),
-        FieldPanel("domain"),
+        ApercuPropositionPanel(heading="Fiche proposée (aperçu)"),
+        FieldPanel("status", help_text="« Validée » publie l'entrée (statut « documenté ») avec tout le contenu "
+                                       "ci-dessus. Corrige d'abord les champs si besoin."),
+        MultiFieldPanel([FieldPanel("term_lemma"), FieldPanel("dialect"), FieldPanel("pos"),
+                         FieldPanel("plural_form"), FieldPanel("domain")], heading="Le mot"),
+        MultiFieldPanel([FieldPanel("definition_ff"), FieldPanel("translation_fr"), FieldPanel("contenu")],
+                        heading="Contenu (modifiable)", classname="collapsed"),
+        MultiFieldPanel([FieldPanel("audio_file"), FieldPanel("image_file")], heading="Fichiers envoyés",
+                        classname="collapsed"),
         FieldPanel("justification"),
-        MultiFieldPanel([FieldPanel("contributor_name"), FieldPanel("contributor_contact")],
-                        heading="Contributeur (non public)"),
+        MultiFieldPanel([FieldPanel("contributor_name"), FieldPanel("show_name"), FieldPanel("contributor_contact")],
+                        heading="Contributeur (contact jamais publié)"),
     ]
 
 

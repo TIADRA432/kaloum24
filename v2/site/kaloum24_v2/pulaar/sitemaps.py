@@ -11,7 +11,7 @@ class PulaarSitemap(Sitemap):
     priority = 0.5
 
     def items(self):
-        return ["accueil", *PulaarEntry.objects.publiques().order_by("lemma")]
+        return ["accueil", *PulaarEntry.objects.publiques().sans_renvois().order_by("lemma")]
 
     def location(self, item):
         if item == "accueil":

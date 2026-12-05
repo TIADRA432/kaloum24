@@ -251,3 +251,20 @@ a.tc-lien[data-homonyms]::after { content: "\00a0\2026"; font-size: .7em; color:
 .tc-homonymes strong { display: block; font-size: .75rem; color: var(--tc-gris-doux, #8A7B76); font-weight: 600; }
 .tc-homonymes a { display: block; padding: .1rem 0; }
 a.tc-lien[data-match="flexion"] { text-decoration-style: dashed; }
+
+/* Formulaire « Proposer un mot » (2026-12-05) */
+.tc-proposer .tc-bloc { border: 1px solid var(--tc-gris-doux); border-radius: 8px; padding: 1rem 1.1rem; margin: 0 0 1.2rem; max-width: 720px; }
+.tc-proposer legend, .tc-proposer summary { font-weight: 700; padding: 0 .3rem; }
+.tc-proposer summary { cursor: pointer; }
+.tc-proposer details[open] summary { margin-bottom: .8rem; }
+.tc-requis { color: var(--tc-bordeaux); }
+.tc-aide { font-size: .85rem; opacity: .8; margin: .3rem 0 .8rem; }
+.tc-deux { display: grid; grid-template-columns: 1fr 1fr; gap: 0 1rem; }
+@media (max-width: 560px) { .tc-deux { grid-template-columns: 1fr; } }
+.tc-repetable { border-top: 1px dashed var(--tc-gris-doux); padding-top: .8rem; margin-bottom: .8rem; }
+.tc-repetable:first-child { border-top: 0; padding-top: 0; }
+.tc-retirer { background: none; border: 0; color: var(--tc-bordeaux); text-decoration: underline; cursor: pointer; padding: 0; font-size: .85rem; }
+.tc-case { display: flex; gap: .5rem; align-items: flex-start; }
+.tc-case input { width: auto !important; margin-top: .2rem; }
+.tc-case label { font-weight: 400 !important; }
+[hidden] { display: none !important; }
