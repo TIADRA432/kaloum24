@@ -125,8 +125,6 @@ class ProposalViewSet(SnippetViewSet):
                          FieldPanel("plural_form"), FieldPanel("domain")], heading="Le mot"),
         MultiFieldPanel([FieldPanel("definition_ff"), FieldPanel("translation_fr"), FieldPanel("contenu")],
                         heading="Contenu (modifiable)", classname="collapsed"),
-        MultiFieldPanel([FieldPanel("audio_file"), FieldPanel("image_file")], heading="Fichiers envoyés",
-                        classname="collapsed"),
         FieldPanel("justification"),
         MultiFieldPanel([FieldPanel("contributor_name"), FieldPanel("show_name"), FieldPanel("contributor_contact")],
                         heading="Contributeur (contact jamais publié)"),
@@ -188,6 +186,8 @@ def urls_import():
         path("dictionnaire-pulaar/tableau/classe/", admin_views.tableau_classe, name="pulaar_tableau_classe"),
         path("dictionnaire-pulaar/import/", admin_views.import_lot, name="pulaar_import"),
         path("dictionnaire-pulaar/import/<int:pk>/retirer/", admin_views.retirer, name="pulaar_import_retirer"),
+        path("dictionnaire-pulaar/proposition/<int:pk>/<str:quoi>/", admin_views.proposition_fichier,
+             name="pulaar_proposition_fichier"),
     ]
 
 

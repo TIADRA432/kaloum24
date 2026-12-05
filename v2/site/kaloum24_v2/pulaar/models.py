@@ -511,6 +511,9 @@ class PulaarTranslation(Orderable):
         return f"{self.language_code}: {self.term}"
 
 
+from .stockage import stockage_propositions  # noqa: E402
+
+
 def _chemin_proposition(instance, nom):
     """Fichier envoyé avec une proposition : dossier au nom imprévisible, nom d'origine assaini."""
     import uuid
@@ -543,8 +546,10 @@ class PulaarProposal(models.Model):
     justification = models.TextField("d'où vient ce mot ?", blank=True)
     contenu = models.JSONField("reste de la fiche proposée", default=dict, blank=True,
                                help_text="Modifiable avant validation (format JSON).")
-    audio_file = models.FileField("enregistrement audio envoyé", upload_to=_chemin_proposition, blank=True)
-    image_file = models.FileField("image envoyée", upload_to=_chemin_proposition, blank=True)
+    audio_file = models.FileField("enregistrement audio envoyé", upload_to=_chemin_proposition, blank=True,
+                                  storage=stockage_propositions)
+    image_file = models.FileField("image envoyée", upload_to=_chemin_proposition, blank=True,
+                                  storage=stockage_propositions)
     contributor_name = models.CharField("nom du contributeur", max_length=120, blank=True)
     contributor_contact = models.CharField("contact du contributeur", max_length=200, blank=True)
     show_name = models.BooleanField("le contributeur accepte que son nom soit affiché", default=False)

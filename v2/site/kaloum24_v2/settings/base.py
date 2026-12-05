@@ -181,6 +181,11 @@ STORAGES = {
     "staticfiles": {
         "BACKEND": "django.contrib.staticfiles.storage.ManifestStaticFilesStorage",
     },
+    # Fichiers joints aux propositions du dictionnaire (audio, image) : jamais publics.
+    # Sur disque : hors de MEDIA_ROOT servi ; en production : bucket privé (voir plus bas).
+    "propositions": {
+        "BACKEND": "kaloum24_v2.pulaar.stockage.StockagePropositionsLocal",
+    },
 }
 
 CACHES = {
@@ -266,6 +271,19 @@ if AWS_STORAGE_BUCKET_NAME:
 
     # Limit how large a file can be spooled into memory before it's written to disk.
     AWS_S3_MAX_MEMORY_SIZE = 2 * 1024 * 1024  # 2MB
+
+    # Propositions du dictionnaire : bucket PRIVÉ (Supabase, public=false), sans domaine public.
+    # Les fichiers ne sont lus que par l'admin, à travers Django (aucune adresse publique).
+    STORAGES["propositions"] = {
+        "BACKEND": "storages.backends.s3boto3.S3Boto3Storage",
+        "OPTIONS": {
+            "bucket_name": os.environ.get("AWS_PROPOSITIONS_BUCKET", "propositions"),
+            "custom_domain": None,
+            "default_acl": None,
+            "querystring_auth": True,
+            "file_overwrite": False,
+        },
+    }
 
 # Django sets a maximum of 1000 fields per form by default, but particularly complex page models
 # can exceed this limit within Wagtail's page editor.

@@ -28,6 +28,12 @@
   <form method="post" action="{% url 'pulaar_tableau_liens' %}">{% csrf_token %}
     <button type="submit" class="button button-small">Recalculer tous les liens</button></form>
 
+  <h2>Contrôle des règles</h2>
+  {% if controle.violations %}<div class="help-block help-critical"><p><strong>{{ controle.violations|length }} violation(s) :</strong></p>
+    <ul>{% for m in controle.violations %}<li>{{ m }}</li>{% endfor %}</ul></div>
+  {% else %}<p>Aucune violation des règles (validé ⇒ définition en pulaar, renvois, droits, liens externes).</p>{% endif %}
+  <ul>{% for m in controle.infos %}<li>{{ m }}</li>{% endfor %}</ul>
+
   <h2>À faire : ce qu'il manque</h2>
   <p>Choisis une file de travail ; chaque mot renvoie à sa fiche d'édition.</p>
   <p>{% for cle, libelle in manques %}<a class="button button-small{% if cle != manque %} button-secondary{% endif %}" href="?manque={{ cle }}">{{ libelle }}</a> {% endfor %}</p>
