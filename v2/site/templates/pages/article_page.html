@@ -1,12 +1,13 @@
 
 {% extends "base_page.html" %}
-{% load wagtailcore_tags wagtailimages_tags static %}
+{% load wagtailcore_tags wagtailimages_tags static seo_tags %}
 
 {% block og_type %}article{% endblock %}
 {% block og_description %}{% firstof page.plain_introduction "L'actualité de Guinée et d'Afrique de l'Ouest, rédigée à Conakry." as desc %}{{ desc|truncatechars:200 }}{% endblock %}
 
 {% block extra_css %}
     <link rel="stylesheet" type="text/css" href="{% static 'news/article.css' %}">
+    {% jsonld donnees_structurees %}
 {% endblock %}
 
 {% block content %}

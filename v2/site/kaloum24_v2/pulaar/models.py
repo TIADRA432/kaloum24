@@ -344,6 +344,7 @@ class PulaarEntry(ClusterableModel):
                                          blank=True, related_name="entries")
     search_key = models.CharField(max_length=220, blank=True, default="", db_index=True, editable=False)
     created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField("dernière modification", auto_now=True, null=True, editable=False)
 
     objects = EntreeQuerySet.as_manager()
     base_form_class = EntryAdminForm
