@@ -114,6 +114,61 @@ class ArticlePage(BasePage):
         ),
     ]
 
+    def get_context(self, request, *args, **kwargs):
+        ctx = super().get_context(request, *args, **kwargs)
+        try:  # les données structurées ne doivent jamais empêcher l'affichage de l'article
+            ctx["donnees_structurees"] = self.donnees_structurees(request)
+        except Exception:  # pragma: no cover - filet de sécurité
+            ctx["donnees_structurees"] = None
+        return ctx
+
+    def donnees_structurees(self, request):
+        """JSON-LD « NewsArticle » + fil d'Ariane, à partir des champs réels de l'article."""
+        from django.templatetags.static import static
+
+        racine = request.build_absolute_uri("/").rstrip("/")
+        url = self.get_full_url(request) or racine + self.url
+        image = None
+        for img in (self.social_image, self.listing_image):
+            if img:
+                image = img.get_rendition("fill-1200x630").full_url
+                break
+        if image is None:
+            for bloc in self.image:
+                if bloc.value and bloc.value.get("image"):
+                    image = bloc.value["image"].get_rendition("fill-1200x630").full_url
+                    break
+        if image and image.startswith("/"):
+            image = racine + image
+        publie = self.publication_date or self.first_published_at
+        article = {
+            "@context": "https://schema.org",
+            "@type": "NewsArticle",
+            "headline": (self.seo_title or self.title)[:110],
+            "mainEntityOfPage": url,
+            "url": url,
+            "inLanguage": "fr",
+            "image": [image or racine + static("home/partage.jpg")],
+            "author": {"@type": "Person" if self.author and "Rédaction" not in self.author.title else "Organization",
+                       "name": str(self.author) if self.author else "Rédaction Kaloum24"},
+            "publisher": {"@type": "Organization", "name": "Kaloum24", "url": racine + "/",
+                          "logo": {"@type": "ImageObject", "url": racine + static("home/icones/apple-touch-icon.png")}},
+        }
+        if publie:
+            article["datePublished"] = publie.isoformat()
+        if self.last_published_at:
+            article["dateModified"] = self.last_published_at.isoformat()
+        if self.introduction:
+            from django.utils.html import strip_tags
+            article["description"] = strip_tags(self.introduction)[:300]
+        if self.topic_id:
+            article["articleSection"] = str(self.topic)
+        fil = {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": []}
+        for rang, p in enumerate([*self.get_ancestors().filter(depth__gt=1).specific(), self], start=1):
+            fil["itemListElement"].append({"@type": "ListItem", "position": rang, "name": p.title,
+                                           "item": p.get_full_url(request) or racine + p.url})
+        return [article, fil]
+
     @property
     def display_date(self):
         if self.publication_date:

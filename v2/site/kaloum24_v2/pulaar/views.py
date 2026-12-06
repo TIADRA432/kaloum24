@@ -4,7 +4,9 @@ from django.core.cache import cache
 from django.db.models import Q
 from django.db.models.functions import Substr, Upper
 from django.shortcuts import get_object_or_404, redirect, render
+from django.templatetags.static import static
 from django.urls import reverse
+from django.utils.text import Truncator
 from types import SimpleNamespace
 from urllib.parse import parse_qsl, urlencode
 from django.views.decorators.http import require_http_methods
@@ -33,6 +35,24 @@ def _langue(request):
 
 def _ctx(request, **extra):
     return {"langue_ui": _langue(request), **extra}
+
+
+DESCRIPTION_DICTIONNAIRE = ("Dictionnaire monolingue pulaar (fulfulde) de Kaloum24 : définitions en pulaar, "
+                            "exemples, traductions en français et en anglais. Chaque mot garde sa source.")
+
+
+def _seo(request, titre, chemin, description="", noindex=False, jsonld=None, image=None):
+    """Balises de tête du dictionnaire. L'URL canonique ne garde aucun paramètre d'interface
+    (?lang=, ?depuis=, ?forme=) : la langue ne change que l'interface, pas le contenu."""
+    racine = request.build_absolute_uri("/").rstrip("/")
+    return {
+        "titre": titre,
+        "canonical": racine + chemin,
+        "description": Truncator(" ".join((description or "").split())).chars(158),
+        "noindex": noindex,
+        "image": image or racine + static("pulaar/img/tiadra/favicon-512.png"),
+        "jsonld": jsonld,
+    }
 
 
 def _termes(request=None, detail=False):
@@ -170,8 +190,14 @@ def accueil(request):
     classes_presentes = sorted(
         PulaarNounClass.objects.filter(entries__in=_termes(request).sans_renvois().values("pk")).distinct(),
         key=lambda c: (cle_recherche(c.marker) or c.marker, c.marker))
+    # Recherche, filtres et pages suivantes : « noindex, follow » (le robot suit les liens vers
+    # les fiches sans indexer des listes en double). L'index alphabétique reste indexable.
+    filtre = bool(q or code_cn or code_dialecte or code_classe or request.GET.get("page", "1") not in ("", "1"))
+    chemin = reverse("pulaar:accueil") + (f"?{urlencode({'lettre': lettre})}" if lettre and not filtre else "")
+    seo = _seo(request, "Dictionnaire pulaar" + (f" — lettre {lettre}" if lettre else ""), chemin,
+               DESCRIPTION_DICTIONNAIRE, noindex=filtre)
     return render(request, "pulaar/accueil.html", _ctx(
-        request, q=q, resultats=resultats, classes_nominales=classes_presentes, cn=code_cn, domaines=PulaarDomain.objects.all(),
+        request, seo=seo, q=q, resultats=resultats, classes_nominales=classes_presentes, cn=code_cn, domaines=PulaarDomain.objects.all(),
         dialectes=PulaarDialect.objects.filter(entries__isnull=False).distinct(), dialecte=code_dialecte,
         classes=PulaarPos.objects.filter(entries__isnull=False).distinct(), classe=code_classe,
         lettres=lettres, lettre=lettre, nb_resultats=nb_resultats,
@@ -241,18 +267,54 @@ def terme(request, slug):
             forme_de = (forme, "le pluriel")
         elif any(v.search_key == cle_recherche(forme) for v in variantes):
             forme_de = (forme, "une autre forme")
+    seo = _seo_fiche(request, t, senses)
     return render(request, "pulaar/terme.html", _ctx(
-        request, retour=_retour(request), mot_avant=avant, mot_apres=apres, terme=t, traductions=traductions,
+        request, seo=seo, retour=_retour(request), mot_avant=avant, mot_apres=apres, terme=t, traductions=traductions,
         sens=sens, exemples=exemples, conjugaison=[(k[0], k[1], v) for k, v in conjugaison.items()],
         extensions=list(t.extensions.all()), non_public=non_public, audios=audios, images=images,
         prononciations=list(t.pronunciations.all()), liens=_liens(request, t, sans=("plural", "singular")),
         pluriels=pluriels, singuliers=singuliers, variantes=variantes, forme_de=forme_de))
 
 
+def _seo_fiche(request, t, senses):
+    """Description = mot, classe, 1er sens en pulaar et équivalent français s'il existe.
+    Une fiche sans définition en pulaar n'est pas indexée (page trop mince)."""
+    chemin = reverse("pulaar:terme", args=[t.slug])
+    fra = next((tr.term for tr in t.translations.all() if tr.language_code == "fra"), "")
+    texte = f"{t.lemma} ({t.pos.name_fr.lower()}) : {senses[0].text if senses else ''}"
+    if fra:
+        texte += f" — en français : {fra}"
+    url = request.build_absolute_uri(chemin)
+    racine = request.build_absolute_uri("/").rstrip("/")
+    accueil = racine + reverse("pulaar:accueil")
+    terme = {
+        "@context": "https://schema.org",
+        "@type": "DefinedTerm",
+        "name": t.lemma,
+        "inLanguage": "ff",
+        "url": url,
+        "inDefinedTermSet": {"@type": "DefinedTermSet", "name": "Dictionnaire pulaar Kaloum24", "url": accueil},
+    }
+    if senses:
+        terme["description"] = senses[0].text[:500]
+    if t.dialect_id:
+        terme["termCode"] = t.dialect.code
+    fil = {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [
+        {"@type": "ListItem", "position": 1, "name": "Kaloum24", "item": racine + "/"},
+        {"@type": "ListItem", "position": 2, "name": "Dictionnaire pulaar", "item": accueil},
+        {"@type": "ListItem", "position": 3, "name": t.lemma, "item": url},
+    ]}
+    return _seo(request, f"{t.lemma} : définition en pulaar", chemin, texte,
+                noindex=not senses or t.status == PulaarEntry.BROUILLON or not t.source.is_publishable,
+                jsonld=[terme, fil])
+
+
 def domaine(request, slug):
     d = get_object_or_404(PulaarDomain, slug=slug)
     termes = _termes(request).sans_renvois().filter(domain=d).order_by("lemma")
-    return render(request, "pulaar/domaine.html", _ctx(request, domaine=d, termes=termes))
+    seo = _seo(request, f"{d.name} — dictionnaire pulaar", reverse("pulaar:domaine", args=[d.slug]),
+               f"Mots pulaar du domaine « {d.name} », avec leur définition en pulaar et leurs traductions.")
+    return render(request, "pulaar/domaine.html", _ctx(request, seo=seo, domaine=d, termes=termes))
 
 
 def _ip(request):
@@ -295,5 +357,5 @@ def proposer(request):
             return redirect(reverse("pulaar:accueil"))
     from .forms import LANGUES
     return render(request, "pulaar/proposer.html", _ctx(
-        request, form=form, langues=LANGUES, types_formes=[t for t in PulaarEntryVariant.TYPES if t[0] != "plural"],
+        request, seo=_seo(request, "Proposer un mot", reverse("pulaar:proposer"), noindex=True), form=form, langues=LANGUES, types_formes=[t for t in PulaarEntryVariant.TYPES if t[0] != "plural"],
         sens=form.sens or [{}], traductions=form.traductions or [{}], autres_formes=form.autres_formes))
