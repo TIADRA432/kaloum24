@@ -99,6 +99,7 @@ class PagesWagtailSeoTests(TestCase):
         donnees = jsonld(html)
         article = next(d for d in donnees if d["@type"] == "NewsArticle")
         self.assertEqual(article["headline"], "Un titre")
+        self.assertNotIn("inLanguage", article)  # langue de l'article non connue de la page
         self.assertEqual(article["author"]["@type"], "Organization")
         self.assertIn("datePublished", article)
         self.assertTrue(article["image"][0].startswith("http"))
