@@ -77,10 +77,15 @@ class IndexationTests(TestCase):
             self.assertContains(self.client.get("/robots.txt"), "Disallow: /\n")
 
     def test_sitemap_pages_et_termes(self):
+        from kaloum24_v2.pulaar.models import PulaarEntry, PulaarSense
+
+        # Seules les fiches publiques AYANT une définition en pulaar sont soumises (règle SEO du 2026-12-06).
+        PulaarSense.objects.create(entry=PulaarEntry.objects.get(slug="aada"), text="Definition e pulaar")
         r = self.client.get("/sitemap.xml")
         self.assertEqual(r.status_code, 200)
         self.assertContains(r, "/actualites/")
         self.assertContains(r, "/pulaar/terme/aada/")
+        self.assertNotContains(r, "/pulaar/terme/aaden/")  # semée sans définition en pulaar
 
 
 class ImageParDefautCreationTests(TestCase):

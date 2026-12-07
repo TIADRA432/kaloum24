@@ -1,9 +1,24 @@
-{% load static pulaar_tags %}<!DOCTYPE html>
+{% load static pulaar_tags seo_tags %}<!DOCTYPE html>
 <html lang="fr">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{% block titre %}Pulaar{% endblock %} — Kaloum24</title>
+  {% if seo %}
+  <link rel="canonical" href="{{ seo.canonical }}">
+  {% if seo.description %}<meta name="description" content="{{ seo.description }}">{% endif %}
+  {% if seo.noindex or SEO_NOINDEX %}<meta name="robots" content="noindex, follow">{% endif %}
+  <meta property="og:site_name" content="Kaloum24">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="{{ seo.titre }}">
+  {% if seo.description %}<meta property="og:description" content="{{ seo.description }}">{% endif %}
+  <meta property="og:url" content="{{ seo.canonical }}">
+  <meta property="og:image" content="{{ seo.image }}">
+  <meta name="twitter:card" content="summary">
+  {% jsonld seo.jsonld %}
+  {% endif %}
+  {% if GOOGLE_SITE_VERIFICATION %}<meta name="google-site-verification" content="{{ GOOGLE_SITE_VERIFICATION }}">{% endif %}
+  {% if BING_SITE_VERIFICATION %}<meta name="msvalidate.01" content="{{ BING_SITE_VERIFICATION }}">{% endif %}
   <link rel="icon" href="{% static 'pulaar/img/tiadra/favicon-512.png' %}">
   <link rel="stylesheet" href="{% static 'pulaar/css/pulaar.css' %}">
 </head>

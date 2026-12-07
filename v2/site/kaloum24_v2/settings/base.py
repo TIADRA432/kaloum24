@@ -20,6 +20,9 @@ if "SECRET_KEY" in os.environ:
 
 ALLOWED_HOSTS = os.environ.get("ALLOWED_HOSTS", "*").split(",")
 SEO_NOINDEX = os.environ.get("SEO_NOINDEX", "False").lower() == "true"
+# Codes de vérification Search Console / Bing Webmaster (balise meta) : non secrets, posés sur Render.
+GOOGLE_SITE_VERIFICATION = os.environ.get("GOOGLE_SITE_VERIFICATION", "")
+BING_SITE_VERIFICATION = os.environ.get("BING_SITE_VERIFICATION", "")
 
 if "CSRF_TRUSTED_ORIGINS" in os.environ:
     CSRF_TRUSTED_ORIGINS = os.environ["CSRF_TRUSTED_ORIGINS"].split(",")

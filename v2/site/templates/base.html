@@ -11,12 +11,17 @@
             {% endblock %}
             {% block title_suffix %}
             {% wagtail_site as current_site %}
-            {% if current_site and current_site.site_name %}- {{ current_site.site_name }}{% endif %}
+            {% if current_site and current_site.site_name and page.title != current_site.site_name %}- {{ current_site.site_name }}{% endif %}
             {% endblock %}
         </title>
-        {% if page.search_description %}
-        <meta name="description" content="{{ page.search_description }}" />
-        {% endif %}
+        {% comment %}Description : celle de l'éditeur, sinon le chapô de l'article, sinon le résumé de liste,
+        sinon (accueil, pages hors CMS) la phrase de présentation du site.{% endcomment %}
+        {% block meta_description %}
+        {% firstof page.search_description page.specific.introduction page.listing_summary as description_page %}
+        <meta name="description" content="{% if description_page %}{{ description_page|striptags|truncatechars:160 }}{% else %}L'actualité de Guinée et d'Afrique de l'Ouest, rédigée à Conakry.{% endif %}" />
+        {% endblock meta_description %}
+        {% if GOOGLE_SITE_VERIFICATION %}<meta name="google-site-verification" content="{{ GOOGLE_SITE_VERIFICATION }}" />{% endif %}
+        {% if BING_SITE_VERIFICATION %}<meta name="msvalidate.01" content="{{ BING_SITE_VERIFICATION }}" />{% endif %}
         <meta name="viewport" content="width=device-width, initial-scale=1" />
 
 
