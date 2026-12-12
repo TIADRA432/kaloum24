@@ -3,6 +3,8 @@
 Accordés une seule fois : si un groupe a déjà au moins un droit sur la galerie (posé ici ou
 ajusté ensuite par un administrateur), on n'y touche plus.
 """
+from django.apps import apps
+from django.contrib.auth.management import create_permissions
 from django.contrib.auth.models import Group, Permission
 
 DROITS = {
@@ -14,6 +16,9 @@ DROITS = {
 
 
 def accorder_droits(sender=None, **kwargs):
+    # Au tout premier migrate, ce signal passe AVANT celui qui crée les permissions de l'app :
+    # on les crée d'abord (opération idempotente).
+    create_permissions(apps.get_app_config("galerie"), verbosity=0)
     perms = Permission.objects.filter(content_type__app_label="galerie", content_type__model="photogeo")
     if not perms.exists():
         return

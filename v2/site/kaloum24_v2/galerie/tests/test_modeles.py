@@ -53,3 +53,11 @@ class DroitsTests(TestCase):
         relecteurs.permissions.remove(relecteurs.permissions.get(codename="delete_photogeo"))
         accorder_droits()  # un réglage d'administrateur n'est pas écrasé
         self.assertFalse(relecteurs.permissions.filter(codename="delete_photogeo").exists())
+
+    def test_premier_migrate_permissions_pas_encore_creees(self):
+        from django.contrib.auth.models import Permission
+
+        Permission.objects.filter(content_type__app_label="galerie").delete()
+        relecteurs = Group.objects.create(name="Relecteurs")
+        accorder_droits()
+        self.assertEqual(relecteurs.permissions.filter(content_type__app_label="galerie").count(), 4)
