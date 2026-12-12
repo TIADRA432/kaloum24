@@ -28,6 +28,8 @@ Environnements : production (`settings.render`), local (`dev`), tests (`test`, S
 | psycopg[binary] | 3.3 | pilote PostgreSQL |
 | django-storages[s3] + wagtail-storages | 1.14 / 2.0 | médias sur Supabase Storage |
 | Front | Tailwind + webpack (`static_src`, `static_compiled`) | CSS/JS du thème |
+| pillow-heif | 1.9 | lecture des HEIC d'iPhone (galerie) |
+| wagtailgeowidget | 10.0 | carte de l'admin pour placer une photo (sans GDAL) |
 
 ## 3. Applications Django (`v2/site/kaloum24_v2/`)
 
@@ -39,6 +41,7 @@ Environnements : production (`settings.render`), local (`dev`), tests (`test`, S
 | `navigation` | `NavigationSettings` (menu principal et pied de page) |
 | `utils` | blocs (`utils/blocks/`), snippets `AuthorSnippet` et `ArticleTopic`, mixins `SocialFields`/`ListingFields`, commande `init_kaloum24`, rôles et workflow |
 | `pulaar` | dictionnaire : `PulaarDomain`, `PulaarSource`, `PulaarTerm`, `PulaarDefinition`, `PulaarProposal` ; `i18n.py`, `slug.py`, sitemap propre, commande `seed_pulaar`, charte `.tc` |
+| `galerie` | carte + galerie photos géolocalisées : `PhotoGeo` (image Wagtail + position, lieu, mots-clés, crédit, licence, statut), `GaleriePage` routable (`/galerie/`, `/galerie/geojson/`, `/galerie/contribuer/`), lecture EXIF (`exif.py`), normalisation WebP sans métadonnées (`traitement.py`), admin « Galerie photos » + « Importer des photos (galerie) », commandes `init_galerie`, `galerie_formats`. Bibliothèques JS copiées dans `galerie/static/galerie/vendor/` (Leaflet 1.9.4, markercluster 2.0.0, PhotoSwipe 5.4.4, exifr 7.1.3, Compressor.js 1.4.0) |
 | `search` | recherche du site `/search/` |
 | `forms`, `images`, `users` | formulaires Wagtail, modèle d'image, `User(AbstractUser)` |
 | `public` | aperçu hérité et `/healthz` |
@@ -47,7 +50,7 @@ Apps Wagtail activées : settings, forms, redirects, sitemaps, table_block, sear
 
 ## 4. Routes principales
 
-`/` accueil · `/actualites/` liste · `/actualites/<slug>/` article · `/pulaar/` dictionnaire · `/search/` · `/news/feed/` · `/sitemap.xml` (pages + Pulaar) · `/robots.txt` · `/healthz` · `/admin/` (Wagtail) · `/django-admin/` · `/documents/`.
+`/` accueil · `/actualites/` liste · `/actualites/<slug>/` article · `/pulaar/` dictionnaire · `/galerie/` carte et galerie photos (+ `geojson/`, `contribuer/`) · `/search/` · `/news/feed/` · `/sitemap.xml` (pages + Pulaar) · `/robots.txt` · `/healthz` · `/admin/` (Wagtail) · `/django-admin/` · `/documents/`.
 
 ## 5. Réglages et variables d'environnement (noms seulement)
 
@@ -75,6 +78,8 @@ Règle : les secrets sont saisis par le propriétaire dans le tableau de bord Re
 |---|---|
 | `init_kaloum24` | structure : accueil, arborescence, 11 rubriques, pages cadre en brouillon (charte, mentions légales, à propos), rôles (Rédacteurs, Relecteurs, Lexicographes Pulaar), workflow, image par défaut, compte admin |
 | `seed_pulaar` | domaines, sources et termes initiaux du dictionnaire |
+| `init_galerie` | crée la page `/galerie/` si absente |
+| `galerie_formats` | génère les vignettes manquantes de la galerie (au build, hors délai des requêtes) |
 | `publier_articles` | publie les articles de `news/data/articles/*.json` **une seule fois** (révision `kaloum24.import`), redirection 301 si le slug change |
 
 ## 7. Construction et déploiement
