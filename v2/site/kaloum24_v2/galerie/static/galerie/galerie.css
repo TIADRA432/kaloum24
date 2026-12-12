@@ -1,0 +1,85 @@
+/* Galerie photos géolocalisées — préfixe .gal-, couleurs de k24.css */
+.gal{font-family:var(--k24-corps);padding-bottom:3rem}
+.gal-actions{margin:.5rem 0 1.25rem;display:flex;flex-wrap:wrap;gap:.75rem;align-items:center}
+.gal-bouton{display:inline-block;background:var(--k24-indigo);color:var(--k24-creme)!important;border:0;border-radius:999px;
+  padding:.55rem 1.1rem;font-family:var(--k24-display);font-size:.85rem;text-decoration:none;cursor:pointer}
+.gal-bouton:hover,.gal-bouton:focus-visible{background:var(--k24-ocre);color:var(--k24-nuit)!important}
+.gal-bouton--clair{background:transparent;color:var(--k24-indigo)!important;border:2px solid var(--k24-indigo)}
+.dark .gal-bouton--clair{color:var(--k24-creme)!important;border-color:var(--k24-creme)}
+
+/* Carte */
+.gal-carte{height:min(55vh,520px);min-height:300px;border:2px solid var(--k24-indigo);border-radius:4px;background:#e9e3d6;z-index:0}
+.gal-carte--petite{height:min(45vh,360px);min-height:240px}
+.gal-point{background:none;border:0}
+.gal-point span{display:block;width:18px;height:18px;margin:2px;border-radius:50%;background:var(--k24-ocre);
+  border:3px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.45)}
+.gal-point.gal-point--actif span{background:var(--k24-indigo);transform:scale(1.25)}
+.gal-groupe{background:none;border:0}
+.gal-groupe span{display:flex;align-items:center;justify-content:center;width:40px;height:40px;border-radius:50%;
+  background:var(--k24-indigo);color:var(--k24-creme);font-family:var(--k24-display);font-size:.85rem;
+  box-shadow:0 0 0 5px rgba(224,138,46,.55),0 1px 4px rgba(0,0,0,.4)}
+.gal-popup{width:220px;font-family:var(--k24-corps)}
+.gal-popup img{display:block;width:100%;height:auto;border-radius:3px;margin-bottom:.4rem}
+.gal-popup strong{display:block;font-size:.95rem;line-height:1.3}
+.gal-popup small{display:block;color:#555;margin:.15rem 0 .4rem}
+.gal-popup button{font:inherit;font-size:.85rem;background:var(--k24-indigo);color:var(--k24-creme);border:0;border-radius:999px;
+  padding:.3rem .8rem;cursor:pointer}
+.leaflet-container a.leaflet-popup-close-button{color:#333}
+
+/* Barre d'état et filtres */
+.gal-barre{display:flex;flex-wrap:wrap;gap:.6rem 1.2rem;align-items:center;margin:1rem 0;font-size:.95rem}
+.gal-barre #gal-etat{font-weight:700}
+.gal-barre button{font:inherit;background:none;border:0;color:var(--k24-lien);text-decoration:underline;cursor:pointer;padding:0}
+.gal-barre label{display:inline-flex;gap:.4rem;align-items:center;cursor:pointer}
+
+/* Grille */
+.gal-grille{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:1.1rem}
+.gal-item figure{margin:0;height:100%;display:flex;flex-direction:column;background:#F7F3EA;border:2px solid var(--k24-sable);
+  border-radius:4px;overflow:hidden;transition:border-color .2s,box-shadow .2s}
+.dark .gal-item figure{background:#18214d;border-color:#3a4a94}
+.gal-item.gal-actif figure{border-color:var(--k24-ocre);box-shadow:0 0 0 3px var(--k24-ocre)}
+.gal-ouvrir{display:block;aspect-ratio:4/3;background:var(--k24-sable)}
+.gal-ouvrir img{display:block;width:100%;height:100%;object-fit:cover}
+.gal-item figcaption{padding:.65rem .75rem .8rem;display:flex;flex-direction:column;gap:.3rem;flex:1}
+.gal-titre{font-family:var(--k24-display);font-weight:600;font-size:.95rem;line-height:1.3}
+.gal-meta,.gal-credit{font-size:.8rem;opacity:.8}
+.gal-desc{font-size:.88rem;line-height:1.45;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.gal-tags{display:flex;flex-wrap:wrap;gap:.3rem}
+.gal-tags span{font-size:.72rem;background:var(--k24-indigo);color:var(--k24-creme);border-radius:999px;padding:.08rem .55rem}
+.gal-voir{align-self:flex-start;margin-top:auto;font:inherit;font-size:.82rem;background:none;border:2px solid var(--k24-indigo);
+  color:var(--k24-indigo);border-radius:999px;padding:.2rem .75rem;cursor:pointer}
+.dark .gal-voir{border-color:var(--k24-creme);color:var(--k24-creme)}
+.gal-voir:hover,.gal-voir:focus-visible{background:var(--k24-ocre);border-color:var(--k24-ocre);color:var(--k24-nuit)}
+.gal-sans{margin-top:auto;font-size:.78rem;font-style:italic;opacity:.75}
+.gal-plus{display:block;margin:1.5rem auto 0}
+
+/* Visionneuse : légende */
+.pswp__legende{position:absolute;left:0;right:0;bottom:0;padding:.8rem 1rem 1rem;color:#f3ede0;
+  background:linear-gradient(transparent,rgba(0,0,0,.82) 35%);font-family:var(--k24-corps);font-size:.9rem;line-height:1.45}
+.pswp__legende strong{display:block;font-family:var(--k24-display);font-size:1rem;margin-bottom:.15rem}
+.pswp__legende p{margin:.2rem 0;max-width:46rem}
+.pswp__legende small{display:block;opacity:.85}
+
+/* Formulaire de contribution */
+.gal-form{max-width:46rem;display:grid;gap:1rem}
+.gal-form label,.gal-form legend{font-weight:700;display:block;margin-bottom:.25rem}
+.gal-form input[type=text],.gal-form input[type=email],.gal-form textarea,.gal-form select,.gal-form input[type=file]{
+  width:100%;font:inherit;padding:.5rem .6rem;border:2px solid var(--k24-sable);border-radius:4px;background:#fff;color:#141A33}
+.gal-form fieldset{border:0;padding:0;margin:0}
+.gal-form .gal-aide{font-size:.82rem;opacity:.8;margin-top:.2rem}
+.gal-form .gal-erreur{color:var(--k24-rouille);font-size:.88rem;font-weight:700}
+.gal-form .gal-coche{display:flex;gap:.5rem;align-items:flex-start;font-weight:400}
+.gal-form .gal-coche input{margin-top:.3rem}
+.gal-form ul.gal-radios{list-style:none;padding:0;margin:0}
+.gal-form ul.gal-radios label{font-weight:400;display:inline-flex;gap:.4rem}
+.gal-apercu{max-width:220px;border-radius:4px;display:block}
+.gal-position{font-size:.9rem;padding:.5rem .7rem;border-left:4px solid var(--k24-ocre);background:#F7F3EA}
+.dark .gal-position{background:#18214d}
+.gal-piege{position:absolute!important;left:-9999px!important;width:1px;height:1px;overflow:hidden}
+.gal-progression{width:100%;height:.6rem}
+.gal-message{padding:.75rem 1rem;border-radius:4px;font-weight:700}
+.gal-message--ok{background:#e6f2e6;color:#1d5a1d}
+.gal-message--erreur{background:#fbe9e5;color:#7a2a17}
+
+@media (max-width:640px){.gal-carte{height:46vh;min-height:260px}}
+@media (prefers-reduced-motion:reduce){.gal-item figure{transition:none}}

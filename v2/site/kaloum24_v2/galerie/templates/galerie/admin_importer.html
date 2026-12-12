@@ -1,0 +1,39 @@
+{% extends "wagtailadmin/base.html" %}
+{% load static %}
+{% block titletag %}Importer des photos (galerie){% endblock %}
+{% block content %}
+{% include "wagtailadmin/shared/header.html" with title="Importer des photos (galerie)" icon="upload" %}
+<div class="nice-padding">
+  <p>Choisis une ou plusieurs photos. Pour chacune, le navigateur lit la <strong>position GPS et la date</strong>
+    puis la <strong>réduit</strong> avant de l'envoyer : les photos partent <strong>une par une</strong>.
+    Rien n'est publié : chaque photo arrive « en attente », sans titre. Il reste à lui donner un titre (et un lieu)
+    puis à la passer en « Publiée » depuis la liste <a href="{{ liste_url }}">Galerie photos</a>.</p>
+  <p>Si tu as un fichier <code>manifeste.json</code> préparé avec les photos (positions déjà extraites), ajoute-le
+    à la sélection : ses positions et dates remplacent celles lues dans les fichiers.</p>
+  <p><strong>{{ compte.en_attente }}</strong> en attente · <strong>{{ compte.publiee }}</strong> publiée(s) ·
+    <strong>{{ compte.rejetee }}</strong> rejetée(s) · <strong>{{ a_localiser }}</strong> à localiser.</p>
+
+  <form id="import-form" method="post" enctype="multipart/form-data">
+    {% csrf_token %}
+    <p><label for="fichiers"><strong>Photos</strong> (et éventuellement <code>manifeste.json</code>)</label><br>
+      <input type="file" name="photo" id="fichiers" accept="image/*,.heic,.heif,.json,application/json" multiple required></p>
+    <p><label for="credit"><strong>Crédit</strong> (affiché sous chaque photo)</label><br>
+      <input type="text" name="credit" id="credit" value="{{ credit_defaut }}" maxlength="120" required style="max-width:30rem"></p>
+    <p><label for="licence"><strong>Licence</strong></label><br>
+      <select name="licence" id="licence" style="max-width:30rem">
+        {% for v, l in licences %}<option value="{{ v }}"{% if v == "kaloum24" %} selected{% endif %}>{{ l }}</option>{% endfor %}
+      </select></p>
+    <p><label for="nom_lieu"><strong>Lieu commun</strong> (facultatif, modifiable ensuite photo par photo)</label><br>
+      <input type="text" name="nom_lieu" id="nom_lieu" maxlength="140" style="max-width:30rem"></p>
+    <input type="hidden" name="latitude"><input type="hidden" name="longitude"><input type="hidden" name="precision_m">
+    <input type="hidden" name="prise_le"><input type="hidden" name="source_position">
+    <button type="submit" class="button" id="envoyer">Importer</button>
+    <span id="avancement" style="margin-left:1rem"></span>
+  </form>
+  <ul id="resultats" style="margin-top:1rem;"></ul>
+</div>
+<script src="{% static 'galerie/vendor/exifr/exifr.lite.umd.js' %}"></script>
+<script src="{% static 'galerie/vendor/compressorjs/compressor.min.js' %}"></script>
+<script src="{% static 'galerie/envoi.js' %}"></script>
+<script src="{% static 'galerie/importer.js' %}"></script>
+{% endblock %}

@@ -1,0 +1,44 @@
+{% extends "base_page.html" %}
+{% load static wagtailcore_tags %}
+
+{% block extra_css %}
+    <link rel="stylesheet" href="{% static 'galerie/vendor/leaflet/leaflet.css' %}">
+    <link rel="stylesheet" href="{% static 'galerie/vendor/photoswipe/photoswipe.css' %}">
+    <link rel="stylesheet" href="{% static 'galerie/galerie.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="site-padding site-container gal">
+    <h1 class="rp-titre">{{ page.title }}</h1>
+    {% if page.introduction %}<p class="rp-intro">{{ page.introduction }}</p>{% endif %}
+    <p class="gal-actions"><a class="gal-bouton" href="{% pageurl page %}contribuer/">Proposer une photo</a></p>
+
+    {% if nb_photos %}
+    <div class="gal-carte" id="gal-carte" role="region" aria-label="Carte des photos ({{ nb_situees }} situées)">
+        <noscript><p style="padding:1rem">La carte a besoin de JavaScript. La galerie ci-dessous reste consultable.</p></noscript>
+    </div>
+    <div class="gal-barre">
+        <span id="gal-etat" aria-live="polite">{{ nb_photos }} photo{{ nb_photos|pluralize }}{% if nb_situees != nb_photos %}, dont {{ nb_situees }} sur la carte{% endif %}</span>
+        <button type="button" id="gal-tout" hidden>Afficher toutes les photos</button>
+        <label hidden id="gal-zone-label"><input type="checkbox" id="gal-zone"> Seulement la zone visible sur la carte</label>
+    </div>
+    <ul class="gal-grille" id="gal-grille">
+        {% for f in photos %}{% include "galerie/_vignette.html" %}{% endfor %}
+    </ul>
+    <button type="button" class="gal-bouton gal-bouton--clair gal-plus" id="gal-plus" hidden>Afficher plus de photos</button>
+    {{ donnees_galerie|json_script:"gal-donnees" }}
+    {{ config_carte|json_script:"gal-config" }}
+    {% else %}
+    <p class="rp-vide">Aucune photo publiée pour l'instant. Vous avez pris une photo en Guinée ? Proposez-la : elle sera publiée après relecture.</p>
+    {% endif %}
+</div>
+{% endblock %}
+
+{% block extra_js %}
+{% if nb_photos %}
+<script defer src="{% static 'galerie/vendor/leaflet/leaflet.js' %}"></script>
+<script defer src="{% static 'galerie/vendor/markercluster/leaflet.markercluster-global.js' %}"></script>
+<script defer src="{% static 'galerie/vendor/photoswipe/photoswipe.umd.min.js' %}"></script>
+<script defer src="{% static 'galerie/galerie.js' %}"></script>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,13 @@
+{% with p=f.properties %}<li class="gal-item" data-id="{{ f.id }}" id="photo-{{ f.id }}">
+  <figure>
+    <a class="gal-ouvrir" href="{{ p.grande.url }}" data-id="{{ f.id }}"><img src="{{ p.vignette.url }}" width="{{ p.vignette.l }}" height="{{ p.vignette.h }}" loading="lazy" decoding="async" alt="{{ p.titre }}"></a>
+    <figcaption>
+      <span class="gal-titre">{{ p.titre }}</span>
+      {% if p.lieu or p.date %}<span class="gal-meta">{{ p.lieu }}{% if p.lieu and p.date %} · {% endif %}{{ p.date }}</span>{% endif %}
+      {% if p.description %}<span class="gal-desc">{{ p.description }}</span>{% endif %}
+      {% if p.tags %}<span class="gal-tags">{% for t in p.tags %}<span>{{ t }}</span>{% endfor %}</span>{% endif %}
+      <span class="gal-credit">Photo : {{ p.credit }} ({{ p.licence }})</span>
+      {% if f.geometry %}<button type="button" class="gal-voir" data-id="{{ f.id }}" hidden>Voir sur la carte</button>{% else %}<span class="gal-sans">Position non renseignée</span>{% endif %}
+    </figcaption>
+  </figure>
+</li>{% endwith %}

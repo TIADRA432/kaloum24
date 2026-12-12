@@ -1,0 +1,76 @@
+{% extends "base_page.html" %}
+{% load static wagtailcore_tags %}
+
+{% block title %}Proposer une photo{% endblock title %}
+{% block og_title %}Proposer une photo — {{ page.title }}{% endblock %}
+
+{% block extra_css %}
+    <link rel="stylesheet" href="{% static 'galerie/vendor/leaflet/leaflet.css' %}">
+    <link rel="stylesheet" href="{% static 'galerie/galerie.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="site-padding site-container gal">
+    <h1 class="rp-titre">Proposer une photo</h1>
+    <p class="rp-intro">Votre photo rejoindra la <a href="{% pageurl page %}">carte et galerie</a> après relecture par la rédaction. Une photo par envoi.</p>
+
+    {% if merci %}<p class="gal-message gal-message--ok">Merci ! Votre photo est arrivée. Elle sera visible après relecture par la rédaction.</p>{% endif %}
+    <p class="gal-message" id="gal-message" hidden></p>
+
+    <form id="gal-form" class="gal-form" method="post" enctype="multipart/form-data" action="{% pageurl page %}contribuer/" novalidate>
+        {% csrf_token %}
+        {% if form.non_field_errors %}<p class="gal-erreur">{{ form.non_field_errors|join:" " }}</p>{% endif %}
+
+        <div>
+            <label for="id_photo">Photo</label>
+            <input type="file" name="photo" id="id_photo" accept="image/*,.heic,.heif" required>
+            <p class="gal-aide">JPEG, PNG, WebP ou HEIC (iPhone). La photo est réduite avant l'envoi pour économiser vos données.</p>
+            {% for e in form.photo.errors %}<p class="gal-erreur">{{ e }}</p>{% endfor %}
+            <img id="gal-apercu" class="gal-apercu" alt="Aperçu de la photo choisie" hidden>
+        </div>
+
+        <div id="gal-carte-bloc" hidden>
+            <span class="gal-libelle" style="font-weight:700">Où la photo a-t-elle été prise ?</span>
+            <p class="gal-position" id="gal-info-position" aria-live="polite">Choisissez une photo : si elle contient sa position, le lieu s'affichera sur la carte. Sinon, touchez la carte pour le placer.</p>
+            <div class="gal-carte gal-carte--petite" id="gal-carte-choix" role="application" aria-label="Carte : touchez pour placer le lieu de la photo"></div>
+            <p><button type="button" class="gal-bouton gal-bouton--clair" id="gal-gps" hidden>Utiliser ma position actuelle</button></p>
+        </div>
+        {{ form.latitude }}{{ form.longitude }}{{ form.source_position }}{{ form.precision_m }}{{ form.prise_le }}
+
+        <fieldset>
+            <legend>Position affichée sur le site</legend>
+            <ul class="gal-radios">{% for r in form.precision %}<li>{{ r.tag }} <label for="{{ r.id_for_label }}">{{ r.choice_label }}</label></li>{% endfor %}</ul>
+            <p class="gal-aide">« Approximative » arrondit le point à une centaine de mètres : utile si la photo a été prise près de chez vous.</p>
+        </fieldset>
+
+        {% for champ in form %}{% if champ.name in "titre nom_lieu description mots_cles credit licence contact" %}
+        <div>
+            <label for="{{ champ.id_for_label }}">{{ champ.label }}{% if not champ.field.required %} <span style="font-weight:400">(facultatif)</span>{% endif %}</label>
+            {{ champ }}
+            {% if champ.help_text %}<p class="gal-aide">{{ champ.help_text }}</p>{% endif %}
+            {% for e in champ.errors %}<p class="gal-erreur">{{ e }}</p>{% endfor %}
+        </div>
+        {% endif %}{% endfor %}
+
+        <div class="gal-piege" aria-hidden="true">{{ form.site_web.label_tag }}{{ form.site_web }}</div>
+
+        <div>
+            <label class="gal-coche">{{ form.droits }} <span>{{ form.droits.label }}</span></label>
+            {% for e in form.droits.errors %}<p class="gal-erreur">{{ e }}</p>{% endfor %}
+            <p class="gal-aide">Les métadonnées de la photo (modèle du téléphone, position exacte si vous choisissez « approximative ») ne sont jamais publiées. L'e-mail n'est pas affiché. Ne proposez pas de photo de mineurs identifiables ni de scène privée sans accord.</p>
+        </div>
+
+        <progress class="gal-progression" id="gal-progression" max="1" value="0" hidden></progress>
+        <p><button type="submit" class="gal-bouton" id="gal-envoyer">Envoyer la photo</button></p>
+    </form>
+    {{ config_carte|json_script:"gal-config" }}
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script defer src="{% static 'galerie/vendor/leaflet/leaflet.js' %}"></script>
+<script defer src="{% static 'galerie/vendor/exifr/exifr.lite.umd.js' %}"></script>
+<script defer src="{% static 'galerie/vendor/compressorjs/compressor.min.js' %}"></script>
+<script defer src="{% static 'galerie/envoi.js' %}"></script>
+<script defer src="{% static 'galerie/contribuer.js' %}"></script>
+{% endblock %}

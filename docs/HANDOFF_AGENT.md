@@ -137,7 +137,7 @@ Ajouter une ligne avant de commencer, la retirer à la fin (voir `AGENTS.md` §6
 
 | Item backlog | Branche | Qui | Depuis | Déploiement en cours ? |
 |---|---|---|---|---|
-| _(aucun)_ | | | | |
+| Carte + galerie photos (G1) | `agent/galerie-carte-photos` | Claude (agent de développement) | 2026-12-12 | non (construction) |
 
 ## 9. Documents
 

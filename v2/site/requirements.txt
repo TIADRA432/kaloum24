@@ -7,3 +7,5 @@ gunicorn==23.0.0
 django-storages[s3]==1.14.6
 wagtail-storages==2.0
 pypdf==6.17.0
+pillow-heif==1.9.0
+wagtailgeowidget==10.0.0

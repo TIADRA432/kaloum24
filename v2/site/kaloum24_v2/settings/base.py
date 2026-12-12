@@ -35,6 +35,7 @@ if "CSRF_TRUSTED_ORIGINS" in os.environ:
 
 INSTALLED_APPS = [
     "kaloum24_v2.forms",
+    "kaloum24_v2.galerie",
     "kaloum24_v2.home",
     "kaloum24_v2.images",
     "kaloum24_v2.navigation",
@@ -50,6 +51,8 @@ INSTALLED_APPS = [
     "wagtail.contrib.redirects",
     "wagtail.contrib.sitemaps",
     "wagtail.contrib.table_block",
+    "wagtail.contrib.routable_page",
+    "wagtailgeowidget",
     "wagtail.embeds",
     "django.contrib.sitemaps",
     "wagtail.sites",
@@ -365,3 +368,20 @@ CACHE_CONTROL_STALE_WHILE_REVALIDATE = int(
 )
 
 SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
+
+
+# Galerie photos géolocalisées (app `galerie`)
+# Tuiles OpenStreetMap : attribution visible, Referer envoyé, ni préchargement ni hors-ligne
+# (https://operations.osmfoundation.org/policies/tiles/). À remplacer par un fournisseur
+# dédié si le trafic grossit.
+GALERIE_TUILES_URL = os.environ.get("GALERIE_TUILES_URL", "https://tile.openstreetmap.org/{z}/{x}/{y}.png")
+GALERIE_TUILES_ATTRIBUTION = os.environ.get(
+    "GALERIE_TUILES_ATTRIBUTION",
+    '&copy; <a href="https://www.openstreetmap.org/copyright">contributeurs OpenStreetMap</a>',
+)
+GALERIE_CENTRE = {"lat": 9.5370, "lng": -13.6773}  # Conakry
+# Carte de l'admin (wagtail-geo-widget) : centrée sur Conakry ; sans position, la carte reste
+# fermée tant qu'on ne clique pas dans le champ (sinon le widget poserait Conakry par défaut).
+GEO_WIDGET_DEFAULT_LOCATION = GALERIE_CENTRE
+GEO_WIDGET_ZOOM = 13
+GEO_WIDGET_EMPTY_LOCATION = True
