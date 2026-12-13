@@ -240,6 +240,7 @@ File de relecture des propositions du public. Jamais publiée directement.
 - `pulaar_pulaarstopword` : mots sans lien. `forme`, `cle` (forme exacte), `mode` (`exclude` / `link`), `origine` (`auto` = fréquence, recréée à chaque recalcul complet ; `manual` = équipe, jamais écrasée), `occurrences`.
 - `pulaar_pulaarmutation` : alternances d'initiales `(initiale_a, initiale_b, actif)`, désactivées par défaut.
 - Code : `liens.py` (tokenisation, index, résolution, stockage), `signaux.py` (recalcul après validation de la transaction), commande `hypertextualiser`. Voir `PLAN_DICTIONNAIRE_PULAAR.md` §6 bis.
+- **`liens-v3` (2026-12-13, sans migration)** : `pulaar_pulaarstopword` reçoit aussi des lignes automatiques par **mot vedette** (`note` = « mot courant : cité dans N définitions »), qui excluent toutes ses formes ; pronoms jamais liés ; renvois remplacés par leur cible ; première occurrence seulement sur la fiche (à l'affichage). Réglages : `LIENS_CIBLE_PART`, `LIENS_CIBLE_MIN`, `LIENS_CLASSES_SANS_LIEN`. `hypertextualiser` refait tout seul le calcul complet quand le préfixe de version change.
 
 ## 5 quinquies. Formes, renvois, contributions (migrations 0008 et 0009, 2026-12-05)
 

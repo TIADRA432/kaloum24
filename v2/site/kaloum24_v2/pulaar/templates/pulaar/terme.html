@@ -68,7 +68,7 @@
 <h2>Définition en pulaar</h2>
 {% for b in sens %}
   <div class="tc-sensbloc">
-  <p lang="ff" class="tc-sens">{% if sens|length > 1 %}<strong>{{ forloop.counter }}.</strong> {% endif %}{{ b.sens.rendu }}
+  <p lang="ff" class="tc-sens">{% if sens|length > 1 %}<strong>{{ forloop.counter }}.</strong> {% endif %}{{ b.rendu }}
     <span class="tc-meta">{{ b.sens.effective_source.name }}{% if b.sens.source_locator %}, {{ b.sens.source_locator }}{% endif %}</span></p>
   {% for e in b.exemples %}<p lang="ff" class="tc-exemple">« {{ e.text }} »{% if e.translation %}<br><em lang="fr">{{ e.translation }}</em>{% endif %}</p>{% endfor %}
   {% if b.traductions %}<p class="tc-meta tc-equiv-sens">{% for langue, liste in b.traductions.items %}<strong>{{ langue }}</strong> {% for tr in liste %}{% if tr.lien %}<a href="{{ tr.lien }}" target="_blank" rel="noopener noreferrer nofollow">{{ tr.term }}</a>{% else %}{{ tr.term }}{% endif %}{% if not forloop.last %}, {% endif %}{% endfor %}{% if not forloop.last %} · {% endif %}{% endfor %}</p>{% endif %}
