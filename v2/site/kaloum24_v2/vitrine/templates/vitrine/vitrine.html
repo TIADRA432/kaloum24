@@ -1,0 +1,23 @@
+{% extends "base_page.html" %}
+{% load static %}
+{% block title %}{{ vitrine.nom }} — {{ page.title }}{% endblock title %}
+{% block og_title %}{{ vitrine.nom }}{% for m in vitrine.metiers.all %}{% if forloop.first %} — {% else %}, {% endif %}{{ m.nom }}{% endfor %}{% endblock %}
+{% block meta_description %}<meta name="description" content="{{ vitrine.nom }}{% for m in vitrine.metiers.all %}{% if forloop.first %}, {% else %} et {% endif %}{{ m.nom|lower }}{% endfor %} à {{ vitrine.lieu }}. {{ vitrine.presentation|truncatechars:110 }}" />{% endblock %}
+{% block og_description %}{{ vitrine.lieu }} — {{ nb }} réalisation{{ nb|pluralize }} sur Kaloum24.{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'vitrine/vitrine.css' %}">{% endblock %}
+{% block content %}
+<div class="site-padding site-container vit">
+  <nav class="vit-fil" aria-label="Fil d'Ariane"><a href="{{ base_url }}">{{ page.title }}</a>{% for m in vitrine.metiers.all %}{% if forloop.first %} › {% else %}, {% endif %}<a href="{{ base_url }}{{ m.slug }}/">{{ m.nom }}</a>{% endfor %}</nav>
+  <header class="vit-entete">
+    <h1 class="rp-titre">{{ vitrine.nom }}{% if vitrine.verifiee %} <span class="vit-badge vit-badge--grand" title="Vérifiée le {{ vitrine.verifiee_le|date:'j F Y' }}">vérifiée par la rédaction</span>{% endif %}</h1>
+    <p class="vit-meta">{{ vitrine.lieu }}{% if vitrine.accueil %} · {{ vitrine.accueil }}{% endif %}</p>
+    {% if vitrine.horaires or vitrine.langues %}<p class="vit-meta">{% if vitrine.horaires %}Horaires : {{ vitrine.horaires }}{% endif %}{% if vitrine.horaires and vitrine.langues %} · {% endif %}{% if vitrine.langues %}Langues : {{ vitrine.langues }}{% endif %}</p>{% endif %}
+    {% if vitrine.presentation %}<div class="vit-texte">{{ vitrine.presentation|linebreaks }}</div>{% endif %}
+    {% include "vitrine/_contact.html" %}
+  </header>
+  {% for s in sections %}<section class="vit-section">
+    <h2 class="vit-h2">{{ s.titre }}</h2>{% if s.description %}<p class="vit-aide">{{ s.description }}</p>{% endif %}
+    {% include "vitrine/_grille.html" with cartes=s.cartes %}
+  </section>{% empty %}<p class="rp-vide">Pas encore de réalisation publiée.</p>{% endfor %}
+</div>
+{% endblock %}

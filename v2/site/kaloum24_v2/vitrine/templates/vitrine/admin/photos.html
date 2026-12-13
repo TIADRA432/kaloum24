@@ -1,0 +1,29 @@
+{% extends "wagtailadmin/base.html" %}
+{% load static wagtailimages_tags %}
+{% block titletag %}Photos — {{ realisation.titre }}{% endblock %}
+{% block content %}
+{% include "wagtailadmin/shared/header.html" with title="Photos de la réalisation" subtitle=realisation.titre icon="image" %}
+<div class="nice-padding">
+  <p><strong>{{ realisation.vitrine.nom }}</strong> · {{ realisation.metier.nom }} · <a href="{{ edit_url }}">revenir à la fiche</a></p>
+  <p>Les photos sont réduites dans le navigateur puis enregistrées en WebP <strong>sans aucune métadonnée</strong>
+    (ni position GPS, ni modèle de téléphone). {{ max }} photos au maximum. L'ordre et la suppression se règlent
+    sur la fiche (« Ordre des photos »). Ne publiez que des photos dont les personnes reconnaissables sont d'accord.</p>
+
+  <p id="compteur"><strong>{{ photos|length }}</strong> / {{ max }} photo(s).</p>
+  <div style="display:flex;flex-wrap:wrap;gap:8px;margin:1rem 0">
+    {% for p in photos %}{% image p.image width-480 format-webp webpquality-72 as r %}<img src="{{ r.url }}" alt="" style="height:120px;width:auto;border-radius:4px">{% empty %}<em>Aucune photo pour l'instant.</em>{% endfor %}
+  </div>
+
+  <form id="photos-form" method="post" enctype="multipart/form-data">
+    {% csrf_token %}
+    <p><label for="fichiers"><strong>Ajouter des photos</strong></label><br>
+      <input type="file" name="photo" id="fichiers" accept="image/*,.heic,.heif" multiple required></p>
+    <button type="submit" class="button" id="envoyer">Envoyer</button>
+    <span id="avancement" style="margin-left:1rem"></span>
+  </form>
+  <ul id="resultats" style="margin-top:1rem"></ul>
+</div>
+<script src="{% static 'galerie/vendor/compressorjs/compressor.min.js' %}"></script>
+<script src="{% static 'galerie/envoi.js' %}"></script>
+<script src="{% static 'vitrine/photos-admin.js' %}"></script>
+{% endblock %}

@@ -1,0 +1,77 @@
+/* Vitrine des métiers — préfixe .vit-, couleurs de k24.css */
+.vit{font-family:var(--k24-corps);padding-bottom:3rem}
+.vit-cache{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.vit-h2{font-family:var(--k24-display);font-size:1.1rem;font-weight:600;margin:1.6rem 0 .8rem}
+.vit-fil{font-size:.85rem;opacity:.85;margin:0 0 .5rem;padding-top:1.6rem}
+.vit-fil a{color:inherit}
+.vit-meta{font-size:.88rem;opacity:.85}
+.vit-aide{font-size:.8rem;opacity:.75}
+.vit-texte{line-height:1.6;max-width:44rem}
+.vit-bouton{display:inline-block;background:var(--k24-indigo);color:var(--k24-creme)!important;border:0;border-radius:999px;
+  padding:.55rem 1.1rem;font-family:var(--k24-display);font-size:.85rem;text-decoration:none;cursor:pointer}
+.vit-bouton:hover,.vit-bouton:focus-visible{background:var(--k24-ocre);color:var(--k24-nuit)!important}
+.vit-bouton--whatsapp{background:#1f7a46}
+.vit-bouton--clair{background:transparent;color:var(--k24-indigo)!important;border:2px solid var(--k24-indigo)}
+.dark .vit-bouton--clair{color:var(--k24-creme)!important;border-color:var(--k24-creme)}
+.vit-contact{display:flex;flex-wrap:wrap;gap:.6rem;margin:1rem 0 .3rem}
+.vit-badge{display:inline-block;font-size:.68rem;font-family:var(--k24-corps);font-weight:700;letter-spacing:.02em;
+  background:#e3f1e7;color:#1d5a32;border-radius:999px;padding:.05rem .5rem;vertical-align:middle}
+.vit-badge--grand{font-size:.75rem;padding:.15rem .7rem}
+
+/* Recherche et métiers */
+.vit-recherche{display:flex;gap:.5rem;max-width:34rem;margin:1rem 0}
+.vit-recherche input{flex:1;font:inherit;padding:.5rem .7rem;border:2px solid var(--k24-sable);border-radius:999px;background:#fff;color:#141A33}
+.vit-metiers{list-style:none;padding:0;margin:0;display:flex;flex-wrap:wrap;gap:.5rem}
+.vit-metiers a,.vit-vide{display:inline-flex;gap:.4rem;align-items:center;padding:.4rem .9rem;border-radius:999px;
+  border:2px solid var(--k24-indigo);color:var(--k24-indigo);text-decoration:none;font-weight:600}
+.vit-metiers a span{background:var(--k24-indigo);color:var(--k24-creme);border-radius:999px;padding:0 .45rem;font-size:.75rem}
+.vit-metiers a:hover{background:var(--k24-ocre);border-color:var(--k24-ocre);color:var(--k24-nuit)}
+.vit-vide{opacity:.55;border-style:dashed;font-weight:400}
+.vit-vide span{font-size:.72rem}
+.dark .vit-metiers a{color:var(--k24-creme);border-color:var(--k24-creme)}
+.vit-effacer{font-size:.85rem;font-weight:400}
+
+/* Grille « Pinterest » : colonnes, chaque photo garde ses proportions */
+.vit-grille{list-style:none;padding:0;margin:0;columns:150px;column-gap:.8rem}
+.vit-carte{break-inside:avoid;margin:0 0 .9rem;background:#F7F3EA;border:2px solid var(--k24-sable);border-radius:6px;overflow:hidden}
+.dark .vit-carte{background:#18214d;border-color:#3a4a94}
+.vit-image{display:block;position:relative;background:var(--k24-sable)}
+.vit-image img{display:block;width:100%;height:auto}
+.vit-nb{position:absolute;right:.4rem;bottom:.4rem;background:rgba(20,26,51,.78);color:#fff;font-size:.7rem;border-radius:999px;padding:.05rem .5rem}
+.vit-legende{padding:.5rem .65rem .65rem;display:flex;flex-direction:column;gap:.15rem}
+.vit-titre{font-family:var(--k24-display);font-weight:600;font-size:.9rem;line-height:1.3;color:inherit;text-decoration:none}
+.vit-pro{font-size:.82rem;color:var(--k24-lien)}
+.vit-legende .vit-meta{font-size:.76rem}
+.vit-legende .vit-badge{align-self:flex-start}
+.vit-prix{font-size:.8rem;font-weight:700;color:var(--k24-rouille)}
+.vit-prix--grand{font-size:1rem}
+.vit-pagination{display:flex;gap:1.2rem;justify-content:center;align-items:center;margin:1.4rem 0}
+
+/* Filtres */
+.vit-filtres-bloc{margin:1rem 0}
+.vit-filtres-bloc>summary{cursor:pointer;font-weight:700;padding:.5rem 0}
+.vit-filtres-bloc>summary span{font-weight:400;font-size:.85rem}
+.vit-filtres{display:grid;gap:.6rem;margin:.3rem 0 1rem;padding:.9rem 1rem;border:2px solid var(--k24-sable);border-radius:6px}
+.vit-filtres fieldset{border:0;padding:0;margin:0}
+.vit-filtres legend{font-weight:700;font-size:.85rem;margin-bottom:.3rem}
+.vit-puce{display:inline-flex;align-items:center;gap:.3rem;margin:0 .35rem .35rem 0;padding:.2rem .7rem;border:1px solid var(--k24-sable);
+  border-radius:999px;font-size:.85rem;cursor:pointer}
+.vit-puce:has(input:checked){background:var(--k24-indigo);color:var(--k24-creme);border-color:var(--k24-indigo)}
+.vit-filtres select{font:inherit;padding:.3rem .5rem;margin:0 .5rem .35rem 0}
+.vit-actions{margin:0;display:flex;gap:1rem;align-items:center}
+.vit-compte{font-weight:700}
+
+/* Fiche réalisation */
+.vit-fiche{display:grid;gap:1.5rem;grid-template-columns:1fr}
+@media (min-width:900px){.vit-fiche{grid-template-columns:minmax(0,3fr) minmax(0,2fr)}}
+.vit-photos{display:grid;grid-template-columns:repeat(4,1fr);gap:.4rem}
+.vit-photos a{display:block}
+.vit-photos img{display:block;width:100%;height:auto;border-radius:4px}
+.vit-principale{grid-column:1/-1}
+.vit-mini img{aspect-ratio:1;object-fit:cover}
+.vit-caracs{display:grid;grid-template-columns:max-content 1fr;gap:.25rem 1rem;margin:1rem 0}
+.vit-caracs dt{font-weight:700}
+.vit-caracs dd{margin:0}
+.vit-entete{margin-bottom:1rem}
+.vit-encart{margin-top:2rem;padding:1rem;border-left:4px solid var(--k24-ocre);background:#F7F3EA}
+.dark .vit-encart{background:#18214d}

@@ -1,0 +1,9 @@
+<div class="help-block help-info">
+{% if self.instance.pk %}
+  <p><strong>{{ self.instance.photos.count }}</strong> photo(s).
+    <a class="button button-small button-secondary" href="{% url 'vitrine_photos' self.instance.pk %}">Ajouter des photos</a></p>
+  <p>Les photos passent par cette page pour être allégées et débarrassées de leurs métadonnées (position GPS, téléphone).</p>
+{% else %}
+  <p>Enregistrez d'abord la réalisation : le bouton « Ajouter des photos » apparaîtra ici.</p>
+{% endif %}
+</div>

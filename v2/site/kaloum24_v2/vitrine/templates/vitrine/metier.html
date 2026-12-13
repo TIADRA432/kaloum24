@@ -1,0 +1,36 @@
+{% extends "base_page.html" %}
+{% load static %}
+{% block title %}{{ metier.nom }} — {{ page.title }}{% endblock title %}
+{% block og_title %}{{ metier.nom }} — {{ page.title }}{% endblock %}
+{% block meta_description %}<meta name="description" content="{{ metier.nom }} en Guinée : réalisations, styles, quartiers et contacts des professionnels sur Kaloum24." />{% endblock %}
+{% block og_description %}{{ metier.nom }} en Guinée : réalisations et professionnels.{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'vitrine/vitrine.css' %}">{% endblock %}
+{% block content %}
+<div class="site-padding site-container vit">
+  <nav class="vit-fil" aria-label="Fil d'Ariane"><a href="{{ base_url }}">{{ page.title }}</a> › {{ metier.domaine.nom }}</nav>
+  <h1 class="rp-titre">{{ metier.nom }}</h1>
+  {% if metier.description %}<p class="rp-intro">{{ metier.description }}</p>{% endif %}
+
+  <details class="vit-filtres-bloc" id="vit-filtres-bloc"{% if filtre %} open{% endif %}>
+  <summary>Filtrer{% if filtre %} <span>(filtres actifs)</span>{% endif %}</summary>
+  <form class="vit-filtres" method="get" action="{{ base_url }}{{ metier.slug }}/" data-auto>
+    {% for c in caracs %}{% if c.valeurs.all %}<fieldset>
+      <legend>{{ c.libelle }}</legend>
+      {% for v in c.valeurs.all %}<label class="vit-puce"><input type="checkbox" name="v" value="{{ v.pk }}"{% if v.pk in choisies %} checked{% endif %}> {{ v.libelle }}</label>{% endfor %}
+    </fieldset>{% endif %}{% endfor %}
+    <fieldset>
+      <legend>Où</legend>
+      <label class="vit-cache" for="vit-quartier">Quartier</label>
+      <select id="vit-quartier" name="quartier"><option value="">Tous les quartiers</option>{% for qu in quartiers %}<option value="{{ qu }}"{% if qu|lower == quartier|lower %} selected{% endif %}>{{ qu }}</option>{% endfor %}</select>
+      <label class="vit-puce"><input type="checkbox" name="verifiees" value="1"{% if verifiees %} checked{% endif %}> Vérifiées par la rédaction</label>
+    </fieldset>
+    <p class="vit-actions"><button type="submit" class="vit-bouton">Filtrer</button>{% if filtre %} <a href="{{ base_url }}{{ metier.slug }}/">Tout effacer</a>{% endif %}</p>
+  </form>
+  </details>
+
+  <p class="vit-compte" aria-live="polite">{{ resultats.paginator.count }} réalisation{{ resultats.paginator.count|pluralize }}{% if filtre %} avec ces filtres{% endif %}</p>
+  {% if resultats.cartes %}{% include "vitrine/_grille.html" with cartes=resultats.cartes %}{% include "vitrine/_pagination.html" %}
+  {% else %}<p class="rp-vide">Aucune réalisation ne correspond. Retirez un filtre.</p>{% endif %}
+</div>
+{% endblock %}
+{% block extra_js %}<script defer src="{% static 'vitrine/vitrine.js' %}"></script>{% endblock %}

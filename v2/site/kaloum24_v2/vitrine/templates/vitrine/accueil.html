@@ -1,0 +1,29 @@
+{% extends "base_page.html" %}
+{% load static %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'vitrine/vitrine.css' %}">{% endblock %}
+{% block content %}
+<div class="site-padding site-container vit">
+  <h1 class="rp-titre">{{ page.title }}</h1>
+  {% if page.introduction %}<p class="rp-intro">{{ page.introduction }}</p>{% endif %}
+
+  <form class="vit-recherche" method="get" action="{{ base_url }}" role="search">
+    <label for="vit-q" class="vit-cache">Rechercher</label>
+    <input id="vit-q" type="search" name="q" value="{{ q }}" placeholder="Tresses, bazin, Kipé…" maxlength="80">
+    <button type="submit" class="vit-bouton">Rechercher</button>
+  </form>
+
+  {% regroup metiers by domaine as domaines %}
+  {% for d in domaines %}<section class="vit-domaine" aria-label="{{ d.grouper.nom }}">
+    <h2 class="vit-h2">{{ d.grouper.nom }}</h2>
+    <ul class="vit-metiers">{% for m in d.list %}<li>{% if m.nb %}<a href="{{ base_url }}{{ m.slug }}/">{{ m.nom }} <span>{{ m.nb }}</span></a>{% else %}<span class="vit-vide">{{ m.nom }} <span>bientôt</span></span>{% endif %}</li>{% endfor %}</ul>
+  </section>{% endfor %}
+
+  {% if q %}<h2 class="vit-h2">{{ resultats.paginator.count }} résultat{{ resultats.paginator.count|pluralize }} pour « {{ q }} » <a class="vit-effacer" href="{{ base_url }}">effacer</a></h2>
+  {% else %}<h2 class="vit-h2">Dernières réalisations</h2>{% endif %}
+  {% if resultats.cartes %}{% include "vitrine/_grille.html" with cartes=resultats.cartes %}{% include "vitrine/_pagination.html" %}
+  {% elif q %}<p class="rp-vide">Rien trouvé. Essayez un autre mot (métier, style, quartier).</p>
+  {% else %}<p class="rp-vide">Aucune réalisation publiée pour l'instant. Les premières vitrines arrivent bientôt.</p>{% endif %}
+
+  {% if page.contact_artisans %}<aside class="vit-encart"><h2 class="vit-h2">Vous êtes artisan ou professionnel ?</h2><p>{{ page.contact_artisans|linebreaksbr }}</p></aside>{% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,11 @@
+<ul class="vit-grille">
+{% for c in cartes %}{% with r=c.r %}<li class="vit-carte">
+  <a class="vit-image" href="{{ base_url }}realisation/{{ r.pk }}/"><img src="{{ c.url }}" width="{{ c.l }}" height="{{ c.h }}" loading="lazy" decoding="async" alt="{{ r.titre }}">{% if c.nb_photos > 1 %}<span class="vit-nb">{{ c.nb_photos }} photos</span>{% endif %}</a>
+  <div class="vit-legende">
+    <a class="vit-titre" href="{{ base_url }}realisation/{{ r.pk }}/">{{ r.titre }}</a>
+    <a class="vit-pro" href="{{ base_url }}pro/{{ r.vitrine.slug }}/">{{ r.vitrine.nom }}</a>{% if r.vitrine.verifiee %} <span class="vit-badge">vérifiée</span>{% endif %}
+    <span class="vit-meta">{{ r.metier.nom }}{% if r.vitrine.quartier %} · {{ r.vitrine.quartier }}{% endif %}</span>
+    {% if r.prix_affiche %}<span class="vit-prix">{{ r.prix_affiche }}</span>{% endif %}
+  </div>
+</li>{% endwith %}{% endfor %}
+</ul>

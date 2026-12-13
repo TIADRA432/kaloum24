@@ -45,6 +45,7 @@ INSTALLED_APPS = [
     "kaloum24_v2.search",
     "kaloum24_v2.standardpages",
     "kaloum24_v2.users",
+    "kaloum24_v2.vitrine",
     "kaloum24_v2.utils",
     "wagtail.contrib.settings",
     "wagtail.contrib.forms",

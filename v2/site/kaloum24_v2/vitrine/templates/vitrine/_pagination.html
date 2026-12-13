@@ -1,0 +1,5 @@
+{% if resultats.paginator.num_pages > 1 %}<nav class="vit-pagination" aria-label="Pages">
+  {% if resultats.has_previous %}<a href="?{% if requete %}{{ requete }}&amp;{% endif %}page={{ resultats.previous_page_number }}">← Précédentes</a>{% endif %}
+  <span>Page {{ resultats.number }} / {{ resultats.paginator.num_pages }}</span>
+  {% if resultats.has_next %}<a href="?{% if requete %}{{ requete }}&amp;{% endif %}page={{ resultats.next_page_number }}">Suivantes →</a>{% endif %}
+</nav>{% endif %}

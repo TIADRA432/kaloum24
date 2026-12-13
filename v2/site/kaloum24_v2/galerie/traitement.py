@@ -97,10 +97,23 @@ def empreinte(donnees):
     return hashlib.sha256(donnees).hexdigest()
 
 
-def _collection():
+def _collection(nom=COLLECTION):
     racine = Collection.get_first_root_node()
-    existante = racine.get_children().filter(name=COLLECTION).first()
-    return existante or racine.add_child(name=COLLECTION)
+    existante = racine.get_children().filter(name=nom).first()
+    return existante or racine.add_child(name=nom)
+
+
+def enregistrer_image(webp, taille, *, titre, prefixe, collection=COLLECTION, utilisateur=None):
+    """WebP déjà normalisé → image Wagtail (à appeler dans une transaction). Réutilisé par la vitrine."""
+    base = slugify(titre)[:40] or "photo"
+    image = get_image_model()(title=(titre or "Photo")[:255], collection=_collection(collection),
+                              uploaded_by_user=utilisateur)
+    image.file.save(f"{prefixe}-{base}-{secrets.token_hex(4)}.webp", ContentFile(webp), save=False)
+    # Après file.save : Django relit les dimensions du fichier et n'y arrive pas toujours pour le WebP.
+    image.width, image.height = taille
+    image._set_image_file_metadata()
+    image.save()
+    return image
 
 
 def creer_photo(donnees, *, nom_fichier="photo", origine, utilisateur=None, position=None, source_position="",
@@ -132,19 +145,11 @@ def creer_photo(donnees, *, nom_fichier="photo", origine, utilisateur=None, posi
     except ValidationError as e:
         raise PhotoRefusee(" ".join(m for msgs in e.message_dict.values() for m in msgs))
 
-    base = slugify(champs.get("titre") or nom_fichier.rsplit(".", 1)[0])[:40] or "photo"
     with transaction.atomic():
-        image = get_image_model()(
-            title=(champs.get("titre") or nom_fichier.rsplit(".", 1)[0] or "Photo")[:255],
-            collection=_collection(),
-            uploaded_by_user=utilisateur,
+        photo.image = enregistrer_image(
+            webp, (largeur, hauteur), titre=champs.get("titre") or nom_fichier.rsplit(".", 1)[0],
+            prefixe="galerie", utilisateur=utilisateur,
         )
-        image.file.save(f"galerie-{base}-{secrets.token_hex(4)}.webp", ContentFile(webp), save=False)
-        # Après file.save : Django relit les dimensions du fichier et n'y arrive pas toujours pour le WebP.
-        image.width, image.height = largeur, hauteur
-        image._set_image_file_metadata()
-        image.save()
-        photo.image = image
         if tags:
             photo.tags.add(*tags)  # gardés en mémoire par modelcluster, écrits au save()
         photo.save()

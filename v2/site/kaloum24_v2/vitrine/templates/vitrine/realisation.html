@@ -1,0 +1,28 @@
+{% extends "base_page.html" %}
+{% load static %}
+{% block title %}{{ realisation.titre }} — {{ vitrine.nom }}{% endblock title %}
+{% block og_title %}{{ realisation.titre }} — {{ vitrine.nom }}{% endblock %}
+{% block meta_description %}<meta name="description" content="{{ realisation.metier.nom }} par {{ vitrine.nom }} ({{ vitrine.lieu }}). {{ realisation.description|truncatechars:110 }}" />{% endblock %}
+{% block og_description %}{{ realisation.metier.nom }} par {{ vitrine.nom }}, {{ vitrine.lieu }}{% if realisation.prix_affiche %} — {{ realisation.prix_affiche }}{% endif %}{% endblock %}
+{% block extra_css %}<link rel="stylesheet" href="{% static 'galerie/vendor/photoswipe/photoswipe.css' %}"><link rel="stylesheet" href="{% static 'vitrine/vitrine.css' %}">{% endblock %}
+{% block content %}
+<div class="site-padding site-container vit">
+  <nav class="vit-fil" aria-label="Fil d'Ariane"><a href="{{ base_url }}">{{ page.title }}</a> › <a href="{{ base_url }}{{ realisation.metier.slug }}/">{{ realisation.metier.nom }}</a> › <a href="{{ base_url }}pro/{{ vitrine.slug }}/">{{ vitrine.nom }}</a></nav>
+  <div class="vit-fiche">
+    <div class="vit-photos" id="vit-photos">
+      {% for p in photos %}<a href="{{ p.grande.url }}" data-l="{{ p.grande.width }}" data-h="{{ p.grande.height }}" class="{% if forloop.first %}vit-principale{% else %}vit-mini{% endif %}"><img src="{% if forloop.first %}{{ p.grande.url }}{% else %}{{ p.petite.url }}{% endif %}" width="{% if forloop.first %}{{ p.grande.width }}{% else %}{{ p.petite.width }}{% endif %}" height="{% if forloop.first %}{{ p.grande.height }}{% else %}{{ p.petite.height }}{% endif %}" {% if not forloop.first %}loading="lazy" {% endif %}alt="{{ realisation.titre }}{% if not forloop.first %} — photo {{ forloop.counter }}{% endif %}"></a>{% endfor %}
+    </div>
+    <div class="vit-infos">
+      <h1 class="rp-titre">{{ realisation.titre }}</h1>
+      <p class="vit-meta">Par <a href="{{ base_url }}pro/{{ vitrine.slug }}/">{{ vitrine.nom }}</a>{% if vitrine.verifiee %} <span class="vit-badge">vérifiée</span>{% endif %} · {{ vitrine.lieu }}</p>
+      {% if realisation.prix_affiche %}<p class="vit-prix vit-prix--grand">{{ realisation.prix_affiche }} <span class="vit-aide">(indicatif)</span></p>{% endif %}
+      {% if caracs %}<dl class="vit-caracs">{% for libelle, valeurs in caracs %}<dt>{{ libelle }}</dt><dd>{{ valeurs|join:", " }}</dd>{% endfor %}</dl>{% endif %}
+      {% if realisation.description %}<div class="vit-texte">{{ realisation.description|linebreaks }}</div>{% endif %}
+      {% include "vitrine/_contact.html" %}
+      <p><a href="{{ base_url }}pro/{{ vitrine.slug }}/">Voir toute la vitrine de {{ vitrine.nom }} →</a></p>
+    </div>
+  </div>
+  {% if autres %}<section class="vit-section"><h2 class="vit-h2">Autres réalisations de {{ vitrine.nom }}</h2>{% include "vitrine/_grille.html" with cartes=autres %}</section>{% endif %}
+</div>
+{% endblock %}
+{% block extra_js %}<script defer src="{% static 'galerie/vendor/photoswipe/photoswipe.umd.min.js' %}"></script><script defer src="{% static 'vitrine/vitrine.js' %}"></script>{% endblock %}

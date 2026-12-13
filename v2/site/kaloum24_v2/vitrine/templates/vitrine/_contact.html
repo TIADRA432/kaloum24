@@ -1,0 +1,5 @@
+{% if vitrine.contact_public %}<p class="vit-contact">
+  {% if whatsapp %}<a class="vit-bouton vit-bouton--whatsapp" href="{{ whatsapp }}" target="_blank" rel="noopener">Écrire sur WhatsApp</a>{% endif %}
+  {% if vitrine.telephone %}<a class="vit-bouton vit-bouton--clair" href="tel:{{ vitrine.telephone|cut:' ' }}">Appeler {{ vitrine.telephone }}</a>{% endif %}
+</p>
+<p class="vit-aide">Kaloum24 ne prend aucune commission et n'intervient pas dans la transaction. Ne versez pas d'acompte sans avoir vu la personne ou son travail.</p>{% endif %}
