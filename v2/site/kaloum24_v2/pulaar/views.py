@@ -11,6 +11,7 @@ from types import SimpleNamespace
 from urllib.parse import parse_qsl, urlencode
 from django.views.decorators.http import require_http_methods
 
+from . import liens
 from .forms import ProposalForm
 from .models import (PulaarDialect, PulaarDomain, PulaarEntry, PulaarEntryVariant, PulaarNounClass, PulaarPos,
                      PulaarProposal, PulaarRelation)
@@ -237,7 +238,9 @@ def terme(request, slug):
     # Comme un dictionnaire de référence : exemples et traductions sous le sens qu'ils illustrent
     # (`sense_number` = rang du sens) ; sans numéro, ou numéro hors limites, ils restent groupés à part.
     senses = list(t.senses.all())
-    sens = [{"sens": s, "exemples": [], "traductions": {}} for s in senses]
+    # Un mot n'est lié qu'à sa première occurrence sur la fiche (voir liens.premiere_occurrence).
+    sens = [{"sens": s, "rendu": r, "exemples": [], "traductions": {}}
+            for s, r in zip(senses, liens.premiere_occurrence(senses))]
     exemples, traductions = [], {}
     for ex in t.examples.all():
         n = ex.sense_number

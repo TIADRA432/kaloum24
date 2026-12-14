@@ -332,3 +332,113 @@ class FlexionsTests(LiensBase):
         with self.settings(LIENS_FLEXIONS=False):
             self.relier()
         self.assertNotIn("<a ", self.html(e))
+
+
+class ReglesWikipediaTests(LiensBase):
+    """Règles v3, adaptées du Manuel de style de Wikipédia : pas de lien sur les mots compris de tous
+    ni sur les mots-outils, pas de lien répété sur une fiche, pas de lien vers un renvoi."""
+
+    def test_pronom_jamais_lie_sauf_choix_de_l_equipe(self):
+        cree("ndi", source=self.libre, pos="pronom")
+        e = cree("alpha", "ndi jam", source=self.libre)
+        self.relier()
+        self.assertNotIn("<a ", self.html(e))
+        PulaarStopword.objects.create(forme="ndi", mode="link")  # « toujours lier » l'emporte
+        self.relier()
+        self.assertIn(">ndi</a>", self.html(e))
+
+    def test_homographe_d_un_mot_outil_reste_en_texte(self):
+        cree("nde", source=self.libre, pos="pronom")
+        cree("nde", source=self.libre, pos="nom", homonyme=2)
+        e = cree("alpha", "nde mawnde", source=self.libre)
+        self.relier()
+        self.assertNotIn("<a ", self.html(e))  # la lecture « pronom » est possible : on ne devine pas
+
+    def test_mot_courant_exclu_sous_toutes_ses_formes(self):
+        innde = cree("innde", source=self.libre)
+        innde.variants.create(form="inɗe", kind="plural")
+        innde.save()
+        for i in range(3):
+            cree(f"mot{i}x", "innde jam", source=self.libre)
+        e = cree("rare", "inɗe", source=self.libre)  # forme rare d'un mot courant
+        with self.settings(LIENS_CIBLE_MIN=4, LIENS_CIBLE_PART=0):
+            liens.recalculer_tout(seuil=100)
+        ligne = PulaarStopword.objects.get(cle="innde", origine="auto")
+        self.assertEqual(ligne.occurrences, 4)
+        self.assertIn("mot courant", ligne.note)
+        self.assertNotIn("<a ", self.html(e))
+        self.assertNotIn("<a ", self.html(PulaarEntry.objects.get(lemma="mot0x")))
+        # sous le seuil : lié
+        with self.settings(LIENS_CIBLE_MIN=5, LIENS_CIBLE_PART=0):
+            liens.recalculer_tout(seuil=100)
+        self.assertFalse(PulaarStopword.objects.filter(cle="innde").exists())
+        self.assertIn("<a ", self.html(e))
+
+    def test_toujours_lier_l_emporte_sur_le_mot_courant(self):
+        cree("innde", source=self.libre)
+        for i in range(4):
+            cree(f"mot{i}x", "innde", source=self.libre)
+        PulaarStopword.objects.create(forme="innde", mode="link")
+        with self.settings(LIENS_CIBLE_MIN=2, LIENS_CIBLE_PART=0):
+            liens.recalculer_tout(seuil=100)
+        self.assertFalse(PulaarStopword.objects.filter(cle="innde", origine="auto").exists())
+        self.assertIn("<a ", self.html(PulaarEntry.objects.get(lemma="mot0x")))
+
+    def test_ne_pas_lier_un_mot_vedette_couvre_ses_formes(self):
+        gorko = cree("gorko", source=self.libre)
+        gorko.variants.create(form="worɓe", kind="plural")
+        gorko.save()
+        e = cree("alpha", "worɓe", source=self.libre)
+        self.relier()
+        self.assertIn("<a ", self.html(e))
+        PulaarStopword.objects.create(forme="gorko")
+        self.relier()
+        self.assertNotIn("<a ", self.html(e))
+
+    def test_un_renvoi_n_est_jamais_une_cible(self):
+        gorko = cree("gorko", "goɗɗo", source=self.libre)
+        gorko.variants.create(form="worɓe", kind="plural")
+        gorko.save()
+        renvoi = PulaarEntry.objects.create(
+            lemma="worɓe", dialect=gorko.dialect, pos=gorko.pos, source=self.libre, status="redirect", redirect_to=gorko)
+        e = cree("alpha", "worɓe njahii", source=self.libre)
+        self.relier()
+        h = self.html(e)
+        self.assertIn(f'data-entry-id="{gorko.id}"', h)
+        self.assertIn(f"terme/{gorko.slug}/", h)
+        self.assertNotIn(f"terme/{renvoi.slug}/", h)
+        self.assertNotIn("data-alternatives", h)  # le renvoi et la forme du singulier ne font qu'un
+        self.assertNotIn("<a ", self.html(gorko))  # sur la fiche du singulier, son pluriel n'est pas un lien
+
+    def test_premiere_occurrence_seulement_sur_la_fiche(self):
+        cible = cree("nayeejo", source=self.libre)
+        e = cree("alpha", "nayeejo jam", source=self.libre)
+        PulaarSense.objects.create(entry=e, text="nayeejo mawɗo")
+        self.relier()
+        r = self.client.get(reverse("pulaar:terme", args=[e.slug]))
+        self.assertEqual(r.content.decode().count(f'data-entry-id="{cible.id}"'), 1)
+        self.assertContains(r, "nayeejo mawɗo")  # la 2e occurrence reste en texte
+        self.assertEqual([s.text_html.count("<a ") for s in e.senses.all()], [1, 1])  # stockage inchangé
+
+    def test_premiere_occurrence_texte_brut_et_echappement(self):
+        class S:
+            def __init__(self, text, text_html=""):
+                self.text, self.text_html = text, text_html
+        a = '<a href="/x/" class="tc-lien" data-entry-id="7" data-match="exact">a&amp;b</a>'
+        rendus = liens.premiere_occurrence([S("x", f"1 {a}"), S("<b>", ""), S("y", f"2 {a} &lt;i&gt;")])
+        self.assertEqual(rendus[0], f"1 {a}")
+        self.assertEqual(rendus[1], "<b>")  # non calculé : texte brut, le gabarit l'échappe
+        self.assertEqual(rendus[2], "2 a&amp;b &lt;i&gt;")
+
+    def test_nouvelles_regles_declenchent_un_calcul_complet_au_deploiement(self):
+        cree("innde", source=self.libre)
+        for i in range(3):
+            cree(f"mot{i}x", "innde", source=self.libre)
+        PulaarStopword.objects.create(forme="zzz")  # la liste n'est pas vide : pas un « premier passage »
+        self.relier()
+        PulaarSense.objects.update(liens_version="liens-v2.0.0")
+        self.assertTrue(liens.regles_changees())
+        with self.settings(LIENS_CIBLE_MIN=3, LIENS_CIBLE_PART=0):
+            call_command("hypertextualiser", verbosity=0)
+        self.assertFalse(liens.regles_changees())
+        self.assertTrue(PulaarStopword.objects.filter(cle="innde", origine="auto").exists())

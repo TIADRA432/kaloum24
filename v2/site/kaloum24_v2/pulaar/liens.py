@@ -9,14 +9,26 @@ Principe (résultat calculé à l'enregistrement, jamais à l'affichage) :
        « mutation » (désactivé tant qu'aucune alternance n'est validée) initiale alternée.
      Les flexions (pluriels, conjugaisons, extensions verbales) ne sont PAS devinées : elles exigent
      des paradigmes validés qui n'existent pas encore dans la base. Voir le rapport de faisabilité.
-  3. Règles : jamais de lien vers l'entrée en cours de lecture ; mots-outils et mots trop fréquents
-     laissés en texte ; un lien par cible et par définition (le premier) ; homonymes : le plus
-     proche (même variété, plus petit numéro) est le lien, les autres sont dans `data-alternatives`.
+  3. Règles (v3 : adaptées du Manuel de style de Wikipédia, « pas de surliage ») :
+     - jamais de lien vers l'entrée en cours de lecture ;
+     - pas de lien sur les mots compris de tous : formes trop fréquentes (`LIENS_FREQUENCE_MAX`) ET
+       mots cités dans plus de 1 % des définitions (`LIENS_CIBLE_PART`, toutes formes confondues :
+       *wiyetee*, *wiyee*… comptent pour *wiyeede*) ; seuils statistiques, aucun jugement linguistique ;
+     - pas de lien sur les mots-outils : classes grammaticales de `LIENS_CLASSES_SANS_LIEN` (pronoms) ;
+       si une lecture possible du mot est un mot-outil ou un mot courant, le mot reste en texte ;
+     - un renvoi (pluriel rattaché) n'est jamais une cible : le lien va directement à la fiche du
+       singulier (pas de redirection 301 à suivre) ;
+     - un lien par cible : le premier dans la définition (ici) et le premier sur la fiche
+       (`premiere_occurrence`, appliqué à l'affichage, sens par sens) ;
+     - la liste de l'équipe (« ne pas lier » / « toujours lier ») l'emporte sur tout le reste ;
+     - homonymes : le plus proche (même variété, plus petit numéro) est le lien, les autres sont dans
+       `data-alternatives`.
   4. Visibilité : une définition d'une entrée PUBLIQUE ne pointe que vers des entrées publiques ;
      une définition non publique (aperçu équipe) peut pointer vers tout ce qui n'est pas brouillon.
 """
 import html
 import json
+import math
 import re
 from collections import Counter
 from dataclasses import dataclass, field
@@ -27,7 +39,7 @@ from django.urls import reverse
 
 from .slug import cle_recherche, forme_exacte
 
-VERSION = "liens-v2"
+VERSION = "liens-v3"
 LONGUEUR_MIN = 3
 MAX_ALTERNATIVES = 5
 
@@ -88,6 +100,8 @@ class Index:
     formes_par_entree: dict = field(default_factory=dict)  # id -> {formes de l'entrée}
     exclus: set = field(default_factory=set)
     forces: set = field(default_factory=set)
+    sans_lien: set = field(default_factory=set)            # ids : mots-outils et mots trop courants
+    par_id: dict = field(default_factory=dict)             # id -> Cible (hors renvois)
     mutations: list = field(default_factory=list)         # [(a, b)] actives
     avec_approx: bool = False
     base_url: str = ""
@@ -100,20 +114,44 @@ class Index:
                   flexions=_reglage("LIENS_FLEXIONS", True))
         idx.base_url = reverse("pulaar:terme", kwargs={"slug": "SLUGMARQUE"}).replace("SLUGMARQUE/", "")
         publiables = set(PulaarSource.PUBLIABLES)
-        cibles = {}
-        for i, slug, lemma, d, h, droits, verbal in (PulaarEntry.objects.exclude(status=PulaarEntry.BROUILLON)
-                                                     .values_list("id", "slug", "lemma", "dialect_id", "homonym_index",
-                                                                  "source__rights_status", "pos__is_verbal")):
+        classes_sans_lien = set(_reglage("LIENS_CLASSES_SANS_LIEN", ("pronom",)))
+        cibles, renvois, lemmes = {}, {}, []
+        for i, slug, lemma, d, h, droits, verbal, classe, statut, vers in (
+                PulaarEntry.objects.exclude(status=PulaarEntry.BROUILLON).values_list(
+                    "id", "slug", "lemma", "dialect_id", "homonym_index", "source__rights_status", "pos__is_verbal",
+                    "pos__code", "status", "redirect_to_id")):
             cibles[i] = Cible(i, slug, lemma, d, h, droits in publiables, bool(verbal))
-            idx._ajouter(cibles[i], lemma)
-        for entry_id, form in PulaarEntryVariant.objects.filter(entry_id__in=list(cibles)).values_list("entry_id", "form"):
-            idx._ajouter(cibles[entry_id], form)
-        for cle, entry_id in PulaarFormeFlechie.objects.filter(entry_id__in=list(cibles)).values_list("cle", "entry_id"):
+            lemmes.append((i, lemma))
+            if statut == PulaarEntry.RENVOI:
+                renvois[i] = vers
+            elif classe in classes_sans_lien:
+                idx.sans_lien.add(i)
+        # Un renvoi n'est jamais une cible : ses formes mènent à la fiche vers laquelle il renvoie
+        # (si elle est elle-même une vraie fiche) ; sinon elles ne sont pas liées.
+        porteur = {i: c for i, c in cibles.items() if i not in renvois}
+        idx.par_id = dict(porteur)
+        for i, vers in renvois.items():
+            if vers in porteur:
+                porteur[i] = porteur[vers]
+        for i, lemma in lemmes:
+            if i in porteur:
+                idx._ajouter(porteur[i], lemma)
+        for entry_id, form in PulaarEntryVariant.objects.filter(entry_id__in=list(porteur)).values_list("entry_id", "form"):
+            idx._ajouter(porteur[entry_id], form)
+        for cle, entry_id in PulaarFormeFlechie.objects.filter(entry_id__in=list(porteur)).values_list("cle", "entry_id"):
             lst = idx.explicites.setdefault(cle, [])
-            if cibles[entry_id] not in lst:
-                lst.append(cibles[entry_id])
+            if porteur[entry_id] not in lst:
+                lst.append(porteur[entry_id])
         for s in PulaarStopword.objects.all():
             (idx.exclus if s.mode == PulaarStopword.EXCLURE else idx.forces).add(s.cle)
+        # Un mot vedette exclu (ligne « ne pas lier », automatique ou de l'équipe) l'est sous toutes
+        # ses formes ; « toujours lier » sur le mot vedette l'emporte, y compris sur la classe.
+        for i, c in idx.par_id.items():
+            cle = forme_exacte(c.lemma)
+            if cle in idx.forces:
+                idx.sans_lien.discard(i)
+            elif cle in idx.exclus:
+                idx.sans_lien.add(i)
         idx.mutations = [(m.initiale_a.casefold(), m.initiale_b.casefold())
                          for m in PulaarMutation.objects.filter(actif=True)]
         return idx
@@ -189,7 +227,10 @@ class Index:
         if len(f) < _reglage("LIENS_LONGUEUR_MIN", LONGUEUR_MIN) and f not in self.forces:
             return None
         niveau, cands = self._candidats(f)
-        cands = [c for c in cands if c.id != entree_id and (c.public or not public_only)]
+        cands = [c for c in cands if c.id != entree_id]
+        if f not in self.forces and any(c.id in self.sans_lien for c in cands):
+            return None  # une lecture possible est un mot-outil ou un mot courant : pas de lien
+        cands = [c for c in cands if c.public or not public_only]
         if not cands:
             return None
         cands.sort(key=lambda c: (c.dialect_id != dialecte_id, c.homonym, c.id))
@@ -239,6 +280,27 @@ class Index:
         return f'<a {" ".join(attrs)}>{html.escape(mot, quote=False)}</a>'
 
 
+ANCRE_RE = re.compile(r'<a [^>]*?\bdata-entry-id="(\d+)"[^>]*>(.*?)</a>', re.S)
+
+
+def premiere_occurrence(sens):
+    """Rendu des définitions d'une fiche, dans l'ordre : un mot n'est lié qu'à sa première
+    occurrence sur la fiche (règle de Wikipédia), les suivantes restent en texte. Une définition pas
+    encore calculée est rendue en texte brut (échappé par le gabarit)."""
+    from django.utils.safestring import mark_safe
+    vus, rendus = set(), []
+
+    def garder(m):
+        if m.group(1) in vus:
+            return m.group(2)  # texte déjà échappé à la création de l'ancre
+        vus.add(m.group(1))
+        return m.group(0)
+
+    for s in sens:
+        rendus.append(mark_safe(ANCRE_RE.sub(garder, s.text_html)) if s.text_html else s.text)
+    return rendus
+
+
 # -- calcul et stockage --------------------------------------------------------------------------
 def _public(entree):
     from .models import PulaarEntry, PulaarSource
@@ -279,6 +341,13 @@ def relier_sens(ids=None, *, index=None, simuler=False, tous=False):
     return traites, liens
 
 
+def regles_changees():
+    """Des définitions ont été calculées avec d'anciennes règles (autre préfixe de version) : il faut
+    tout refaire, mots courants compris (le build le fait seul après un déploiement qui change les règles)."""
+    from .models import PulaarSense
+    return PulaarSense.objects.exclude(liens_version="").exclude(liens_version__startswith=VERSION + ".").exists()
+
+
 def relier_en_retard(index=None):
     """Sens jamais calculés ou calculés par une ancienne version : ce que fait le build à chaque déploiement."""
     from .models import PulaarSense
@@ -311,25 +380,72 @@ def compter_frequences():
     return c
 
 
-def actualiser_mots_outils(seuil=None, frequences=None):
-    """Recrée les lignes « automatiques » : mots qui sont des entrées ET dépassent `seuil` occurrences.
-    Les lignes manuelles ne sont jamais touchées ni écrasées."""
-    from .models import PulaarStopword
+def compter_cibles(index):
+    """Nombre de définitions qui citent chaque entrée, toutes formes confondues (lemme, variantes,
+    formes fléchies reconnues), sans compter les auto-citations. Sert à repérer les mots courants."""
+    from .models import PulaarSense
+    c = Counter()
+    for entree_id, dialecte_id, texte in (PulaarSense.objects.values_list("entry_id", "entry__dialect_id", "text")
+                                          .iterator(chunk_size=2000)):
+        propres = index.formes_par_entree.get(entree_id, set())
+        vus = set()
+
+        def principal(mot):
+            f = forme_exacte(mot)
+            if f in propres or len(f) < LONGUEUR_MIN:
+                return None
+            cands = [x for x in index._candidats(f)[1] if x.id != entree_id]
+            return min(cands, key=lambda x: (x.dialect_id != dialecte_id, x.homonym, x.id)).id if cands else None
+
+        for m in TOKEN_RE.finditer(texte):
+            mot = m.group()
+            trouves = [principal(mot)]
+            if trouves[0] is None and "-" in mot:  # composé : chaque morceau, comme `lier`
+                trouves = [principal(p) for p in mot.split("-")]
+            vus.update(t for t in trouves if t is not None)
+        c.update(vus)
+    return c
+
+
+def seuil_cibles(nb_definitions):
+    """Au-delà de ce nombre de définitions qui le citent, un mot est « compris de tous » : 1 % des
+    définitions (réglage `LIENS_CIBLE_PART`), jamais moins de `LIENS_CIBLE_MIN` (50)."""
+    return max(_reglage("LIENS_CIBLE_MIN", 50), math.ceil(_reglage("LIENS_CIBLE_PART", 0.01) * nb_definitions))
+
+
+def actualiser_mots_outils(seuil=None, frequences=None, seuil_cible=None):
+    """Recrée les lignes « automatiques » (les lignes de l'équipe ne sont jamais touchées ni écrasées) :
+      - formes qui sont des entrées ET dépassent `seuil` occurrences dans les définitions ;
+      - mots vedettes cités dans au moins `seuil_cible` définitions, toutes formes confondues."""
+    from .models import PulaarSense, PulaarStopword
     seuil = seuil or _reglage("LIENS_FREQUENCE_MAX", 500)
     frequences = frequences if frequences is not None else compter_frequences()
-    formes = Index.construire().formes
     manuelles = set(PulaarStopword.objects.filter(origine=PulaarStopword.MANUEL).values_list("cle", flat=True))
     PulaarStopword.objects.filter(origine=PulaarStopword.AUTO).delete()
-    lignes = [PulaarStopword(forme=f, cle=f, mode=PulaarStopword.EXCLURE, origine=PulaarStopword.AUTO, occurrences=n)
-              for f, n in frequences.most_common() if n >= seuil and f in formes and f not in manuelles]
-    PulaarStopword.objects.bulk_create(lignes)
+    index = Index.construire()
+    lignes = {}
+    for f, n in frequences.most_common():
+        if n >= seuil and f in index.formes and f not in manuelles:
+            lignes[f] = PulaarStopword(forme=f, cle=f, mode=PulaarStopword.EXCLURE, origine=PulaarStopword.AUTO,
+                                       occurrences=n, note="forme très fréquente")
+    seuil_cible = seuil_cible or seuil_cibles(PulaarSense.objects.count())
+    for i, n in compter_cibles(index).most_common():
+        if n < seuil_cible:
+            break
+        c = index.par_id.get(i)
+        cle = forme_exacte(c.lemma) if c else ""
+        if not cle or len(cle) > 80 or cle in manuelles or cle in lignes:
+            continue
+        lignes[cle] = PulaarStopword(forme=c.lemma, cle=cle, mode=PulaarStopword.EXCLURE, origine=PulaarStopword.AUTO,
+                                     occurrences=n, note=f"mot courant : cité dans {n} définitions")
+    PulaarStopword.objects.bulk_create(lignes.values())
     return len(lignes)
 
 
-def recalculer_tout(seuil=None):
+def recalculer_tout(seuil=None, seuil_cible=None):
     """Tout refaire : fréquences → mots-outils automatiques → liens de toutes les définitions."""
     f = compter_frequences()
-    n_outils = actualiser_mots_outils(seuil, f)
+    n_outils = actualiser_mots_outils(seuil, f, seuil_cible)
     traites, liens = relier_sens(tous=True)
     return {"mots_outils": n_outils, "sens": traites, "liens": liens}
 
