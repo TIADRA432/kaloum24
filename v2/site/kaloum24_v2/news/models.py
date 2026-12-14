@@ -147,7 +147,8 @@ class ArticlePage(BasePage):
             "headline": (self.seo_title or self.title)[:110],
             "mainEntityOfPage": url,
             "url": url,
-            "inLanguage": "fr",
+            # Pas de « inLanguage » : un article peut être en français ou en pulaar, et la page ne
+            # porte pas (encore) sa langue ; une valeur fausse est pire qu'une valeur absente.
             "image": [image or racine + static("home/partage.jpg")],
             "author": {"@type": "Person" if self.author and "Rédaction" not in self.author.title else "Organization",
                        "name": str(self.author) if self.author else "Rédaction Kaloum24"},
