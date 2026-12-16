@@ -356,6 +356,27 @@ class PulaarEntry(ClusterableModel):
         constraints = [models.UniqueConstraint(fields=["dialect", "lemma", "pos", "homonym_index"],
                                                name="uq_entry_homonym")]
 
+    def sens_de_fiche(self):
+        """Sens à afficher, dans l'ordre : [(définition principale, définition du livre ou None)].
+        Une définition standard qui reprend le sens d'un livre (`PulaarSense.origine`) prend sa place et
+        son numéro ; celle du livre reste dessous, inchangée. Rien n'est jamais caché : une seconde
+        reprise du même sens, ou une reprise dont l'origine manque, s'affiche comme un sens à part."""
+        tous = list(self.senses.all())
+        par_id = {s.pk: s for s in tous}
+        reprises, utilisees = {}, set()
+        for s in tous:
+            livre = par_id.get(s.origine_id)
+            if livre and livre.origine_id is None and livre.pk not in reprises:
+                reprises[livre.pk] = s
+                utilisees.add(s.pk)
+        return [(reprises.get(s.pk, s), s if s.pk in reprises else None) for s in tous if s.pk not in utilisees]
+
+    @property
+    def premier_sens(self):
+        """Définition montrée dans les listes : la définition standard si elle existe."""
+        sens = self.sens_de_fiche()
+        return sens[0][0] if sens else None
+
     def a_un_sens(self):
         return any((s.text or "").strip() for s in self.senses.all())
 
@@ -382,6 +403,10 @@ class PulaarSense(Orderable):
                                on_delete=models.PROTECT, related_name="senses",
                                help_text="Vide = même source que l'entrée.")
     source_locator = models.CharField("page / n° d'entrée", max_length=100, blank=True)
+    # Définition standard (pan-dialectale) rédigée d'après le sens d'un livre : les deux textes sont gardés,
+    # la fiche montre la définition standard puis celle du livre (voir PulaarEntry.sens_de_fiche).
+    origine = models.ForeignKey("self", verbose_name="reprend le sens du livre", null=True, blank=True,
+                                editable=False, on_delete=models.SET_NULL, related_name="reprises")
     text_key = models.TextField(blank=True, default="", editable=False)
     # Définition avec liens vers les autres mots du dictionnaire, calculée à l'enregistrement
     # (voir liens.py). Vide = pas encore calculée : on affiche alors le texte brut.
@@ -806,7 +831,7 @@ def mot_du_jour(jour=None):
     if not total:
         return None
     entree = qs[jour.toordinal() % total]
-    return {"terme": entree, "definition": entree.senses.first()}
+    return {"terme": entree, "definition": entree.premier_sens}
 
 
 class PulaarStopword(models.Model):

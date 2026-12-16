@@ -236,11 +236,18 @@ def terme(request, slug):
         return redirect(reverse("pulaar:terme", args=[cible.slug]) + "?" + urlencode(
             {"forme": t.lemma, "lang": _langue(request)}), permanent=True)
     # Comme un dictionnaire de référence : exemples et traductions sous le sens qu'ils illustrent
-    # (`sense_number` = rang du sens) ; sans numéro, ou numéro hors limites, ils restent groupés à part.
-    senses = list(t.senses.all())
+    # (`sense_number` = rang du sens affiché) ; sans numéro, ou numéro hors limites, ils restent groupés à part.
+    # Définition standard d'abord, celle du livre dessous (PulaarEntry.sens_de_fiche) ; le public ne voit
+    # celle du livre que si les droits de sa source sont établis.
+    equipe = _apercu(request)
+    paires = [(s, livre if livre and (equipe or livre.effective_source.is_publishable) else None)
+              for s, livre in t.sens_de_fiche()]
     # Un mot n'est lié qu'à sa première occurrence sur la fiche (voir liens.premiere_occurrence).
-    sens = [{"sens": s, "rendu": r, "exemples": [], "traductions": {}}
-            for s, r in zip(senses, liens.premiere_occurrence(senses))]
+    ordre = [s for paire in paires for s in paire if s]
+    rendus = {s.pk: r for s, r in zip(ordre, liens.premiere_occurrence(ordre))}
+    sens = [{"sens": s, "rendu": rendus[s.pk], "livre": livre, "rendu_livre": rendus[livre.pk] if livre else "",
+             "exemples": [], "traductions": {}} for s, livre in paires]
+    senses = [s for s, _ in paires]
     exemples, traductions = [], {}
     for ex in t.examples.all():
         n = ex.sense_number
@@ -253,7 +260,6 @@ def terme(request, slug):
     for c in t.conjugations.all():
         conjugaison.setdefault((c.tense, c.voice.name_fr if c.voice else ""), []).append(c)
     non_public = not (t.status != t.BROUILLON and t.source.is_publishable)
-    equipe = _apercu(request)
     # Média : public seulement avec consentement / droits vérifiés ; l'équipe voit tout, marqué.
     audios = [a for a in t.audios.all() if equipe or a.public]
     images = [i for i in t.images.all() if equipe or i.public]

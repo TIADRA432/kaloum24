@@ -60,7 +60,7 @@
                         <li>
                             <a href="{% url 'pulaar:terme' e.slug %}" lang="ff" class="text-xl font-bold underline underline-offset-4">{{ e.lemma }}{% if e.homonym_index > 1 %}<sup>{{ e.homonym_index }}</sup>{% endif %}</a>
                             <span class="text-sm text-grey-700">{{ e.pos.name_fr }} · {{ e.raison }}{% if e.non_public %} · non public (aperçu équipe){% endif %}</span>
-                            {% with s=e.senses.all|first %}{% if s %}<p lang="ff" class="text-grey-700 pt-1">{{ s.text|truncatechars:160 }}</p>{% endif %}{% endwith %}
+                            {% with s=e.premier_sens %}{% if s %}<p lang="ff" class="text-grey-700 pt-1">{{ s.text|truncatechars:160 }}</p>{% endif %}{% endwith %}
                         </li>
                         {% endfor %}
                     </ul>
