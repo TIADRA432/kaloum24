@@ -9,6 +9,13 @@ Garanties :
 - Rien n'est supprimé ni réécrit dans le texte des définitions ; seuls des défauts
   d'extraction connus sont corrigés dans le MOT VEDETTE (voir `nettoyer`) et chaque
   correction est comptée dans les notes du lot.
+- Dictionnaire bilingue (D1/D2) : un équivalent français va dans `translations`, jamais dans
+  `senses`. Un mot sans définition en pulaar mais avec une traduction est importé « documenté »
+  et rejoint la file « Sans définition en pulaar (à définir) ».
+
+Clés facultatives d'une entrée, en plus du format v6 : `translations` (language_code, term,
+sense_number), `forms` (form, kind « variant » ou « plural », note), `origin`, `origin_language`,
+`usage_note`, `ref` (n° dans la source) et `relations` (kind, target_ref : n° d'un mot du même lot).
 """
 import hashlib
 import re
@@ -18,11 +25,11 @@ from django.db import transaction
 from . import liens
 from .models import (
     PulaarDialect, PulaarEntry, PulaarEntryVariant, PulaarExample, PulaarImportBatch, PulaarNounClass,
-    PulaarPos, PulaarSense, PulaarSource,
+    PulaarPos, PulaarRelation, PulaarSense, PulaarSource, PulaarTranslation,
 )
 from .slug import cle_recherche, slugify_pulaar
 
-PARSER_VERSION = "v6-nettoyage-1"
+PARSER_VERSION = "v7-traductions-1"
 TAILLE_LOT = 500
 MARQUEURS_VERBE = {"gd", "gm", "gmj"}  # gollal deereral / muumal / muumal jondiniingal (préface p. 4)
 SEPARATEURS = re.compile(r"\s*[:;,]\s*")
@@ -35,6 +42,29 @@ RE_TAG_EN_TETE = re.compile(r"^(?P<tag>[^\s()]+)\)\s*(?P<reste>.+)$", re.S)
 
 class ImportInvalide(ValueError):
     pass
+
+
+def _traductions(item):
+    """Équivalents dans une autre langue : texte non vide, sans doublon (langue, mot)."""
+    vus, res = set(), []
+    for t in item.get("translations") or []:
+        langue, mot = (t.get("language_code") or "").strip(), (t.get("term") or "").strip()[:300]
+        if not mot or not re.fullmatch(r"[a-z]{3}", langue) or (langue, mot) in vus:
+            continue
+        vus.add((langue, mot))
+        res.append({"language_code": langue, "term": mot, "sense_number": t.get("sense_number")})
+    return res
+
+
+def _formes(item):
+    """Autres formes du mot : celles du nettoyage (variantes), puis celles que la source étiquette."""
+    res = {v[:200]: ("variant", "") for v in item["variants"]}
+    for f in item.get("forms") or []:
+        forme = (f.get("form") or "").strip()[:200]
+        genre = f.get("kind") if f.get("kind") in dict(PulaarEntryVariant.TYPES) else "variant"
+        if forme and forme != item["lemma"]:
+            res.setdefault(forme, (genre, (f.get("note") or "")[:200]))
+    return [(forme, genre, note) for forme, (genre, note) in res.items()]
 
 
 def _tag_vers_classe(tag, item, classes):
@@ -94,15 +124,6 @@ def nettoyer(item, classes, stats):
     return it
 
 
-def _unique(items):
-    vus, res = set(), []
-    for x in items:
-        if x not in vus:
-            vus.add(x)
-            res.append(x)
-    return res
-
-
 def importer(data, contenu_brut, nom_fichier, utilisateur=None):
     """Importe un lot. `data` = JSON décodé, `contenu_brut` = octets du fichier (empreinte)."""
     if not isinstance(data, dict) or not isinstance(data.get("entries"), list) or not data.get("source", {}).get("name"):
@@ -140,15 +161,19 @@ def importer(data, contenu_brut, nom_fichier, utilisateur=None):
             source=source, file_name=nom_fichier[:255], file_sha256=empreinte, parser_version=PARSER_VERSION,
             imported_by=utilisateur if getattr(utilisateur, "is_authenticated", False) else None)
         vues_dans_fichier = set()
-        crees = ignores = n_sens = n_ex = n_var = 0
+        crees = ignores = n_sens = n_ex = n_var = n_trad = n_liens = sans_def = 0
+        par_ref, liens_a_creer = {}, []
 
         def vider(pile):
-            nonlocal n_sens, n_ex, n_var
+            nonlocal n_sens, n_ex, n_var, n_trad
             if not pile:
                 return
             entrees = PulaarEntry.objects.bulk_create([p["entree"] for p in pile])
-            sens, exemples, variantes = [], [], []
+            sens, exemples, variantes, traductions = [], [], [], []
             for e, p in zip(entrees, pile):
+                if p["ref"] is not None:
+                    par_ref[p["ref"]] = e.pk
+                    liens_a_creer.extend((e.pk, r) for r in p["relations"])
                 for i, s in enumerate(p["senses"], 1):
                     sens.append(PulaarSense(entry=e, sort_order=s.get("sort_order", i), text=s["text"].strip(),
                                             text_key=cle_recherche(s["text"].strip()), source=source, source_locator=(s.get("source_locator") or "")[:100]))
@@ -157,20 +182,26 @@ def importer(data, contenu_brut, nom_fichier, utilisateur=None):
                         entry=e, sort_order=x.get("sort_order", i), sense_number=x.get("sense_number"),
                         text=x["text"].strip(), translation=(x.get("translation") or "").strip(), source=source,
                         source_locator=(x.get("source_locator") or "")[:100]))
-                for i, v in enumerate(p["variants"], 1):
-                    variantes.append(PulaarEntryVariant(entry=e, sort_order=i, form=v[:200], search_key=cle_recherche(v[:200])))
+                for i, (forme, genre, note) in enumerate(p["formes"], 1):
+                    variantes.append(PulaarEntryVariant(entry=e, sort_order=i, form=forme, kind=genre, note=note,
+                                                        search_key=cle_recherche(forme)))
+                for i, t in enumerate(p["translations"], 1):
+                    traductions.append(PulaarTranslation(entry=e, sort_order=i, source=source, **t))
             PulaarSense.objects.bulk_create(sens)
             PulaarExample.objects.bulk_create(exemples)
             PulaarEntryVariant.objects.bulk_create(variantes)
+            PulaarTranslation.objects.bulk_create(traductions)
             n_sens += len(sens)
             n_ex += len(exemples)
             n_var += len(variantes)
+            n_trad += len(traductions)
 
         pile = []
         for brut in data["entries"]:
             it = nettoyer(brut, marqueurs_connus, stats)
             texte_sens = [s for s in it["senses"] if (s.get("text") or "").strip()]
-            if not it["lemma"] or not texte_sens:
+            traductions = _traductions(it)
+            if not it["lemma"] or not (texte_sens or traductions):
                 ignores += 1
                 continue
             dialecte = dialectes[it["dialect_code"]]
@@ -202,20 +233,38 @@ def importer(data, contenu_brut, nom_fichier, utilisateur=None):
             while slug in slugs:
                 slug, i = f"{base}-{i}", i + 1
             slugs.add(slug)
+            if not texte_sens:
+                sans_def += 1
 
+            origine = it.get("origin") if it.get("origin") in dict(PulaarEntry.ORIGINES) else ""
             pile.append({
                 "entree": PulaarEntry(lemma=it["lemma"][:200], slug=slug, dialect=dialecte, pos=pos,
                                       homonym_index=indice, noun_class=classe, source=source,
                                       search_key=cle_recherche(it["lemma"][:200]),
+                                      origin=origine, origin_language=(it.get("origin_language") or "")[:80],
+                                      usage_note=it.get("usage_note") or "",
                                       status=PulaarEntry.DOCUMENTE, import_batch=lot),
                 "senses": texte_sens, "examples": it.get("examples", []),
-                "variants": _unique(it["variants"]),
+                "formes": _formes(it), "translations": traductions,
+                "ref": it.get("ref"), "relations": it.get("relations") or [],
             })
             crees += 1
             if len(pile) >= TAILLE_LOT:
                 vider(pile)
                 pile = []
         vider(pile)
+
+        # Liens entre mots du lot : seulement quand les deux mots viennent d'y être créés.
+        types = dict(PulaarRelation.TYPES)
+        relations, vus = [], set()
+        for entree_id, r in liens_a_creer:
+            cible, genre = par_ref.get(r.get("target_ref")), r.get("kind")
+            if cible and cible != entree_id and genre in types and (entree_id, genre, cible) not in vus:
+                vus.add((entree_id, genre, cible))
+                relations.append(PulaarRelation(entry_id=entree_id, kind=genre, target_id=cible,
+                                                sort_order=len(relations) + 1, note=f"Renvoi de la source : {source.name}"[:200]))
+        PulaarRelation.objects.bulk_create(relations)
+        n_liens = len(relations)
 
         lot.entries_created, lot.entries_skipped = crees, ignores
         lot.senses_created, lot.examples_created, lot.variants_created = n_sens, n_ex, n_var
@@ -227,9 +276,17 @@ def importer(data, contenu_brut, nom_fichier, utilisateur=None):
             "La classe grammaticale (nom / verbe / pronom) est déduite par le traitement d'extraction, pas indiquée "
             "telle quelle par la source : à relire."
         )
+        if n_trad:
+            lot.notes += (f" Traductions : {n_trad}. Liens entre mots du lot : {n_liens}. "
+                          f"Mots sans définition en pulaar, à définir : {sans_def}.")
+        if not n_sens:
+            lot.notes += " Liens des autres définitions vers ces mots : recalculés au prochain déploiement."
         lot.save()
     # Les définitions du lot (et celles des lots précédents qui citent ses mots) reçoivent leurs liens.
-    liens.relier_en_retard()
+    # Un lot sans définition n'a rien à relier lui-même : recalculer toute la base dans la requête
+    # dépasserait le délai du serveur ; `hypertextualiser` le fait au déploiement (build.sh).
+    if n_sens:
+        liens.relier_en_retard()
     return lot
 
 
