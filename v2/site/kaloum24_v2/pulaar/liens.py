@@ -371,6 +371,22 @@ def sens_qui_pointent_vers(entree_id):
                 .values_list("id", flat=True))
 
 
+# Entrée visée par un lien stocké : la cible, ou un homonyme proposé (JSON échappé de `data-alternatives`).
+CITE_RE = re.compile(r'\bdata-entry-id="(\d+)"|&quot;id&quot;: (\d+)')
+
+
+def sens_qui_citent(entree_ids):
+    """Sens dont un lien mène vers une de ces entrées, homonymes proposés compris. Une seule lecture de
+    la table, quel que soit le nombre d'entrées (retrait d'un lot entier)."""
+    from .models import PulaarSense
+    cibles = {str(i) for i in entree_ids}
+    if not cibles:
+        return []
+    qs = PulaarSense.objects.filter(text_html__contains="data-entry-id").order_by().values_list("id", "text_html")
+    return [pk for pk, rendu in qs.iterator(chunk_size=2000)
+            if any((a or b) in cibles for a, b in CITE_RE.findall(rendu))]
+
+
 def compter_frequences():
     """Occurrences de chaque mot (forme exacte) dans toutes les définitions."""
     from .models import PulaarSense

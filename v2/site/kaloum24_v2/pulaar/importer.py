@@ -20,7 +20,11 @@ sense_number), `forms` (form, kind « variant » ou « plural », note), `origin
 import hashlib
 import re
 
+from django.contrib.contenttypes.models import ContentType
 from django.db import transaction
+from django.db.models import CASCADE
+from wagtail.models import ReferenceIndex
+from wagtail.signal_handlers import disable_reference_index_auto_update
 
 from . import liens
 from .models import (
@@ -290,11 +294,52 @@ def importer(data, contenu_brut, nom_fichier, utilisateur=None):
     return lot
 
 
+# Retrait : au-delà de ce nombre de définitions à relier, le calcul attend le prochain déploiement
+# (Render gratuit : 0,15 processeur, requête coupée à 25 s).
+MAX_SENS_RELIES_AU_RETRAIT = 1000
+
+
+def _blocs(valeurs):
+    for i in range(0, len(valeurs), TAILLE_LOT):
+        yield valeurs[i:i + TAILLE_LOT]
+
+
+def _oublier_references(ids):
+    """Index des références de Wagtail : retire en groupe ce qui concerne ces entrées et tout ce qui
+    est supprimé avec elles. Wagtail le fait seul, mais objet par objet (4 requêtes par sens, exemple,
+    traduction…) : un lot de 4 600 mots dépassait le délai du serveur et le retrait était annulé."""
+    supprimes = [(PulaarEntry, ids)]
+    for lien in PulaarEntry._meta.get_fields(include_hidden=True):
+        if lien.auto_created and not lien.concrete and getattr(lien, "on_delete", None) is CASCADE:
+            modele, champ = lien.related_model, lien.field.name
+            supprimes.append((modele, [pk for bloc in _blocs(ids) for pk in
+                                       modele._base_manager.filter(**{f"{champ}__in": bloc}).values_list("pk", flat=True)]))
+    for modele, pks in supprimes:
+        type_ = ContentType.objects.get_for_model(modele)
+        for bloc in _blocs([str(pk) for pk in pks]):
+            ReferenceIndex.objects.filter(base_content_type=type_, object_id__in=bloc).delete()
+            ReferenceIndex.objects.filter(to_content_type=type_, to_object_id__in=bloc).delete()
+
+
 def retirer_lot(lot):
-    """Supprime toutes les entrées d'un lot (sens, exemples, variantes en cascade)."""
-    with liens.suspendre(), transaction.atomic():
+    """Supprime toutes les entrées d'un lot (sens, exemples, variantes, traductions, liens en cascade).
+
+    Tout ou rien : les définitions des autres mots qui menaient vers un mot retiré repassent en texte
+    simple dans la même transaction (jamais de lien mort), puis sont reliées aussitôt si elles sont peu
+    nombreuses, sinon par `hypertextualiser` au prochain déploiement (build.sh)."""
+    with liens.suspendre(), disable_reference_index_auto_update(), transaction.atomic():
+        ids = list(PulaarEntry.objects.filter(import_batch=lot).values_list("pk", flat=True))
+        _oublier_references(ids)
         n, _ = PulaarEntry.objects.filter(import_batch=lot).delete()
+        touches = liens.sens_qui_citent(ids)
+        for bloc in _blocs(touches):
+            PulaarSense.objects.filter(pk__in=bloc).update(text_html="", liens_version="")
+        differe = len(touches) > MAX_SENS_RELIES_AU_RETRAIT
+        if differe:
+            lot.notes += (f" Retrait : {len(touches)} définition(s) d'autres mots affichées sans liens "
+                          "jusqu'au prochain déploiement.")
         lot.status = PulaarImportBatch.RETIRE
-        lot.save(update_fields=["status"])
-    liens.relier_sens(tous=True)  # plus aucun lien vers les mots retirés
+        lot.save(update_fields=["status", "notes"])
+    if touches and not differe:
+        liens.relier_sens(touches)
     return n
