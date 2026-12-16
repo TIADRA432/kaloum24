@@ -158,6 +158,7 @@ App `kaloum24_v2/cours`, adresse `/pulaar/cours/`, tables `cours_*`. 48 mots : 4
 **Pages** : accueil, leçon pas à pas (comparer, règle, laboratoire, exercices), révision (1, 3, 7, 15 jours), **Studio** (`/pulaar/cours/studio/`, équipe seulement). Le Studio sert à valider et à enregistrer les mots au téléphone : le son est coupé de ses silences, équilibré et converti en WAV mono (environ 50 Ko par mot). Garder un enregistrement valide le mot. La progression du lecteur reste dans son navigateur.
 
 **Vérifié** : 347 tests du site (dont 26 nouveaux), build et tests du cours sur PostgreSQL 16, parcours complet dans Chrome en format téléphone avec un micro simulé, aucun débordement à 320, 390 et 1 280 px.
-**Pas vérifié** : un vrai téléphone, Safari sur iPhone, une vraie voix.
+**Première séance réelle** (2026-12-16, propriétaire, Chrome sur iPhone) : 8 mots enregistrés ; la voyelle longue y dure environ 3 fois la brève (2,8 à 3,7, lu sur le spectrogramme). Défaut trouvé : le Studio coupait le début des *f* (trop faibles pour le seuil) ; corrigé, le découpage remonte maintenant jusqu'au début de la consonne.
+**Pas vérifié** : Android, l'application Safari.
 
 **Pour ouvrir au public** : passer les 48 mots au Studio, puis publier chaque leçon dans l'admin (« Cours de pulaar », « Leçons »).

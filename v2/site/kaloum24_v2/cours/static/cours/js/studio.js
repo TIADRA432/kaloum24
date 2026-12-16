@@ -39,8 +39,13 @@
     var seuil = Math.max(fond * 2.5, haut * 0.06), d = 0, f = niveaux.length - 1;
     while (d < f && niveaux[d] < seuil) d++;
     while (f > d && niveaux[f] < seuil) f--;
-    /* marge large avant : l'attaque des lettres ɓ ɗ ƴ est faible */
-    var debut = Math.max(0, d * pas - Math.round(tampon.sampleRate * 0.12)), bout = Math.min(n, (f + 1) * pas + Math.round(tampon.sampleRate * 0.15));
+    /* Les consonnes f, h, ɓ, ɗ du début sont trop faibles pour ce seuil : on remonte tant que l'aigu dépasse le bruit de la pièce (350 ms au plus). */
+    var aigus = [];
+    for (i = 0; i < n; i += pas) { var q = 0, stop = Math.min(n, i + pas); for (j = i + 1; j < stop; j++) { var ecart = x[j] - x[j - 1]; q += ecart * ecart; } aigus.push(Math.sqrt(q / (stop - i))); }
+    var plancher = aigus.slice().sort(function (a, b) { return a - b; })[Math.floor(aigus.length * 0.1)], a = d, calme = 0;
+    for (i = d - 1; i >= Math.max(0, d - 35) && calme < 4; i--) { if (aigus[i] > plancher * 2) { a = i; calme = 0; } else calme++; }
+    var avant = Math.min(d * pas - Math.round(tampon.sampleRate * 0.12), a * pas - Math.round(tampon.sampleRate * 0.06));
+    var debut = Math.max(0, avant), bout = Math.min(n, (f + 1) * pas + Math.round(tampon.sampleRate * 0.15));
     return { x: x.subarray(debut, bout), cadence: tampon.sampleRate, gain: Math.min(0.89 / max, 8) };
   }
   function reechantillonner(p) {
