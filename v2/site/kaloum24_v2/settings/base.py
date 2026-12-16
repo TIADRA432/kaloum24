@@ -34,6 +34,7 @@ if "CSRF_TRUSTED_ORIGINS" in os.environ:
 # Application definition
 
 INSTALLED_APPS = [
+    "kaloum24_v2.cours",
     "kaloum24_v2.forms",
     "kaloum24_v2.galerie",
     "kaloum24_v2.home",

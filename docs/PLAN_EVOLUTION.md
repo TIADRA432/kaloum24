@@ -120,6 +120,7 @@ Le volet **Prix** (détails dans `PLAN_OBSERVATOIRE_PRIX.md`) et deux nouvelles 
 | 17 | P4 | Signalements sur carte (carburant, embouteillages, électricité) | M | H | L | **modération, rumeurs** | P2 |
 | 18 | M2 | Cours des matières premières minières | B | M | S | licence données | P1 |
 | 19 | C3 | Blogs d'utilisateurs (non planifié ; profil public d'abord) | B | M | L | modération | C2 |
+| hors ordre | E1 | **Cours de pulaar** (`PLAN_COURS_PULAAR.md`) : pilote de 3 leçons, « go » du propriétaire le 2026-12-16 | M | **très H** | L | validation et voix humaines | locuteur |
 
 **Nouveau (communauté)** : détails dans `PLAN_COMMUNAUTE.md`. Les commentaires (C1) viennent juste après les contributeurs, car ils reposent sur la même charte et la même modération ; le forum (C2) attend une audience et des modérateurs formés.
 

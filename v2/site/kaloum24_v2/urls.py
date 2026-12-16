@@ -3,6 +3,7 @@ from django.conf import settings
 from django.contrib import admin
 from django.urls import include, path
 
+from kaloum24_v2.cours.sitemaps import CoursSitemap
 from kaloum24_v2.home import views as home_views
 from kaloum24_v2.news import views_presse as presse_views
 from kaloum24_v2.prix import views as prix_views
@@ -22,10 +23,11 @@ urlpatterns = [
     path("healthz", health, name="kaloum24_health"),
     path("healthz/", health),
     path("robots.txt", robots),
-    path("sitemap.xml", sitemap, {"sitemaps": {"pages": WagtailSitemap, "fixes": PagesFixesSitemap, "pulaar": PulaarSitemap}}),
+    path("sitemap.xml", sitemap, {"sitemaps": {"pages": WagtailSitemap, "fixes": PagesFixesSitemap, "pulaar": PulaarSitemap, "cours": CoursSitemap}}),
     path("django-admin/", admin.site.urls),
     path("admin/", include(wagtailadmin_urls)),
     path("documents/", include(wagtaildocs_urls)),
+    path("pulaar/cours/", include("kaloum24_v2.cours.urls")),  # avant le dictionnaire
     path("pulaar/", include("kaloum24_v2.pulaar.urls")),
     path("credits-images/", home_views.credits_images, name="credits_images"),
     path("manifest.webmanifest", home_views.manifeste, name="manifeste"),

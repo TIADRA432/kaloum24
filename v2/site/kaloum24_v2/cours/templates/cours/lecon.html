@@ -1,0 +1,75 @@
+{% extends "pulaar/base.html" %}
+{% load static wagtailcore_tags %}
+{% block titre %}{{ lecon.titre_fr }}{% endblock %}
+{% block tete %}<link rel="stylesheet" href="{% static 'cours/css/cours.css' %}">{% endblock %}
+
+{% block entete %}
+  <p class="co-retour"><a href="{% url 'cours:index' %}">Toutes les leçons</a></p>
+  <h1>{{ lecon.titre_fr }}</h1>
+  {% if lecon.titre_ff %}<p class="co-titre-ff" lang="ff">{{ lecon.titre_ff }}</p>{% endif %}
+  <p class="tc-chapeau">À la fin, tu sauras {{ lecon.objectif }}.</p>
+{% endblock %}
+
+{% block contenu %}
+{% if equipe and restants or equipe and sans_son %}
+<div class="tc-note"><strong>Vue de l'équipe.</strong>
+  {% if restants %}{{ restants|length }} mot{{ restants|length|pluralize }} à valider avant de publier.{% endif %}
+  {% if sans_son %}{{ sans_son|length }} sans enregistrement : les exercices d'écoute concernés sont masqués.{% endif %}
+  <a href="{% url 'cours:studio' %}">Ouvrir le studio</a></div>
+{% endif %}
+
+<div class="co-lecon" data-lecon="{{ lecon.slug }}">
+  <div class="co-avance" data-avance hidden role="progressbar" aria-valuemin="0" aria-label="Avancement de la leçon"></div>
+
+  {% for e in etapes %}
+  <section class="co-etape" id="{{ e.id }}" aria-labelledby="{{ e.id }}-t">
+    <h2 id="{{ e.id }}-t" tabindex="-1">{{ e.titre }}</h2>
+    {% if e.texte %}<div class="co-texte">{{ e.texte|richtext }}</div>{% endif %}
+
+    {% if e.type == 'comparer' or e.type == 'labo' %}
+    <div{% if e.type == 'labo' %} data-labo="{{ e.donnees_id }}"{% endif %}>
+      <div class="co-paires co-paires--{{ e.colonnes|length }}" role="table" aria-label="{{ e.titre }}">
+        <div class="co-paires__tete" role="row">{% for c in e.colonnes %}<span role="columnheader">{{ c }}</span>{% endfor %}</div>
+        {% for ligne in e.lignes %}
+        <div class="co-paires__ligne" role="row">
+          {% for c in ligne.cases %}
+          <div role="cell" class="co-case{% if not c.mot %} co-case--vide{% endif %}" data-colonne="{{ c.colonne }}">
+            {% if c.mot %}{% include "cours/_mot.html" with mot=c.mot %}{% else %}<span class="co-sens">Pas de forme dans nos sources</span>{% endif %}
+          </div>
+          {% endfor %}
+        </div>
+        {% endfor %}
+      </div>
+      {% if e.type == 'labo' %}{{ e.donnees|json_script:e.donnees_id }}{% endif %}
+    </div>
+
+    {% elif e.type == 'mots' %}
+    <ul class="co-mots">{% for m in e.mots %}<li>{% include "cours/_mot.html" with mot=m %}</li>{% endfor %}</ul>
+
+    {% elif e.linguiste %}
+    <details class="co-linguiste"><summary>Pour aller plus loin</summary><div class="co-texte">{{ e.linguiste|richtext }}</div></details>
+    {% endif %}
+  </section>
+  {% endfor %}
+
+  <section class="co-etape" id="exercices" aria-labelledby="exercices-t">
+    <h2 id="exercices-t" tabindex="-1">À toi</h2>
+    <noscript><p>Les exercices ont besoin de JavaScript. La leçon ci-dessus se lit sans.</p></noscript>
+    <div data-jeu="exercices-json" data-suite="{% if suivante %}{{ suivante.get_absolute_url }}{% endif %}" data-suite-titre="{{ suivante.titre_fr|default:'' }}" data-accueil="{% url 'cours:index' %}"></div>
+    {{ exercices|json_script:"exercices-json" }}
+  </section>
+  <p class="co-suivant" data-suivant hidden><button type="button" class="tc-bouton">Continuer</button></p>
+</div>
+{{ mots_json|json_script:"mots-json" }}
+
+<details class="co-sources"><summary>D'où viennent ces mots</summary>
+  <p>Chaque mot est attesté dans un ouvrage. Les sens sont rédigés par Kaloum24.</p>
+  {% for source, liste in sources %}
+  <p><strong>{{ source.name }}</strong>{% if source.license %}, {{ source.license }}{% endif %}<br>
+  {% for m in liste %}<span lang="ff">{{ m.forme }}</span> {{ m.page }}{% if not forloop.last %}, {% endif %}{% endfor %}.</p>
+  {% endfor %}
+</details>
+{% endblock %}
+{% block scripts %}<script src="{% static 'cours/js/progres.js' %}" defer></script>
+<script src="{% static 'cours/js/jeu.js' %}" defer></script>
+<script src="{% static 'cours/js/lecon.js' %}" defer></script>{% endblock %}

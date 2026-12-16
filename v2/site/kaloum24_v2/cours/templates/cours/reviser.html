@@ -1,0 +1,16 @@
+{% extends "pulaar/base.html" %}
+{% load static %}
+{% block titre %}Réviser{% endblock %}
+{% block tete %}<link rel="stylesheet" href="{% static 'cours/css/cours.css' %}">{% endblock %}
+{% block entete %}
+  <p class="co-retour"><a href="{% url 'cours:index' %}">Toutes les leçons</a></p>
+  <h1>Réviser</h1>
+{% endblock %}
+{% block contenu %}
+<noscript><p>La révision a besoin de JavaScript.</p></noscript>
+<div class="co-lecon"><div data-revision data-accueil="{% url 'cours:index' %}"></div></div>
+{{ mots_json|json_script:"mots-json" }}
+{% endblock %}
+{% block scripts %}<script src="{% static 'cours/js/progres.js' %}" defer></script>
+<script src="{% static 'cours/js/jeu.js' %}" defer></script>
+<script src="{% static 'cours/js/reviser.js' %}" defer></script>{% endblock %}

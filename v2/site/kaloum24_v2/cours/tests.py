@@ -1,0 +1,281 @@
+"""Cours de pulaar : rien de public sans validation humaine, rien d'écrasé, sons contrôlés."""
+import io
+import math
+import struct
+import tempfile
+import wave
+
+from django.contrib.auth import get_user_model
+from django.contrib.auth.models import Group, Permission
+from django.core.exceptions import ValidationError
+from django.core.files.uploadedfile import SimpleUploadedFile
+from django.core.management import call_command
+from django.test import TestCase, override_settings
+from django.urls import reverse
+
+from kaloum24_v2.pulaar.models import PulaarSource
+
+from .audio import AudioRefuse, verifier_wav
+from .models import Enregistrement, Lecon, Mot
+
+MEDIA = tempfile.mkdtemp(prefix="k24-cours-")
+
+
+def wav(secondes=0.8, cadence=22050, canaux=1):
+    b = io.BytesIO()
+    with wave.open(b, "wb") as w:
+        w.setnchannels(canaux)
+        w.setsampwidth(2)
+        w.setframerate(cadence)
+        n = int(secondes * cadence)
+        w.writeframes(b"".join(struct.pack("<h", int(9000 * math.sin(i / 9))) * canaux for i in range(n)))
+    return b.getvalue()
+
+
+def fichier(octets):
+    return SimpleUploadedFile("son.wav", octets, content_type="audio/wav")
+
+
+@override_settings(MEDIA_ROOT=MEDIA)
+class CoursBase(TestCase):
+    @classmethod
+    def setUpTestData(cls):
+        Group.objects.get_or_create(name="Lexicographes Pulaar")
+        call_command("init_cours", verbosity=0, stdout=io.StringIO())
+        U = get_user_model()
+        cls.samba = U.objects.create_superuser("samba", "s@example.com", "x")
+        cls.lecteur = U.objects.create_user("lecteur", "l@example.com", "x")
+        cls.lecon = Lecon.objects.get(slug="voyelles-breves-et-longues")
+
+    def publier(self, lecon=None):
+        lecon = lecon or self.lecon
+        for m in lecon.mots():
+            m.valider(self.samba)
+        lecon = Lecon.objects.get(pk=lecon.pk)
+        lecon.statut = Lecon.PUBLIEE
+        lecon.full_clean()
+        lecon.save()
+        return lecon
+
+
+class ContenuTests(CoursBase):
+    def test_trois_lecons_en_brouillon_tous_les_mots_sources(self):
+        self.assertEqual(Lecon.objects.count(), 3)
+        self.assertFalse(Lecon.objects.publiees().exists())
+        self.assertEqual(Mot.objects.count(), 48)
+        self.assertFalse(Mot.objects.filter(page="").exists())
+        self.assertFalse(Mot.objects.exclude(statut=Mot.A_VALIDER).exists())
+
+    def test_contenu_coherent(self):
+        for m in Mot.objects.all():
+            m.full_clean()
+        for lecon in Lecon.objects.all():
+            lecon.full_clean()
+            for ex in lecon.exercices.all():
+                ex.full_clean()
+
+    def test_source_existante_reutilisee(self):
+        self.assertEqual(PulaarSource.objects.filter(name__icontains="Oumar Bah").count(), 1)
+        self.assertEqual(PulaarSource.objects.get(name__icontains="Oumar Bah").rights_status, "to_check")
+
+    def test_relance_sans_ecraser_les_corrections(self):
+        Lecon.objects.filter(pk=self.lecon.pk).update(titre_fr="Titre de Samba")
+        Mot.objects.filter(forme="amugol").update(sens_fr="danser, faire la fête")
+        call_command("init_cours", verbosity=0, stdout=io.StringIO())
+        self.assertEqual(Lecon.objects.get(pk=self.lecon.pk).titre_fr, "Titre de Samba")
+        self.assertEqual(Mot.objects.filter(forme="amugol").count(), 1)
+        self.assertEqual(Lecon.objects.count(), 3)
+
+    def test_droits_des_lexicographes(self):
+        g = Group.objects.get(name="Lexicographes Pulaar")
+        self.assertTrue(g.permissions.filter(codename="change_mot").exists())
+        self.assertFalse(g.permissions.filter(codename="delete_mot").exists())
+
+    def test_son_entre_crochets(self):
+        src = PulaarSource.objects.first()
+        m = Mot(forme="amugol", marque="[aa]mugol", sens_fr="x", source=src, page="p. 1")
+        with self.assertRaises(ValidationError):
+            m.clean()
+        m = Mot(forme="<b>a", marque="<b>[a]", sens_fr="x", source=src, page="p. 1")
+        self.assertEqual(m.forme_html, '&lt;b&gt;<mark class="co-son">a</mark>')
+
+    def test_apostrophes_et_nfc(self):
+        m = Mot.objects.create(forme="yi’ugol", sens_fr="voir (essai)", source=PulaarSource.objects.first(), page="p. 1")
+        self.assertEqual(m.forme, "yi'ugol")
+
+
+class ExerciceTests(CoursBase):
+    def test_reponses_toujours_jouables(self):
+        for lecon in Lecon.objects.all():
+            mots = lecon.mots()
+            for ex in lecon.exercices.all():
+                d = ex.en_json(mots)
+                self.assertTrue(d["juste"])
+                if "choix" in d:
+                    valeurs, textes = [c["v"] for c in d["choix"]], [c["t"] for c in d["choix"]]
+                    self.assertIn(d["juste"], valeurs)
+                    self.assertEqual(len(set(textes)), len(textes), f"{ex.mot.forme} : deux réponses identiques")
+
+    def test_ecoute_masquee_sans_enregistrement(self):
+        self.client.force_login(self.samba)
+        r = self.client.get(self.lecon.get_absolute_url())
+        self.assertNotIn("oreille", {e["type"] for e in r.context["exercices"]})
+        for forme in ("amugol", "aamugol"):
+            Enregistrement.objects.create(mot=Mot.objects.get(forme=forme), fichier="cours/audio/x.wav",
+                                          locuteur="S", consentement=True)
+        r = self.client.get(self.lecon.get_absolute_url())
+        self.assertEqual([e["type"] for e in r.context["exercices"]].count("oreille"), 1)
+
+    def test_son_sans_accord_jamais_diffuse(self):
+        m = Mot.objects.get(forme="amugol")
+        Enregistrement.objects.create(mot=m, fichier="cours/audio/x.wav", locuteur="S", consentement=False)
+        self.assertEqual(Mot.objects.get(pk=m.pk).son_url, "")
+
+
+class PublicTests(CoursBase):
+    def test_brouillons_invisibles(self):
+        for url in (reverse("cours:index"), self.lecon.get_absolute_url(), reverse("cours:reviser")):
+            self.assertEqual(self.client.get(url).status_code, 404, url)
+        self.assertNotContains(self.client.get(reverse("pulaar:accueil")), ">Cours</a>")
+        self.client.force_login(self.lecteur)
+        self.assertEqual(self.client.get(self.lecon.get_absolute_url()).status_code, 404)
+
+    def test_publier_exige_tous_les_mots_valides(self):
+        self.lecon.statut = Lecon.PUBLIEE
+        with self.assertRaisesMessage(ValidationError, "à valider avant de publier"):
+            self.lecon.full_clean()
+
+    def test_lecon_publiee(self):
+        lecon = self.publier()
+        r = self.client.get(lecon.get_absolute_url())
+        self.assertContains(r, '<mark class="co-son">aa</mark>mugol')
+        self.assertContains(r, "p. 12")
+        self.assertNotContains(r, "Vue de l'équipe")
+        self.assertNotContains(r, "noindex")
+        r = self.client.get(reverse("cours:index"))
+        self.assertContains(r, "Voyelles brèves et longues")
+        self.assertNotContains(r, "Les trois voix du verbe")
+        self.assertContains(self.client.get(reverse("pulaar:accueil")), ">Cours</a>")
+        self.assertContains(self.client.get("/sitemap.xml"), lecon.get_absolute_url())
+
+    def test_le_dictionnaire_reste_a_sa_place(self):
+        self.assertEqual(self.client.get("/pulaar/").status_code, 200)
+        self.assertEqual(reverse("cours:index"), "/pulaar/cours/")
+
+
+class StudioTests(CoursBase):
+    def setUp(self):
+        self.mot = Mot.objects.get(forme="amugol")
+        self.son = reverse("cours:studio_enregistrer", args=[self.mot.pk])
+        self.avis = reverse("cours:studio_avis", args=[self.mot.pk])
+
+    def envoyer(self, octets=None, **p):
+        d = {"locuteur": "Samba", "consentement": "oui", "son": fichier(wav() if octets is None else octets), **p}
+        return self.client.post(self.son, d)
+
+    def test_reserve_a_l_equipe(self):
+        r = self.client.get(reverse("cours:studio"))
+        self.assertRedirects(r, f"{reverse('wagtailadmin_login')}?next=%2Fpulaar%2Fcours%2Fstudio%2F", fetch_redirect_response=False)
+        self.assertEqual(self.envoyer().status_code, 401)
+        self.client.force_login(self.lecteur)
+        self.assertEqual(self.client.get(reverse("cours:studio")).status_code, 403)
+        self.assertEqual(self.envoyer().status_code, 403)
+        self.assertEqual(Enregistrement.objects.count(), 0)
+
+    def test_un_lexicographe_peut_travailler(self):
+        self.lecteur.user_permissions.add(Permission.objects.get(codename="change_mot"))
+        self.client.force_login(get_user_model().objects.get(pk=self.lecteur.pk))
+        self.assertContains(self.client.get(reverse("cours:studio")), "mots-json")
+
+    def test_enregistrer_valide_le_mot(self):
+        self.client.force_login(self.samba)
+        r = self.envoyer()
+        self.assertEqual(r.status_code, 200, r.content)
+        self.mot.refresh_from_db()
+        self.assertEqual((self.mot.statut, self.mot.valide_par), (Mot.VALIDE, self.samba))
+        e = self.mot.enregistrement
+        self.assertEqual(r.json()["son"], e.fichier.url)
+        self.assertAlmostEqual(e.duree_ms, 800, delta=2)
+        self.assertTrue(e.fichier.name.startswith("cours/audio/"))
+
+    def test_nouvel_enregistrement_remplace_sans_supprimer(self):
+        self.client.force_login(self.samba)
+        self.envoyer()
+        self.envoyer()
+        self.assertEqual(self.mot.enregistrements.count(), 2)
+        self.assertEqual(self.mot.enregistrements.filter(actif=True).count(), 1)
+
+    def test_accord_et_nom_obligatoires(self):
+        self.client.force_login(self.samba)
+        self.assertContains(self.envoyer(consentement=""), "accord", status_code=400)
+        self.assertContains(self.envoyer(locuteur=" "), "nom", status_code=400)
+        self.assertEqual(Enregistrement.objects.count(), 0)
+
+    def test_sons_refuses(self):
+        self.client.force_login(self.samba)
+        for octets in (b"pas un son", b"", wav(0.05), wav(7), wav(canaux=2), wav()[:500], b"<script>alert(1)</script>"):
+            self.assertEqual(self.envoyer(octets).status_code, 400, octets[:20])
+        with self.assertRaises(AudioRefuse):
+            verifier_wav(None)
+        self.mot.refresh_from_db()
+        self.assertEqual(self.mot.statut, Mot.A_VALIDER)
+
+    def test_erreur_signalee_retire_la_lecon_du_public(self):
+        lecon = self.publier()
+        self.client.force_login(self.samba)
+        self.assertEqual(self.client.post(self.avis, {"avis": "a_corriger"}).status_code, 400)
+        r = self.client.post(self.avis, {"avis": "a_corriger", "remarque": "On dit autrement"})
+        self.assertEqual(r.json()["lecons_retirees"], [lecon.titre_fr])
+        self.client.logout()
+        self.assertEqual(self.client.get(lecon.get_absolute_url()).status_code, 404)
+
+    def test_csrf_exige(self):
+        from django.test import Client
+        c = Client(enforce_csrf_checks=True)
+        c.force_login(self.samba)
+        self.assertEqual(c.post(self.avis, {"avis": "valide"}).status_code, 403)
+
+
+class AdminTests(CoursBase):
+    def setUp(self):
+        self.client.force_login(self.samba)
+
+    def test_ecrans(self):
+        for modele, obj in ((Lecon, self.lecon), (Mot, Mot.objects.first())):
+            vues = modele.snippet_viewset
+            self.assertEqual(self.client.get(reverse(vues.get_url_name("list"))).status_code, 200)
+            self.assertEqual(self.client.get(reverse(vues.get_url_name("edit"), args=[obj.pk])).status_code, 200)
+
+    def test_valider_un_mot_dans_l_admin_note_qui(self):
+        m = Mot.objects.get(forme="amugol")
+        url = reverse(Mot.snippet_viewset.get_url_name("edit"), args=[m.pk])
+        r = self.client.post(url, {"forme": m.forme, "marque": m.marque, "sens_fr": m.sens_fr, "source": m.source_id,
+                                   "page": m.page, "statut": "valide", "remarque": ""})
+        self.assertEqual(r.status_code, 302)
+        m.refresh_from_db()
+        self.assertEqual(m.valide_par, self.samba)
+
+
+class RequetesTests(CoursBase):
+    def test_page_lecon_sans_requete_par_mot(self):
+        lecon = self.publier()
+        self.client.get(lecon.get_absolute_url())
+        with self.assertNumQueries(FuzzyInt(5, 14)):
+            self.client.get(lecon.get_absolute_url())
+
+
+class FuzzyInt(int):
+    def __new__(cls, bas, haut):
+        obj = super().__new__(cls, haut)
+        obj.bas, obj.haut = bas, haut
+        return obj
+
+    def __eq__(self, autre):
+        return self.bas <= autre <= self.haut
+
+    __hash__ = int.__hash__
+
+    def __repr__(self):
+        return f"[{self.bas}..{self.haut}]"
+
+
