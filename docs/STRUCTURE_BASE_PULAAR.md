@@ -223,6 +223,7 @@ File de relecture des propositions du public. Jamais publiée directement.
 
 - **PulaarImportBatch** : source (PROTECT), nom du fichier, empreinte SHA-256, version du parseur, importé par, date, statut (`done`/`removed`), compteurs (entrées créées/ignorées, sens, exemples, variantes), notes (corrections appliquées).
 - **PulaarEntryVariant** : entrée (cascade), forme, note ; unique (entrée, forme). Sert aux formes alternatives du mot vedette (« Aamde: Aamude »).
+- **PulaarSense.origine** (migration 0014, SET_NULL, hors formulaire) : sens du livre que reprend une définition standard pan-dialectale. La fiche montre la définition standard avec le numéro du sens du livre, puis le texte du livre dessous, sous le nom de sa source (public : seulement si les droits de cette source sont établis). Les deux textes sont gardés. `sense_number` des exemples et des traductions = rang du sens **affiché** : une définition qui en reprend une autre ne compte pas. Même entrée, une seule reprise par sens : contrôlé par `verifier_dictionnaire`.
 - **PulaarEntry.import_batch** : lot d'origine (SET_NULL) ; permet « Retirer le lot ».
 - Import idempotent (clé dialecte + mot + classe + homonyme), entrées en `documented`, droits de la source forcés à `to_check`.
 - **Aperçu équipe** : les entrées non publiques sont visibles des seuls comptes équipe (bandeau « Non public »), le public reçoit 404.

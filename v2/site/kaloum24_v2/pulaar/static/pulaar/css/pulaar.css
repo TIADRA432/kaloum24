@@ -272,6 +272,7 @@ a.tc-lien[data-match="flexion"] { text-decoration-style: dashed; }
 /* Fiche : exemples et traductions sous leur sens, conjugaison (2026-12-05) */
 .tc-sensbloc { margin-bottom: 1rem; }
 .tc-exemple { margin: .2rem 0 .2rem 1.2rem; font-style: italic; }
+.tc-sens-livre { margin: .2rem 0 .5rem; padding-left: .8rem; border-left: 2px solid currentColor; max-width: 62ch; font-size: .98rem; }
 .tc-equiv-sens { margin-left: 1.2rem; }
 .tc-conj { border-collapse: collapse; margin: 0 0 1rem; min-width: 260px; }
 .tc-conj caption { text-align: left; font-weight: 700; padding: .3rem 0; }

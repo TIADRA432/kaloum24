@@ -5,7 +5,7 @@ de l'admin. Ne lève jamais d'exception : un contrôle qui échoue devient une l
 from datetime import timedelta
 
 from django.core.management.base import BaseCommand
-from django.db.models import Count, Exists, OuterRef, Q
+from django.db.models import Count, Exists, F, OuterRef, Q
 from django.utils import timezone
 
 from kaloum24_v2.pulaar.models import (
@@ -38,6 +38,21 @@ def _regles():
 
     def sens_vides():
         return [f"Sens vide sur l'entrée n° {s.entry_id}" for s in PulaarSense.objects.filter(text="")], []
+
+    def definitions_standard():
+        """Une définition standard reprend un sens du même mot, une seule fois, et jamais une autre reprise."""
+        r = PulaarSense.objects.filter(origine__isnull=False)
+        v = []
+        ailleurs = r.exclude(entry_id=F("origine__entry_id"))
+        if ailleurs.exists():
+            v.append(f"{ailleurs.count()} définition(s) standard rattachée(s) au sens d'un autre mot : sens n° {_ids(ailleurs)}")
+        chaine = r.filter(origine__origine__isnull=False)
+        if chaine.exists():
+            v.append(f"{chaine.count()} définition(s) standard qui en reprend(nent) une autre : sens n° {_ids(chaine)}")
+        doubles = PulaarSense.objects.annotate(n=Count("reprises")).filter(n__gt=1)
+        if doubles.exists():
+            v.append(f"{doubles.count()} sens repris par plusieurs définitions standard : sens n° {_ids(doubles)}")
+        return v, [f"{r.count()} définition(s) standard reprenant le sens d'un livre."] if r.exists() else []
 
     def renvois():
         v = []
@@ -120,7 +135,7 @@ def _regles():
 
     return [
         ("validées sans définition", validees_sans_sens), ("liens externes", liens_externes),
-        ("sens vides", sens_vides), ("renvois", renvois),
+        ("sens vides", sens_vides), ("définitions standard", definitions_standard), ("renvois", renvois),
         ("contenu non publiable en public", contenu_non_publiable_en_public),
         ("à préciser", a_preciser), ("homographes pluriels", homographes_pluriels),
         ("liens vers un renvoi", relations_vers_renvoi), ("propositions", propositions), ("comptes", comptes),
