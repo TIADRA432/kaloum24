@@ -1,4 +1,4 @@
-{% load static pulaar_tags seo_tags %}<!DOCTYPE html>
+{% load static pulaar_tags seo_tags cours_tags %}<!DOCTYPE html>
 <html lang="fr">
 <head>
   <meta charset="UTF-8">
@@ -21,6 +21,7 @@
   {% if BING_SITE_VERIFICATION %}<meta name="msvalidate.01" content="{{ BING_SITE_VERIFICATION }}">{% endif %}
   <link rel="icon" href="{% static 'pulaar/img/tiadra/favicon-512.png' %}">
   <link rel="stylesheet" href="{% static 'pulaar/css/pulaar.css' %}">
+  {% block tete %}{% endblock %}
 </head>
 <body class="tc">
   <header class="tc-barre">
@@ -28,6 +29,7 @@
       <img src="{% static 'pulaar/img/tiadra/tiadra-symbol-color.svg' %}" alt="" width="24" height="24">Pulaar</a>
     <nav class="tc-barre__liens" aria-label="Dictionnaire">
       <a href="{% url 'pulaar:accueil' %}?lang={{ langue_ui }}">Mots</a>
+      {% cours_visible as lien_cours %}{% if lien_cours %}<a href="{% url 'cours:index' %}"{% if section == 'cours' %} aria-current="true"{% endif %}>Cours</a>{% endif %}
       <a href="{% url 'pulaar:proposer' %}?lang={{ langue_ui }}">Contribuer</a>
       <a href="/" class="tc-barre__hors">Kaloum24</a>
       <span class="tc-langues">
@@ -60,5 +62,6 @@
   </footer>
   <script src="{% static 'pulaar/js/ecoute.js' %}" defer></script>
   <script src="{% static 'pulaar/js/liens.js' %}" defer></script>
+  {% block scripts %}{% endblock %}
 </body>
 </html>

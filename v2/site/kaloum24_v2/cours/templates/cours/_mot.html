@@ -1,0 +1,4 @@
+{# Un mot et son sens. `mot` : instance de Mot. Le bouton n'existe que si la voix est enregistrée. #}
+<span class="co-mot" lang="ff">{{ mot.forme_html }}</span>
+<span class="co-sens">{{ mot.sens_fr }}</span>
+{% if mot.son_url %}<button type="button" class="co-ecouter" data-son="{{ mot.son_url }}">Écouter<span class="co-cache"> {{ mot.forme }}</span></button>{% endif %}

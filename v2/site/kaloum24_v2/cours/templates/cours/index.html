@@ -1,0 +1,42 @@
+{% extends "pulaar/base.html" %}
+{% load static %}
+{% block titre %}Cours de pulaar{% endblock %}
+{% block tete %}<link rel="stylesheet" href="{% static 'cours/css/cours.css' %}">{% endblock %}
+
+{% block entete %}
+  <h1>Lire et écrire le pulaar</h1>
+  <p class="tc-chapeau">Tu le parles déjà. Ici, tu apprends à l'écrire sans confondre deux mots. Leçons courtes, sans compte, en pular du Fuuta Jaloo.</p>
+  <p class="co-reprise" data-reprise hidden><a class="tc-bouton" href="{% url 'cours:reviser' %}"></a></p>
+{% endblock %}
+
+{% block contenu %}
+{% if equipe %}
+<div class="tc-note"><strong>Vue de l'équipe.</strong> Le public ne voit que les leçons publiées.
+  {% if a_valider or a_enregistrer %}Il reste {{ a_valider }} mot{{ a_valider|pluralize }} à valider et {{ a_enregistrer }} à enregistrer.{% else %}Tous les mots sont validés et enregistrés.{% endif %}
+  <a href="{% url 'cours:studio' %}">Ouvrir le studio</a></div>
+{% endif %}
+
+{% for groupe in modules %}
+<section class="co-module" aria-labelledby="m-{{ groupe.module.pk }}">
+  <h2 id="m-{{ groupe.module.pk }}">{{ groupe.module.titre_fr }}</h2>
+  {% if groupe.module.description %}<p>{{ groupe.module.description }}</p>{% endif %}
+  <ul class="co-lecons">
+    {% for l in groupe.lecons %}
+    <li>
+      <a href="{{ l.get_absolute_url }}" data-lecon="{{ l.slug }}">
+        <span class="co-lecons__titre">{{ l.titre_fr }}</span>
+        {% if l.titre_ff %}<span class="co-lecons__ff" lang="ff">{{ l.titre_ff }}</span>{% endif %}
+        <span class="co-lecons__etat"><span data-etat>{{ l.minutes }} minutes</span>{% if l.statut == 'brouillon' %}<span class="tc-pastille">Brouillon</span>{% endif %}</span>
+      </a>
+    </li>
+    {% endfor %}
+  </ul>
+</section>
+{% empty %}
+<p class="tc-vide">Aucune leçon pour l'instant. Lance <code>python manage.py init_cours</code> ou crée une leçon dans l'administration.</p>
+{% endfor %}
+<p class="tc-meta">Ta progression reste dans ce navigateur. Elle n'est pas envoyée au site.
+  <button type="button" class="tc-retirer" data-oublier hidden>Effacer ma progression</button></p>
+{% endblock %}
+{% block scripts %}<script src="{% static 'cours/js/progres.js' %}" defer></script>
+<script src="{% static 'cours/js/accueil.js' %}" defer></script>{% endblock %}

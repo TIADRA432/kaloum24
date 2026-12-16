@@ -1,0 +1,897 @@
+{
+ "sources": [
+  {
+   "cle": "OB",
+   "nom": "Dictionnaire Pular-Français (Oumar Bah)",
+   "url": "",
+   "licence": "CC BY-NC-SA 4.0 (édition PDF 2020)",
+   "note": "Cité par le cours comme référence (mot attesté, page de l'édition PDF de 2020). Sens reformulés par Kaloum24 ; aucune phrase reprise."
+  },
+  {
+   "cle": "AD",
+   "nom": "Précis de grammaire et de lexique du peul du Fouta Djallon (Abdourahmane Diallo, 2015)",
+   "url": "",
+   "licence": "Tous droits réservés (ILCAA, Tokyo)",
+   "note": "Cité comme référence (forme attestée, page). Aucun texte repris."
+  }
+ ],
+ "mots": [
+  {
+   "forme": "amugol",
+   "marque": "[a]mugol",
+   "sens": "danser",
+   "source": "OB",
+   "page": "p. 12"
+  },
+  {
+   "forme": "aamugol",
+   "marque": "[aa]mugol",
+   "sens": "être paresseux",
+   "source": "OB",
+   "page": "p. 3"
+  },
+  {
+   "forme": "adagol",
+   "marque": "[a]dagol",
+   "sens": "arriver en premier, précéder",
+   "source": "OB",
+   "page": "p. 6"
+  },
+  {
+   "forme": "aadagol",
+   "marque": "[aa]dagol",
+   "sens": "donner sa parole",
+   "source": "OB",
+   "page": "p. 1"
+  },
+  {
+   "forme": "fetere",
+   "marque": "f[e]tere",
+   "sens": "rocher",
+   "source": "OB",
+   "page": "p. 137"
+  },
+  {
+   "forme": "feetere",
+   "marque": "f[ee]tere",
+   "sens": "folie",
+   "source": "OB",
+   "page": "p. 134"
+  },
+  {
+   "forme": "finugol",
+   "marque": "f[i]nugol",
+   "sens": "se réveiller",
+   "source": "OB",
+   "page": "p. 142"
+  },
+  {
+   "forme": "fiinugol",
+   "marque": "f[ii]nugol",
+   "sens": "fleurir",
+   "source": "OB",
+   "page": "p. 140"
+  },
+  {
+   "forme": "ilugol",
+   "marque": "[i]lugol",
+   "sens": "couler",
+   "source": "OB",
+   "page": "p. 204"
+  },
+  {
+   "forme": "iilugol",
+   "marque": "[ii]lugol",
+   "sens": "éternuer",
+   "source": "OB",
+   "page": "p. 204"
+  },
+  {
+   "forme": "fofugol",
+   "marque": "f[o]fugol",
+   "sens": "frotter",
+   "source": "OB",
+   "page": "p. 144"
+  },
+  {
+   "forme": "foofugol",
+   "marque": "f[oo]fugol",
+   "sens": "respirer",
+   "source": "OB",
+   "page": "p. 145"
+  },
+  {
+   "forme": "hulugol",
+   "marque": "h[u]lugol",
+   "sens": "avoir peur",
+   "source": "OB",
+   "page": "p. 199"
+  },
+  {
+   "forme": "huulugol",
+   "marque": "h[uu]lugol",
+   "sens": "viser avec une arme",
+   "source": "OB",
+   "page": "p. 202"
+  },
+  {
+   "forme": "luɓugol",
+   "marque": "l[u]ɓugol",
+   "sens": "prêter",
+   "source": "OB",
+   "page": "p. 276"
+  },
+  {
+   "forme": "luuɓugol",
+   "marque": "l[uu]ɓugol",
+   "sens": "sentir mauvais",
+   "source": "OB",
+   "page": "p. 277"
+  },
+  {
+   "forme": "yeebugol",
+   "marque": "yee[b]ugol",
+   "sens": "détruire",
+   "source": "OB",
+   "page": "p. 461"
+  },
+  {
+   "forme": "yeeɓugol",
+   "marque": "yee[ɓ]ugol",
+   "sens": "montrer",
+   "source": "OB",
+   "page": "p. 461"
+  },
+  {
+   "forme": "buutu",
+   "marque": "[b]uutu",
+   "sens": "matelas",
+   "source": "OB",
+   "page": "p. 52"
+  },
+  {
+   "forme": "ɓuutu",
+   "marque": "[ɓ]uutu",
+   "sens": "maladie qui fait enfler",
+   "source": "OB",
+   "page": "p. 66"
+  },
+  {
+   "forme": "soodugol",
+   "marque": "soo[d]ugol",
+   "sens": "acheter",
+   "source": "OB",
+   "page": "p. 382"
+  },
+  {
+   "forme": "sooɗugol",
+   "marque": "soo[ɗ]ugol",
+   "sens": "laver les mains à quelqu'un",
+   "source": "OB",
+   "page": "p. 382"
+  },
+  {
+   "forme": "hodugol",
+   "marque": "ho[d]ugol",
+   "sens": "tromper quelqu'un",
+   "source": "OB",
+   "page": "p. 192"
+  },
+  {
+   "forme": "hoɗugol",
+   "marque": "ho[ɗ]ugol",
+   "sens": "habiter",
+   "source": "OB",
+   "page": "p. 192"
+  },
+  {
+   "forme": "yettugol",
+   "marque": "[y]ettugol",
+   "sens": "remercier, saluer",
+   "source": "OB",
+   "page": "p. 463"
+  },
+  {
+   "forme": "ƴettugol",
+   "marque": "[ƴ]ettugol",
+   "sens": "prendre",
+   "source": "OB",
+   "page": "p. 473"
+  },
+  {
+   "forme": "yeewugol",
+   "marque": "[y]eewugol",
+   "sens": "se vider",
+   "source": "OB",
+   "page": "p. 462"
+  },
+  {
+   "forme": "ƴeewugol",
+   "marque": "[ƴ]eewugol",
+   "sens": "regarder",
+   "source": "OB",
+   "page": "p. 473"
+  },
+  {
+   "forme": "yi'ugol",
+   "marque": "yi[']ugol",
+   "sens": "voir",
+   "source": "OB",
+   "page": "p. 464"
+  },
+  {
+   "forme": "ne'ugol",
+   "marque": "ne[']ugol",
+   "sens": "éduquer",
+   "source": "OB",
+   "page": "p. 309"
+  },
+  {
+   "forme": "na'i",
+   "marque": "na[']i",
+   "sens": "vaches (pluriel de nagge)",
+   "source": "OB",
+   "page": "p. 304"
+  },
+  {
+   "forme": "ko'e",
+   "marque": "ko[']e",
+   "sens": "têtes (pluriel de hoore)",
+   "source": "OB",
+   "page": "p. 247"
+  },
+  {
+   "forme": "ɓeydugol",
+   "marque": "ɓeyd[u]gol",
+   "sens": "ajouter",
+   "source": "AD",
+   "page": "p. 36"
+  },
+  {
+   "forme": "ɓeydagol",
+   "marque": "ɓeyd[a]gol",
+   "sens": "augmenter, s'accroître",
+   "source": "AD",
+   "page": "p. 36"
+  },
+  {
+   "forme": "ɓeydegol",
+   "marque": "ɓeyd[e]gol",
+   "sens": "être ajouté",
+   "source": "AD",
+   "page": "p. 36"
+  },
+  {
+   "forme": "lootugol",
+   "marque": "loot[u]gol",
+   "sens": "laver",
+   "source": "OB",
+   "page": "p. 275"
+  },
+  {
+   "forme": "lootagol",
+   "marque": "loot[a]gol",
+   "sens": "se laver",
+   "source": "OB",
+   "page": "p. 275"
+  },
+  {
+   "forme": "ɓornugol",
+   "marque": "ɓorn[u]gol",
+   "sens": "habiller quelqu'un",
+   "source": "OB",
+   "page": "p. 63"
+  },
+  {
+   "forme": "ɓornagol",
+   "marque": "ɓorn[a]gol",
+   "sens": "s'habiller",
+   "source": "OB",
+   "page": "p. 63"
+  },
+  {
+   "forme": "luɓagol",
+   "marque": "luɓ[a]gol",
+   "sens": "emprunter",
+   "source": "OB",
+   "page": "p. 276"
+  },
+  {
+   "forme": "jibingol",
+   "marque": "",
+   "sens": "mettre au monde",
+   "source": "OB",
+   "page": "p. 216"
+  },
+  {
+   "forme": "jibinegol",
+   "marque": "jibin[e]gol",
+   "sens": "naître",
+   "source": "OB",
+   "page": "p. 217"
+  },
+  {
+   "forme": "ɗaanagol",
+   "marque": "ɗaan[a]gol",
+   "sens": "dormir",
+   "source": "OB",
+   "page": "p. 105"
+  },
+  {
+   "forme": "weelegol",
+   "marque": "weel[e]gol",
+   "sens": "avoir faim",
+   "source": "OB",
+   "page": "p. 438"
+  },
+  {
+   "forme": "jaangegol",
+   "marque": "jaang[e]gol",
+   "sens": "avoir froid",
+   "source": "OB",
+   "page": "p. 208"
+  },
+  {
+   "forme": "ɓeydii",
+   "marque": "ɓeyd[ii]",
+   "sens": "a ajouté",
+   "source": "AD",
+   "page": "p. 36"
+  },
+  {
+   "forme": "ɓeydike",
+   "marque": "ɓeyd[ike]",
+   "sens": "a augmenté",
+   "source": "AD",
+   "page": "p. 36"
+  },
+  {
+   "forme": "ɓeydaama",
+   "marque": "ɓeyd[aama]",
+   "sens": "a été ajouté",
+   "source": "AD",
+   "page": "p. 36"
+  }
+ ],
+ "modules": [
+  {
+   "slug": "sons-et-ecriture",
+   "ordre": 0,
+   "titre": "Les sons et l'écriture",
+   "description": "Ce que l'oreille distingue, et comment on l'écrit."
+  },
+  {
+   "slug": "verbe-simple",
+   "ordre": 1,
+   "titre": "Le verbe simple",
+   "description": "Comment un verbe change de sens en changeant de fin."
+  }
+ ],
+ "lecons": [
+  {
+   "module": "sons-et-ecriture",
+   "ordre": 1,
+   "slug": "voyelles-breves-et-longues",
+   "titre": "Voyelles brèves et longues",
+   "titre_ff": "Laaɓngal daɓɓal, laaɓngal duurtangal",
+   "minutes": 6,
+   "objectif": "entendre la durée d'une voyelle et l'écrire sans te tromper",
+   "corps": [
+    {
+     "type": "comparer",
+     "titre": "Une voyelle qui dure, un autre mot",
+     "texte": "<p>Lis chaque paire à voix haute. La barre montre la voyelle qui change : plus elle est longue, plus la voyelle dure.</p>",
+     "colonnes": [
+      "Voyelle brève",
+      "Voyelle longue"
+     ],
+     "lignes": [
+      {
+       "etiquette": "a",
+       "mots": [
+        "amugol",
+        "aamugol"
+       ]
+      },
+      {
+       "etiquette": "e",
+       "mots": [
+        "fetere",
+        "feetere"
+       ]
+      },
+      {
+       "etiquette": "i",
+       "mots": [
+        "finugol",
+        "fiinugol"
+       ]
+      },
+      {
+       "etiquette": "o",
+       "mots": [
+        "fofugol",
+        "foofugol"
+       ]
+      },
+      {
+       "etiquette": "u",
+       "mots": [
+        "hulugol",
+        "huulugol"
+       ]
+      }
+     ]
+    },
+    {
+     "type": "regle",
+     "titre": "On double la lettre",
+     "texte": "<p>Le pular a cinq voyelles : <b>a, e, i, o, u</b>. Chacune peut être brève ou longue.</p><p>Voyelle brève : <b>une</b> lettre. Voyelle longue : <b>deux</b> fois la même lettre.</p><p>Oublier une lettre, c'est écrire un autre mot. Si tu écris « finugol », personne ne fleurit : on se réveille.</p>",
+     "linguiste": "<p>La longueur vocalique est distinctive en pular : à elle seule, elle sépare deux mots. <b>e</b> et <b>o</b> se prononcent en général ouverts ; l'orthographe ne le note pas.</p><p>Référence : A. Diallo, <i>Précis de grammaire</i>, 2015, p. 6.</p>"
+    },
+    {
+     "type": "labo",
+     "titre": "À toi d'allonger",
+     "texte": "<p>Choisis une voyelle, puis sa durée. Regarde ce que le mot devient.</p>",
+     "colonnes": [
+      "Brève",
+      "Longue"
+     ],
+     "lignes": [
+      {
+       "etiquette": "a",
+       "mots": [
+        "adagol",
+        "aadagol"
+       ]
+      },
+      {
+       "etiquette": "e",
+       "mots": [
+        "fetere",
+        "feetere"
+       ]
+      },
+      {
+       "etiquette": "i",
+       "mots": [
+        "ilugol",
+        "iilugol"
+       ]
+      },
+      {
+       "etiquette": "o",
+       "mots": [
+        "fofugol",
+        "foofugol"
+       ]
+      },
+      {
+       "etiquette": "u",
+       "mots": [
+        "luɓugol",
+        "luuɓugol"
+       ]
+      }
+     ]
+    }
+   ],
+   "exercices": [
+    {
+     "type": "sens",
+     "mot": "aamugol",
+     "autre": "amugol"
+    },
+    {
+     "type": "trou",
+     "mot": "fiinugol",
+     "autre": "finugol",
+     "choix": "i|ii"
+    },
+    {
+     "type": "oreille",
+     "mot": "foofugol",
+     "autre": "fofugol"
+    },
+    {
+     "type": "mot",
+     "mot": "huulugol",
+     "autre": "hulugol"
+    },
+    {
+     "type": "trou",
+     "mot": "fetere",
+     "autre": "feetere",
+     "choix": "e|ee"
+    },
+    {
+     "type": "oreille",
+     "mot": "amugol",
+     "autre": "aamugol"
+    },
+    {
+     "type": "sens",
+     "mot": "luɓugol",
+     "autre": "luuɓugol"
+    },
+    {
+     "type": "ecrire",
+     "mot": "foofugol",
+     "autre": "fofugol"
+    },
+    {
+     "type": "oreille",
+     "mot": "iilugol",
+     "autre": "ilugol"
+    },
+    {
+     "type": "mot",
+     "mot": "adagol",
+     "autre": "aadagol"
+    },
+    {
+     "type": "ecrire",
+     "mot": "aamugol",
+     "autre": "amugol"
+    }
+   ]
+  },
+  {
+   "module": "sons-et-ecriture",
+   "ordre": 2,
+   "slug": "lettres-a-crochet-et-apostrophe",
+   "titre": "Les lettres à crochet et l'apostrophe",
+   "titre_ff": "",
+   "minutes": 8,
+   "objectif": "choisir entre b et ɓ, d et ɗ, y et ƴ, et placer l'apostrophe",
+   "corps": [
+    {
+     "type": "comparer",
+     "titre": "Deux sons voisins, deux mots",
+     "texte": "<p>Lis chaque paire à voix haute. Ta bouche connaît déjà la différence : il reste à l'écrire.</p>",
+     "colonnes": [
+      "Lettre simple",
+      "Lettre à crochet"
+     ],
+     "lignes": [
+      {
+       "etiquette": "b / ɓ",
+       "mots": [
+        "yeebugol",
+        "yeeɓugol"
+       ]
+      },
+      {
+       "etiquette": "d / ɗ",
+       "mots": [
+        "soodugol",
+        "sooɗugol"
+       ]
+      },
+      {
+       "etiquette": "d / ɗ",
+       "mots": [
+        "hodugol",
+        "hoɗugol"
+       ]
+      },
+      {
+       "etiquette": "y / ƴ",
+       "mots": [
+        "yettugol",
+        "ƴettugol"
+       ]
+      },
+      {
+       "etiquette": "y / ƴ",
+       "mots": [
+        "yeewugol",
+        "ƴeewugol"
+       ]
+      }
+     ]
+    },
+    {
+     "type": "regle",
+     "titre": "Le crochet n'est pas une décoration",
+     "texte": "<p><b>ɓ</b>, <b>ɗ</b> et <b>ƴ</b> sont des lettres à part entière. Sans son crochet, <i>ƴettugol</i> (prendre) devient <i>yettugol</i> (remercier).</p><p>Si tu as appris l'ancienne écriture, ce sont les anciens <b>bh</b>, <b>dh</b> et <b>yh</b>.</p>",
+     "linguiste": "<p>ɓ, ɗ et ƴ sont des consonnes implosives : la première se forme avec les lèvres, la deuxième contre les dents, la troisième contre le palais.</p><p>La norme bh, dh, yh a été utilisée en Guinée de 1968 à 1984.</p><p>Référence : A. Diallo, <i>Précis de grammaire</i>, 2015, p. 3 et 5.</p>"
+    },
+    {
+     "type": "mots",
+     "titre": "L'apostrophe, un petit arrêt",
+     "texte": "<p>L'apostrophe note un arrêt très court dans la gorge, ici entre deux voyelles. Ce n'est pas une lettre qu'on saute : elle s'entend.</p>",
+     "mots": [
+      "yi'ugol",
+      "ne'ugol",
+      "na'i",
+      "ko'e"
+     ]
+    },
+    {
+     "type": "labo",
+     "titre": "Avec ou sans crochet",
+     "texte": "<p>Choisis une paire de lettres, puis la lettre. Regarde ce que le mot devient.</p>",
+     "colonnes": [
+      "Lettre simple",
+      "Lettre à crochet"
+     ],
+     "lignes": [
+      {
+       "etiquette": "b / ɓ",
+       "mots": [
+        "buutu",
+        "ɓuutu"
+       ]
+      },
+      {
+       "etiquette": "d / ɗ",
+       "mots": [
+        "hodugol",
+        "hoɗugol"
+       ]
+      },
+      {
+       "etiquette": "y / ƴ",
+       "mots": [
+        "yettugol",
+        "ƴettugol"
+       ]
+      }
+     ]
+    }
+   ],
+   "exercices": [
+    {
+     "type": "sens",
+     "mot": "ƴettugol",
+     "autre": "yettugol"
+    },
+    {
+     "type": "trou",
+     "mot": "soodugol",
+     "autre": "sooɗugol",
+     "choix": "d|ɗ"
+    },
+    {
+     "type": "oreille",
+     "mot": "yeeɓugol",
+     "autre": "yeebugol"
+    },
+    {
+     "type": "mot",
+     "mot": "hoɗugol",
+     "autre": "hodugol"
+    },
+    {
+     "type": "trou",
+     "mot": "ƴeewugol",
+     "autre": "yeewugol",
+     "choix": "y|ƴ"
+    },
+    {
+     "type": "oreille",
+     "mot": "soodugol",
+     "autre": "sooɗugol"
+    },
+    {
+     "type": "trou",
+     "mot": "yeeɓugol",
+     "autre": "yeebugol",
+     "choix": "b|ɓ"
+    },
+    {
+     "type": "ecrire",
+     "mot": "yi'ugol"
+    },
+    {
+     "type": "oreille",
+     "mot": "ƴettugol",
+     "autre": "yettugol"
+    },
+    {
+     "type": "sens",
+     "mot": "na'i",
+     "autre": "ko'e"
+    },
+    {
+     "type": "ecrire",
+     "mot": "hoɗugol",
+     "autre": "hodugol"
+    }
+   ]
+  },
+  {
+   "module": "verbe-simple",
+   "ordre": 1,
+   "slug": "les-trois-voix-du-verbe",
+   "titre": "Les trois voix du verbe",
+   "titre_ff": "",
+   "minutes": 8,
+   "objectif": "reconnaître qui fait l'action et qui la reçoit, rien qu'à la fin du verbe",
+   "corps": [
+    {
+     "type": "comparer",
+     "titre": "Un verbe, trois fins",
+     "texte": "<p>Le début du verbe ne change pas. Une seule voyelle, juste avant <b>-gol</b>, dit qui fait quoi.</p>",
+     "colonnes": [
+      "Je le fais",
+      "Je me le fais",
+      "On me le fait"
+     ],
+     "lignes": [
+      {
+       "etiquette": "ɓeyd-",
+       "mots": [
+        "ɓeydugol",
+        "ɓeydagol",
+        "ɓeydegol"
+       ]
+      },
+      {
+       "etiquette": "loot-",
+       "mots": [
+        "lootugol",
+        "lootagol"
+       ]
+      },
+      {
+       "etiquette": "ɓorn-",
+       "mots": [
+        "ɓornugol",
+        "ɓornagol"
+       ]
+      },
+      {
+       "etiquette": "luɓ-",
+       "mots": [
+        "luɓugol",
+        "luɓagol"
+       ]
+      }
+     ]
+    },
+    {
+     "type": "regle",
+     "titre": "u, a, e",
+     "texte": "<p><b>-ugol</b> : voix active. Quelqu'un fait l'action.</p><p><b>-agol</b> : voix moyenne. Celui qui agit est aussi touché par l'action.</p><p><b>-egol</b> : voix passive. On subit l'action.</p><p>Regarde « prêter » et « emprunter » : en français, deux verbes. En pular, un seul, avec deux voix.</p>",
+     "linguiste": "<p>À l'infinitif, les voix moyenne et passive ont une voyelle longue sous-jacente (/aa/, /ee/), abrégée devant <b>-gol</b> au Fuuta Jaloo et conservée au Fuuta Tooro (-aade, -eede). Certains verbes actifs se forment sans <b>u</b> : <i>jibingol</i>.</p><p>Références : A. Diallo, <i>Précis de grammaire</i>, 2015, p. 36 ; M. S. Diallo, thèse, 1992, p. 50.</p>"
+    },
+    {
+     "type": "mots",
+     "titre": "Des verbes à une seule voix",
+     "texte": "<p>Dormir, avoir faim, avoir froid : le dictionnaire donne ces verbes à une seule voix. Regarde laquelle.</p>",
+     "mots": [
+      "ɗaanagol",
+      "weelegol",
+      "jaangegol"
+     ]
+    },
+    {
+     "type": "comparer",
+     "titre": "Quand c'est fait",
+     "texte": "<p>Quand l'action est terminée, la fin du verbe dit encore la voix.</p>",
+     "colonnes": [
+      "Voix active",
+      "Voix moyenne",
+      "Voix passive"
+     ],
+     "lignes": [
+      {
+       "etiquette": "ɓeyd-",
+       "mots": [
+        "ɓeydii",
+        "ɓeydike",
+        "ɓeydaama"
+       ]
+      }
+     ]
+    },
+    {
+     "type": "labo",
+     "titre": "Change la voix",
+     "texte": "<p>Choisis un verbe, puis une voix. Si la forme n'est pas dans nos sources, on te le dit : on n'en fabrique pas.</p>",
+     "colonnes": [
+      "Active",
+      "Moyenne",
+      "Passive"
+     ],
+     "lignes": [
+      {
+       "etiquette": "ɓeyd-",
+       "mots": [
+        "ɓeydugol",
+        "ɓeydagol",
+        "ɓeydegol"
+       ]
+      },
+      {
+       "etiquette": "loot-",
+       "mots": [
+        "lootugol",
+        "lootagol",
+        ""
+       ]
+      },
+      {
+       "etiquette": "luɓ-",
+       "mots": [
+        "luɓugol",
+        "luɓagol",
+        ""
+       ]
+      },
+      {
+       "etiquette": "jibin-",
+       "mots": [
+        "jibingol",
+        "",
+        "jibinegol"
+       ]
+      }
+     ]
+    }
+   ],
+   "exercices": [
+    {
+     "type": "sens",
+     "mot": "lootagol",
+     "autre": "lootugol"
+    },
+    {
+     "type": "trou",
+     "mot": "luɓagol",
+     "autre": "luɓugol",
+     "choix": "u|a|e"
+    },
+    {
+     "type": "oreille",
+     "mot": "ɓornagol",
+     "autre": "ɓornugol"
+    },
+    {
+     "type": "mot",
+     "mot": "jibinegol",
+     "autre": "jibingol"
+    },
+    {
+     "type": "sens",
+     "mot": "ɓeydegol",
+     "autre": "ɓeydugol"
+    },
+    {
+     "type": "trou",
+     "mot": "lootugol",
+     "autre": "lootagol",
+     "choix": "u|a|e"
+    },
+    {
+     "type": "oreille",
+     "mot": "lootugol",
+     "autre": "lootagol"
+    },
+    {
+     "type": "mot",
+     "mot": "ɓeydike",
+     "autre": "ɓeydaama"
+    },
+    {
+     "type": "trou",
+     "mot": "weelegol",
+     "choix": "u|a|e",
+     "explication": "On subit la faim : voix passive, -egol."
+    },
+    {
+     "type": "ecrire",
+     "mot": "luɓagol",
+     "autre": "luɓugol"
+    },
+    {
+     "type": "ecrire",
+     "mot": "ɓornagol",
+     "autre": "ɓornugol"
+    }
+   ]
+  }
+ ]
+}
