@@ -2,6 +2,7 @@
 Les données sont factices (mots « mot-a », « def a ») : le vrai dictionnaire n'est jamais dans le dépôt."""
 import json
 from collections import Counter
+from unittest import mock
 
 from django.contrib.auth import get_user_model
 from django.core.files.uploadedfile import SimpleUploadedFile
@@ -126,6 +127,77 @@ class ImportTests(TestCase):
     def test_verifier_dictionnaire_reste_conforme(self):
         envoyer(lot([entree("mot-a")]))
         call_command("verifier_dictionnaire", stdout=__import__("io").StringIO())
+
+
+class ImportBilingueTests(TestCase):
+    """Dictionnaire bilingue : le français est une traduction (D2), jamais une définition (D1)."""
+
+    @classmethod
+    def setUpTestData(cls):
+        call_command("seed_pulaar", verbosity=0)
+
+    def mot(self, lemma, ref, **kw):
+        return {"ref": ref, "lemma": lemma, "dialect_code": "fuf", "pos_code": "nom", "homonym_index": 1, "senses": [],
+                "translations": [{"language_code": "fra", "term": "équivalent a", "sense_number": 1}], **kw}
+
+    def test_le_francais_va_en_traduction_jamais_en_definition(self):
+        _, lot_ = envoyer(lot([self.mot("mot-a", 1, origin="loan", origin_language="arabe", usage_note="note a")]))
+        e = PulaarEntry.objects.get(lemma="mot-a")
+        self.assertEqual((e.status, e.senses.count(), e.origin, e.origin_language, e.usage_note),
+                         ("documented", 0, "loan", "arabe", "note a"))
+        t = e.translations.get()
+        self.assertEqual((t.language_code, t.term, t.sense_number, t.source), ("fra", "équivalent a", 1, lot_.source))
+        self.assertFalse(t.is_validated)
+        self.assertEqual(lot_.source.rights_status, "to_check")
+        self.assertFalse(PulaarEntry.objects.publiques().filter(pk=e.pk).exists())
+        self.assertIn("Mots sans définition en pulaar, à définir : 1", lot_.notes)
+
+    def test_mot_sans_definition_ni_traduction_ignore(self):
+        _, lot_ = envoyer(lot([self.mot("mot-a", 1, translations=[]),
+                               self.mot("mot-b", 2, translations=[{"language_code": "français", "term": "x"}])]))
+        self.assertEqual((lot_.entries_created, lot_.entries_skipped), (0, 2))
+
+    def test_pluriels_et_variantes_etiquetes(self):
+        envoyer(lot([self.mot("mot-a", 1, forms=[{"form": "mots-a", "kind": "plural"}, {"form": "mot-aa", "kind": "variant"},
+                                                  {"form": "mot-a", "kind": "variant"}, {"form": "mot-x", "kind": "inconnu"}])]))
+        e = PulaarEntry.objects.get(lemma="mot-a")
+        self.assertEqual([(v.form, v.kind) for v in e.variants.all()],
+                         [("mots-a", "plural"), ("mot-aa", "variant"), ("mot-x", "variant")])
+
+    def test_liens_seulement_entre_mots_du_lot(self):
+        liens_ = [{"kind": "synonym", "target_ref": 2}, {"kind": "synonym", "target_ref": 2}, {"kind": "synonym", "target_ref": 1},
+                  {"kind": "see_also", "target_ref": 99}, {"kind": "inconnu", "target_ref": 2}]
+        envoyer(lot([self.mot("mot-a", 1, relations=liens_), self.mot("mot-b", 2)]))
+        e = PulaarEntry.objects.get(lemma="mot-a")
+        self.assertEqual([(r.kind, r.target.lemma) for r in e.relations.all()], [("synonym", "mot-b")])
+
+    def test_lot_sans_definition_ne_recalcule_pas_toute_la_base(self):
+        with mock.patch("kaloum24_v2.pulaar.importer.liens.relier_en_retard") as relier:
+            _, lot_ = envoyer(lot([self.mot("mot-a", 1)]))
+            relier.assert_not_called()
+            self.assertIn("prochain déploiement", lot_.notes)
+            envoyer(lot([entree("mot-b")]))
+            relier.assert_called_once()
+
+    def test_reimport_et_retrait(self):
+        data = lot([self.mot("mot-a", 1, relations=[{"kind": "synonym", "target_ref": 2}]), self.mot("mot-b", 2)])
+        n = PulaarEntry.objects.count()
+        _, premier = envoyer(data)
+        _, second = envoyer(data)
+        self.assertEqual((second.entries_created, second.entries_skipped), (0, 2))
+        retirer_lot(premier)
+        self.assertEqual(PulaarEntry.objects.count(), n)
+
+    def test_fiche_visible_de_lequipe_avec_traduction_et_controle_conforme(self):
+        envoyer(lot([self.mot("mot-a", 1)]))
+        call_command("verifier_dictionnaire", stdout=__import__("io").StringIO())
+        get_user_model().objects.create_superuser("adm", "a@b.c", "x")
+        url = reverse("pulaar:terme", args=[PulaarEntry.objects.get(lemma="mot-a").slug])
+        self.assertEqual(self.client.get(url).status_code, 404)
+        self.client.login(username="adm", password="x")
+        r = self.client.get(url)
+        self.assertContains(r, "équivalent a")
+        self.assertContains(r, "pas encore de définition en pulaar")
 
 
 class ApercuEquipeEtAdminTests(TestCase):
