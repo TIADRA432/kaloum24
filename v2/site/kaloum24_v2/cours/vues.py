@@ -192,7 +192,9 @@ def studio_enregistrer(request, pk):
         Mot.objects.select_for_update().get(pk=mot.pk)
         mot.enregistrements.filter(actif=True).update(actif=False)
         e = Enregistrement(mot=mot, duree_ms=duree, locuteur=locuteur, consentement=True, cree_par=request.user)
-        e.fichier.save("son.wav", ContentFile(octets), save=False)
+        fichier = ContentFile(octets)
+        fichier.content_type = "audio/wav"  # le bucket refuse tout type hors de sa liste : ne pas le laisser deviner
+        e.fichier.save("son.wav", fichier, save=False)
         e.save()
         mot.remarque = ""
         mot.save(update_fields=["remarque"])

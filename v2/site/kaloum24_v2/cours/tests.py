@@ -4,6 +4,7 @@ import math
 import struct
 import tempfile
 import wave
+from unittest.mock import patch
 
 from django.contrib.auth import get_user_model
 from django.contrib.auth.models import Group, Permission
@@ -197,6 +198,13 @@ class StudioTests(CoursBase):
         self.assertEqual(r.json()["son"], e.fichier.url)
         self.assertAlmostEqual(e.duree_ms, 800, delta=2)
         self.assertTrue(e.fichier.name.startswith("cours/audio/"))
+
+    def test_type_du_fichier_fixe(self):
+        """Le bucket n'accepte que certains types : le nôtre est déclaré, jamais deviné d'après le serveur."""
+        self.client.force_login(self.samba)
+        with patch("django.core.files.storage.FileSystemStorage.save", return_value="cours/audio/x.wav") as save:
+            self.assertEqual(self.envoyer().status_code, 200)
+        self.assertEqual(save.call_args.args[1].content_type, "audio/wav")
 
     def test_nouvel_enregistrement_remplace_sans_supprimer(self):
         self.client.force_login(self.samba)

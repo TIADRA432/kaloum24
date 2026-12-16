@@ -1,6 +1,6 @@
 # Plan — Cours de pulaar sur Kaloum24
 
-> Rédigé le 2026-12-16 à partir du dossier « Module Pulaar Halum24 » et de `seed_diallo_1992.json` (Gemini / Antigravity). « Go » du propriétaire le 2026-12-16, avec les trois choix par défaut du §10. **Pilote construit et testé sur la branche `agent/cours-pulaar-pilote`, pas en ligne** (§12).
+> Rédigé le 2026-12-16 à partir du dossier « Module Pulaar Halum24 » et de `seed_diallo_1992.json` (Gemini / Antigravity). « Go » du propriétaire le 2026-12-16, avec les trois choix par défaut du §10. **Pilote construit, testé et fusionné dans la branche de production le 2026-12-16 ; les trois leçons sont en brouillon, invisibles au public** (§12).
 > Règles du projet inchangées : provenance obligatoire, « IA ≠ autorité linguistique », aucune traduction pulaar inventée.
 
 ## 1. En bref
@@ -157,7 +157,7 @@ App `kaloum24_v2/cours`, adresse `/pulaar/cours/`, tables `cours_*`. 48 mots : 4
 
 **Pages** : accueil, leçon pas à pas (comparer, règle, laboratoire, exercices), révision (1, 3, 7, 15 jours), **Studio** (`/pulaar/cours/studio/`, équipe seulement). Le Studio sert à valider et à enregistrer les mots au téléphone : le son est coupé de ses silences, équilibré et converti en WAV mono (environ 50 Ko par mot). Garder un enregistrement valide le mot. La progression du lecteur reste dans son navigateur.
 
-**Vérifié** : 346 tests du site (dont 25 nouveaux), build et tests du cours sur PostgreSQL 16, parcours complet dans Chrome en format téléphone avec un micro simulé, aucun débordement à 320, 390 et 1 280 px.
+**Vérifié** : 347 tests du site (dont 26 nouveaux), build et tests du cours sur PostgreSQL 16, parcours complet dans Chrome en format téléphone avec un micro simulé, aucun débordement à 320, 390 et 1 280 px.
 **Pas vérifié** : un vrai téléphone, Safari sur iPhone, une vraie voix.
 
-**Pour ouvrir au public** : mettre la branche en ligne (les leçons restent en brouillon), passer les 48 mots au Studio, puis publier chaque leçon dans l'admin (« Cours de pulaar », « Leçons »).
+**Pour ouvrir au public** : passer les 48 mots au Studio, puis publier chaque leçon dans l'admin (« Cours de pulaar », « Leçons »).
