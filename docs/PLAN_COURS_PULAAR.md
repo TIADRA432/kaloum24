@@ -205,4 +205,16 @@ Le propriétaire a demandé d'avancer pendant la nuit ; il corrige le lendemain.
 - Le Studio accepte 12 secondes pour une phrase, 6 pour un mot, et range les fiches par leçon.
 - Données : `cours/data/niveau1.json`, chargé par `init_cours` après `pilote.json`. Une leçon déjà créée n'est jamais modifiée.
 
-**Reste à faire** : correction par le propriétaire, voix, publication ; puis leçons 13 à 22.
+**État au 2026-12-17, 3 h UTC** : PR n° 20 ouverte, contrôles GitHub verts, mise à jour répétée sur PostgreSQL 16 à partir de l'état de la production (48 mots validés, 48 voix et un titre corrigé conservés). **Pas encore fusionnée ni en ligne** : la fusion dans la branche de production attend le « go » du propriétaire.
+
+**Leçons 13 à 22** : écrites sur la branche `agent/cours-niveau-2` (10 leçons, 127 mots, 125 phrases, dont 18 avec une forme construite), module « Expliquer et raconter ». Elles restent hors production exprès : les corrections du niveau 1 (orthographe, tournures préférées) leur seront appliquées avant de les montrer.
+
+| Livre | Leçon | Livre | Leçon |
+|---|---|---|---|
+| 13 | Donner une consigne | 18 | Autrefois et maintenant |
+| 14 | Trouver son chemin | 19 | Qui fait quoi ? |
+| 15 | Se préparer pour un baptême | 20 | Ce qu'on est en train de faire |
+| 16 | Comparer | 21 | Ce qui s'était passé |
+| 17 | Dire où tu as mal | 22 | Choisir |
+
+**Reste à faire** : « go » pour la PR n° 20, correction par le propriétaire, voix, publication ; puis niveau 2 ; puis leçons 23 à 33.
