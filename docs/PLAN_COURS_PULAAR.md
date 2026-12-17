@@ -1,6 +1,6 @@
 # Plan — Cours de pulaar sur Kaloum24
 
-> Rédigé le 2026-12-16 à partir du dossier « Module Pulaar Halum24 » et de `seed_diallo_1992.json` (Gemini / Antigravity). « Go » du propriétaire le 2026-12-16, avec les trois choix par défaut du §10. **Pilote construit, testé et fusionné dans la branche de production le 2026-12-16 ; les trois leçons sont en brouillon, invisibles au public** (§12).
+> Rédigé le 2026-12-16 à partir du dossier « Module Pulaar Halum24 » et de `seed_diallo_1992.json` (Gemini / Antigravity). « Go » du propriétaire le 2026-12-16, avec les trois choix par défaut du §10. **Pilote en ligne depuis le 2026-12-16 (§12). Le cours suit désormais la progression d'un livre de 33 leçons (§13) ; les leçons 2 à 12 sont écrites (§14). Tout est en brouillon, invisible au public.**
 > Règles du projet inchangées : provenance obligatoire, « IA ≠ autorité linguistique », aucune traduction pulaar inventée.
 
 ## 1. En bref
@@ -159,6 +159,50 @@ App `kaloum24_v2/cours`, adresse `/pulaar/cours/`, tables `cours_*`. 48 mots : 4
 
 **Vérifié** : 347 tests du site (dont 26 nouveaux), build et tests du cours sur PostgreSQL 16, parcours complet dans Chrome en format téléphone avec un micro simulé, aucun débordement à 320, 390 et 1 280 px.
 **Première séance réelle** (2026-12-16, propriétaire, Chrome sur iPhone) : 8 mots enregistrés ; la voyelle longue y dure environ 3 fois la brève (2,8 à 3,7, lu sur le spectrogramme). Défaut trouvé : le Studio coupait le début des *f* (trop faibles pour le seuil) ; corrigé, le découpage remonte maintenant jusqu'au début de la consonne.
+**48 mots enregistrés et validés par le propriétaire** (2026-12-16, 21:31 UTC). Aucun son saturé, *ɓ ɗ ƴ* bien distincts de *b d y*, les trois leçons rejouées en visiteur sur une copie locale : 11 sur 11 dans chacune. À refaire si possible, sans bloquer : *fetere, feetere, finugol, fiinugol, foofugol*, enregistrés avant la correction du Studio.
 **Pas vérifié** : Android, l'application Safari.
 
 **Pour ouvrir au public** : passer les 48 mots au Studio, puis publier chaque leçon dans l'admin (« Cours de pulaar », « Leçons »).
+
+## 13. Le livre aux 33 leçons (2026-12-17, accord du propriétaire)
+
+Le propriétaire signale que le cours doit compter « près de 35 leçons », d'après un livre de son Drive. Le seul qui corresponde en pular du Fuuta Jaloo : **Abdourahmane Diallo, *Précis de grammaire et de lexique du peul du Fouta Djallon*, ILCAA, Tokyo, 2015**, 33 leçons, 416 pages.
+
+- **Structure d'une leçon du livre** : texte ou dialogue de la vie courante, grammaire, exercices, vocabulaire. Trois niveaux : leçons 1 à 12, 13 à 22, 23 à 33.
+- **Ce qui change** : le cours part maintenant des salutations et de la vie courante, donc il s'ouvre aussi aux débutants. Le plan en 23 leçons du §2 (thèse de M. S. Diallo) devient une partie « Aller plus loin ».
+- **Droits** : « All rights reserved ». Les points de grammaire se réexpliquent avec nos mots et la page citée. Les dialogues, textes, traductions et exercices **ne se recopient pas** sans accord écrit de l'éditeur.
+
+## 14. Niveau 1 : leçons 2 à 12 (nuit du 2026-12-16 au 17)
+
+Le propriétaire a demandé d'avancer pendant la nuit ; il corrige le lendemain. **Tout est en brouillon, invisible au public.**
+
+| Livre | Leçon du cours | Adresse (`/pulaar/cours/lecon/…/`) |
+|---|---|---|
+| 1 | Voyelles brèves et longues ; Les lettres à crochet et l'apostrophe *(pilote)* | `voyelles-breves-et-longues`, `lettres-a-crochet-et-apostrophe` |
+| 2 | Saluer et dire son nom | `saluer-et-dire-son-nom` |
+| 3 | Prendre des nouvelles | `prendre-des-nouvelles` |
+| 4 | Recevoir quelqu'un | `recevoir-quelqu-un` |
+| 5 | Dire ce que tu cherches | `dire-ce-que-tu-cherches` |
+| 6 | Compter et discuter un prix | `compter-et-discuter-un-prix` |
+| 7 | Avoir et partager | `avoir-et-partager` |
+| 8 | Raconter ce qui s'est passé ; Les trois voix du verbe *(pilote)* | `raconter-ce-qui-s-est-passe`, `les-trois-voix-du-verbe` |
+| 9 | Les jours et les projets | `les-jours-et-les-projets` |
+| 10 | L'heure et la journée | `l-heure-et-la-journee` |
+| 11 | Vouloir, pouvoir, devoir | `vouloir-pouvoir-devoir` |
+| 12 | Les métiers | `les-metiers` |
+
+**328 fiches nouvelles** : 189 mots et 139 phrases.
+- Chaque **mot** cite l'ouvrage et la page où il est attesté. Les pages ont été contrôlées une par une par un script contre le texte des deux ouvrages.
+- Chaque **phrase** est écrite pour le cours par l'IA, sur une tournure attestée dont la page est notée (« modèle : Diallo p. 7 »). Elle ne cite jamais un livre comme source, et **reste à valider** par le propriétaire.
+- **14 phrases contiennent une forme conjuguée qui n'a été relevée telle quelle dans aucun des deux ouvrages** : elles portent « (forme construite) » et sont à vérifier en premier. Ce sont *ɗaɓɓataa, jannguɗaa, ɗuytee, waɗuɗaa, soodaali, saaƴii, yewtii, jooɗaaki, nodday, finataa, finata, sulmoto, yejjitude, wakkiloto*.
+- Une première version de quatre dialogues (leçons 2, 3, 5 et 6) suivait de trop près ceux du livre : ils ont été réécrits. Deux phrases courantes restent identiques à des exemples du livre : *Kori ɓeynguure nden no e jam?* (p. 12) et *Ko honɗun woni golle maa?* (p. 62).
+
+**L'outil**
+- Bloc « dialogue » : écoute ligne par ligne ou en entier, bouton « Cacher le français ».
+- Deux exercices de plus : trouver la bonne réponse à une phrase, remettre les mots dans l'ordre.
+- **Relecture** (`/pulaar/cours/studio/lecon/<adresse>/`) : toute la leçon sur une page, « Juste » ou « Corriger » par ligne, puis « Tout le reste est juste ». Une phrase se réécrit sur place ; pour un mot, seul le sens se corrige (sa forme est liée à une page).
+- Une phrase corrigée est validée, et l'ancienne voix est retirée. Un exercice devenu impossible après une correction est masqué.
+- Le Studio accepte 12 secondes pour une phrase, 6 pour un mot, et range les fiches par leçon.
+- Données : `cours/data/niveau1.json`, chargé par `init_cours` après `pilote.json`. Une leçon déjà créée n'est jamais modifiée.
+
+**Reste à faire** : correction par le propriétaire, voix, publication ; puis leçons 13 à 22.

@@ -41,7 +41,7 @@ Environnements : production (`settings.render`), local (`dev`), tests (`test`, S
 | `navigation` | `NavigationSettings` (menu principal et pied de page) |
 | `utils` | blocs (`utils/blocks/`), snippets `AuthorSnippet` et `ArticleTopic`, mixins `SocialFields`/`ListingFields`, commande `init_kaloum24`, rôles et workflow |
 | `pulaar` | dictionnaire : `PulaarDomain`, `PulaarSource`, `PulaarTerm`, `PulaarDefinition`, `PulaarProposal` ; `i18n.py`, `slug.py`, sitemap propre, commande `seed_pulaar`, charte `.tc` |
-| `cours` | cours de pulaar (`/pulaar/cours/`, déclaré avant `/pulaar/`) : `Module`, `Lecon` (StreamField + exercices), `Mot` (source + page, statut de validation), `Enregistrement` (voix, WAV dans `cours/audio/`) ; Studio d'enregistrement (`studio/`, droit `cours.change_mot`), progression dans le navigateur, commande `init_cours`, données `cours/data/pilote.json`. Voir `docs/PLAN_COURS_PULAAR.md` |
+| `cours` | cours de pulaar (`/pulaar/cours/`, déclaré avant `/pulaar/`) : `Module`, `Lecon` (StreamField + exercices), `Mot` (mot sourcé, ou phrase écrite pour le cours avec sa tournure modèle ; statut de validation), `Enregistrement` (voix, WAV dans `cours/audio/`) ; Studio d'enregistrement (`studio/`) et relecture d'une leçon (`studio/lecon/<slug>/`), droit `cours.change_mot`, progression dans le navigateur, commande `init_cours`, données `cours/data/pilote.json` et `niveau1.json`. Voir `docs/PLAN_COURS_PULAAR.md` |
 | `galerie` | carte + galerie photos géolocalisées : `PhotoGeo` (image Wagtail + position, lieu, mots-clés, crédit, licence, statut), `GaleriePage` routable (`/galerie/`, `/galerie/geojson/`, `/galerie/contribuer/`), lecture EXIF (`exif.py`), normalisation WebP sans métadonnées (`traitement.py`), admin « Galerie photos » + « Importer des photos (galerie) », commandes `init_galerie`, `galerie_formats`. Bibliothèques JS copiées dans `galerie/static/galerie/vendor/` (Leaflet 1.9.4, markercluster 2.0.0, PhotoSwipe 5.4.4, exifr 7.1.3, Compressor.js 1.4.0) |
 | `search` | recherche du site `/search/` |
 | `forms`, `images`, `users` | formulaires Wagtail, modèle d'image, `User(AbstractUser)` |
@@ -79,7 +79,7 @@ Règle : les secrets sont saisis par le propriétaire dans le tableau de bord Re
 |---|---|
 | `init_kaloum24` | structure : accueil, arborescence, 11 rubriques, pages cadre en brouillon (charte, mentions légales, à propos), rôles (Rédacteurs, Relecteurs, Lexicographes Pulaar), workflow, image par défaut, compte admin |
 | `seed_pulaar` | domaines, sources et termes initiaux du dictionnaire |
-| `init_cours` | crée les 3 leçons pilotes en brouillon si absentes ; n'écrase jamais une leçon ou un mot existant |
+| `init_cours` | crée les leçons du cours en brouillon si absentes (14 : pilote et niveau 1) ; n'écrase jamais une leçon ou un mot existant |
 | `init_galerie` | crée la page `/galerie/` si absente |
 | `galerie_formats` | génère les vignettes manquantes de la galerie (au build, hors délai des requêtes) |
 | `publier_articles` | publie les articles de `news/data/articles/*.json` **une seule fois** (révision `kaloum24.import`), redirection 301 si le slug change |
