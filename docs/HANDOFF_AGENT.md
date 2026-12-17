@@ -142,6 +142,7 @@ Ajouter une ligne avant de commencer, la retirer à la fin (voir `AGENTS.md` §6
 | Item backlog | Branche | Qui | Depuis | Déploiement en cours ? |
 |---|---|---|---|---|
 | Cours de pulaar, leçons 2 à 12 (plan §13 et §14) | `agent/cours-niveau-1` | Claude | 2026-12-17 02:05 UTC | non, PR n° 20 attend le go du propriétaire |
+| Cours de pulaar, leçons 13 à 33 (plan §14) | `agent/cours-niveau-2`, `agent/cours-niveau-3` | Claude | 2026-12-17 03:00 UTC | non, sans PR : attendent les corrections du niveau 1 |
 
 ## 9. Documents
 
