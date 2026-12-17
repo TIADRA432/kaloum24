@@ -26,6 +26,29 @@
     var i = Array.prototype.indexOf.call(avance.children, ev.target); if (i >= 0 && i < ici) montrer(i, true);
   });
 
+  /* Dialogue : l'écouter en entier, ou cacher le français pour se tester. */
+  racine.querySelectorAll("[data-dialogue]").forEach(function (zone) {
+    var tout = zone.querySelector("[data-suite-sons]"), lignes = Array.prototype.slice.call(zone.querySelectorAll(".co-replique"));
+    var outils = zone.querySelector(".co-dialogue__outils");
+    if (!outils) { outils = el("p", "co-dialogue__outils"); zone.insertBefore(outils, zone.firstChild); }
+    function marquer(i) { lignes.forEach(function (l, k) { l.classList.toggle("est-ici", k === i); }); }
+    if (tout) {
+      tout.hidden = false;
+      tout.addEventListener("click", function () {
+        (function suite(i) {
+          marquer(i); if (i >= lignes.length) return;
+          J.jouer(lignes[i].querySelector("[data-son]").getAttribute("data-son"), function () { setTimeout(function () { suite(i + 1); }, 350); });
+        })(0);
+      });
+    }
+    var cacher = el("button", "tc-retirer", "Cacher le français"); cacher.type = "button"; cacher.setAttribute("aria-pressed", "false");
+    cacher.addEventListener("click", function () {
+      var oui = zone.classList.toggle("sans-francais");
+      cacher.textContent = oui ? "Montrer le français" : "Cacher le français"; cacher.setAttribute("aria-pressed", oui);
+    });
+    outils.appendChild(cacher);
+  });
+
   /* Laboratoire : une ligne, une colonne, le mot obtenu. Une case vide le dit, rien n'est fabriqué. */
   racine.querySelectorAll("[data-labo]").forEach(function (zone) {
     var d = JSON.parse(document.getElementById(zone.getAttribute("data-labo")).textContent);

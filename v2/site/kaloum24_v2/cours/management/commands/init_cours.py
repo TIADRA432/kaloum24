@@ -1,31 +1,35 @@
-"""Crée le cours pilote (3 leçons), en brouillon, une seule fois.
+"""Crée les leçons du cours, en brouillon, une seule fois. Un fichier par lot dans data/ (pilote, niveau1…).
 
 Une leçon déjà présente n'est JAMAIS modifiée : les corrections faites dans l'admin ou le Studio priment.
 Un mot déjà présent est réutilisé tel quel. Rien n'est publié ni validé par cette commande."""
 import json
 from pathlib import Path
 
-from django.core.management.base import BaseCommand
+from django.core.management.base import BaseCommand, CommandError
 from django.db import transaction
 
 from kaloum24_v2.cours.droits import accorder_droits
 from kaloum24_v2.cours.models import Exercice, Lecon, Module, Mot
 from kaloum24_v2.pulaar.models import PulaarSource
 
-DONNEES = Path(__file__).resolve().parents[2] / "data" / "pilote.json"
+DONNEES = Path(__file__).resolve().parents[2] / "data"
+LOTS = ["pilote.json", "niveau1.json"]
 
 
 class Command(BaseCommand):
-    help = "Crée les leçons pilotes du cours de pulaar si elles n'existent pas (brouillon)."
+    help = "Crée les leçons du cours de pulaar qui n'existent pas encore (brouillon)."
 
     @transaction.atomic
     def handle(self, *args, **options):
-        d = json.loads(DONNEES.read_text(encoding="utf-8"))
-        a_creer = [x for x in d["lecons"] if not Lecon.objects.filter(slug=x["slug"]).exists()]
-        if a_creer:
-            self._creer(d, a_creer)
+        creees = presentes = 0
+        for nom in LOTS:
+            d = json.loads((DONNEES / nom).read_text(encoding="utf-8"))
+            a_creer = [x for x in d["lecons"] if not Lecon.objects.filter(slug=x["slug"]).exists()]
+            if a_creer:
+                self._creer(d, a_creer)
+            creees, presentes = creees + len(a_creer), presentes + len(d["lecons"]) - len(a_creer)
         accorder_droits()
-        self.stdout.write(f"Cours : {len(a_creer)} leçon(s) créée(s), {len(d['lecons']) - len(a_creer)} déjà présente(s).")
+        self.stdout.write(f"Cours : {creees} leçon(s) créée(s), {presentes} déjà présente(s).")
 
     def _creer(self, d, lecons):
         sources = {}
@@ -42,9 +46,15 @@ class Command(BaseCommand):
             if not forme:
                 return None
             if forme not in mots:
-                f = fiches[forme]
-                mots[forme] = Mot.objects.filter(forme=forme).first() or Mot.objects.create(
-                    forme=forme, marque=f["marque"], sens_fr=f["sens"], source=sources[f["source"]], page=f["page"])
+                f, deja = fiches.get(forme), Mot.objects.filter(forme=forme)
+                if f is None:  # mot d'un lot précédent
+                    mots[forme] = deja.first()
+                    if mots[forme] is None:
+                        raise CommandError(f"« {forme} » est cité par une leçon mais n'a pas de fiche.")
+                else:
+                    mots[forme] = deja.first() or Mot.objects.create(
+                        nature=f.get("nature", Mot.MOT), forme=forme, marque=f.get("marque", ""), sens_fr=f["sens"],
+                        source=sources[f["source"]], page=f["page"])
             return mots[forme]
 
         def bloc(b):
@@ -56,6 +66,8 @@ class Command(BaseCommand):
                     for x in b["lignes"]]
             elif b["type"] == "mots":
                 v["mots"] = [mot(f).pk for f in b["mots"]]
+            elif b["type"] == "dialogue":
+                v["repliques"] = [{"qui": qui, "phrase": mot(f).pk} for qui, f in b["repliques"]]
             else:
                 v["linguiste"] = b["linguiste"]
             return {"type": b["type"], "value": v}
@@ -67,6 +79,7 @@ class Command(BaseCommand):
             lecon.save()
             for i, e in enumerate(x["exercices"]):
                 ex = Exercice(lecon=lecon, sort_order=i, type=e["type"], mot=mot(e["mot"]), autre=mot(e.get("autre")),
+                              faux_1=mot(e.get("faux_1")), faux_2=mot(e.get("faux_2")),
                               choix=e.get("choix", ""), explication=e.get("explication", ""))
                 ex.full_clean(exclude=["lecon"])
                 ex.save()

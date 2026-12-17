@@ -16,14 +16,15 @@ window.K24Jeu = (function () {
     for (var i = t.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), x = t[i]; t[i] = t[j]; t[j] = x; }
     return t;
   }
-  function jouer(url) {
+  function jouer(url, ensuite) {
     if (!url) return;
-    if (lecteur) lecteur.pause();
+    if (lecteur) { lecteur.onended = null; lecteur.pause(); }
     lecteur = new Audio(url);
+    if (ensuite) { lecteur.onended = ensuite; lecteur.onerror = ensuite; }
     lecteur.play().catch(function () { /* lecture refusée avant un geste : le bouton reste là */ });
   }
   function normaliser(t) {
-    return (t || "").normalize("NFC").trim().toLowerCase().replace(/[’ʼ‘`]/g, "'").replace(/\s+/g, " ");
+    return (t || "").normalize("NFC").toLowerCase().replace(/[’ʼ‘`]/g, "'").replace(/[.,;:!?…«»"]/g, " ").replace(/\s+/g, " ").trim();
   }
   function sansCrochets(t) { return t.replace(/[ɓɗƴŋñ]/g, function (c) { return NUS[c]; }); }
   function sansDurees(t) { return t.replace(/([aeiou])\1/g, "$1"); }
@@ -52,14 +53,16 @@ window.K24Jeu = (function () {
       options.avancer(faits, total);
       var consigne = el("p", "co-consigne", ex.consigne); consigne.tabIndex = -1; carte.appendChild(consigne);
 
-      if (ex.type === "sens") {
-        var m = el("p", "co-enonce co-mot"); m.lang = "ff"; m.textContent = ex.mot.forme; carte.appendChild(m);
-        if (ex.mot.son) carte.appendChild(boutonSon(ex.mot.son, ex.mot.forme));
+      var taille = ex.mot.nature === "phrase" ? " co-enonce--phrase" : "";
+      if (ex.type === "sens" || ex.type === "reponse") {
+        var dit = ex.type === "sens" ? ex.mot : ex.entendu;
+        var m = el("p", "co-enonce co-mot" + (dit.nature === "phrase" ? " co-enonce--phrase" : "")); m.lang = "ff"; m.textContent = dit.forme; carte.appendChild(m);
+        if (dit.son) carte.appendChild(boutonSon(dit.son, dit.forme));
       } else if (ex.type === "oreille") {
         carte.appendChild(boutonSon(ex.mot.son, ""));
         carte.lastChild.classList.add("co-ecouter--grand");
       } else if (ex.type === "trou") {
-        var t = el("p", "co-enonce co-mot"); t.lang = "ff"; t.innerHTML = ex.trou; carte.appendChild(t); /* HTML produit et échappé par le serveur */
+        var t = el("p", "co-enonce co-mot" + taille); t.lang = "ff"; t.innerHTML = ex.trou; carte.appendChild(t); /* HTML produit et échappé par le serveur */
         carte.appendChild(el("p", "co-indice", ex.mot.sens));
       } else {
         carte.appendChild(el("p", "co-enonce co-enonce--fr", ex.mot.sens));
@@ -78,7 +81,8 @@ window.K24Jeu = (function () {
         verdict.appendChild(ligne);
         var d = !juste && ex.type === "ecrire" ? diagnostic(saisi, normaliser(ex.juste)) : "";
         if (d) verdict.appendChild(el("p", "", d));
-        verdict.appendChild(el("p", "", ex.explication));
+        if (ex.explication) verdict.appendChild(el("p", "", ex.explication));
+        else if (ex.type === "ordre") verdict.appendChild(el("p", "", ex.mot.sens));
         if (!juste && premier) verdict.appendChild(el("p", "co-indice", "On y revient à la fin."));
         var suite = el("button", "tc-bouton", file.length ? "Question suivante" : "Voir le résultat"); suite.type = "button";
         suite.addEventListener("click", question); verdict.appendChild(suite);
@@ -110,6 +114,28 @@ window.K24Jeu = (function () {
           corriger(j, v);
         });
         carte.appendChild(f);
+      } else if (ex.type === "ordre") {
+        /* On touche les mots un à un ; toucher un mot déjà posé le reprend. */
+        var pose = el("div", "co-ordre__pose"), reserve = el("div", "co-ordre__reserve"), pris = [];
+        pose.setAttribute("aria-label", "Ta phrase"); pose.setAttribute("role", "group");
+        reserve.setAttribute("aria-label", "Mots à placer"); reserve.setAttribute("role", "group");
+        var verifier = el("button", "tc-bouton", "Vérifier"); verifier.type = "button"; verifier.disabled = true;
+        var brasse = melanger(ex.jetons); if (brasse.join(" ") === ex.juste) brasse.reverse();
+        brasse.forEach(function (texte) {
+          var b = el("button", "co-mot", texte); b.type = "button"; b.lang = "ff";
+          b.addEventListener("click", function () {
+            var k = pris.indexOf(b);
+            if (k < 0) { pris.push(b); pose.appendChild(b); } else { pris.splice(k, 1); reserve.appendChild(b); }
+            verifier.disabled = pris.length !== ex.jetons.length;
+          });
+          reserve.appendChild(b);
+        });
+        verifier.addEventListener("click", function () {
+          var j = normaliser(pris.map(function (b) { return b.textContent; }).join(" ")) === normaliser(ex.juste);
+          pris.forEach(function (b) { b.disabled = true; }); verifier.hidden = true; pose.classList.add(j ? "est-juste" : "est-faux");
+          corriger(j);
+        });
+        carte.appendChild(pose); carte.appendChild(reserve); carte.appendChild(verifier);
       } else {
         var liste = el("div", "co-choix");
         melanger(ex.choix).forEach(function (c) {

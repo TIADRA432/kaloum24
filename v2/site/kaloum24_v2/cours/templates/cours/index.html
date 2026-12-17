@@ -4,15 +4,15 @@
 {% block tete %}<link rel="stylesheet" href="{% static 'cours/css/cours.css' %}">{% endblock %}
 
 {% block entete %}
-  <h1>Lire et écrire le pulaar</h1>
-  <p class="tc-chapeau">Tu le parles déjà. Ici, tu apprends à l'écrire sans confondre deux mots. Leçons courtes, sans compte, en pular du Fuuta Jaloo.</p>
+  <h1>Apprendre le pulaar</h1>
+  <p class="tc-chapeau">Saluer, acheter, compter, raconter, et l'écrire juste. Leçons courtes, sans compte, en pular du Fuuta Jaloo.</p>
   <p class="co-reprise" data-reprise hidden><a class="tc-bouton" href="{% url 'cours:reviser' %}"></a></p>
 {% endblock %}
 
 {% block contenu %}
 {% if equipe %}
 <div class="tc-note"><strong>Vue de l'équipe.</strong> Le public ne voit que les leçons publiées.
-  {% if a_valider or a_enregistrer %}Il reste {{ a_valider }} mot{{ a_valider|pluralize }} à valider et {{ a_enregistrer }} à enregistrer.{% else %}Tous les mots sont validés et enregistrés.{% endif %}
+  {% if a_valider or a_enregistrer %}Mots et phrases : il en reste {{ a_valider }} à valider et {{ a_enregistrer }} à enregistrer.{% else %}Tous les mots et toutes les phrases sont validés et enregistrés.{% endif %}
   <a href="{% url 'cours:studio' %}">Ouvrir le studio</a></div>
 {% endif %}
 
@@ -24,7 +24,7 @@
     {% for l in groupe.lecons %}
     <li>
       <a href="{{ l.get_absolute_url }}" data-lecon="{{ l.slug }}">
-        <span class="co-lecons__titre">{{ l.titre_fr }}</span>
+        <span class="co-lecons__titre"><span class="co-lecons__rang">{{ l.rang }}.</span> {{ l.titre_fr }}</span>
         {% if l.titre_ff %}<span class="co-lecons__ff" lang="ff">{{ l.titre_ff }}</span>{% endif %}
         <span class="co-lecons__etat"><span data-etat>{{ l.minutes }} minutes</span>{% if l.statut == 'brouillon' %}<span class="tc-pastille">Brouillon</span>{% endif %}</span>
       </a>

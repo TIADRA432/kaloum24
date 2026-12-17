@@ -1,5 +1,6 @@
 """Cours de pulaar : rien de public sans validation humaine, rien d'écrasé, sons contrôlés."""
 import io
+import json
 import math
 import struct
 import tempfile
@@ -17,9 +18,14 @@ from django.urls import reverse
 from kaloum24_v2.pulaar.models import PulaarSource
 
 from .audio import AudioRefuse, verifier_wav
-from .models import Enregistrement, Lecon, Mot
+from .management.commands import init_cours
+from .management.commands.init_cours import DONNEES
+from .models import Enregistrement, Exercice, Lecon, Mot
 
 MEDIA = tempfile.mkdtemp(prefix="k24-cours-")
+LOTS = {nom: json.loads((DONNEES / nom).read_text(encoding="utf-8")) for nom in init_cours.LOTS}
+LECONS = [x for d in LOTS.values() for x in d["lecons"]]
+FORMES = {m["forme"] for d in LOTS.values() for m in d["mots"]}
 
 
 def wav(secondes=0.8, cadence=22050, canaux=1):
@@ -60,10 +66,10 @@ class CoursBase(TestCase):
 
 
 class ContenuTests(CoursBase):
-    def test_trois_lecons_en_brouillon_tous_les_mots_sources(self):
-        self.assertEqual(Lecon.objects.count(), 3)
+    def test_lecons_en_brouillon_tous_les_mots_sources(self):
+        self.assertEqual(Lecon.objects.count(), len(LECONS))
         self.assertFalse(Lecon.objects.publiees().exists())
-        self.assertEqual(Mot.objects.count(), 48)
+        self.assertEqual(Mot.objects.count(), len(FORMES))
         self.assertFalse(Mot.objects.filter(page="").exists())
         self.assertFalse(Mot.objects.exclude(statut=Mot.A_VALIDER).exists())
 
@@ -85,7 +91,23 @@ class ContenuTests(CoursBase):
         call_command("init_cours", verbosity=0, stdout=io.StringIO())
         self.assertEqual(Lecon.objects.get(pk=self.lecon.pk).titre_fr, "Titre de Samba")
         self.assertEqual(Mot.objects.filter(forme="amugol").count(), 1)
-        self.assertEqual(Lecon.objects.count(), 3)
+        self.assertEqual(Lecon.objects.count(), len(LECONS))
+
+    def test_phrases_signalees_comme_ecrites_pour_le_cours(self):
+        """Une phrase n'est jamais attribuée à un livre : elle cite la tournure qui lui sert de modèle."""
+        phrases = Mot.objects.filter(nature=Mot.PHRASE).select_related("source")
+        self.assertTrue(phrases)
+        for p in phrases:
+            self.assertIn("Kaloum24", p.source.name, p.forme)
+            self.assertTrue(p.page.startswith("modèle"), p.forme)
+        for m in Mot.objects.filter(nature=Mot.MOT).select_related("source"):
+            self.assertNotIn("Phrases du cours", m.source.name, m.forme)
+
+    def test_pas_deux_mots_du_meme_sens_dans_une_lecon(self):
+        """Sinon deux réponses justes peuvent s'afficher côte à côte."""
+        for lecon in Lecon.objects.all():
+            sens = [m.sens_fr for m in lecon.mots()]
+            self.assertEqual(sorted(set(sens)), sorted(sens), lecon.titre_fr)
 
     def test_droits_des_lexicographes(self):
         g = Group.objects.get(name="Lexicographes Pulaar")
@@ -116,6 +138,28 @@ class ExerciceTests(CoursBase):
                     valeurs, textes = [c["v"] for c in d["choix"]], [c["t"] for c in d["choix"]]
                     self.assertIn(d["juste"], valeurs)
                     self.assertEqual(len(set(textes)), len(textes), f"{ex.mot.forme} : deux réponses identiques")
+
+    def test_remettre_dans_l_ordre(self):
+        ex = Exercice.objects.filter(type=Exercice.ORDRE).first()
+        d = ex.en_json(ex.lecon.mots())
+        self.assertEqual(" ".join(d["jetons"]), d["juste"])
+        self.assertNotRegex(d["juste"], r"[.,;:!?]")
+        self.assertIn("ordre", d["consigne"])
+
+    def test_bonne_reponse_a_une_phrase(self):
+        ex = Exercice.objects.filter(type=Exercice.REPONSE).first()
+        d = ex.en_json(ex.lecon.mots())
+        self.assertEqual(d["entendu"]["forme"], ex.autre.forme)
+        self.assertNotIn(str(ex.autre_id), [c["v"] for c in d["choix"]])
+        with self.assertRaises(ValidationError):
+            Exercice(lecon=ex.lecon, type=Exercice.REPONSE, mot=ex.mot).clean()
+
+    def test_exercice_abime_par_une_correction_masque(self):
+        ex = Exercice.objects.filter(type=Exercice.TROU, mot__nature=Mot.PHRASE).first()
+        ex.mot.corriger("Jam tun fota", "autre sens", self.samba)
+        self.client.force_login(self.samba)
+        r = self.client.get(ex.lecon.get_absolute_url())
+        self.assertNotIn(ex.pk, [e["id"] for e in r.context["exercices"]])
 
     def test_ecoute_masquee_sans_enregistrement(self):
         self.client.force_login(self.samba)
@@ -158,6 +202,15 @@ class PublicTests(CoursBase):
         self.assertNotContains(r, "Les trois voix du verbe")
         self.assertContains(self.client.get(reverse("pulaar:accueil")), ">Cours</a>")
         self.assertContains(self.client.get("/sitemap.xml"), lecon.get_absolute_url())
+
+    def test_dialogue(self):
+        lecon = self.publier(Lecon.objects.get(slug="saluer-et-dire-son-nom"))
+        r = self.client.get(lecon.get_absolute_url())
+        self.assertContains(r, "Ibraahiima")
+        self.assertContains(r, "Tanaa alaa ton?")
+        self.assertContains(r, "écrites pour ce cours")
+        self.assertNotContains(r, "modèle : Diallo")  # détail réservé à l'équipe
+        self.assertNotContains(r, "data-suite-sons")  # aucun son : pas de bouton « Écouter tout »
 
     def test_le_dictionnaire_reste_a_sa_place(self):
         self.assertEqual(self.client.get("/pulaar/").status_code, 200)
@@ -237,6 +290,35 @@ class StudioTests(CoursBase):
         self.client.logout()
         self.assertEqual(self.client.get(lecon.get_absolute_url()).status_code, 404)
 
+    def test_corriger_une_phrase_sur_place(self):
+        phrase = Mot.objects.filter(nature=Mot.PHRASE).first()
+        url = reverse("cours:studio_avis", args=[phrase.pk])
+        Enregistrement.objects.create(mot=phrase, fichier="cours/audio/x.wav", locuteur="S", consentement=True)
+        self.client.force_login(self.samba)
+        r = self.client.post(url, {"avis": "corrige", "forme": "  On  jaaraama fota. ", "sens": "Merci beaucoup."})
+        self.assertEqual(r.status_code, 200, r.content)
+        self.assertEqual((r.json()["statut"], r.json()["mot"]["forme"], r.json()["mot"]["son"]), ("valide", "On jaaraama fota.", ""))
+        self.assertEqual(phrase.enregistrements.filter(actif=False).count(), 1)  # l'ancienne voix est gardée, hors service
+        for vide in ({"forme": "", "sens": "x"}, {"forme": "x", "sens": ""}):
+            self.assertEqual(self.client.post(url, {"avis": "corrige", **vide}).status_code, 400)
+        phrase.refresh_from_db()
+        self.assertEqual(phrase.forme, "On jaaraama fota.")
+
+    def test_un_mot_source_ne_se_reecrit_pas_au_studio(self):
+        self.client.force_login(self.samba)
+        r = self.client.post(self.avis, {"avis": "corrige", "forme": "autre", "sens": "autre"})
+        self.assertEqual(r.status_code, 400)
+        self.mot.refresh_from_db()
+        self.assertEqual(self.mot.forme, "amugol")
+
+    def test_une_phrase_peut_durer_plus_longtemps(self):
+        phrase = Mot.objects.filter(nature=Mot.PHRASE).first()
+        self.client.force_login(self.samba)
+        url = reverse("cours:studio_enregistrer", args=[phrase.pk])
+        for secondes, code in ((9, 200), (13, 400)):
+            r = self.client.post(url, {"locuteur": "S", "consentement": "oui", "son": fichier(wav(secondes))})
+            self.assertEqual(r.status_code, code, r.content)
+
     def test_csrf_exige(self):
         from django.test import Client
         c = Client(enforce_csrf_checks=True)
@@ -257,7 +339,7 @@ class AdminTests(CoursBase):
     def test_valider_un_mot_dans_l_admin_note_qui(self):
         m = Mot.objects.get(forme="amugol")
         url = reverse(Mot.snippet_viewset.get_url_name("edit"), args=[m.pk])
-        r = self.client.post(url, {"forme": m.forme, "marque": m.marque, "sens_fr": m.sens_fr, "source": m.source_id,
+        r = self.client.post(url, {"nature": m.nature, "forme": m.forme, "marque": m.marque, "sens_fr": m.sens_fr, "source": m.source_id,
                                    "page": m.page, "statut": "valide", "remarque": ""})
         self.assertEqual(r.status_code, 302)
         m.refresh_from_db()
@@ -266,7 +348,11 @@ class AdminTests(CoursBase):
 
 class RequetesTests(CoursBase):
     def test_page_lecon_sans_requete_par_mot(self):
-        lecon = self.publier()
+        for lecon in (self.lecon, Lecon.objects.get(slug="recevoir-quelqu-un")):
+            with self.subTest(lecon.slug):
+                self.compter(self.publier(lecon))
+
+    def compter(self, lecon):
         self.client.get(lecon.get_absolute_url())
         with self.assertNumQueries(FuzzyInt(5, 14)):
             self.client.get(lecon.get_absolute_url())

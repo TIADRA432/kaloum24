@@ -21,7 +21,8 @@ class LeconViewSet(SnippetViewSet):
                          FieldPanel("module"), FieldPanel("ordre"), FieldPanel("slug")], heading="Présentation"),
         FieldPanel("corps"),
         InlinePanel("exercices", label="Exercice", panels=[
-            FieldPanel("type"), FieldPanel("mot"), FieldPanel("autre"), FieldPanel("choix"), FieldPanel("explication")]),
+            FieldPanel("type"), FieldPanel("mot"), FieldPanel("autre"), FieldPanel("faux_1"), FieldPanel("faux_2"),
+            FieldPanel("choix"), FieldPanel("explication")]),
     ]
 
 
@@ -29,10 +30,10 @@ class MotViewSet(SnippetViewSet):
     model = Mot
     icon = "list-ul"
     menu_label = "Mots du cours"
-    list_display = ["forme", "sens_fr", "source", "page", "statut"]
-    list_filter = ["statut", "source"]
+    list_display = ["forme", "sens_fr", "nature", "source", "page", "statut"]
+    list_filter = ["nature", "statut", "source"]
     search_fields = ["forme", "sens_fr"]
-    panels = [FieldPanel("forme"), FieldPanel("marque"), FieldPanel("sens_fr"),
+    panels = [FieldPanel("nature"), FieldPanel("forme"), FieldPanel("marque"), FieldPanel("sens_fr"),
               MultiFieldPanel([FieldPanel("source"), FieldPanel("page")], heading="Où le mot est attesté"),
               FieldPanel("statut"), FieldPanel("remarque")]
 

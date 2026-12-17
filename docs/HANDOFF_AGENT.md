@@ -141,7 +141,7 @@ Ajouter une ligne avant de commencer, la retirer à la fin (voir `AGENTS.md` §6
 
 | Item backlog | Branche | Qui | Depuis | Déploiement en cours ? |
 |---|---|---|---|---|
-| _(aucun)_ | | | | |
+| Cours de pulaar, leçons 2 à 12 (plan §13 et §14) | `agent/cours-niveau-1` | Claude | 2026-12-17 02:05 UTC | non |
 
 ## 9. Documents
 

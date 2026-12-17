@@ -1,7 +1,7 @@
 from functools import wraps
 from urllib.parse import urlencode
 
-from django.core.exceptions import PermissionDenied
+from django.core.exceptions import PermissionDenied, ValidationError
 from django.core.files.base import ContentFile
 from django.db import transaction
 from django.db.models import Prefetch
@@ -50,6 +50,10 @@ def _etapes(lecon, frais):
                 e["donnees_id"] = f"donnees-{n + 1}"
         elif bloc.block_type == "mots":
             e["mots"] = [frais[m.pk] for m in bloc.value["mots"] if m and m.pk in frais]
+        elif bloc.block_type == "dialogue":
+            e["repliques"] = [{"qui": r["qui"], "mot": frais[r["phrase"].pk]} for r in bloc.value["repliques"]
+                              if r["phrase"] and r["phrase"].pk in frais]
+            e["sonore"] = bool(e["repliques"]) and all(r["mot"].son_url for r in e["repliques"])
         else:
             e["linguiste"] = bloc.value["linguiste"]
         etapes.append(e)
@@ -63,13 +67,14 @@ def index(request):
     if not lecons and not equipe:
         raise Http404("Aucune leçon publiée")
     modules = []
-    for lecon in lecons:
+    for rang, lecon in enumerate(lecons, 1):
+        lecon.rang = rang
         if not modules or modules[-1]["module"].pk != lecon.module_id:
             modules.append({"module": lecon.module, "lecons": []})
         modules[-1]["lecons"].append(lecon)
     ctx = {"modules": modules, "equipe": equipe, "section": "cours",
            "seo": _seo(request, "Cours de pulaar", reverse("cours:index"),
-                       "Apprendre à lire et à écrire le pular du Fuuta Jaloo : des leçons courtes, gratuites, sans compte.",
+                       "Apprendre le pular du Fuuta Jaloo : saluer, acheter, compter, puis lire et écrire. Leçons courtes, gratuites, sans compte.",
                        noindex=not any(x.statut == Lecon.PUBLIEE for x in lecons))}
     if equipe:
         ctx["a_enregistrer"] = Mot.objects.exclude(
@@ -82,19 +87,21 @@ def index(request):
 def lecon(request, slug):
     obj = get_object_or_404(Lecon.objects.visibles_pour(request.user).select_related("module"), slug=slug)
     mots, frais = _charger(obj)
-    exercices = list(obj.exercices.select_related("mot", "autre"))
+    exercices = list(obj.exercices.select_related("mot", "autre", "faux_1", "faux_2"))
     for ex in exercices:
         ex.mot, ex.autre = frais[ex.mot_id], frais.get(ex.autre_id)
+        ex.faux_1, ex.faux_2 = frais.get(ex.faux_1_id), frais.get(ex.faux_2_id)
     suite = list(Lecon.objects.visibles_pour(request.user).select_related("module"))
     rang = next(i for i, x in enumerate(suite) if x.pk == obj.pk)
     sources = {}
     for m in mots:
-        sources.setdefault(m.source, []).append(m)
+        if not m.est_phrase:
+            sources.setdefault(m.source, []).append(m)
     return render(request, "cours/lecon.html", _ctx(
         request, lecon=obj, etapes=_etapes(obj, frais), section="cours",
         exercices=[ex.en_json(mots) for ex in exercices if ex.jouable()],
         mots_json=[m.en_json() for m in mots], suivante=suite[rang + 1] if rang + 1 < len(suite) else None,
-        sources=sources.items(), equipe=peut_editer(request.user), restants=[m for m in mots if not m.est_valide],
+        sources=sources.items(), phrases=[m for m in mots if m.est_phrase], rang=rang + 1, equipe=peut_editer(request.user), restants=[m for m in mots if not m.est_valide],
         sans_son=[m for m in mots if not m.son_url],
         seo=_seo(request, f"{obj.titre_fr} — cours de pulaar", obj.get_absolute_url(), f"À la fin, tu sauras {obj.objectif}.",
                  noindex=obj.statut != Lecon.PUBLIEE)))
@@ -169,9 +176,19 @@ def studio_avis(request, pk):
         mot.statut, mot.remarque, mot.valide_par, mot.valide_le = Mot.A_CORRIGER, remarque, None, None
         mot.save(update_fields=["statut", "remarque", "valide_par", "valide_le"])
         retirees = mot.depublier_lecons()
+    elif avis == "corrige":
+        # Phrase réécrite sur place. Un mot cite la page d'un livre : il se corrige dans l'admin, avec sa page.
+        if not mot.est_phrase:
+            return JsonResponse({"erreur": "Pour un mot, signale l'erreur : sa page dans le livre est à revoir aussi."}, status=400)
+        try:
+            mot.corriger(request.POST.get("forme", ""), request.POST.get("sens", ""), request.user)
+        except ValidationError as e:
+            return JsonResponse({"erreur": " ".join(e.messages)}, status=400)
+        mot = Mot.objects.prefetch_related(SONS).get(pk=mot.pk)
     else:
         return JsonResponse({"erreur": "Réponse inconnue."}, status=400)
-    return JsonResponse({"statut": mot.statut, "remarque": mot.remarque, "lecons_retirees": retirees})
+    return JsonResponse({"statut": mot.statut, "remarque": mot.remarque, "lecons_retirees": retirees,
+                         **({"mot": mot.en_json()} if avis == "corrige" else {})})
 
 
 @equipe_seulement
@@ -185,7 +202,7 @@ def studio_enregistrer(request, pk):
     if request.POST.get("consentement") != "oui":
         return JsonResponse({"erreur": "Il faut l'accord de la personne qui parle pour diffuser sa voix."}, status=400)
     try:
-        octets, duree = verifier_wav(request.FILES.get("son"))
+        octets, duree = verifier_wav(request.FILES.get("son"), phrase=mot.est_phrase)
     except AudioRefuse as e:
         return JsonResponse({"erreur": str(e)}, status=400)
     with transaction.atomic():
