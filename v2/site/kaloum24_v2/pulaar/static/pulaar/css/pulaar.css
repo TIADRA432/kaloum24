@@ -173,6 +173,7 @@ a.tc-cl:hover { border-color: var(--tc-or); color: inherit; }
   font-size: .9rem; padding: .7rem 1.4rem; border: 0; cursor: pointer; text-decoration: none !important; }
 .tc-bouton:hover { background: var(--tc-mauve); }
 .tc-bouton--secondaire { background: transparent; color: var(--tc-bordeaux) !important; border: 2px solid var(--tc-bordeaux); }
+.tc-bouton--secondaire:hover { background: var(--tc-ivoire); }
 .tc-champ { margin-bottom: 1.1rem; max-width: 640px; }
 .tc-champ label { display: block; font-weight: 600; font-size: .88rem; margin-bottom: .35rem; }
 .tc-champ input, .tc-champ textarea, .tc-champ select { width: 100%; box-sizing: border-box; border: 1px solid var(--tc-gris-doux);

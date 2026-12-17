@@ -23,7 +23,7 @@ from wagtail.models import Orderable
 
 from kaloum24_v2.pulaar.models import PulaarSource
 
-from .blocs import CorpsLecon, mots_du_bloc
+from .blocs import CorpsLecon, ids_du_bloc, mots_du_bloc
 
 APOSTROPHES = str.maketrans({"’": "'", "ʼ": "'", "‘": "'", "`": "'"})
 
@@ -129,7 +129,9 @@ class Mot(models.Model):
 
     def depublier_lecons(self):
         """Un mot contesté ne reste pas en ligne : ses leçons repassent en brouillon. Renvoie leurs titres."""
-        touchees = [x for x in Lecon.objects.publiees() if any(m.pk == self.pk for m in x.mots())]
+        lecons = list(Lecon.objects.publiees())
+        ids = mots_par_lecon(lecons)
+        touchees = [x for x in lecons if self.pk in ids[x.pk]]
         Lecon.objects.filter(pk__in=[x.pk for x in touchees]).update(statut=Lecon.BROUILLON)
         return [x.titre_fr for x in touchees]
 
@@ -238,6 +240,15 @@ class Lecon(ClusterableModel):
             if reste:
                 noms = ", ".join(m.forme for m in reste[:8]) + ("…" if len(reste) > 8 else "")
                 raise ValidationError({"statut": f"{len(reste)} mot(s) à valider avant de publier : {noms}."})
+
+
+def mots_par_lecon(lecons):
+    """{numéro de leçon: [numéros de ses mots, dans l'ordre]}, en une requête quel que soit le nombre de leçons."""
+    lecons = list(lecons)
+    ids = {x.pk: [i for bloc in x.corps.raw_data for i in ids_du_bloc(bloc)] for x in lecons}
+    for ligne in Exercice.objects.filter(lecon__in=ids).values_list("lecon_id", "mot_id", "autre_id", "faux_1_id", "faux_2_id"):
+        ids[ligne[0]] += [i for i in ligne[1:] if i]
+    return {pk: list(dict.fromkeys(liste)) for pk, liste in ids.items()}
 
 
 class Exercice(Orderable):

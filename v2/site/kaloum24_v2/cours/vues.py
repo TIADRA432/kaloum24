@@ -1,3 +1,4 @@
+import re
 from functools import wraps
 from urllib.parse import urlencode
 
@@ -14,7 +15,7 @@ from django.views.decorators.http import require_GET, require_POST
 from kaloum24_v2.pulaar.views import _ctx, _seo
 
 from .audio import AudioRefuse, verifier_wav
-from .models import Enregistrement, Lecon, Mot, peut_editer
+from .models import Enregistrement, Lecon, Mot, mots_par_lecon, normaliser, peut_editer
 
 SONS = Prefetch("enregistrements", queryset=Enregistrement.objects.filter(actif=True, consentement=True))
 
@@ -77,6 +78,10 @@ def index(request):
                        "Apprendre le pular du Fuuta Jaloo : saluer, acheter, compter, puis lire et écrire. Leçons courtes, gratuites, sans compte.",
                        noindex=not any(x.statut == Lecon.PUBLIEE for x in lecons))}
     if equipe:
+        ids = mots_par_lecon(lecons)
+        valides = set(Mot.objects.filter(statut=Mot.VALIDE).values_list("pk", flat=True))
+        for lecon in lecons:
+            lecon.a_relire = len(set(ids[lecon.pk]) - valides)
         ctx["a_enregistrer"] = Mot.objects.exclude(
             pk__in=Enregistrement.objects.filter(actif=True).values("mot_id")).count()
         ctx["a_valider"] = Mot.objects.exclude(statut=Mot.VALIDE).count()
@@ -110,10 +115,7 @@ def lecon(request, slug):
 @require_GET
 def reviser(request):
     """Les mots dus sont choisis dans le navigateur : aucun suivi n'est envoyé au site."""
-    ids = {}
-    for obj in Lecon.objects.visibles_pour(request.user):
-        for m in obj.mots():
-            ids.setdefault(m.pk, None)
+    ids = {i for liste in mots_par_lecon(Lecon.objects.visibles_pour(request.user)).values() for i in liste}
     if not ids:
         raise Http404("Aucune leçon publiée")
     mots = Mot.objects.filter(pk__in=ids).prefetch_related(SONS)
@@ -140,10 +142,12 @@ def equipe_seulement(vue):
 def _ordre_studio():
     """Mots dans l'ordre des leçons, puis ceux qui ne servent à aucune."""
     ordre, lecons = {}, {}
-    for obj in Lecon.objects.select_related("module"):
-        for m in obj.mots():
-            ordre.setdefault(m.pk, len(ordre))
-            lecons.setdefault(m.pk, obj.titre_fr)
+    toutes = list(Lecon.objects.select_related("module"))
+    ids = mots_par_lecon(toutes)
+    for obj in toutes:
+        for i in ids[obj.pk]:
+            ordre.setdefault(i, len(ordre))
+            lecons.setdefault(i, obj.titre_fr)
     mots = list(Mot.objects.select_related("source").prefetch_related(SONS))
     mots.sort(key=lambda m: (ordre.get(m.pk, 10 ** 6), m.forme))
     return [(m, lecons.get(m.pk, "Hors leçon")) for m in mots]
@@ -157,6 +161,44 @@ def studio(request):
     return render(request, "cours/studio.html", _ctx(
         request, mots_json=donnees, section="cours", locuteur=request.user.get_full_name() or "",
         seo=_seo(request, "Studio — cours de pulaar", reverse("cours:studio"), noindex=True)))
+
+
+def _provenance(mot):
+    """Courte, pour tenir sur une ligne au téléphone : « Oumar Bah, p. 12 » ou « Modèle : Diallo p. 7 »."""
+    if mot.est_phrase:
+        return mot.page[:1].upper() + mot.page[1:]
+    auteur = re.search(r"\(([^()]+)\)\s*$", mot.source.name)
+    return f"{auteur.group(1) if auteur else mot.source.name}, {mot.page}"
+
+
+@equipe_seulement
+@require_GET
+def studio_relire(request, slug):
+    """Tous les mots et toutes les phrases d'une leçon sur une page, pour les relire d'un trait."""
+    obj = get_object_or_404(Lecon, slug=slug)
+    mots, _ = _charger(obj)
+    suite = list(Lecon.objects.select_related("module"))
+    rang = next(i for i, x in enumerate(suite) if x.pk == obj.pk)
+    return render(request, "cours/relire.html", _ctx(
+        request, lecon=obj, section="cours", suivante=suite[rang + 1] if rang + 1 < len(suite) else None,
+        mots_json=[{**m.en_json(), "statut": m.statut, "remarque": m.remarque, "page": _provenance(m)} for m in mots],
+        admin_url=reverse(Lecon.snippet_viewset.get_url_name("edit"), args=[obj.pk]) if request.user.has_perm("cours.change_lecon") else "",
+        seo=_seo(request, f"Relire : {obj.titre_fr}", reverse("cours:studio_relire", args=[slug]), noindex=True)))
+
+
+@equipe_seulement
+@require_POST
+def studio_valider_lecon(request, slug):
+    """« Tout le reste est juste » : seules les fiches affichées, encore à valider et de cette leçon."""
+    obj = get_object_or_404(Lecon, slug=slug)
+    vues = {int(x) for x in request.POST.getlist("mots") if x.isdigit()}
+    valides = []
+    with transaction.atomic():
+        for mot in obj.mots():
+            if mot.pk in vues and mot.statut == Mot.A_VALIDER:
+                mot.valider(request.user)
+                valides.append(mot.pk)
+    return JsonResponse({"valides": valides})
 
 
 @equipe_seulement
@@ -177,8 +219,8 @@ def studio_avis(request, pk):
         mot.save(update_fields=["statut", "remarque", "valide_par", "valide_le"])
         retirees = mot.depublier_lecons()
     elif avis == "corrige":
-        # Phrase réécrite sur place. Un mot cite la page d'un livre : il se corrige dans l'admin, avec sa page.
-        if not mot.est_phrase:
+        # Une phrase du cours se réécrit sur place. La forme d'un mot cite la page d'un livre : seul son sens se corrige ici.
+        if not mot.est_phrase and normaliser(request.POST.get("forme", "")) != mot.forme:
             return JsonResponse({"erreur": "Pour un mot, signale l'erreur : sa page dans le livre est à revoir aussi."}, status=400)
         try:
             mot.corriger(request.POST.get("forme", ""), request.POST.get("sens", ""), request.user)

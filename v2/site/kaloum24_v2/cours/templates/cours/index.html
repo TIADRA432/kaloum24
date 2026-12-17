@@ -13,7 +13,7 @@
 {% if equipe %}
 <div class="tc-note"><strong>Vue de l'équipe.</strong> Le public ne voit que les leçons publiées.
   {% if a_valider or a_enregistrer %}Mots et phrases : il en reste {{ a_valider }} à valider et {{ a_enregistrer }} à enregistrer.{% else %}Tous les mots et toutes les phrases sont validés et enregistrés.{% endif %}
-  <a href="{% url 'cours:studio' %}">Ouvrir le studio</a></div>
+  <p class="co-liens"><a href="{% url 'cours:studio' %}">Enregistrer les voix</a></p></div>
 {% endif %}
 
 {% for groupe in modules %}
@@ -28,6 +28,7 @@
         {% if l.titre_ff %}<span class="co-lecons__ff" lang="ff">{{ l.titre_ff }}</span>{% endif %}
         <span class="co-lecons__etat"><span data-etat>{{ l.minutes }} minutes</span>{% if l.statut == 'brouillon' %}<span class="tc-pastille">Brouillon</span>{% endif %}</span>
       </a>
+      {% if equipe %}<p class="co-lecons__equipe"><a href="{% url 'cours:studio_relire' l.slug %}">{% if l.a_relire %}Relire : {{ l.a_relire }} à valider{% else %}Tout est validé{% endif %}</a></p>{% endif %}
     </li>
     {% endfor %}
   </ul>

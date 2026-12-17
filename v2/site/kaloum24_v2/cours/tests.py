@@ -20,7 +20,7 @@ from kaloum24_v2.pulaar.models import PulaarSource
 from .audio import AudioRefuse, verifier_wav
 from .management.commands import init_cours
 from .management.commands.init_cours import DONNEES
-from .models import Enregistrement, Exercice, Lecon, Mot
+from .models import Enregistrement, Exercice, Lecon, Mot, mots_par_lecon
 
 MEDIA = tempfile.mkdtemp(prefix="k24-cours-")
 LOTS = {nom: json.loads((DONNEES / nom).read_text(encoding="utf-8")) for nom in init_cours.LOTS}
@@ -311,6 +311,36 @@ class StudioTests(CoursBase):
         self.mot.refresh_from_db()
         self.assertEqual(self.mot.forme, "amugol")
 
+    def test_corriger_le_sens_d_un_mot(self):
+        Enregistrement.objects.create(mot=self.mot, fichier="cours/audio/x.wav", locuteur="S", consentement=True)
+        self.client.force_login(self.samba)
+        r = self.client.post(self.avis, {"avis": "corrige", "forme": "amugol", "sens": "danser en groupe"})
+        self.assertEqual(r.status_code, 200, r.content)
+        self.assertEqual(r.json()["mot"]["sens"], "danser en groupe")
+        self.assertTrue(r.json()["mot"]["son"])  # le mot n'a pas changé : sa voix reste
+
+    def test_relire_une_lecon(self):
+        lecon = Lecon.objects.get(slug="saluer-et-dire-son-nom")
+        url, tout = reverse("cours:studio_relire", args=[lecon.slug]), reverse("cours:studio_valider_lecon", args=[lecon.slug])
+        self.assertEqual(self.client.get(url).status_code, 302)
+        self.assertEqual(self.client.post(tout).status_code, 401)
+        self.client.force_login(self.lecteur)
+        self.assertEqual(self.client.get(url).status_code, 403)
+        self.assertEqual(self.client.post(tout).status_code, 403)
+        self.client.force_login(self.samba)
+        r = self.client.get(url)
+        self.assertEqual(len(r.context["mots_json"]), len(lecon.mots()))
+        mots = lecon.mots()
+        conteste, ailleurs = mots[0], Mot.objects.get(forme="amugol")
+        Mot.objects.filter(pk=conteste.pk).update(statut=Mot.A_CORRIGER)
+        r = self.client.post(tout, {"mots": [m.pk for m in mots[:5]] + [ailleurs.pk, "x"]})
+        self.assertEqual(sorted(r.json()["valides"]), sorted(m.pk for m in mots[1:5]))
+        self.assertEqual(Mot.objects.get(pk=conteste.pk).statut, Mot.A_CORRIGER)
+        self.assertEqual(Mot.objects.get(pk=ailleurs.pk).statut, Mot.A_VALIDER)
+        self.assertEqual(Mot.objects.get(pk=mots[1].pk).valide_par, self.samba)
+        lecon.refresh_from_db()
+        self.assertEqual(lecon.statut, Lecon.BROUILLON)  # valider n'est pas publier
+
     def test_une_phrase_peut_durer_plus_longtemps(self):
         phrase = Mot.objects.filter(nature=Mot.PHRASE).first()
         self.client.force_login(self.samba)
@@ -356,6 +386,24 @@ class RequetesTests(CoursBase):
         self.client.get(lecon.get_absolute_url())
         with self.assertNumQueries(FuzzyInt(5, 14)):
             self.client.get(lecon.get_absolute_url())
+
+
+    def test_numeros_bruts_identiques_aux_mots(self):
+        """La lecture rapide doit donner exactement les mêmes mots, dans le même ordre, que la lecture complète,
+        y compris après un enregistrement depuis l'admin (Wagtail réécrit alors le format des listes)."""
+        for lecon in Lecon.objects.all():
+            attendu = [m.pk for m in lecon.mots()]
+            self.assertEqual(mots_par_lecon([lecon])[lecon.pk], attendu, lecon.slug)
+            lecon.save()
+            lecon = Lecon.objects.get(pk=lecon.pk)
+            self.assertEqual(mots_par_lecon([lecon])[lecon.pk], attendu, lecon.slug)
+
+    def test_pages_a_cout_constant(self):
+        self.client.force_login(self.samba)
+        for nom in ("cours:index", "cours:reviser", "cours:studio"):
+            self.client.get(reverse(nom))
+            with self.subTest(nom), self.assertNumQueries(FuzzyInt(4, 14)):
+                self.client.get(reverse(nom))
 
 
 class FuzzyInt(int):

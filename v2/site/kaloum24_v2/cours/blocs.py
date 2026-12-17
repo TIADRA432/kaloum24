@@ -90,3 +90,20 @@ def mots_du_bloc(bloc):
         yield from (m for m in valeur["mots"] if m)
     elif bloc.block_type == "dialogue":
         yield from (r["phrase"] for r in valeur["repliques"] if r["phrase"])
+
+
+def ids_du_bloc(bloc):
+    """Comme mots_du_bloc, mais sur la donnée brute : les numéros seulement, sans requête."""
+    def elements(liste):  # Wagtail range chaque élément de liste dans {"type": "item", "value": …}
+        return [x["value"] if isinstance(x, dict) and x.get("type") == "item" else x for x in liste or []]
+
+    valeur = bloc["value"]
+    if bloc["type"] in ("comparer", "labo"):
+        ids = [ligne.get(f"mot_{i}") for ligne in elements(valeur["lignes"]) for i in (1, 2, 3)]
+    elif bloc["type"] == "mots":
+        ids = elements(valeur["mots"])
+    elif bloc["type"] == "dialogue":
+        ids = [x["phrase"] for x in elements(valeur["repliques"])]
+    else:
+        ids = []
+    return [i for i in ids if i]

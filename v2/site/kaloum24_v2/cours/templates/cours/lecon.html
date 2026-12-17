@@ -15,7 +15,7 @@
 <div class="tc-note"><strong>Vue de l'équipe.</strong>
   {% if restants %}Mots et phrases à valider avant de publier : {{ restants|length }}.{% endif %}
   {% if sans_son %}{{ sans_son|length }} sans enregistrement : les exercices d'écoute concernés sont masqués.{% endif %}
-  <a href="{% url 'cours:studio' %}">Ouvrir le studio</a></div>
+  <p class="co-liens"><a href="{% url 'cours:studio_relire' lecon.slug %}">Relire la leçon</a><a href="{% url 'cours:studio' %}">Enregistrer les voix</a></p></div>
 {% endif %}
 
 <div class="co-lecon" data-lecon="{{ lecon.slug }}">

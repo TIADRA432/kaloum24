@@ -11,4 +11,5 @@
 <div class="co-studio" data-studio data-base="{% url 'cours:studio' %}" data-jeton="{{ csrf_token }}" data-locuteur="{{ locuteur }}"></div>
 {{ mots_json|json_script:"mots-json" }}
 {% endblock %}
-{% block scripts %}<script src="{% static 'cours/js/studio.js' %}" defer></script>{% endblock %}
+{% block scripts %}<script src="{% static 'cours/js/equipe.js' %}" defer></script>
+<script src="{% static 'cours/js/studio.js' %}" defer></script>{% endblock %}

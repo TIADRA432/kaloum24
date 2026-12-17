@@ -9,20 +9,13 @@
   try { reglage = JSON.parse(localStorage.getItem(CLE)) || {}; } catch (e) { reglage = {}; }
   reglage.nom = reglage.nom || zone.getAttribute("data-locuteur") || "";
 
-  function el(nom, classe, texte) { var e = document.createElement(nom); if (classe) e.className = classe; if (texte !== undefined) e.textContent = texte; return e; }
-  function bouton(texte, classe, action) { var b = el("button", classe, texte); b.type = "button"; b.addEventListener("click", action); return b; }
+  var E = window.K24Equipe, el = E.el, bouton = E.bouton;
   function garder() { try { localStorage.setItem(CLE, JSON.stringify(reglage)); } catch (e) { /* rien */ } }
   function fait(m) { return m.statut === "valide" && m.son; }
   function phrase(m) { return m.nature === "phrase"; }
   function ecouter(url) { if (son) son.pause(); son = new Audio(url); son.play().catch(function () { message("Lecture impossible sur cet appareil.", true); }); }
 
-  function envoyer(url, donnees) {
-    donnees.append("csrfmiddlewaretoken", jeton);
-    return fetch(url, { method: "POST", body: donnees, credentials: "same-origin", headers: { "X-CSRFToken": jeton } })
-      .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) {
-        if (!r.ok) throw new Error(j.erreur || "Le site n'a pas accepté l'envoi (" + r.status + "). Recharge la page.");
-        return j; }); }, function () { throw new Error("Pas de réseau. Ton enregistrement est toujours là : réessaie."); });
-  }
+  function envoyer(url, donnees) { return E.envoyer(url, donnees, jeton); }
   function message(texte, erreur) {
     var m = zone.querySelector("[data-message]"); if (!m) return;
     m.textContent = texte || ""; m.className = "co-studio__message" + (erreur ? " est-faux" : "");
@@ -157,30 +150,14 @@
     var msg = el("p", "co-studio__message"); msg.setAttribute("data-message", ""); msg.setAttribute("aria-live", "polite"); carte.appendChild(msg);
 
     var autres = el("div", "co-studio__autres");
-    if (phrase(m)) {
-      /* Une phrase écrite pour le cours se corrige ici même : le texte corrigé est validé, l'ancienne voix est retirée. */
-      var dc = el("details"), fc = el("form", "co-corriger");
-      dc.appendChild(el("summary", "", "Corriger la phrase"));
-      var lf = el("label", "", "En pular"), cf = el("textarea"), ls = el("label", "", "En français"), cs = el("textarea");
-      cf.rows = 2; cf.value = m.forme; cf.lang = "ff"; cf.className = "co-mot"; cf.spellcheck = false; cf.autocapitalize = "none"; cf.setAttribute("autocorrect", "off"); cf.required = true; cf.maxLength = 200;
-      cs.rows = 2; cs.value = m.sens; cs.required = true; cs.maxLength = 250;
-      lf.appendChild(cf); ls.appendChild(cs); fc.appendChild(lf);
-      var touches = el("div", "co-touches");
-      ["ɓ", "ɗ", "ƴ", "ŋ", "ñ", "'"].forEach(function (c) {
-        touches.appendChild(bouton(c, "", function () {
-          var a = cf.selectionStart, z = cf.selectionEnd; cf.value = cf.value.slice(0, a) + c + cf.value.slice(z); cf.focus(); cf.setSelectionRange(a + 1, a + 1);
-        }));
-      });
-      fc.appendChild(touches); fc.appendChild(ls); fc.appendChild(el("button", "tc-bouton", "Garder ma correction"));
-      fc.addEventListener("submit", function (e) {
-        e.preventDefault(); var envoi = new FormData(); envoi.append("avis", "corrige"); envoi.append("forme", cf.value); envoi.append("sens", cs.value);
-        envoyer(base + m.id + "/avis/", envoi).then(function (r) {
-          m.statut = r.statut; m.remarque = ""; m.forme = r.mot.forme; m.html = r.mot.html; m.sens = r.mot.sens; m.son = r.mot.son;
-          dessiner(); message("Corrigé. Il reste à enregistrer la voix.");
-        }).catch(function (x) { message(x.message, true); });
-      });
-      dc.appendChild(fc); autres.appendChild(dc);
-    }
+    var dc = el("details"); dc.appendChild(el("summary", "", phrase(m) ? "Corriger la phrase" : "Corriger le sens"));
+    dc.appendChild(E.correction(m, function (d) {
+      envoyer(base + m.id + "/avis/", d).then(function (r) {
+        m.statut = r.statut; m.remarque = ""; m.forme = r.mot.forme; m.html = r.mot.html; m.sens = r.mot.sens; m.son = r.mot.son;
+        dessiner(); message(m.son ? "Corrigé." : "Corrigé. Il reste à enregistrer la voix.");
+      }).catch(function (x) { message(x.message, true); });
+    }));
+    autres.appendChild(dc);
     if (m.statut !== "valide") autres.appendChild(bouton((phrase(m) ? "La phrase est juste" : "Le mot est juste") + ", j'enregistrerai plus tard", "tc-retirer", function () { avis("valide"); }));
     var d = el("details"), s = el("summary", "", "Il y a une erreur"), t = el("textarea"); t.setAttribute("aria-label", "Ce qui ne va pas"); t.rows = 2; t.value = m.remarque || "";
     d.appendChild(s); d.appendChild(t); d.appendChild(bouton("Signaler", "tc-bouton tc-bouton--secondaire", function () { avis("a_corriger", t.value.trim()); })); autres.appendChild(d);
