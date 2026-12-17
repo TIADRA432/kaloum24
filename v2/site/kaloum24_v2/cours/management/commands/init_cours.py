@@ -13,7 +13,7 @@ from kaloum24_v2.cours.models import Exercice, Lecon, Module, Mot
 from kaloum24_v2.pulaar.models import PulaarSource
 
 DONNEES = Path(__file__).resolve().parents[2] / "data"
-LOTS = ["pilote.json", "niveau1.json"]
+LOTS = ["pilote.json", "niveau1.json", "niveau2.json"]
 
 
 class Command(BaseCommand):

@@ -1,0 +1,3712 @@
+{
+ "sources": [
+  {
+   "cle": "OB",
+   "nom": "Dictionnaire Pular-Français (Oumar Bah)",
+   "url": "",
+   "licence": "CC BY-NC-SA 4.0 (édition PDF 2020)",
+   "note": "Cité par le cours comme référence (mot attesté, page de l'édition PDF de 2020). Sens reformulés par Kaloum24 ; aucune phrase reprise."
+  },
+  {
+   "cle": "AD",
+   "nom": "Précis de grammaire et de lexique du peul du Fouta Djallon (Abdourahmane Diallo, 2015)",
+   "url": "",
+   "licence": "Tous droits réservés (ILCAA, Tokyo)",
+   "note": "Cité comme référence (forme attestée, page). Aucun texte repris."
+  },
+  {
+   "cle": "K24",
+   "nom": "Phrases du cours de pulaar (Kaloum24)",
+   "url": "",
+   "licence": "Kaloum24",
+   "note": "Phrases écrites pour le cours, proposées par une IA sur des tournures attestées dont la page est citée. Chacune doit être validée par un locuteur avant publication. Aucun dialogue ni texte d'ouvrage repris."
+  }
+ ],
+ "modules": [
+  {
+   "slug": "expliquer-et-raconter",
+   "ordre": 2,
+   "titre": "Expliquer et raconter",
+   "description": "Donner une consigne, trouver son chemin, comparer, parler du passé et de l'avenir."
+  }
+ ],
+ "mots": [
+  {
+   "forme": "Paate, immo!",
+   "nature": "phrase",
+   "marque": "Paate, imm[o]!",
+   "sens": "Paaté, lève-toi !",
+   "source": "K24",
+   "page": "modèle : Diallo p. 70"
+  },
+  {
+   "forme": "Ndiyan ɗan arii.",
+   "nature": "phrase",
+   "marque": "",
+   "sens": "La pluie est là.",
+   "source": "K24",
+   "page": "modèle : Diallo p. 88, Bah p. 115"
+  },
+  {
+   "forme": "Ko honɗun mi waɗata?",
+   "nature": "phrase",
+   "marque": "",
+   "sens": "Qu'est-ce que je fais ?",
+   "source": "K24",
+   "page": "modèle : Diallo p. 51 et 109"
+  },
+  {
+   "forme": "Addu conci ɗin, uddu dammbugal ngal.",
+   "nature": "phrase",
+   "marque": "",
+   "sens": "Apporte le linge, ferme la porte.",
+   "source": "K24",
+   "page": "modèle : Diallo p. 107, Bah p. 6 et 424"
+  },
+  {
+   "forme": "Jeynabu no ka ngesa.",
+   "nature": "phrase",
+   "marque": "",
+   "sens": "Diénabou est au champ.",
+   "source": "K24",
+   "page": "modèle : Diallo p. 12"
+  },
+  {
+   "forme": "Noddu mo, yo o ar.",
+   "nature": "phrase",
+   "marque": "Noddu mo, [yo] o ar.",
+   "sens": "Appelle-la, qu'elle vienne.",
+   "source": "K24",
+   "page": "modèle : Diallo p. 69, Bah p. 467"
+  },
+  {
+   "forme": "Jeynabu, heño!",
+   "nature": "phrase",
+   "marque": "",
+   "sens": "Diénabou, dépêche-toi !",
+   "source": "K24",
+   "page": "modèle : Bah p. 183"
+  },
+  {
+   "forme": "Wata on dogu ka laawol.",
+   "nature": "phrase",
+   "marque": "[Wata] on dogu ka laawol.",
+   "sens": "Ne courez pas sur le chemin.",
+   "source": "K24",
+   "page": "modèle : Diallo p. 70"
+  },
+  {
+   "forme": "Naatee, jooɗee.",
+   "nature": "phrase",
+   "marque": "Naat[ee], jooɗee.",
+   "sens": "Entrez, asseyez-vous.",
+   "source": "K24",
+   "page": "modèle : Diallo p. 70 (forme construite)"
+  },
+  {
+   "forme": "Noddu!",
+   "nature": "phrase",
+   "marque": "Nodd[u]!",
+   "sens": "Appelle !",
+   "source": "K24",
+   "page": "modèle : Diallo p. 69"
+  },
+  {
+   "forme": "Noddee!",
+   "nature": "phrase",
+   "marque": "Nodd[ee]!",
+   "sens": "Appelez !",
+   "source": "K24",
+   "page": "modèle : Diallo p. 70"
+  },
+  {
+   "forme": "Nodden!",
+   "nature": "phrase",
+   "marque": "Nodd[en]!",
+   "sens": "Appelons !",
+   "source": "K24",
+   "page": "modèle : Diallo p. 70"
+  },
+  {
+   "forme": "Immo!",
+   "nature": "phrase",
+   "marque": "Imm[o]!",
+   "sens": "Lève-toi !",
+   "source": "K24",
+   "page": "modèle : Diallo p. 70"
+  },
+  {
+   "forme": "Immee!",
+   "nature": "phrase",
+   "marque": "Imm[ee]!",
+   "sens": "Levez-vous !",
+   "source": "K24",
+   "page": "modèle : Diallo p. 70"
+  },
+  {
+   "forme": "Immoɗen!",
+   "nature": "phrase",
+   "marque": "Imm[oɗen]!",
+   "sens": "Levons-nous !",
+   "source": "K24",
+   "page": "modèle : Diallo p. 70"
+  },
+  {
+   "forme": "dammbugal",
+   "marque": "",
+   "sens": "porte, entrée",
+   "source": "OB",
+   "page": "p. 85"
+  },
+  {
+   "forme": "conci",
+   "marque": "",
+   "sens": "vêtements, linge",
+   "source": "AD",
+   "page": "p. 88"
+  },
+  {
+   "forme": "addugol",
+   "marque": "",
+   "sens": "apporter",
+   "source": "OB",
+   "page": "p. 6"
+  },
+  {
+   "forme": "uddugol",
+   "marque": "",
+   "sens": "fermer",
+   "source": "OB",
+   "page": "p. 424"
+  },
+  {
+   "forme": "udditugol",
+   "marque": "",
+   "sens": "ouvrir",
+   "source": "OB",
+   "page": "p. 424"
+  },
+  {
+   "forme": "accugol",
+   "marque": "",
+   "sens": "laisser, arrêter",
+   "source": "OB",
+   "page": "p. 5"
+  },
+  {
+   "forme": "heñagol",
+   "marque": "",
+   "sens": "se dépêcher",
+   "source": "OB",
+   "page": "p. 183"
+  },
+  {
+   "forme": "ñaamugol",
+   "marque": "",
+   "sens": "manger",
+   "source": "OB",
+   "page": "p. 322"
+  },
+  {
+   "forme": "yarugol",
+   "marque": "",
+   "sens": "boire",
+   "source": "OB",
+   "page": "p. 460"
+  },
+  {
+   "forme": "defugol",
+   "marque": "",
+   "sens": "cuisiner",
+   "source": "OB",
+   "page": "p. 90"
+  },
+  {
+   "forme": "Ko honto labutaani on woni?",
+   "nature": "phrase",
+   "marque": "",
+   "sens": "Où est l'hôpital ?",
+   "source": "K24",
+   "page": "modèle : Diallo p. 12 et 78"
+  },
+  {
+   "forme": "Hino ɓaawo pon on.",
+   "nature": "phrase",
+   "marque": "",
+   "sens": "Il est derrière le pont.",
+   "source": "K24",
+   "page": "modèle : Diallo p. 12"
+  },
+  {
+   "forme": "No woɗɗi?",
+   "nature": "phrase",
+   "marque": "",
+   "sens": "C'est loin ?",
+   "source": "K24",
+   "page": "modèle : Diallo p. 53"
+  },
+  {
+   "forme": "Oo'o, hino takko.",
+   "nature": "phrase",
+   "marque": "Oo'o, hino [takko].",
+   "sens": "Non, c'est tout près.",
+   "source": "K24",
+   "page": "modèle : Bah p. 397"
+  },
+  {
+   "forme": "Jokku ngol laawol ɗoo haa ka pon.",
+   "nature": "phrase",
+   "marque": "[Jokku] ngol laawol ɗoo haa ka pon.",
+   "sens": "Suis cette route jusqu'au pont.",
+   "source": "K24",
+   "page": "modèle : Bah p. 221, Diallo p. 302"
+  },
+  {
+   "forme": "Si a hewtii ka pon, selu ka nano.",
+   "nature": "phrase",
+   "marque": "Si a hewtii ka pon, selu ka [nano].",
+   "sens": "Quand tu arrives au pont, tourne à gauche.",
+   "source": "K24",
+   "page": "modèle : Diallo p. 75, Bah p. 369 (forme construite)"
+  },
+  {
+   "forme": "Ka nano, wanaa ka ñaamo?",
+   "nature": "phrase",
+   "marque": "",
+   "sens": "À gauche, pas à droite ?",
+   "source": "K24",
+   "page": "modèle : Diallo p. 75 et 96"
+  },
+  {
+   "forme": "Tigi!",
+   "nature": "phrase",
+   "marque": "",
+   "sens": "Exactement !",
+   "source": "K24",
+   "page": "modèle : Diallo p. 75"
+  },
+  {
+   "forme": "Awa, mi faamii.",
+   "nature": "phrase",
+   "marque": "",
+   "sens": "D'accord, j'ai compris.",
+   "source": "K24",
+   "page": "modèle : Bah p. 125"
+  },
+  {
+   "forme": "dow",
+   "marque": "",
+   "sens": "en haut, au-dessus",
+   "source": "OB",
+   "page": "p. 99"
+  },
+  {
+   "forme": "yeeso",
+   "marque": "",
+   "sens": "devant ; visage",
+   "source": "OB",
+   "page": "p. 462"
+  },
+  {
+   "forme": "nano",
+   "marque": "",
+   "sens": "gauche ; nord",
+   "source": "OB",
+   "page": "p. 307"
+  },
+  {
+   "forme": "ñaamo",
+   "marque": "",
+   "sens": "droite ; sud",
+   "source": "OB",
+   "page": "p. 322"
+  },
+  {
+   "forme": "funnaange",
+   "marque": "",
+   "sens": "est, levant",
+   "source": "OB",
+   "page": "p. 149"
+  },
+  {
+   "forme": "hirnaange",
+   "marque": "",
+   "sens": "ouest, couchant",
+   "source": "OB",
+   "page": "p. 190"
+  },
+  {
+   "forme": "takko",
+   "marque": "",
+   "sens": "près de, à côté de",
+   "source": "OB",
+   "page": "p. 397"
+  },
+  {
+   "forme": "hakkunde",
+   "marque": "",
+   "sens": "au milieu, entre",
+   "source": "OB",
+   "page": "p. 172"
+  },
+  {
+   "forme": "nder",
+   "marque": "",
+   "sens": "dans, à l'intérieur",
+   "source": "OB",
+   "page": "p. 114"
+  },
+  {
+   "forme": "labutaani",
+   "marque": "",
+   "sens": "hôpital",
+   "source": "AD",
+   "page": "p. 65"
+  },
+  {
+   "forme": "pon",
+   "marque": "",
+   "sens": "pont",
+   "source": "OB",
+   "page": "p. 341"
+  },
+  {
+   "forme": "oto",
+   "marque": "",
+   "sens": "voiture",
+   "source": "OB",
+   "page": "p. 332"
+  },
+  {
+   "forme": "moto",
+   "marque": "",
+   "sens": "moto",
+   "source": "AD",
+   "page": "p. 60"
+  },
+  {
+   "forme": "weloo",
+   "marque": "",
+   "sens": "vélo",
+   "source": "AD",
+   "page": "p. 73"
+  },
+  {
+   "forme": "jokkugol",
+   "marque": "",
+   "sens": "suivre",
+   "source": "OB",
+   "page": "p. 221"
+  },
+  {
+   "forme": "selugol",
+   "marque": "",
+   "sens": "tourner, bifurquer",
+   "source": "AD",
+   "page": "p. 82"
+  },
+  {
+   "forme": "hewtugol",
+   "marque": "",
+   "sens": "arriver, atteindre",
+   "source": "OB",
+   "page": "p. 184"
+  },
+  {
+   "forme": "seppugol",
+   "marque": "",
+   "sens": "marcher, aller à pied",
+   "source": "OB",
+   "page": "p. 371"
+  },
+  {
+   "forme": "woɗɗugol",
+   "marque": "",
+   "sens": "être loin",
+   "source": "OB",
+   "page": "p. 445"
+  },
+  {
+   "forme": "Janngo ko dennaboo boobo on.",
+   "nature": "phrase",
+   "marque": "",
+   "sens": "Demain, c'est le baptême du bébé.",
+   "source": "K24",
+   "page": "modèle : Diallo p. 254"
+  },
+  {
+   "forme": "Ko debbo kaa ko gorko?",
+   "nature": "phrase",
+   "marque": "Ko debbo [kaa] ko gorko?",
+   "sens": "C'est une fille ou un garçon ?",
+   "source": "K24",
+   "page": "modèle : Bah p. 231"
+  },
+  {
+   "forme": "Ko jiwun.",
+   "nature": "phrase",
+   "marque": "",
+   "sens": "C'est une petite fille.",
+   "source": "K24",
+   "page": "modèle : Diallo p. 15"
+  },
+  {
+   "forme": "Maa dawen.",
+   "nature": "phrase",
+   "marque": "[Maa] dawen.",
+   "sens": "Il faut qu'on parte tôt.",
+   "source": "K24",
+   "page": "modèle : Diallo p. 87"
+  },
+  {
+   "forme": "Maa mi lootoo, mi wattoo conci kesi.",
+   "nature": "phrase",
+   "marque": "",
+   "sens": "Il faut que je me lave et que je mette des habits neufs.",
+   "source": "K24",
+   "page": "modèle : Diallo p. 87 et 88"
+  },
+  {
+   "forme": "Ko honɗun addataa?",
+   "nature": "phrase",
+   "marque": "",
+   "sens": "Qu'est-ce que tu apportes ?",
+   "source": "K24",
+   "page": "modèle : Diallo p. 62 (forme construite)"
+  },
+  {
+   "forme": "Mi adday suddaare e saabunnde.",
+   "nature": "phrase",
+   "marque": "",
+   "sens": "J'apporterai une couverture et du savon.",
+   "source": "K24",
+   "page": "modèle : Diallo p. 88 et 107"
+  },
+  {
+   "forme": "Yo Alla wurnu mo!",
+   "nature": "phrase",
+   "marque": "",
+   "sens": "Que Dieu lui donne longue vie !",
+   "source": "K24",
+   "page": "modèle : Diallo p. 390, Bah p. 32"
+  },
+  {
+   "forme": "Maa mi dawa.",
+   "nature": "phrase",
+   "marque": "Maa mi daw[a].",
+   "sens": "Il faut que je me lève tôt.",
+   "source": "K24",
+   "page": "modèle : Diallo p. 87"
+  },
+  {
+   "forme": "Maa dawaa.",
+   "nature": "phrase",
+   "marque": "Maa daw[aa].",
+   "sens": "Il faut que tu te lèves tôt.",
+   "source": "K24",
+   "page": "modèle : Diallo p. 87"
+  },
+  {
+   "forme": "Maa mi lootoo.",
+   "nature": "phrase",
+   "marque": "Maa mi loot[oo].",
+   "sens": "Il faut que je me lave.",
+   "source": "K24",
+   "page": "modèle : Diallo p. 87"
+  },
+  {
+   "forme": "Maa lootoɗaa.",
+   "nature": "phrase",
+   "marque": "Maa loot[oɗaa].",
+   "sens": "Il faut que tu te laves.",
+   "source": "K24",
+   "page": "modèle : Diallo p. 87"
+  },
+  {
+   "forme": "Maa lootoɗen.",
+   "nature": "phrase",
+   "marque": "Maa loot[oɗen].",
+   "sens": "Il faut qu'on se lave.",
+   "source": "K24",
+   "page": "modèle : Diallo p. 87"
+  },
+  {
+   "forme": "tuuba",
+   "marque": "",
+   "sens": "pantalon",
+   "source": "OB",
+   "page": "p. 422"
+  },
+  {
+   "forme": "tuubun",
+   "marque": "tuub[un]",
+   "sens": "petit pantalon",
+   "source": "AD",
+   "page": "p. 86"
+  },
+  {
+   "forme": "laɓi",
+   "marque": "",
+   "sens": "couteau",
+   "source": "OB",
+   "page": "p. 261"
+  },
+  {
+   "forme": "laɓel",
+   "marque": "laɓ[el]",
+   "sens": "petit couteau",
+   "source": "AD",
+   "page": "p. 34"
+  },
+  {
+   "forme": "dihal",
+   "marque": "dih[al]",
+   "sens": "un peu d'eau",
+   "source": "OB",
+   "page": "p. 93"
+  },
+  {
+   "forme": "dennaboo",
+   "marque": "",
+   "sens": "baptême",
+   "source": "OB",
+   "page": "p. 91"
+  },
+  {
+   "forme": "jiwun",
+   "marque": "",
+   "sens": "petite fille, jeune fille",
+   "source": "AD",
+   "page": "p. 15"
+  },
+  {
+   "forme": "paykun",
+   "marque": "",
+   "sens": "enfant",
+   "source": "OB",
+   "page": "p. 335"
+  },
+  {
+   "forme": "fayɓe",
+   "marque": "",
+   "sens": "enfants",
+   "source": "OB",
+   "page": "p. 131"
+  },
+  {
+   "forme": "suddaare",
+   "marque": "",
+   "sens": "couverture",
+   "source": "OB",
+   "page": "p. 386"
+  },
+  {
+   "forme": "saabunnde",
+   "marque": "",
+   "sens": "savon",
+   "source": "AD",
+   "page": "p. 34"
+  },
+  {
+   "forme": "dawugol",
+   "marque": "",
+   "sens": "se lever tôt, partir tôt",
+   "source": "AD",
+   "page": "p. 87"
+  },
+  {
+   "forme": "wattagol",
+   "marque": "",
+   "sens": "mettre un habit",
+   "source": "AD",
+   "page": "p. 88"
+  },
+  {
+   "forme": "Neene, ko hombo ɓuri juutude?",
+   "nature": "phrase",
+   "marque": "Neene, ko hombo [ɓuri] juutude?",
+   "sens": "Maman, qui est le plus grand ?",
+   "source": "K24",
+   "page": "modèle : Diallo p. 94"
+  },
+  {
+   "forme": "Ko min!",
+   "nature": "phrase",
+   "marque": "",
+   "sens": "C'est moi !",
+   "source": "K24",
+   "page": "modèle : Diallo p. 16"
+  },
+  {
+   "forme": "Oo'o, miɗo ɓuri ma juutude.",
+   "nature": "phrase",
+   "marque": "Oo'o, miɗo [ɓuri] ma juutude.",
+   "sens": "Non, je suis plus grand que toi.",
+   "source": "K24",
+   "page": "modèle : Diallo p. 93 et 94"
+  },
+  {
+   "forme": "Daree ɗoo, mi ndaara.",
+   "nature": "phrase",
+   "marque": "",
+   "sens": "Tenez-vous debout ici, que je regarde.",
+   "source": "K24",
+   "page": "modèle : Diallo p. 70 et 101 (forme construite)"
+  },
+  {
+   "forme": "Paate no ɓuri Jeynabu seeɗa.",
+   "nature": "phrase",
+   "marque": "",
+   "sens": "Paaté est un peu plus grand que Diénabou.",
+   "source": "K24",
+   "page": "modèle : Diallo p. 94"
+  },
+  {
+   "forme": "Kono ko min ɓuri mo hakkil!",
+   "nature": "phrase",
+   "marque": "",
+   "sens": "Mais c'est moi la plus intelligente !",
+   "source": "K24",
+   "page": "modèle : Diallo p. 94"
+  },
+  {
+   "forme": "Onon ɗiɗo, hiɗon fota.",
+   "nature": "phrase",
+   "marque": "Onon ɗiɗo, hiɗon [fota].",
+   "sens": "Vous deux, vous êtes pareils.",
+   "source": "K24",
+   "page": "modèle : Bah p. 148"
+  },
+  {
+   "forme": "Paate, ko an hecci. Wallu miñan maa.",
+   "nature": "phrase",
+   "marque": "",
+   "sens": "Paaté, c'est toi l'aîné. Aide ta petite sœur.",
+   "source": "K24",
+   "page": "modèle : Diallo p. 72 et 93"
+  },
+  {
+   "forme": "Paate no ɓuri Jeynabu doole.",
+   "nature": "phrase",
+   "marque": "Paate no [ɓuri] Jeynabu doole.",
+   "sens": "Paaté est plus fort que Diénabou.",
+   "source": "K24",
+   "page": "modèle : Diallo p. 94"
+  },
+  {
+   "forme": "Paate e Jeynabu no fota doole.",
+   "nature": "phrase",
+   "marque": "Paate e Jeynabu no [fota] doole.",
+   "sens": "Paaté et Diénabou sont aussi forts l'un que l'autre.",
+   "source": "K24",
+   "page": "modèle : Diallo p. 95"
+  },
+  {
+   "forme": "Jeynabu no jaasi Paate doole.",
+   "nature": "phrase",
+   "marque": "Jeynabu no [jaasi] Paate doole.",
+   "sens": "Diénabou est moins forte que Paaté.",
+   "source": "K24",
+   "page": "modèle : Diallo p. 95"
+  },
+  {
+   "forme": "Hay gooto araali.",
+   "nature": "phrase",
+   "marque": "Hay [gooto] araali.",
+   "sens": "Personne n'est venu.",
+   "source": "K24",
+   "page": "modèle : Diallo p. 96"
+  },
+  {
+   "forme": "Mi yi'aali hay huunde.",
+   "nature": "phrase",
+   "marque": "Mi yi'aali hay [huunde].",
+   "sens": "Je n'ai rien vu.",
+   "source": "K24",
+   "page": "modèle : Diallo p. 96"
+  },
+  {
+   "forme": "Wanaa min.",
+   "nature": "phrase",
+   "marque": "",
+   "sens": "Ce n'est pas moi.",
+   "source": "K24",
+   "page": "modèle : Diallo p. 96"
+  },
+  {
+   "forme": "doole",
+   "marque": "",
+   "sens": "force",
+   "source": "OB",
+   "page": "p. 98"
+  },
+  {
+   "forme": "hakkil",
+   "marque": "",
+   "sens": "intelligence, esprit",
+   "source": "OB",
+   "page": "p. 172"
+  },
+  {
+   "forme": "ƴoyre",
+   "marque": "",
+   "sens": "ruse, malice",
+   "source": "OB",
+   "page": "p. 474"
+  },
+  {
+   "forme": "wakkilaare",
+   "marque": "",
+   "sens": "courage, effort",
+   "source": "OB",
+   "page": "p. 432"
+  },
+  {
+   "forme": "duuɓi",
+   "marque": "",
+   "sens": "années, âge",
+   "source": "OB",
+   "page": "p. 104"
+  },
+  {
+   "forme": "ɓurugol",
+   "marque": "",
+   "sens": "dépasser, être mieux",
+   "source": "OB",
+   "page": "p. 66"
+  },
+  {
+   "forme": "fotugol",
+   "marque": "",
+   "sens": "être égal",
+   "source": "OB",
+   "page": "p. 148"
+  },
+  {
+   "forme": "jaasugol",
+   "marque": "",
+   "sens": "être moins que",
+   "source": "OB",
+   "page": "p. 209"
+  },
+  {
+   "forme": "heccugol",
+   "marque": "",
+   "sens": "être plus âgé",
+   "source": "OB",
+   "page": "p. 180"
+  },
+  {
+   "forme": "daragol",
+   "marque": "",
+   "sens": "s'arrêter, se tenir debout",
+   "source": "OB",
+   "page": "p. 86"
+  },
+  {
+   "forme": "huunde",
+   "marque": "",
+   "sens": "chose",
+   "source": "OB",
+   "page": "p. 202"
+  },
+  {
+   "forme": "Ko honɗun muusata ma?",
+   "nature": "phrase",
+   "marque": "Ko honɗun [muusata] ma?",
+   "sens": "Qu'est-ce qui te fait mal ?",
+   "source": "K24",
+   "page": "modèle : Diallo p. 101"
+  },
+  {
+   "forme": "Hoore an nden no muusude lan.",
+   "nature": "phrase",
+   "marque": "",
+   "sens": "J'ai mal à la tête.",
+   "source": "K24",
+   "page": "modèle : Diallo p. 76 et 101"
+  },
+  {
+   "forme": "Gila honnde tuma?",
+   "nature": "phrase",
+   "marque": "[Gila] honnde tuma?",
+   "sens": "Depuis quand ?",
+   "source": "K24",
+   "page": "modèle : Diallo p. 48 et 101"
+  },
+  {
+   "forme": "Gila hecci hanki.",
+   "nature": "phrase",
+   "marque": "",
+   "sens": "Depuis avant-hier.",
+   "source": "K24",
+   "page": "modèle : Diallo p. 39 et 101"
+  },
+  {
+   "forme": "Hiɗa waawi ñaamude?",
+   "nature": "phrase",
+   "marque": "",
+   "sens": "Tu arrives à manger ?",
+   "source": "K24",
+   "page": "modèle : Diallo p. 53"
+  },
+  {
+   "forme": "Oo'o, hay huunde.",
+   "nature": "phrase",
+   "marque": "",
+   "sens": "Non, rien du tout.",
+   "source": "K24",
+   "page": "modèle : Diallo p. 96"
+  },
+  {
+   "forme": "Ɓanndu maa ndun no wuli.",
+   "nature": "phrase",
+   "marque": "Ɓanndu [maa] ndun no wuli.",
+   "sens": "Ton corps est chaud, tu as de la fièvre.",
+   "source": "K24",
+   "page": "modèle : Diallo p. 101 et 189"
+  },
+  {
+   "forme": "Yaru lekki kin bimmbi e kiikiiɗe.",
+   "nature": "phrase",
+   "marque": "",
+   "sens": "Prends le médicament matin et soir.",
+   "source": "K24",
+   "page": "modèle : Bah p. 244 et 268 (forme construite)"
+  },
+  {
+   "forme": "Awa, yo Alla ñawndu.",
+   "nature": "phrase",
+   "marque": "",
+   "sens": "D'accord, que Dieu guérisse.",
+   "source": "K24",
+   "page": "modèle : Bah p. 324 (forme construite)"
+  },
+  {
+   "forme": "amen",
+   "marque": "",
+   "sens": "notre, sans toi",
+   "source": "OB",
+   "page": "p. 12"
+  },
+  {
+   "forme": "maa",
+   "marque": "",
+   "sens": "ton, ta, tes",
+   "source": "AD",
+   "page": "p. 102"
+  },
+  {
+   "forme": "mon",
+   "marque": "",
+   "sens": "votre, vos",
+   "source": "AD",
+   "page": "p. 102"
+  },
+  {
+   "forme": "makko",
+   "marque": "",
+   "sens": "son, sa, ses",
+   "source": "OB",
+   "page": "p. 283"
+  },
+  {
+   "forme": "maɓɓe",
+   "marque": "",
+   "sens": "leur, leurs",
+   "source": "OB",
+   "page": "p. 282"
+  },
+  {
+   "forme": "hoore",
+   "marque": "",
+   "sens": "tête",
+   "source": "OB",
+   "page": "p. 195"
+  },
+  {
+   "forme": "yiitere",
+   "marque": "",
+   "sens": "œil",
+   "source": "AD",
+   "page": "p. 76"
+  },
+  {
+   "forme": "gite",
+   "marque": "",
+   "sens": "yeux",
+   "source": "OB",
+   "page": "p. 159"
+  },
+  {
+   "forme": "nowru",
+   "marque": "",
+   "sens": "oreille",
+   "source": "OB",
+   "page": "p. 316"
+  },
+  {
+   "forme": "hunnduko",
+   "marque": "",
+   "sens": "bouche",
+   "source": "OB",
+   "page": "p. 200"
+  },
+  {
+   "forme": "ñiiƴe",
+   "marque": "",
+   "sens": "dents",
+   "source": "OB",
+   "page": "p. 327"
+  },
+  {
+   "forme": "daande",
+   "marque": "",
+   "sens": "cou, gorge, voix",
+   "source": "OB",
+   "page": "p. 81"
+  },
+  {
+   "forme": "ɓernde",
+   "marque": "",
+   "sens": "cœur",
+   "source": "OB",
+   "page": "p. 57"
+  },
+  {
+   "forme": "reedu",
+   "marque": "",
+   "sens": "ventre",
+   "source": "OB",
+   "page": "p. 348"
+  },
+  {
+   "forme": "junngo",
+   "marque": "",
+   "sens": "main, bras",
+   "source": "OB",
+   "page": "p. 226"
+  },
+  {
+   "forme": "koyngal",
+   "marque": "",
+   "sens": "pied, jambe",
+   "source": "OB",
+   "page": "p. 253"
+  },
+  {
+   "forme": "howru",
+   "marque": "",
+   "sens": "genou",
+   "source": "OB",
+   "page": "p. 197"
+  },
+  {
+   "forme": "ɓanndu",
+   "marque": "",
+   "sens": "corps, peau",
+   "source": "OB",
+   "page": "p. 54"
+  },
+  {
+   "forme": "lekki",
+   "marque": "",
+   "sens": "arbre ; médicament",
+   "source": "OB",
+   "page": "p. 268"
+  },
+  {
+   "forme": "muusugol",
+   "marque": "",
+   "sens": "faire mal",
+   "source": "OB",
+   "page": "p. 303"
+  },
+  {
+   "forme": "ñawndugol",
+   "marque": "",
+   "sens": "soigner",
+   "source": "OB",
+   "page": "p. 324"
+  },
+  {
+   "forme": "wulugol",
+   "marque": "",
+   "sens": "être chaud",
+   "source": "OB",
+   "page": "p. 452"
+  },
+  {
+   "forme": "Soro, ɓaawo ɗoo hari oto no woodi?",
+   "nature": "phrase",
+   "marque": "",
+   "sens": "Grand-père, autrefois il y avait des voitures ?",
+   "source": "K24",
+   "page": "modèle : Diallo p. 59 et 108"
+  },
+  {
+   "forme": "Oo'o, hari oto alaa.",
+   "nature": "phrase",
+   "marque": "Oo'o, [hari] oto alaa.",
+   "sens": "Non, il n'y avait pas de voitures.",
+   "source": "K24",
+   "page": "modèle : Diallo p. 108 et 110"
+  },
+  {
+   "forme": "Hari yimɓe ɓen no seppude.",
+   "nature": "phrase",
+   "marque": "",
+   "sens": "Les gens marchaient.",
+   "source": "K24",
+   "page": "modèle : Diallo p. 107 et 174"
+  },
+  {
+   "forme": "Hari telefon kadi alaa?",
+   "nature": "phrase",
+   "marque": "",
+   "sens": "Il n'y avait pas de téléphone non plus ?",
+   "source": "K24",
+   "page": "modèle : Diallo p. 108"
+  },
+  {
+   "forme": "Hannde, mo bee no mari telefon.",
+   "nature": "phrase",
+   "marque": "Hannde, [mo bee] no mari telefon.",
+   "sens": "Aujourd'hui, chacun a un téléphone.",
+   "source": "K24",
+   "page": "modèle : Diallo p. 107"
+  },
+  {
+   "forme": "Kono yimɓe ɓen yewtataa hannde kadi.",
+   "nature": "phrase",
+   "marque": "Kono yimɓe ɓen yewt[ataa] hannde kadi.",
+   "sens": "Mais les gens ne causent plus.",
+   "source": "K24",
+   "page": "modèle : Diallo p. 107 (forme construite)"
+  },
+  {
+   "forme": "Min, mi yewtay e mon.",
+   "nature": "phrase",
+   "marque": "",
+   "sens": "Moi, je causerai avec vous.",
+   "source": "K24",
+   "page": "modèle : Diallo p. 107 et 155"
+  },
+  {
+   "forme": "A jaaraama, taaniraawo an.",
+   "nature": "phrase",
+   "marque": "",
+   "sens": "Merci, mon petit-fils.",
+   "source": "K24",
+   "page": "modèle : Diallo p. 161"
+  },
+  {
+   "forme": "Mi yahay.",
+   "nature": "phrase",
+   "marque": "Mi yah[ay].",
+   "sens": "J'irai.",
+   "source": "K24",
+   "page": "modèle : Diallo p. 107"
+  },
+  {
+   "forme": "Mi yahataa.",
+   "nature": "phrase",
+   "marque": "Mi yah[ataa].",
+   "sens": "Je n'irai pas.",
+   "source": "K24",
+   "page": "modèle : Diallo p. 107"
+  },
+  {
+   "forme": "Mi loototo.",
+   "nature": "phrase",
+   "marque": "Mi loot[oto].",
+   "sens": "Je me laverai.",
+   "source": "K24",
+   "page": "modèle : Diallo p. 107"
+  },
+  {
+   "forme": "Mi loototaako.",
+   "nature": "phrase",
+   "marque": "Mi loot[otaako].",
+   "sens": "Je ne me laverai pas.",
+   "source": "K24",
+   "page": "modèle : Diallo p. 107 et 319"
+  },
+  {
+   "forme": "Mi noddete.",
+   "nature": "phrase",
+   "marque": "Mi nodd[ete].",
+   "sens": "On m'appellera.",
+   "source": "K24",
+   "page": "modèle : Diallo p. 107"
+  },
+  {
+   "forme": "Mi noddetaake.",
+   "nature": "phrase",
+   "marque": "Mi nodd[etaake].",
+   "sens": "On ne m'appellera pas.",
+   "source": "K24",
+   "page": "modèle : Diallo p. 107 (forme construite)"
+  },
+  {
+   "forme": "ɓaawo ɗoo",
+   "marque": "",
+   "sens": "autrefois",
+   "source": "AD",
+   "page": "p. 108"
+  },
+  {
+   "forme": "neeɓii",
+   "marque": "",
+   "sens": "il y a longtemps",
+   "source": "AD",
+   "page": "p. 108"
+  },
+  {
+   "forme": "naane",
+   "marque": "",
+   "sens": "tout à l'heure, il y a peu",
+   "source": "OB",
+   "page": "p. 305"
+  },
+  {
+   "forme": "kisan",
+   "marque": "",
+   "sens": "tout de suite",
+   "source": "AD",
+   "page": "p. 109"
+  },
+  {
+   "forme": "hikka",
+   "marque": "",
+   "sens": "cette année",
+   "source": "OB",
+   "page": "p. 187"
+  },
+  {
+   "forme": "rowani",
+   "marque": "",
+   "sens": "l'année dernière",
+   "source": "OB",
+   "page": "p. 353"
+  },
+  {
+   "forme": "lewru",
+   "marque": "",
+   "sens": "mois ; lune",
+   "source": "OB",
+   "page": "p. 269"
+  },
+  {
+   "forme": "yimɓe",
+   "marque": "",
+   "sens": "gens, personnes",
+   "source": "OB",
+   "page": "p. 466"
+  },
+  {
+   "forme": "taaniraawo",
+   "marque": "",
+   "sens": "petit-fils, petite-fille",
+   "source": "OB",
+   "page": "p. 394"
+  },
+  {
+   "forme": "soro",
+   "marque": "",
+   "sens": "grand-père",
+   "source": "OB",
+   "page": "p. 384"
+  },
+  {
+   "forme": "radiyoo",
+   "marque": "",
+   "sens": "radio",
+   "source": "OB",
+   "page": "p. 347"
+  },
+  {
+   "forme": "telefon",
+   "marque": "",
+   "sens": "téléphone",
+   "source": "OB",
+   "page": "p. 408"
+  },
+  {
+   "forme": "abiyon",
+   "marque": "",
+   "sens": "avion",
+   "source": "AD",
+   "page": "p. 107"
+  },
+  {
+   "forme": "woodugol",
+   "marque": "",
+   "sens": "exister, y avoir",
+   "source": "OB",
+   "page": "p. 448"
+  },
+  {
+   "forme": "Ko hombo defata janngo?",
+   "nature": "phrase",
+   "marque": "Ko hombo def[ata] janngo?",
+   "sens": "Qui fera la cuisine demain ?",
+   "source": "K24",
+   "page": "modèle : Diallo p. 113 (forme construite)"
+  },
+  {
+   "forme": "Ko min defata.",
+   "nature": "phrase",
+   "marque": "",
+   "sens": "C'est moi qui la ferai.",
+   "source": "K24",
+   "page": "modèle : Diallo p. 114 (forme construite)"
+  },
+  {
+   "forme": "Ko honɗun defataa?",
+   "nature": "phrase",
+   "marque": "",
+   "sens": "Que vas-tu cuisiner ?",
+   "source": "K24",
+   "page": "modèle : Diallo p. 62 et 114 (forme construite)"
+  },
+  {
+   "forme": "Ko maaro e maafe.",
+   "nature": "phrase",
+   "marque": "",
+   "sens": "Du riz et de la sauce.",
+   "source": "K24",
+   "page": "modèle : Diallo p. 320, Bah p. 327"
+  },
+  {
+   "forme": "Ko hombo soodata maaro on?",
+   "nature": "phrase",
+   "marque": "",
+   "sens": "Qui achètera le riz ?",
+   "source": "K24",
+   "page": "modèle : Diallo p. 113 et 324"
+  },
+  {
+   "forme": "Ko Alfaa, wanaa an.",
+   "nature": "phrase",
+   "marque": "Ko Alfaa, [wanaa] an.",
+   "sens": "C'est Alpha, ce n'est pas toi.",
+   "source": "K24",
+   "page": "modèle : Diallo p. 96 et 115"
+  },
+  {
+   "forme": "Ko honnde tuma hoɓɓe ɓen arata?",
+   "nature": "phrase",
+   "marque": "",
+   "sens": "Quand les invités viendront-ils ?",
+   "source": "K24",
+   "page": "modèle : Diallo p. 113"
+  },
+  {
+   "forme": "Ko fanaa ɓe arata.",
+   "nature": "phrase",
+   "marque": "",
+   "sens": "C'est en début d'après-midi qu'ils viendront.",
+   "source": "K24",
+   "page": "modèle : Diallo p. 113 et 115"
+  },
+  {
+   "forme": "Awa, mi yahay luumo jooni.",
+   "nature": "phrase",
+   "marque": "",
+   "sens": "Alors je vais au marché maintenant.",
+   "source": "K24",
+   "page": "modèle : Diallo p. 49"
+  },
+  {
+   "forme": "Binta sooday maaro.",
+   "nature": "phrase",
+   "marque": "Binta sood[ay] maaro.",
+   "sens": "Binta achètera du riz.",
+   "source": "K24",
+   "page": "modèle : Diallo p. 42"
+  },
+  {
+   "forme": "Ko Binta soodata maaro.",
+   "nature": "phrase",
+   "marque": "Ko Binta sood[ata] maaro.",
+   "sens": "C'est Binta qui achètera du riz.",
+   "source": "K24",
+   "page": "modèle : Diallo p. 113"
+  },
+  {
+   "forme": "Mi ruttoto Labe.",
+   "nature": "phrase",
+   "marque": "Mi rutt[oto] Labe.",
+   "sens": "Je retournerai à Labé.",
+   "source": "K24",
+   "page": "modèle : Diallo p. 107 et 114 (forme construite)"
+  },
+  {
+   "forme": "Ko Labe mi ruttotoo.",
+   "nature": "phrase",
+   "marque": "Ko Labe mi rutt[otoo].",
+   "sens": "C'est à Labé que je retournerai.",
+   "source": "K24",
+   "page": "modèle : Diallo p. 114"
+  },
+  {
+   "forme": "Hoɓɓe ɓen wernete ɗoo.",
+   "nature": "phrase",
+   "marque": "Hoɓɓe ɓen wern[ete] ɗoo.",
+   "sens": "Les invités seront logés ici.",
+   "source": "K24",
+   "page": "modèle : Diallo p. 107 et 113 (forme construite)"
+  },
+  {
+   "forme": "Ko ɗoo hoɓɓe ɓen wernetee.",
+   "nature": "phrase",
+   "marque": "Ko ɗoo hoɓɓe ɓen wern[etee].",
+   "sens": "C'est ici que les invités seront logés.",
+   "source": "K24",
+   "page": "modèle : Diallo p. 113"
+  },
+  {
+   "forme": "maaro",
+   "marque": "",
+   "sens": "riz",
+   "source": "OB",
+   "page": "p. 281"
+  },
+  {
+   "forme": "maafe",
+   "marque": "",
+   "sens": "sauce",
+   "source": "OB",
+   "page": "p. 279"
+  },
+  {
+   "forme": "teewu",
+   "marque": "",
+   "sens": "viande",
+   "source": "OB",
+   "page": "p. 406"
+  },
+  {
+   "forme": "liƴƴi",
+   "marque": "",
+   "sens": "poissons",
+   "source": "OB",
+   "page": "p. 272"
+  },
+  {
+   "forme": "nebban",
+   "marque": "",
+   "sens": "huile, beurre",
+   "source": "OB",
+   "page": "p. 310"
+  },
+  {
+   "forme": "lanɗan",
+   "marque": "",
+   "sens": "sel",
+   "source": "OB",
+   "page": "p. 264"
+  },
+  {
+   "forme": "sukkar",
+   "marque": "",
+   "sens": "sucre",
+   "source": "OB",
+   "page": "p. 387"
+  },
+  {
+   "forme": "kosan",
+   "marque": "",
+   "sens": "lait caillé",
+   "source": "OB",
+   "page": "p. 252"
+  },
+  {
+   "forme": "ruttagol",
+   "marque": "",
+   "sens": "retourner, revenir",
+   "source": "AD",
+   "page": "p. 114"
+  },
+  {
+   "forme": "wernugol",
+   "marque": "",
+   "sens": "loger un invité",
+   "source": "OB",
+   "page": "p. 441"
+  },
+  {
+   "forme": "Ko honɗun waɗataa jooni?",
+   "nature": "phrase",
+   "marque": "",
+   "sens": "Qu'est-ce que tu fais, là ?",
+   "source": "K24",
+   "page": "modèle : Diallo p. 62 et 108"
+  },
+  {
+   "forme": "Miɗo defude.",
+   "nature": "phrase",
+   "marque": "Miɗo def[ude].",
+   "sens": "Je suis en train de cuisiner.",
+   "source": "K24",
+   "page": "modèle : Diallo p. 120"
+  },
+  {
+   "forme": "Ko honto Paate woni?",
+   "nature": "phrase",
+   "marque": "",
+   "sens": "Où est Paaté ?",
+   "source": "K24",
+   "page": "modèle : Diallo p. 12"
+  },
+  {
+   "forme": "Himo fijude ka yaasi.",
+   "nature": "phrase",
+   "marque": "Himo fij[ude] ka yaasi.",
+   "sens": "Il joue dehors.",
+   "source": "K24",
+   "page": "modèle : Diallo p. 120, Bah p. 457"
+  },
+  {
+   "forme": "Neene maa kadi?",
+   "nature": "phrase",
+   "marque": "",
+   "sens": "Et ta mère ?",
+   "source": "K24",
+   "page": "modèle : Diallo p. 7 et 127"
+  },
+  {
+   "forme": "Himo ɗaanii.",
+   "nature": "phrase",
+   "marque": "",
+   "sens": "Elle dort.",
+   "source": "K24",
+   "page": "modèle : Diallo p. 12"
+  },
+  {
+   "forme": "Hiɗa heɗaade lan?",
+   "nature": "phrase",
+   "marque": "Hiɗa heɗ[aade] lan?",
+   "sens": "Tu m'écoutes ?",
+   "source": "K24",
+   "page": "modèle : Diallo p. 120, Bah p. 180"
+  },
+  {
+   "forme": "Hiin-hi, kono maaro on no sumude!",
+   "nature": "phrase",
+   "marque": "",
+   "sens": "Oui, mais le riz est en train de brûler !",
+   "source": "K24",
+   "page": "modèle : Diallo p. 120 et 324, Bah p. 388"
+  },
+  {
+   "forme": "Miɗo fijude.",
+   "nature": "phrase",
+   "marque": "Miɗo fij[ude].",
+   "sens": "Je suis en train de jouer.",
+   "source": "K24",
+   "page": "modèle : Diallo p. 120"
+  },
+  {
+   "forme": "Mi alaa fijude.",
+   "nature": "phrase",
+   "marque": "Mi [alaa] fijude.",
+   "sens": "Je ne suis pas en train de jouer.",
+   "source": "K24",
+   "page": "modèle : Diallo p. 121"
+  },
+  {
+   "forme": "Himo lootaade.",
+   "nature": "phrase",
+   "marque": "Himo loot[aade].",
+   "sens": "Il est en train de se laver.",
+   "source": "K24",
+   "page": "modèle : Diallo p. 120"
+  },
+  {
+   "forme": "O alaa lootaade.",
+   "nature": "phrase",
+   "marque": "O [alaa] lootaade.",
+   "sens": "Il n'est pas en train de se laver.",
+   "source": "K24",
+   "page": "modèle : Diallo p. 121"
+  },
+  {
+   "forme": "Hiɓe lanndeede.",
+   "nature": "phrase",
+   "marque": "Hiɓe lannd[eede].",
+   "sens": "On est en train de les interroger.",
+   "source": "K24",
+   "page": "modèle : Diallo p. 120"
+  },
+  {
+   "forme": "Ɓe alaa lanndeede.",
+   "nature": "phrase",
+   "marque": "Ɓe [alaa] lanndeede.",
+   "sens": "On n'est pas en train de les interroger.",
+   "source": "K24",
+   "page": "modèle : Diallo p. 121"
+  },
+  {
+   "forme": "fijugol",
+   "marque": "",
+   "sens": "jouer, s'amuser",
+   "source": "OB",
+   "page": "p. 141"
+  },
+  {
+   "forme": "heɗagol",
+   "marque": "",
+   "sens": "écouter",
+   "source": "OB",
+   "page": "p. 180"
+  },
+  {
+   "forme": "sumugol",
+   "marque": "",
+   "sens": "brûler",
+   "source": "OB",
+   "page": "p. 388"
+  },
+  {
+   "forme": "jalugol",
+   "marque": "",
+   "sens": "rire",
+   "source": "OB",
+   "page": "p. 211"
+  },
+  {
+   "forme": "woyugol",
+   "marque": "",
+   "sens": "pleurer",
+   "source": "OB",
+   "page": "p. 451"
+  },
+  {
+   "forme": "fowtagol",
+   "marque": "",
+   "sens": "se reposer",
+   "source": "OB",
+   "page": "p. 148"
+  },
+  {
+   "forme": "yaasi",
+   "marque": "",
+   "sens": "dehors",
+   "source": "OB",
+   "page": "p. 457"
+  },
+  {
+   "forme": "Mi ariino hanki, mi tawaali ma.",
+   "nature": "phrase",
+   "marque": "Mi ari[ino] hanki, mi tawaali ma.",
+   "sens": "J'étais venu hier, je ne t'ai pas trouvé.",
+   "source": "K24",
+   "page": "modèle : Diallo p. 126 et 212, Bah p. 403 (forme construite)"
+  },
+  {
+   "forme": "Accu hakkee, mi yahuno ngesa.",
+   "nature": "phrase",
+   "marque": "Accu hakkee, mi yah[uno] ngesa.",
+   "sens": "Excuse-moi, j'étais allé au champ.",
+   "source": "K24",
+   "page": "modèle : Diallo p. 126, Bah p. 171"
+  },
+  {
+   "forme": "Ko honnde tuma artuɗaa?",
+   "nature": "phrase",
+   "marque": "",
+   "sens": "Quand es-tu revenu ?",
+   "source": "K24",
+   "page": "modèle : Diallo p. 20 et 40 (forme construite)"
+  },
+  {
+   "forme": "Ko jemma mi arti.",
+   "nature": "phrase",
+   "marque": "",
+   "sens": "C'est dans la nuit que je suis revenu.",
+   "source": "K24",
+   "page": "modèle : Diallo p. 49 et 238"
+  },
+  {
+   "forme": "Kori tanaa alaa?",
+   "nature": "phrase",
+   "marque": "",
+   "sens": "J'espère qu'il n'y a rien de grave ?",
+   "source": "K24",
+   "page": "modèle : Diallo p. 12"
+  },
+  {
+   "forme": "Tanaa alaa, golle ɗen ɗuuɗuno.",
+   "nature": "phrase",
+   "marque": "",
+   "sens": "Rien de grave, il y avait beaucoup de travail.",
+   "source": "K24",
+   "page": "modèle : Diallo p. 49 et 126 (forme construite)"
+  },
+  {
+   "forme": "Mi addaniino ma manngooje.",
+   "nature": "phrase",
+   "marque": "Mi addani[ino] ma manngooje.",
+   "sens": "Je t'avais apporté des mangues.",
+   "source": "K24",
+   "page": "modèle : Diallo p. 126 (forme construite)"
+  },
+  {
+   "forme": "A jaaraama, mi aray janngo ka maaɗa.",
+   "nature": "phrase",
+   "marque": "",
+   "sens": "Merci, je viendrai demain chez toi.",
+   "source": "K24",
+   "page": "modèle : Diallo p. 49, Bah p. 279"
+  },
+  {
+   "forme": "O yahii.",
+   "nature": "phrase",
+   "marque": "O yah[ii].",
+   "sens": "Il est allé.",
+   "source": "K24",
+   "page": "modèle : Diallo p. 126"
+  },
+  {
+   "forme": "O yahiino.",
+   "nature": "phrase",
+   "marque": "O yah[iino].",
+   "sens": "Il était allé.",
+   "source": "K24",
+   "page": "modèle : Diallo p. 126"
+  },
+  {
+   "forme": "O yahaali.",
+   "nature": "phrase",
+   "marque": "O yah[aali].",
+   "sens": "Il n'est pas allé.",
+   "source": "K24",
+   "page": "modèle : Diallo p. 126"
+  },
+  {
+   "forme": "O yahaano.",
+   "nature": "phrase",
+   "marque": "O yah[aano].",
+   "sens": "Il n'était pas allé.",
+   "source": "K24",
+   "page": "modèle : Diallo p. 126"
+  },
+  {
+   "forme": "O ɗaanike.",
+   "nature": "phrase",
+   "marque": "O ɗaan[ike].",
+   "sens": "Il a dormi.",
+   "source": "K24",
+   "page": "modèle : Diallo p. 126"
+  },
+  {
+   "forme": "O ɗaaninoke.",
+   "nature": "phrase",
+   "marque": "O ɗaan[inoke].",
+   "sens": "Il avait déjà dormi.",
+   "source": "K24",
+   "page": "modèle : Diallo p. 126"
+  },
+  {
+   "forme": "artugol",
+   "marque": "",
+   "sens": "revenir",
+   "source": "OB",
+   "page": "p. 17"
+  },
+  {
+   "forme": "tawugol",
+   "marque": "",
+   "sens": "trouver, rencontrer",
+   "source": "OB",
+   "page": "p. 403"
+  },
+  {
+   "forme": "tampugol",
+   "marque": "",
+   "sens": "peiner, être fatigué",
+   "source": "OB",
+   "page": "p. 399"
+  },
+  {
+   "forme": "ɗuuɗugol",
+   "marque": "",
+   "sens": "être nombreux",
+   "source": "OB",
+   "page": "p. 111"
+  },
+  {
+   "forme": "hakkee",
+   "marque": "",
+   "sens": "tort ; pardon",
+   "source": "OB",
+   "page": "p. 171"
+  },
+  {
+   "forme": "law",
+   "marque": "",
+   "sens": "tôt",
+   "source": "OB",
+   "page": "p. 265"
+  },
+  {
+   "forme": "Ko honɗun faalaɗon?",
+   "nature": "phrase",
+   "marque": "",
+   "sens": "Que voulez-vous ?",
+   "source": "K24",
+   "page": "modèle : Diallo p. 19 et 20 (forme construite)"
+  },
+  {
+   "forme": "Ko maaro kaa ko foññe?",
+   "nature": "phrase",
+   "marque": "Ko maaro [kaa] ko foññe?",
+   "sens": "C'est du riz ou du fonio ?",
+   "source": "K24",
+   "page": "modèle : Diallo p. 135, Bah p. 231"
+  },
+  {
+   "forme": "Ɗi fow no woodi.",
+   "nature": "phrase",
+   "marque": "",
+   "sens": "Il y a les deux.",
+   "source": "K24",
+   "page": "modèle : Diallo p. 59 et 133"
+  },
+  {
+   "forme": "Addanan maaro e maafe.",
+   "nature": "phrase",
+   "marque": "",
+   "sens": "Apporte-moi du riz et de la sauce.",
+   "source": "K24",
+   "page": "modèle : Bah p. 115 et 327"
+  },
+  {
+   "forme": "Min, foññe maa maaro, ɗi fow no weli.",
+   "nature": "phrase",
+   "marque": "Min, foññe [maa] maaro, ɗi fow no weli.",
+   "sens": "Moi, fonio ou riz, les deux sont bons.",
+   "source": "K24",
+   "page": "modèle : Diallo p. 133 et 135"
+  },
+  {
+   "forme": "Ko ndiyan kaa ko kafe yarataa?",
+   "nature": "phrase",
+   "marque": "",
+   "sens": "Tu bois de l'eau ou du café ?",
+   "source": "K24",
+   "page": "modèle : Diallo p. 125 et 135"
+  },
+  {
+   "forme": "Ndiyan yonay.",
+   "nature": "phrase",
+   "marque": "",
+   "sens": "De l'eau suffira.",
+   "source": "K24",
+   "page": "modèle : Diallo p. 125"
+  },
+  {
+   "forme": "Awa, sabbee seeɗa.",
+   "nature": "phrase",
+   "marque": "",
+   "sens": "D'accord, attendez un peu.",
+   "source": "K24",
+   "page": "modèle : Diallo p. 125"
+  },
+  {
+   "forme": "cuuɗi",
+   "marque": "",
+   "sens": "maisons",
+   "source": "AD",
+   "page": "p. 134"
+  },
+  {
+   "forme": "jonte",
+   "marque": "",
+   "sens": "semaines",
+   "source": "AD",
+   "page": "p. 134"
+  },
+  {
+   "forme": "hoodere",
+   "marque": "",
+   "sens": "étoile",
+   "source": "OB",
+   "page": "p. 195"
+  },
+  {
+   "forme": "koode",
+   "marque": "",
+   "sens": "étoiles",
+   "source": "AD",
+   "page": "p. 134"
+  },
+  {
+   "forme": "deedi",
+   "marque": "",
+   "sens": "ventres",
+   "source": "AD",
+   "page": "p. 134"
+  },
+  {
+   "forme": "foññe",
+   "marque": "",
+   "sens": "fonio",
+   "source": "OB",
+   "page": "p. 145"
+  },
+  {
+   "forme": "ñiiri",
+   "marque": "",
+   "sens": "plat de céréales",
+   "source": "OB",
+   "page": "p. 327"
+  },
+  {
+   "forme": "kafe",
+   "marque": "",
+   "sens": "café",
+   "source": "OB",
+   "page": "p. 234"
+  },
+  {
+   "forme": "leemunneere",
+   "marque": "",
+   "sens": "orange",
+   "source": "OB",
+   "page": "p. 267"
+  },
+  {
+   "forme": "banaana",
+   "marque": "",
+   "sens": "banane",
+   "source": "OB",
+   "page": "p. 28"
+  },
+  {
+   "forme": "ɓiraaɗan",
+   "marque": "",
+   "sens": "lait frais",
+   "source": "OB",
+   "page": "p. 60"
+  },
+  {
+   "forme": "welugol",
+   "marque": "",
+   "sens": "être bon, agréable",
+   "source": "OB",
+   "page": "p. 440"
+  },
+  {
+   "forme": "yonugol",
+   "marque": "",
+   "sens": "suffire",
+   "source": "OB",
+   "page": "p. 468"
+  },
+  {
+   "forme": "sabbagol",
+   "marque": "",
+   "sens": "attendre",
+   "source": "OB",
+   "page": "p. 357"
+  },
+  {
+   "forme": "suɓagol",
+   "marque": "",
+   "sens": "choisir",
+   "source": "OB",
+   "page": "p. 386"
+  }
+ ],
+ "lecons": [
+  {
+   "module": "expliquer-et-raconter",
+   "ordre": 130,
+   "slug": "donner-une-consigne",
+   "titre": "Donner une consigne",
+   "titre_ff": "",
+   "minutes": 8,
+   "objectif": "dire à quelqu'un quoi faire, et quoi ne pas faire",
+   "corps": [
+    {
+     "type": "dialogue",
+     "titre": "Avant la pluie",
+     "texte": "<p>Le ciel est noir. Neene appelle ses enfants, Paate et Jeynabu.</p>",
+     "repliques": [
+      [
+       "Neene",
+       "Paate, immo!"
+      ],
+      [
+       "Neene",
+       "Ndiyan ɗan arii."
+      ],
+      [
+       "Paate",
+       "Ko honɗun mi waɗata?"
+      ],
+      [
+       "Neene",
+       "Addu conci ɗin, uddu dammbugal ngal."
+      ],
+      [
+       "Paate",
+       "Jeynabu no ka ngesa."
+      ],
+      [
+       "Neene",
+       "Noddu mo, yo o ar."
+      ],
+      [
+       "Paate",
+       "Jeynabu, heño!"
+      ],
+      [
+       "Neene",
+       "Wata on dogu ka laawol."
+      ],
+      [
+       "Neene",
+       "Naatee, jooɗee."
+      ]
+     ]
+    },
+    {
+     "type": "comparer",
+     "titre": "Toi, vous, nous",
+     "texte": "<p>Pour donner un ordre, on enlève le pronom et on change la fin. Les verbes qui font l'action sur soi-même, comme se lever, ont leurs propres fins.</p>",
+     "colonnes": [
+      "À une personne",
+      "À plusieurs",
+      "Toi et moi"
+     ],
+     "lignes": [
+      {
+       "etiquette": "appeler",
+       "mots": [
+        "Noddu!",
+        "Noddee!",
+        "Nodden!"
+       ]
+      },
+      {
+       "etiquette": "se lever",
+       "mots": [
+        "Immo!",
+        "Immee!",
+        "Immoɗen!"
+       ]
+      }
+     ]
+    },
+    {
+     "type": "regle",
+     "titre": "Interdire, souhaiter",
+     "texte": "<p>Pour interdire : <i>wata</i>, le pronom, puis le verbe : <i>wata on dogu</i>.</p><p>Pour qu'une autre personne fasse quelque chose : <i>yo</i>, le pronom, puis le verbe : <i>yo o ar</i>. C'est le même <i>yo</i> que dans les bénédictions.</p>",
+     "linguiste": "<p>Quand le verbe porte déjà un suffixe comme -an, « pour quelqu'un », on n'ajoute pas de <b>u</b> : <b>addan mo</b>, « apporte-lui ». Référence : A. Diallo, <i>Précis de grammaire</i>, 2015, p. 69 à 71.</p>"
+    },
+    {
+     "type": "mots",
+     "titre": "À la maison",
+     "texte": "",
+     "mots": [
+      "dammbugal",
+      "conci",
+      "addugol",
+      "uddugol",
+      "udditugol",
+      "accugol",
+      "heñagol",
+      "ñaamugol",
+      "yarugol",
+      "defugol"
+     ]
+    }
+   ],
+   "exercices": [
+    {
+     "type": "sens",
+     "mot": "Wata on dogu ka laawol."
+    },
+    {
+     "type": "trou",
+     "mot": "Noddee!",
+     "choix": "ee|u|en",
+     "explication": "On parle à plusieurs personnes : -ee."
+    },
+    {
+     "type": "reponse",
+     "mot": "Addu conci ɗin, uddu dammbugal ngal.",
+     "autre": "Ko honɗun mi waɗata?",
+     "faux_1": "Jeynabu no ka ngesa.",
+     "faux_2": "Ndiyan ɗan arii."
+    },
+    {
+     "type": "trou",
+     "mot": "Immo!",
+     "choix": "o|u|ee",
+     "explication": "Se lever, c'est agir sur soi : à une personne, -o."
+    },
+    {
+     "type": "mot",
+     "mot": "Nodden!",
+     "autre": "Noddu!"
+    },
+    {
+     "type": "trou",
+     "mot": "Wata on dogu ka laawol.",
+     "choix": "Wata|Yo",
+     "explication": "Wata interdit. Yo demande ou souhaite."
+    },
+    {
+     "type": "sens",
+     "mot": "Noddu mo, yo o ar."
+    },
+    {
+     "type": "oreille",
+     "mot": "uddugol",
+     "autre": "udditugol"
+    },
+    {
+     "type": "ordre",
+     "mot": "Wata on dogu ka laawol."
+    },
+    {
+     "type": "mot",
+     "mot": "yarugol",
+     "autre": "ñaamugol"
+    },
+    {
+     "type": "ecrire",
+     "mot": "dammbugal"
+    },
+    {
+     "type": "ecrire",
+     "mot": "uddugol"
+    }
+   ]
+  },
+  {
+   "module": "expliquer-et-raconter",
+   "ordre": 140,
+   "slug": "trouver-son-chemin",
+   "titre": "Trouver son chemin",
+   "titre_ff": "",
+   "minutes": 8,
+   "objectif": "demander ton chemin, comprendre la réponse et dire où se trouve une chose",
+   "corps": [
+    {
+     "type": "dialogue",
+     "titre": "Où est l'hôpital ?",
+     "texte": "<p>Saaliw arrive à Labé pour la première fois. Il arrête Safiatu dans la rue.</p>",
+     "repliques": [
+      [
+       "Saaliw",
+       "Ko honto labutaani on woni?"
+      ],
+      [
+       "Safiatu",
+       "Hino ɓaawo pon on."
+      ],
+      [
+       "Saaliw",
+       "No woɗɗi?"
+      ],
+      [
+       "Safiatu",
+       "Oo'o, hino takko."
+      ],
+      [
+       "Safiatu",
+       "Jokku ngol laawol ɗoo haa ka pon."
+      ],
+      [
+       "Safiatu",
+       "Si a hewtii ka pon, selu ka nano."
+      ],
+      [
+       "Saaliw",
+       "Ka nano, wanaa ka ñaamo?"
+      ],
+      [
+       "Safiatu",
+       "Tigi!"
+      ],
+      [
+       "Saaliw",
+       "Awa, mi faamii."
+      ]
+     ]
+    },
+    {
+     "type": "comparer",
+     "titre": "Les contraires de l'espace",
+     "texte": "<p>Ces mots se placent devant le nom : <i>ɓaawo pon</i>, derrière le pont.</p>",
+     "colonnes": [
+      "D'un côté",
+      "De l'autre"
+     ],
+     "lignes": [
+      {
+       "etiquette": "haut et bas",
+       "mots": [
+        "dow",
+        "ley"
+       ]
+      },
+      {
+       "etiquette": "devant et derrière",
+       "mots": [
+        "yeeso",
+        "ɓaawo"
+       ]
+      },
+      {
+       "etiquette": "gauche et droite",
+       "mots": [
+        "nano",
+        "ñaamo"
+       ]
+      },
+      {
+       "etiquette": "est et ouest",
+       "mots": [
+        "funnaange",
+        "hirnaange"
+       ]
+      }
+     ]
+    },
+    {
+     "type": "regle",
+     "titre": "Gauche et nord, un seul mot",
+     "texte": "<p>Tourne-toi vers le soleil qui se lève, <i>funnaange</i>. À ta gauche, le nord : <i>nano</i>. À ta droite, le sud : <i>ñaamo</i>. Le pular prend le même mot pour les deux.</p>",
+     "linguiste": "<p><i>Ka</i> indique le lieu où l'on va et celui où l'on est. Référence : A. Diallo, <i>Précis de grammaire</i>, 2015, p. 78 et 79.</p>"
+    },
+    {
+     "type": "mots",
+     "titre": "En route",
+     "texte": "",
+     "mots": [
+      "takko",
+      "hakkunde",
+      "nder",
+      "labutaani",
+      "pon",
+      "oto",
+      "moto",
+      "weloo",
+      "jokkugol",
+      "selugol",
+      "hewtugol",
+      "seppugol",
+      "woɗɗugol"
+     ]
+    }
+   ],
+   "exercices": [
+    {
+     "type": "reponse",
+     "mot": "Hino ɓaawo pon on.",
+     "autre": "Ko honto labutaani on woni?",
+     "faux_1": "Awa, mi faamii.",
+     "faux_2": "Tigi!"
+    },
+    {
+     "type": "trou",
+     "mot": "Si a hewtii ka pon, selu ka nano.",
+     "choix": "nano|ñaamo|dow",
+     "explication": "Nano : gauche. Ñaamo : droite."
+    },
+    {
+     "type": "mot",
+     "mot": "ñaamo",
+     "autre": "nano"
+    },
+    {
+     "type": "reponse",
+     "mot": "Oo'o, hino takko.",
+     "autre": "No woɗɗi?",
+     "faux_1": "Ka nano, wanaa ka ñaamo?",
+     "faux_2": "Awa, mi faamii."
+    },
+    {
+     "type": "sens",
+     "mot": "dow",
+     "autre": "ley"
+    },
+    {
+     "type": "mot",
+     "mot": "yeeso",
+     "autre": "ɓaawo"
+    },
+    {
+     "type": "sens",
+     "mot": "funnaange",
+     "autre": "hirnaange"
+    },
+    {
+     "type": "trou",
+     "mot": "Jokku ngol laawol ɗoo haa ka pon.",
+     "choix": "Jokku|Selu",
+     "explication": "Jokkugol : suivre. Selugol : tourner."
+    },
+    {
+     "type": "ordre",
+     "mot": "Ko honto labutaani on woni?"
+    },
+    {
+     "type": "oreille",
+     "mot": "nano",
+     "autre": "nder"
+    },
+    {
+     "type": "ecrire",
+     "mot": "takko"
+    },
+    {
+     "type": "ecrire",
+     "mot": "jokkugol"
+    }
+   ]
+  },
+  {
+   "module": "expliquer-et-raconter",
+   "ordre": 150,
+   "slug": "se-preparer-pour-un-bapteme",
+   "titre": "Se préparer pour un baptême",
+   "titre_ff": "",
+   "minutes": 8,
+   "objectif": "dire ce qu'il faut faire et parler des petites choses",
+   "corps": [
+    {
+     "type": "dialogue",
+     "titre": "Demain, le baptême",
+     "texte": "<p>Aysatu a eu un bébé. Binta et Kadiyatu s'organisent.</p>",
+     "repliques": [
+      [
+       "Binta",
+       "Janngo ko dennaboo boobo on."
+      ],
+      [
+       "Kadiyatu",
+       "Ko debbo kaa ko gorko?"
+      ],
+      [
+       "Binta",
+       "Ko jiwun."
+      ],
+      [
+       "Binta",
+       "Maa dawen."
+      ],
+      [
+       "Kadiyatu",
+       "Maa mi lootoo, mi wattoo conci kesi."
+      ],
+      [
+       "Kadiyatu",
+       "Ko honɗun addataa?"
+      ],
+      [
+       "Binta",
+       "Mi adday suddaare e saabunnde."
+      ],
+      [
+       "Kadiyatu",
+       "Yo Alla wurnu mo!"
+      ],
+      [
+       "Binta",
+       "Aamiina."
+      ]
+     ]
+    },
+    {
+     "type": "regle",
+     "titre": "Il faut que",
+     "texte": "<p><i>Maa</i> ouvre la phrase. « Je » et « il » restent devant le verbe ; « tu », « vous » et le « nous » qui te compte passent derrière : <i>maa dawen</i>.</p>",
+     "linguiste": "<p>Les fins de ce mode : -a, -oo, -ee, selon la voix. Le deuxième verbe d'une suite prend la même forme : <i>mi wattoo</i>. Référence : A. Diallo, <i>Précis de grammaire</i>, 2015, p. 87 et 88.</p>"
+    },
+    {
+     "type": "comparer",
+     "titre": "Se lever tôt, se laver",
+     "texte": "",
+     "colonnes": [
+      "Moi",
+      "Toi",
+      "Toi et moi"
+     ],
+     "lignes": [
+      {
+       "etiquette": "se lever tôt",
+       "mots": [
+        "Maa mi dawa.",
+        "Maa dawaa.",
+        "Maa dawen."
+       ]
+      },
+      {
+       "etiquette": "se laver",
+       "mots": [
+        "Maa mi lootoo.",
+        "Maa lootoɗaa.",
+        "Maa lootoɗen."
+       ]
+      }
+     ]
+    },
+    {
+     "type": "comparer",
+     "titre": "Le grand et le petit",
+     "texte": "<p>Pour dire qu'une chose est petite, on change la fin du mot : <i>un</i> ou <i>kun</i>, parfois <i>el</i>. Pour l'eau et ce qui ne se compte pas, c'est <i>al</i>.</p>",
+     "colonnes": [
+      "La chose",
+      "La petite chose"
+     ],
+     "lignes": [
+      {
+       "etiquette": "pantalon",
+       "mots": [
+        "tuuba",
+        "tuubun"
+       ]
+      },
+      {
+       "etiquette": "couteau",
+       "mots": [
+        "laɓi",
+        "laɓel"
+       ]
+      },
+      {
+       "etiquette": "eau",
+       "mots": [
+        "ndiyan",
+        "dihal"
+       ]
+      }
+     ]
+    },
+    {
+     "type": "mots",
+     "titre": "Autour du baptême",
+     "texte": "",
+     "mots": [
+      "dennaboo",
+      "jiwun",
+      "paykun",
+      "fayɓe",
+      "suddaare",
+      "saabunnde",
+      "dawugol",
+      "lootagol",
+      "wattagol"
+     ]
+    }
+   ],
+   "exercices": [
+    {
+     "type": "sens",
+     "mot": "Maa dawen."
+    },
+    {
+     "type": "reponse",
+     "mot": "Ko jiwun.",
+     "autre": "Ko debbo kaa ko gorko?",
+     "faux_1": "Maa dawen.",
+     "faux_2": "Yo Alla wurnu mo!"
+    },
+    {
+     "type": "trou",
+     "mot": "Maa dawaa.",
+     "choix": "aa|a|en",
+     "explication": "« Tu » passe derrière le verbe : dawaa."
+    },
+    {
+     "type": "mot",
+     "mot": "tuubun",
+     "autre": "tuuba"
+    },
+    {
+     "type": "reponse",
+     "mot": "Mi adday suddaare e saabunnde.",
+     "autre": "Ko honɗun addataa?",
+     "faux_1": "Ko jiwun.",
+     "faux_2": "Janngo ko dennaboo boobo on."
+    },
+    {
+     "type": "trou",
+     "mot": "Maa mi lootoo.",
+     "choix": "oo|a|ee",
+     "explication": "Se laver, c'est agir sur soi : -oo."
+    },
+    {
+     "type": "sens",
+     "mot": "dihal",
+     "autre": "ndiyan"
+    },
+    {
+     "type": "sens",
+     "mot": "Maa lootoɗen.",
+     "autre": "Maa lootoɗaa."
+    },
+    {
+     "type": "ordre",
+     "mot": "Janngo ko dennaboo boobo on."
+    },
+    {
+     "type": "oreille",
+     "mot": "laɓi",
+     "autre": "laɓel"
+    },
+    {
+     "type": "ecrire",
+     "mot": "dennaboo"
+    },
+    {
+     "type": "ecrire",
+     "mot": "paykun"
+    }
+   ]
+  },
+  {
+   "module": "expliquer-et-raconter",
+   "ordre": 160,
+   "slug": "comparer",
+   "titre": "Comparer",
+   "titre_ff": "",
+   "minutes": 8,
+   "objectif": "dire qui est plus grand, plus fort ou pareil, et dire « personne » et « rien »",
+   "corps": [
+    {
+     "type": "dialogue",
+     "titre": "Dos à dos",
+     "texte": "<p>Paate et Jeynabu veulent savoir qui est le plus grand. Leur mère va trancher.</p>",
+     "repliques": [
+      [
+       "Paate",
+       "Neene, ko hombo ɓuri juutude?"
+      ],
+      [
+       "Jeynabu",
+       "Ko min!"
+      ],
+      [
+       "Paate",
+       "Oo'o, miɗo ɓuri ma juutude."
+      ],
+      [
+       "Neene",
+       "Daree ɗoo, mi ndaara."
+      ],
+      [
+       "Neene",
+       "Paate no ɓuri Jeynabu seeɗa."
+      ],
+      [
+       "Jeynabu",
+       "Kono ko min ɓuri mo hakkil!"
+      ],
+      [
+       "Neene",
+       "Onon ɗiɗo, hiɗon fota."
+      ],
+      [
+       "Neene",
+       "Paate, ko an hecci. Wallu miñan maa."
+      ]
+     ]
+    },
+    {
+     "type": "comparer",
+     "titre": "Plus, autant, moins",
+     "texte": "<p>Le pular n'a pas de mot pour « plus ». Il emploie un verbe : dépasser, être égal, être en dessous.</p>",
+     "colonnes": [
+      "Plus",
+      "Autant",
+      "Moins"
+     ],
+     "lignes": [
+      {
+       "etiquette": "force",
+       "mots": [
+        "Paate no ɓuri Jeynabu doole.",
+        "Paate e Jeynabu no fota doole.",
+        "Jeynabu no jaasi Paate doole."
+       ]
+      }
+     ]
+    },
+    {
+     "type": "regle",
+     "titre": "Comment c'est fait",
+     "texte": "<p>Dans l'ordre : le premier, <i>no ɓuri</i>, le deuxième, puis la qualité : <i>Paate no ɓuri Jeynabu doole</i>, mot à mot « Paaté dépasse Diénabou en force ».</p><p>Pour « le plus » : <i>ko</i>, la personne, <i>ɓuri</i>, la qualité.</p>",
+     "linguiste": "<p>La qualité est un nom (<i>doole</i>, la force) ou un infinitif (<i>juutude</i>, être grand). Référence : A. Diallo, <i>Précis de grammaire</i>, 2015, p. 93 à 96.</p>"
+    },
+    {
+     "type": "dialogue",
+     "titre": "Personne, rien",
+     "texte": "<p>Avec <i>hay</i>, « même », et un verbe qui dit non, on dit « personne » ou « rien ».</p>",
+     "repliques": [
+      [
+       "personne",
+       "Hay gooto araali."
+      ],
+      [
+       "rien",
+       "Mi yi'aali hay huunde."
+      ],
+      [
+       "ce n'est pas",
+       "Wanaa min."
+      ]
+     ]
+    },
+    {
+     "type": "mots",
+     "titre": "Ce qu'on compare",
+     "texte": "",
+     "mots": [
+      "doole",
+      "hakkil",
+      "ƴoyre",
+      "wakkilaare",
+      "duuɓi",
+      "ɓurugol",
+      "fotugol",
+      "jaasugol",
+      "heccugol",
+      "daragol",
+      "huunde"
+     ]
+    }
+   ],
+   "exercices": [
+    {
+     "type": "sens",
+     "mot": "Paate no ɓuri Jeynabu doole."
+    },
+    {
+     "type": "trou",
+     "mot": "Jeynabu no jaasi Paate doole.",
+     "choix": "jaasi|ɓuri|fota",
+     "explication": "Moins : jaasugol, être en dessous."
+    },
+    {
+     "type": "reponse",
+     "mot": "Ko min!",
+     "autre": "Neene, ko hombo ɓuri juutude?",
+     "faux_1": "Hay gooto araali.",
+     "faux_2": "Mi yi'aali hay huunde."
+    },
+    {
+     "type": "trou",
+     "mot": "Paate e Jeynabu no fota doole.",
+     "choix": "fota|ɓuri|jaasi",
+     "explication": "Autant : fotugol, être égal."
+    },
+    {
+     "type": "mot",
+     "mot": "hakkil",
+     "autre": "doole"
+    },
+    {
+     "type": "trou",
+     "mot": "Mi yi'aali hay huunde.",
+     "choix": "huunde|gooto",
+     "explication": "Une chose : huunde. Une personne : gooto."
+    },
+    {
+     "type": "sens",
+     "mot": "Hay gooto araali."
+    },
+    {
+     "type": "mot",
+     "mot": "heccugol",
+     "autre": "jaasugol"
+    },
+    {
+     "type": "ordre",
+     "mot": "Paate no ɓuri Jeynabu seeɗa."
+    },
+    {
+     "type": "oreille",
+     "mot": "ɓurugol",
+     "autre": "fotugol"
+    },
+    {
+     "type": "ecrire",
+     "mot": "doole"
+    },
+    {
+     "type": "ecrire",
+     "mot": "huunde"
+    }
+   ]
+  },
+  {
+   "module": "expliquer-et-raconter",
+   "ordre": 170,
+   "slug": "dire-ou-tu-as-mal",
+   "titre": "Dire où tu as mal",
+   "titre_ff": "",
+   "minutes": 8,
+   "objectif": "nommer les parties du corps et expliquer ce qui ne va pas",
+   "corps": [
+    {
+     "type": "dialogue",
+     "titre": "Au centre de santé",
+     "texte": "<p>Umaru ne se sent pas bien. Un soignant le reçoit.</p>",
+     "repliques": [
+      [
+       "Le soignant",
+       "Ko honɗun muusata ma?"
+      ],
+      [
+       "Umaru",
+       "Hoore an nden no muusude lan."
+      ],
+      [
+       "Le soignant",
+       "Gila honnde tuma?"
+      ],
+      [
+       "Umaru",
+       "Gila hecci hanki."
+      ],
+      [
+       "Le soignant",
+       "Hiɗa waawi ñaamude?"
+      ],
+      [
+       "Umaru",
+       "Oo'o, hay huunde."
+      ],
+      [
+       "Le soignant",
+       "Ɓanndu maa ndun no wuli."
+      ],
+      [
+       "Le soignant",
+       "Yaru lekki kin bimmbi e kiikiiɗe."
+      ],
+      [
+       "Umaru",
+       "Awa, yo Alla ñawndu."
+      ]
+     ]
+    },
+    {
+     "type": "comparer",
+     "titre": "Mon, ton, son",
+     "texte": "<p>Ces mots se placent après le nom : <i>hoore an</i>, ma tête. Si on précise laquelle, l'article vient en dernier : <i>hoore an nden</i>.</p>",
+     "colonnes": [
+      "Une personne",
+      "Plusieurs"
+     ],
+     "lignes": [
+      {
+       "etiquette": "1",
+       "mots": [
+        "an",
+        "amen"
+       ]
+      },
+      {
+       "etiquette": "2",
+       "mots": [
+        "maa",
+        "mon"
+       ]
+      },
+      {
+       "etiquette": "3",
+       "mots": [
+        "makko",
+        "maɓɓe"
+       ]
+      }
+     ]
+    },
+    {
+     "type": "regle",
+     "titre": "J'ai mal",
+     "texte": "<p>En pular, c'est la partie du corps qui fait mal à la personne : <i>hoore an nden no muusude lan</i>, mot à mot « ma tête est en train de me faire mal ».</p>",
+     "linguiste": "<p>On dit aussi, avec le pronom collé au verbe, <b>hoore no muusammi</b> (Oumar Bah, <i>Dictionnaire</i>, p. 195). « Notre », quand il te compte, se dit <b>men</b>. Référence : A. Diallo, <i>Précis de grammaire</i>, 2015, p. 101 à 103.</p>"
+    },
+    {
+     "type": "mots",
+     "titre": "Le corps",
+     "texte": "",
+     "mots": [
+      "hoore",
+      "yiitere",
+      "gite",
+      "nowru",
+      "hunnduko",
+      "ñiiƴe",
+      "daande",
+      "ɓernde",
+      "reedu",
+      "junngo",
+      "koyngal",
+      "howru",
+      "ɓanndu"
+     ]
+    },
+    {
+     "type": "mots",
+     "titre": "Se soigner",
+     "texte": "",
+     "mots": [
+      "lekki",
+      "muusugol",
+      "ñawndugol",
+      "wulugol"
+     ]
+    }
+   ],
+   "exercices": [
+    {
+     "type": "reponse",
+     "mot": "Hoore an nden no muusude lan.",
+     "autre": "Ko honɗun muusata ma?",
+     "faux_1": "Gila hecci hanki.",
+     "faux_2": "Awa, yo Alla ñawndu."
+    },
+    {
+     "type": "mot",
+     "mot": "reedu",
+     "autre": "ɓernde"
+    },
+    {
+     "type": "reponse",
+     "mot": "Gila hecci hanki.",
+     "autre": "Gila honnde tuma?",
+     "faux_1": "Oo'o, hay huunde.",
+     "faux_2": "Awa, yo Alla ñawndu."
+    },
+    {
+     "type": "trou",
+     "mot": "Ɓanndu maa ndun no wuli.",
+     "choix": "maa|makko|an",
+     "explication": "Maa : ton, ta. Makko : son, sa. An : mon, ma."
+    },
+    {
+     "type": "sens",
+     "mot": "gite",
+     "autre": "yiitere"
+    },
+    {
+     "type": "mot",
+     "mot": "maɓɓe",
+     "autre": "makko"
+    },
+    {
+     "type": "sens",
+     "mot": "Yaru lekki kin bimmbi e kiikiiɗe."
+    },
+    {
+     "type": "mot",
+     "mot": "junngo",
+     "autre": "koyngal"
+    },
+    {
+     "type": "ordre",
+     "mot": "Hoore an nden no muusude lan."
+    },
+    {
+     "type": "oreille",
+     "mot": "nowru",
+     "autre": "howru"
+    },
+    {
+     "type": "ecrire",
+     "mot": "hoore"
+    },
+    {
+     "type": "ecrire",
+     "mot": "reedu"
+    }
+   ]
+  },
+  {
+   "module": "expliquer-et-raconter",
+   "ordre": 180,
+   "slug": "autrefois-et-maintenant",
+   "titre": "Autrefois et maintenant",
+   "titre_ff": "",
+   "minutes": 8,
+   "objectif": "parler du passé lointain et dire ce qui arrivera ou n'arrivera pas",
+   "corps": [
+    {
+     "type": "dialogue",
+     "titre": "Sous le manguier",
+     "texte": "<p>Paate interroge son grand-père, Ibraahiima.</p>",
+     "repliques": [
+      [
+       "Paate",
+       "Soro, ɓaawo ɗoo hari oto no woodi?"
+      ],
+      [
+       "Ibraahiima",
+       "Oo'o, hari oto alaa."
+      ],
+      [
+       "Ibraahiima",
+       "Hari yimɓe ɓen no seppude."
+      ],
+      [
+       "Paate",
+       "Hari telefon kadi alaa?"
+      ],
+      [
+       "Ibraahiima",
+       "Hannde, mo bee no mari telefon."
+      ],
+      [
+       "Ibraahiima",
+       "Kono yimɓe ɓen yewtataa hannde kadi."
+      ],
+      [
+       "Paate",
+       "Min, mi yewtay e mon."
+      ],
+      [
+       "Ibraahiima",
+       "A jaaraama, taaniraawo an."
+      ]
+     ]
+    },
+    {
+     "type": "comparer",
+     "titre": "Ça arrivera, ça n'arrivera pas",
+     "texte": "<p>Pour le futur et les habitudes, trois fins selon la famille du verbe, et trois autres pour dire non.</p>",
+     "colonnes": [
+      "Oui",
+      "Non"
+     ],
+     "lignes": [
+      {
+       "etiquette": "aller",
+       "mots": [
+        "Mi yahay.",
+        "Mi yahataa."
+       ]
+      },
+      {
+       "etiquette": "se laver",
+       "mots": [
+        "Mi loototo.",
+        "Mi loototaako."
+       ]
+      },
+      {
+       "etiquette": "être appelé",
+       "mots": [
+        "Mi noddete.",
+        "Mi noddetaake."
+       ]
+      }
+     ]
+    },
+    {
+     "type": "regle",
+     "titre": "Situer dans le passé",
+     "texte": "<p><i>Ɓaawo ɗoo</i>, « autrefois », ouvre la phrase. <i>Hari</i> met toute la phrase au passé : <i>hari oto alaa</i>.</p><p><i>Hannde kadi</i> avec un verbe qui dit non veut dire « ne… plus ».</p>",
+     "linguiste": "<p><i>Mo bee</i> : chacun. Référence : A. Diallo, <i>Précis de grammaire</i>, 2015, p. 107 à 109.</p>"
+    },
+    {
+     "type": "mots",
+     "titre": "Les mots du temps",
+     "texte": "",
+     "mots": [
+      "ɓaawo ɗoo",
+      "neeɓii",
+      "naane",
+      "kisan",
+      "hikka",
+      "rowani",
+      "lewru"
+     ]
+    },
+    {
+     "type": "mots",
+     "titre": "Hier et aujourd'hui",
+     "texte": "",
+     "mots": [
+      "yimɓe",
+      "taaniraawo",
+      "soro",
+      "radiyoo",
+      "telefon",
+      "abiyon",
+      "woodugol"
+     ]
+    }
+   ],
+   "exercices": [
+    {
+     "type": "reponse",
+     "mot": "Oo'o, hari oto alaa.",
+     "autre": "Soro, ɓaawo ɗoo hari oto no woodi?",
+     "faux_1": "A jaaraama, taaniraawo an.",
+     "faux_2": "Hannde, mo bee no mari telefon."
+    },
+    {
+     "type": "sens",
+     "mot": "Mi yahataa.",
+     "autre": "Mi yahay."
+    },
+    {
+     "type": "trou",
+     "mot": "Kono yimɓe ɓen yewtataa hannde kadi.",
+     "choix": "ataa|ay|aali",
+     "explication": "Le verbe dit non, et l'habitude continue : -ataa."
+    },
+    {
+     "type": "trou",
+     "mot": "Oo'o, hari oto alaa.",
+     "choix": "hari|yo|si",
+     "explication": "Hari met la phrase au passé."
+    },
+    {
+     "type": "mot",
+     "mot": "Mi noddete.",
+     "autre": "Mi noddetaake."
+    },
+    {
+     "type": "sens",
+     "mot": "Hari yimɓe ɓen no seppude."
+    },
+    {
+     "type": "mot",
+     "mot": "rowani",
+     "autre": "hikka"
+    },
+    {
+     "type": "trou",
+     "mot": "Mi loototo.",
+     "choix": "oto|ay|ete",
+     "explication": "Se laver, c'est agir sur soi : -oto."
+    },
+    {
+     "type": "ordre",
+     "mot": "Hannde, mo bee no mari telefon."
+    },
+    {
+     "type": "oreille",
+     "mot": "naane",
+     "autre": "kisan"
+    },
+    {
+     "type": "ecrire",
+     "mot": "lewru"
+    },
+    {
+     "type": "ecrire",
+     "mot": "yimɓe"
+    }
+   ]
+  },
+  {
+   "module": "expliquer-et-raconter",
+   "ordre": 190,
+   "slug": "qui-fait-quoi",
+   "titre": "Qui fait quoi ?",
+   "titre_ff": "",
+   "minutes": 8,
+   "objectif": "te répartir le travail et insister sur la personne, la chose ou le moment",
+   "corps": [
+    {
+     "type": "dialogue",
+     "titre": "Le repas de demain",
+     "texte": "<p>Des invités arrivent. Kadiyatu, Binta et Alfaa se partagent les tâches.</p>",
+     "repliques": [
+      [
+       "Kadiyatu",
+       "Ko hombo defata janngo?"
+      ],
+      [
+       "Binta",
+       "Ko min defata."
+      ],
+      [
+       "Kadiyatu",
+       "Ko honɗun defataa?"
+      ],
+      [
+       "Binta",
+       "Ko maaro e maafe."
+      ],
+      [
+       "Kadiyatu",
+       "Ko hombo soodata maaro on?"
+      ],
+      [
+       "Binta",
+       "Ko Alfaa, wanaa an."
+      ],
+      [
+       "Alfaa",
+       "Ko honnde tuma hoɓɓe ɓen arata?"
+      ],
+      [
+       "Binta",
+       "Ko fanaa ɓe arata."
+      ],
+      [
+       "Alfaa",
+       "Awa, mi yahay luumo jooni."
+      ]
+     ]
+    },
+    {
+     "type": "comparer",
+     "titre": "Annoncer, insister",
+     "texte": "<p>Ce qui compte passe en tête, derrière <i>ko</i>. Le verbe change alors de fin. La règle vaut pour les trois familles de verbes.</p>",
+     "colonnes": [
+      "J'annonce",
+      "J'insiste"
+     ],
+     "lignes": [
+      {
+       "etiquette": "acheter",
+       "mots": [
+        "Binta sooday maaro.",
+        "Ko Binta soodata maaro."
+       ]
+      },
+      {
+       "etiquette": "revenir",
+       "mots": [
+        "Mi ruttoto Labe.",
+        "Ko Labe mi ruttotoo."
+       ]
+      },
+      {
+       "etiquette": "être logé",
+       "mots": [
+        "Hoɓɓe ɓen wernete ɗoo.",
+        "Ko ɗoo hoɓɓe ɓen wernetee."
+       ]
+      }
+     ]
+    },
+    {
+     "type": "regle",
+     "titre": "Dire le contraire",
+     "texte": "<p>Pour dire « ce n'est pas lui », remplace <i>ko</i> par <i>wanaa</i>. Le reste ne bouge pas : <i>ko Alfaa, wanaa an</i>.</p>",
+     "linguiste": "<p>Les fins de l'insistance : -ata, -otoo, -etee. Si l'on insiste sur la personne, le pronom prend sa forme forte : <i>ko min defata</i>. Référence : A. Diallo, <i>Précis de grammaire</i>, 2015, p. 113 à 115.</p>"
+    },
+    {
+     "type": "mots",
+     "titre": "À la cuisine",
+     "texte": "",
+     "mots": [
+      "maaro",
+      "maafe",
+      "teewu",
+      "liƴƴi",
+      "nebban",
+      "lanɗan",
+      "sukkar",
+      "kosan",
+      "ruttagol",
+      "wernugol"
+     ]
+    }
+   ],
+   "exercices": [
+    {
+     "type": "reponse",
+     "mot": "Ko min defata.",
+     "autre": "Ko hombo defata janngo?",
+     "faux_1": "Ko maaro e maafe.",
+     "faux_2": "Ko fanaa ɓe arata."
+    },
+    {
+     "type": "trou",
+     "mot": "Ko Binta soodata maaro.",
+     "choix": "ata|ay|aali",
+     "explication": "Ko est devant : on insiste, -ata."
+    },
+    {
+     "type": "reponse",
+     "mot": "Ko fanaa ɓe arata.",
+     "autre": "Ko honnde tuma hoɓɓe ɓen arata?",
+     "faux_1": "Ko maaro e maafe.",
+     "faux_2": "Ko min defata."
+    },
+    {
+     "type": "trou",
+     "mot": "Mi ruttoto Labe.",
+     "choix": "oto|otoo|ay",
+     "explication": "Pas de ko : on annonce. Retourner, c'est agir sur soi : -oto."
+    },
+    {
+     "type": "mot",
+     "mot": "Ko ɗoo hoɓɓe ɓen wernetee.",
+     "autre": "Hoɓɓe ɓen wernete ɗoo."
+    },
+    {
+     "type": "reponse",
+     "mot": "Ko maaro e maafe.",
+     "autre": "Ko honɗun defataa?",
+     "faux_1": "Ko fanaa ɓe arata.",
+     "faux_2": "Ko Labe mi ruttotoo."
+    },
+    {
+     "type": "sens",
+     "mot": "Ko Alfaa, wanaa an."
+    },
+    {
+     "type": "mot",
+     "mot": "lanɗan",
+     "autre": "sukkar"
+    },
+    {
+     "type": "ordre",
+     "mot": "Ko hombo soodata maaro on?"
+    },
+    {
+     "type": "oreille",
+     "mot": "maaro",
+     "autre": "maafe"
+    },
+    {
+     "type": "ecrire",
+     "mot": "teewu"
+    },
+    {
+     "type": "ecrire",
+     "mot": "kosan"
+    }
+   ]
+  },
+  {
+   "module": "expliquer-et-raconter",
+   "ordre": 200,
+   "slug": "ce-qu-on-est-en-train-de-faire",
+   "titre": "Ce qu'on est en train de faire",
+   "titre_ff": "",
+   "minutes": 8,
+   "objectif": "dire ce que chacun fait en ce moment, et ce qu'il ne fait pas",
+   "corps": [
+    {
+     "type": "dialogue",
+     "titre": "Au téléphone",
+     "texte": "<p>Binta appelle Kadiyatu, occupée à la cuisine.</p>",
+     "repliques": [
+      [
+       "Binta",
+       "Ko honɗun waɗataa jooni?"
+      ],
+      [
+       "Kadiyatu",
+       "Miɗo defude."
+      ],
+      [
+       "Binta",
+       "Ko honto Paate woni?"
+      ],
+      [
+       "Kadiyatu",
+       "Himo fijude ka yaasi."
+      ],
+      [
+       "Binta",
+       "Neene maa kadi?"
+      ],
+      [
+       "Kadiyatu",
+       "Himo ɗaanii."
+      ],
+      [
+       "Binta",
+       "Hiɗa heɗaade lan?"
+      ],
+      [
+       "Kadiyatu",
+       "Hiin-hi, kono maaro on no sumude!"
+      ]
+     ]
+    },
+    {
+     "type": "comparer",
+     "titre": "En train de, pas en train de",
+     "texte": "<p>Pour l'action en cours : la forme longue du pronom et le verbe en <i>de</i>. Pour dire non : la forme courte, <i>alaa</i>, et le même verbe.</p>",
+     "colonnes": [
+      "Oui",
+      "Non"
+     ],
+     "lignes": [
+      {
+       "etiquette": "jouer",
+       "mots": [
+        "Miɗo fijude.",
+        "Mi alaa fijude."
+       ]
+      },
+      {
+       "etiquette": "se laver",
+       "mots": [
+        "Himo lootaade.",
+        "O alaa lootaade."
+       ]
+      },
+      {
+       "etiquette": "être interrogé",
+       "mots": [
+        "Hiɓe lanndeede.",
+        "Ɓe alaa lanndeede."
+       ]
+      }
+     ]
+    },
+    {
+     "type": "regle",
+     "titre": "Les verbes qui ne changent pas",
+     "texte": "<p>Dormir, savoir, vouloir, pouvoir ne sont pas des actions mais des états. On ne met pas le verbe en <i>de</i> : <i>himo ɗaanii</i>.</p><p>Avec un nom, n'oublie pas <i>no</i> : <i>maaro on no sumude</i>.</p>",
+     "linguiste": "<p>Le verbe en <i>de</i> garde sa voix : -ude, -aade, -eede. Pour nier un état, on change la fin du verbe : <b>mi anndaa</b>. Référence : A. Diallo, <i>Précis de grammaire</i>, 2015, p. 120 et 121.</p>"
+    },
+    {
+     "type": "mots",
+     "titre": "Que font-ils ?",
+     "texte": "",
+     "mots": [
+      "fijugol",
+      "heɗagol",
+      "sumugol",
+      "jalugol",
+      "woyugol",
+      "fowtagol",
+      "yaasi",
+      "gollugol",
+      "yewtugol"
+     ]
+    }
+   ],
+   "exercices": [
+    {
+     "type": "reponse",
+     "mot": "Miɗo defude.",
+     "autre": "Ko honɗun waɗataa jooni?",
+     "faux_1": "Himo ɗaanii.",
+     "faux_2": "Himo fijude ka yaasi."
+    },
+    {
+     "type": "trou",
+     "mot": "Himo lootaade.",
+     "choix": "aade|ude|eede",
+     "explication": "Se laver, c'est agir sur soi : -aade."
+    },
+    {
+     "type": "reponse",
+     "mot": "Himo fijude ka yaasi.",
+     "autre": "Ko honto Paate woni?",
+     "faux_1": "Miɗo defude.",
+     "faux_2": "Hiin-hi, kono maaro on no sumude!"
+    },
+    {
+     "type": "sens",
+     "mot": "Mi alaa fijude.",
+     "autre": "Miɗo fijude."
+    },
+    {
+     "type": "trou",
+     "mot": "O alaa lootaade.",
+     "choix": "alaa|no",
+     "explication": "Pour dire non : alaa, puis le verbe en -de."
+    },
+    {
+     "type": "mot",
+     "mot": "jalugol",
+     "autre": "woyugol"
+    },
+    {
+     "type": "sens",
+     "mot": "Hiɓe lanndeede."
+    },
+    {
+     "type": "mot",
+     "mot": "fowtagol",
+     "autre": "gollugol"
+    },
+    {
+     "type": "ordre",
+     "mot": "Hiin-hi, kono maaro on no sumude!"
+    },
+    {
+     "type": "oreille",
+     "mot": "jalugol",
+     "autre": "fijugol"
+    },
+    {
+     "type": "ecrire",
+     "mot": "fijugol"
+    },
+    {
+     "type": "ecrire",
+     "mot": "yaasi"
+    }
+   ]
+  },
+  {
+   "module": "expliquer-et-raconter",
+   "ordre": 210,
+   "slug": "ce-qui-s-etait-passe",
+   "titre": "Ce qui s'était passé",
+   "titre_ff": "",
+   "minutes": 8,
+   "objectif": "t'excuser et expliquer ce qui s'était passé avant",
+   "corps": [
+    {
+     "type": "dialogue",
+     "titre": "Le rendez-vous manqué",
+     "texte": "<p>Umaru croise Alfaa. La veille, il l'a cherché en vain.</p>",
+     "repliques": [
+      [
+       "Umaru",
+       "Mi ariino hanki, mi tawaali ma."
+      ],
+      [
+       "Alfaa",
+       "Accu hakkee, mi yahuno ngesa."
+      ],
+      [
+       "Umaru",
+       "Ko honnde tuma artuɗaa?"
+      ],
+      [
+       "Alfaa",
+       "Ko jemma mi arti."
+      ],
+      [
+       "Umaru",
+       "Kori tanaa alaa?"
+      ],
+      [
+       "Alfaa",
+       "Tanaa alaa, golle ɗen ɗuuɗuno."
+      ],
+      [
+       "Umaru",
+       "Mi addaniino ma manngooje."
+      ],
+      [
+       "Alfaa",
+       "A jaaraama, mi aray janngo ka maaɗa."
+      ]
+     ]
+    },
+    {
+     "type": "comparer",
+     "titre": "C'est fait, c'était fait",
+     "texte": "<p>Une seule petite syllabe, <i>no</i>, recule l'action d'un cran dans le passé.</p>",
+     "colonnes": [
+      "C'est fait",
+      "C'était déjà fait"
+     ],
+     "lignes": [
+      {
+       "etiquette": "aller",
+       "mots": [
+        "O yahii.",
+        "O yahiino."
+       ]
+      },
+      {
+       "etiquette": "ne pas aller",
+       "mots": [
+        "O yahaali.",
+        "O yahaano."
+       ]
+      },
+      {
+       "etiquette": "dormir",
+       "mots": [
+        "O ɗaanike.",
+        "O ɗaaninoke."
+       ]
+      }
+     ]
+    },
+    {
+     "type": "regle",
+     "titre": "Où se met « no » ?",
+     "texte": "<p>À la fin du verbe quand la personne agit : <i>o yahiino</i>. Au milieu quand elle agit sur elle-même : <i>o ɗaaninoke</i>.</p><p>Ne confonds pas avec le <i>no</i> qui se place devant le verbe et qui veut dire « est ».</p>",
+     "linguiste": "<p>Ce suffixe s'ajoute aussi au futur et à l'insistance pour dire « aurait » ou « avait l'habitude de » : <b>o yahayno</b>, « il serait allé ». Référence : A. Diallo, <i>Précis de grammaire</i>, 2015, p. 126 à 128.</p>"
+    },
+    {
+     "type": "mots",
+     "titre": "Expliquer, s'excuser",
+     "texte": "",
+     "mots": [
+      "artugol",
+      "tawugol",
+      "tampugol",
+      "ɗuuɗugol",
+      "hakkee",
+      "law",
+      "golle",
+      "ngesa"
+     ]
+    }
+   ],
+   "exercices": [
+    {
+     "type": "reponse",
+     "mot": "Accu hakkee, mi yahuno ngesa.",
+     "autre": "Mi ariino hanki, mi tawaali ma.",
+     "faux_1": "Ko jemma mi arti.",
+     "faux_2": "Kori tanaa alaa?"
+    },
+    {
+     "type": "trou",
+     "mot": "O yahiino.",
+     "choix": "iino|ii|aali",
+     "explication": "C'était déjà fait : -iino."
+    },
+    {
+     "type": "reponse",
+     "mot": "Ko jemma mi arti.",
+     "autre": "Ko honnde tuma artuɗaa?",
+     "faux_1": "Mi addaniino ma manngooje.",
+     "faux_2": "Kori tanaa alaa?"
+    },
+    {
+     "type": "sens",
+     "mot": "O ɗaaninoke.",
+     "autre": "O ɗaanike."
+    },
+    {
+     "type": "mot",
+     "mot": "O yahaano.",
+     "autre": "O yahaali."
+    },
+    {
+     "type": "trou",
+     "mot": "O ɗaaninoke.",
+     "choix": "inoke|ike|iino",
+     "explication": "Dormir, c'est agir sur soi : no se glisse au milieu, -inoke."
+    },
+    {
+     "type": "mot",
+     "mot": "tawugol",
+     "autre": "artugol"
+    },
+    {
+     "type": "sens",
+     "mot": "Mi addaniino ma manngooje."
+    },
+    {
+     "type": "ordre",
+     "mot": "Mi addaniino ma manngooje."
+    },
+    {
+     "type": "oreille",
+     "mot": "O yahii.",
+     "autre": "O yahiino."
+    },
+    {
+     "type": "ecrire",
+     "mot": "artugol"
+    },
+    {
+     "type": "ecrire",
+     "mot": "golle"
+    }
+   ]
+  },
+  {
+   "module": "expliquer-et-raconter",
+   "ordre": 220,
+   "slug": "choisir",
+   "titre": "Choisir",
+   "titre_ff": "",
+   "minutes": 8,
+   "objectif": "proposer un choix, commander à manger et reconnaître un mot au pluriel",
+   "corps": [
+    {
+     "type": "dialogue",
+     "titre": "Chez la cuisinière",
+     "texte": "<p>Safiatu et Saaliw s'assoient devant un petit restaurant, au bord de la route.</p>",
+     "repliques": [
+      [
+       "La cuisinière",
+       "Ko honɗun faalaɗon?"
+      ],
+      [
+       "Saaliw",
+       "Ko maaro kaa ko foññe?"
+      ],
+      [
+       "La cuisinière",
+       "Ɗi fow no woodi."
+      ],
+      [
+       "Saaliw",
+       "Addanan maaro e maafe."
+      ],
+      [
+       "Safiatu",
+       "Min, foññe maa maaro, ɗi fow no weli."
+      ],
+      [
+       "La cuisinière",
+       "Ko ndiyan kaa ko kafe yarataa?"
+      ],
+      [
+       "Safiatu",
+       "Ndiyan yonay."
+      ],
+      [
+       "La cuisinière",
+       "Awa, sabbee seeɗa."
+      ]
+     ]
+    },
+    {
+     "type": "regle",
+     "titre": "Kaa ou maa ?",
+     "texte": "<p>Les deux veulent dire « ou ». Dans une question, <i>kaa</i> : <i>ko maaro kaa ko foññe?</i> Dans une phrase simple, <i>maa</i> : <i>foññe maa maaro</i>.</p><p>Attention : après un nom, <i>maa</i> peut aussi vouloir dire « ton, ta ».</p>",
+     "linguiste": "<p>À la fin d'une question, <i>kaa</i> seul veut dire « n'est-ce pas ? ». Référence : A. Diallo, <i>Précis de grammaire</i>, 2015, p. 135 ; Oumar Bah, <i>Dictionnaire</i>, p. 231.</p>"
+    },
+    {
+     "type": "comparer",
+     "titre": "La première lettre bouge",
+     "texte": "<p>Pour beaucoup de choses, la lettre durcit au pluriel : <b>s</b> devient <b>c</b>, <b>r</b> devient <b>d</b>, <b>h</b> devient <b>k</b>, <b>f</b> devient <b>p</b>, <b>y</b> devient <b>j</b> ou <b>g</b>. Pour les personnes, c'est l'inverse : <i>koɗo</i>, <i>hoɓɓe</i>.</p>",
+     "colonnes": [
+      "Un seul",
+      "Plusieurs"
+     ],
+     "lignes": [
+      {
+       "etiquette": "maison",
+       "mots": [
+        "suudu",
+        "cuuɗi"
+       ]
+      },
+      {
+       "etiquette": "semaine",
+       "mots": [
+        "yontere",
+        "jonte"
+       ]
+      },
+      {
+       "etiquette": "étoile",
+       "mots": [
+        "hoodere",
+        "koode"
+       ]
+      },
+      {
+       "etiquette": "ventre",
+       "mots": [
+        "reedu",
+        "deedi"
+       ]
+      },
+      {
+       "etiquette": "invité",
+       "mots": [
+        "koɗo",
+        "hoɓɓe"
+       ]
+      }
+     ]
+    },
+    {
+     "type": "mots",
+     "titre": "Manger et boire",
+     "texte": "",
+     "mots": [
+      "maaro",
+      "foññe",
+      "ñiiri",
+      "maafe",
+      "kafe",
+      "leemunneere",
+      "banaana",
+      "ɓiraaɗan",
+      "welugol",
+      "yonugol",
+      "sabbagol",
+      "suɓagol"
+     ]
+    }
+   ],
+   "exercices": [
+    {
+     "type": "sens",
+     "mot": "Ko maaro kaa ko foññe?"
+    },
+    {
+     "type": "reponse",
+     "mot": "Ɗi fow no woodi.",
+     "autre": "Ko maaro kaa ko foññe?",
+     "faux_1": "Ndiyan yonay.",
+     "faux_2": "Awa, sabbee seeɗa."
+    },
+    {
+     "type": "trou",
+     "mot": "Ko maaro kaa ko foññe?",
+     "choix": "kaa|maa",
+     "explication": "C'est une question : kaa."
+    },
+    {
+     "type": "mot",
+     "mot": "cuuɗi",
+     "autre": "suudu"
+    },
+    {
+     "type": "reponse",
+     "mot": "Ndiyan yonay.",
+     "autre": "Ko ndiyan kaa ko kafe yarataa?",
+     "faux_1": "Ɗi fow no woodi.",
+     "faux_2": "Addanan maaro e maafe."
+    },
+    {
+     "type": "sens",
+     "mot": "jonte",
+     "autre": "yontere"
+    },
+    {
+     "type": "trou",
+     "mot": "Min, foññe maa maaro, ɗi fow no weli.",
+     "choix": "maa|kaa",
+     "explication": "Ce n'est pas une question : maa."
+    },
+    {
+     "type": "mot",
+     "mot": "koode",
+     "autre": "hoodere"
+    },
+    {
+     "type": "ordre",
+     "mot": "Addanan maaro e maafe."
+    },
+    {
+     "type": "oreille",
+     "mot": "cuuɗi",
+     "autre": "suudu"
+    },
+    {
+     "type": "ecrire",
+     "mot": "sabbagol"
+    },
+    {
+     "type": "ecrire",
+     "mot": "foññe"
+    }
+   ]
+  }
+ ]
+}
