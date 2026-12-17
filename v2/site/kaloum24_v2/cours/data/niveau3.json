@@ -410,12 +410,12 @@
    "page": "modèle : Diallo p. 49 et 145"
   },
   {
-   "forme": "Hiin-hi, mi ñaaminii mo jooni.",
+   "forme": "Hiin-hi, mi ñamminii mo jooni.",
    "nature": "phrase",
-   "marque": "Hiin-hi, mi ñaam[in]ii mo jooni.",
+   "marque": "Hiin-hi, mi ñamm[in]ii mo jooni.",
    "sens": "Oui, je viens de lui donner à manger.",
    "source": "K24",
-   "page": "modèle : Diallo p. 108 et 149 (forme construite)"
+   "page": "modèle : Diallo p. 149, Bah p. 323 (forme construite)"
   },
   {
    "forme": "Si o wullii, yarnu mo ndiyan.",
@@ -448,6 +448,13 @@
    "sens": "Ne le réveille pas !",
    "source": "K24",
    "page": "modèle : Diallo p. 69 et 70, Bah p. 142 (forme construite)"
+  },
+  {
+   "forme": "ñammingol",
+   "marque": "ña[mmin]gol",
+   "sens": "faire manger, nourrir",
+   "source": "OB",
+   "page": "p. 323"
   },
   {
    "forme": "yarnugol",
@@ -529,7 +536,7 @@
   {
    "forme": "wullugol",
    "marque": "",
-   "sens": "crier, pleurer fort",
+   "sens": "pleurer",
    "source": "OB",
    "page": "p. 452"
   },
@@ -735,9 +742,9 @@
   {
    "forme": "banndiraawo",
    "marque": "",
-   "sens": "frère ou sœur, parent proche",
-   "source": "OB",
-   "page": "p. 28"
+   "sens": "frère ou sœur",
+   "source": "AD",
+   "page": "p. 161"
   },
   {
    "forme": "esiraawo",
@@ -1513,7 +1520,7 @@
    "forme": "Umaru, a nawnii, luttu ka suudu.",
    "nature": "phrase",
    "marque": "",
-   "sens": "Umaru, tu es malade, reste à la maison.",
+   "sens": "Oumar, tu es malade, reste à la maison.",
    "source": "K24",
    "page": "modèle : Diallo p. 69 et 101"
   },
@@ -2028,7 +2035,7 @@
       ],
       [
        "Aysatu",
-       "Hiin-hi, mi ñaaminii mo jooni."
+       "Hiin-hi, mi ñamminii mo jooni."
       ],
       [
        "Aysatu",
@@ -2051,12 +2058,19 @@
     {
      "type": "comparer",
      "titre": "Le faire, le faire faire",
-     "texte": "<p>Un <i>n</i> glissé avant la fin change tout : on ne mange plus, on fait manger.</p>",
+     "texte": "<p>Un <i>n</i> glissé avant la fin change tout : on ne mange plus, on fait manger. Parfois la voyelle se raccourcit et la consonne double : <i>ñaamugol</i>, <i>ñammingol</i>.</p>",
      "colonnes": [
       "Il le fait",
       "On le lui fait faire"
      ],
      "lignes": [
+      {
+       "etiquette": "manger",
+       "mots": [
+        "ñaamugol",
+        "ñammingol"
+       ]
+      },
       {
        "etiquette": "boire",
        "mots": [
@@ -2115,7 +2129,7 @@
    "exercices": [
     {
      "type": "reponse",
-     "mot": "Hiin-hi, mi ñaaminii mo jooni.",
+     "mot": "Hiin-hi, mi ñamminii mo jooni.",
      "autre": "Awa. O ñaamii?",
      "faux_1": "Ko ɓaawo fanaa.",
      "faux_2": "Wata a finndin mo!"
@@ -2135,7 +2149,7 @@
      "type": "reponse",
      "mot": "Ko ɓaawo fanaa.",
      "autre": "Ko honnde tuma mi ɗanninta mo?",
-     "faux_1": "Hiin-hi, mi ñaaminii mo jooni.",
+     "faux_1": "Hiin-hi, mi ñamminii mo jooni.",
      "faux_2": "Miɗo yaade luumo, reenanan boobo on."
     },
     {
@@ -2155,8 +2169,8 @@
     },
     {
      "type": "mot",
-     "mot": "gollooɓe",
-     "autre": "golloowo"
+     "mot": "ñammingol",
+     "autre": "ñaamugol"
     },
     {
      "type": "ordre",

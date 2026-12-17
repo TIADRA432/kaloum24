@@ -217,7 +217,7 @@ Le propriétaire a demandé d'avancer pendant la nuit ; il corrige le lendemain.
 | 16 | Comparer | 21 | Ce qui s'était passé |
 | 17 | Dire où tu as mal | 22 | Choisir |
 
-**Leçons 23 à 33** : écrites sur la branche `agent/cours-niveau-3`, posée sur la précédente (11 leçons, 89 mots, 125 phrases, dont 38 avec une forme construite), module « Nuancer et argumenter ». Hors production pour la même raison.
+**Leçons 23 à 33** : écrites sur la branche `agent/cours-niveau-3`, posée sur la précédente (11 leçons, 90 mots, 125 phrases, dont 38 avec une forme construite), module « Nuancer et argumenter ». Hors production pour la même raison.
 
 | Livre | Leçon | Livre | Leçon |
 |---|---|---|---|
@@ -228,8 +228,8 @@ Le propriétaire a demandé d'avancer pendant la nuit ; il corrige le lendemain.
 | 27 | Rapporter ce qu'on a dit | 33 | Dire « même si » |
 | 28 | Avant, après, depuis | | |
 
-Formes construites du niveau 3, à vérifier en premier : *addoy, arɗon, dariiɗo, dawuɗaa, dogira, fiju, finataa, finay, finndin, hewtayno, heɗoto, hoɗaano, jooɗiiɗo, leetuɗaa, marno, noddoyii, reenanan, saaƴii, seppay, seppii, soodayno, soppirii, soppirta, soppirtaa, tampii, wakkilike, waɗuɗon, welii, winndanan, winnditay, wowlaali, yarnu, yejjitii, ñaaminii, ɗanninta*.
+Formes construites du niveau 3, à vérifier en premier : *addoy, arɗon, dariiɗo, dawuɗaa, dogira, fiju, finataa, finay, finndin, hewtayno, heɗoto, hoɗaano, jooɗiiɗo, leetuɗaa, marno, noddoyii, reenanan, saaƴii, seppay, seppii, soodayno, soppirii, soppirta, soppirtaa, tampii, wakkilike, waɗuɗon, welii, winndanan, winnditay, wowlaali, yarnu, yejjitii, ñamminii, ɗanninta*.
 
-**Le parcours complet** compte donc 35 leçons (les 33 du livre, la leçon 1 en donnant deux et la leçon 8 aussi) et 842 fiches. Les 35 ont été rejouées en entier dans Chrome, à 390 et 320 px de large : toutes les réponses attendues sont acceptées, rien ne déborde, aucune erreur. Cela contrôle l'outil, **pas le pulaar**, qui attend un locuteur.
+**Le parcours complet** compte donc 35 leçons (les 33 du livre, la leçon 1 en donnant deux et la leçon 8 aussi) et 843 fiches. Les 35 ont été rejouées en entier dans Chrome, à 390 et 320 px de large : toutes les réponses attendues sont acceptées, rien ne déborde, aucune erreur. Cela contrôle l'outil, **pas le pulaar**, qui attend un locuteur.
 
 **Reste à faire** : « go » pour la PR n° 20 ; correction du niveau 1 par le propriétaire ; voix ; publication. Puis report de ses corrections sur les niveaux 2 et 3, une PR par niveau.
