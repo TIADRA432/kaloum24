@@ -1,4 +1,4 @@
-/* Studio : valider un mot et enregistrer sa voix, un mot à la fois, au téléphone.
+/* Studio : valider un mot ou une phrase et enregistrer sa voix, une fiche à la fois, au téléphone.
    Le son est converti ici en WAV mono 22 050 Hz, coupé de ses silences : lisible partout, environ 50 Ko par mot. */
 (function () {
   "use strict";
@@ -9,19 +9,13 @@
   try { reglage = JSON.parse(localStorage.getItem(CLE)) || {}; } catch (e) { reglage = {}; }
   reglage.nom = reglage.nom || zone.getAttribute("data-locuteur") || "";
 
-  function el(nom, classe, texte) { var e = document.createElement(nom); if (classe) e.className = classe; if (texte !== undefined) e.textContent = texte; return e; }
-  function bouton(texte, classe, action) { var b = el("button", classe, texte); b.type = "button"; b.addEventListener("click", action); return b; }
+  var E = window.K24Equipe, el = E.el, bouton = E.bouton;
   function garder() { try { localStorage.setItem(CLE, JSON.stringify(reglage)); } catch (e) { /* rien */ } }
   function fait(m) { return m.statut === "valide" && m.son; }
+  function phrase(m) { return m.nature === "phrase"; }
   function ecouter(url) { if (son) son.pause(); son = new Audio(url); son.play().catch(function () { message("Lecture impossible sur cet appareil.", true); }); }
 
-  function envoyer(url, donnees) {
-    donnees.append("csrfmiddlewaretoken", jeton);
-    return fetch(url, { method: "POST", body: donnees, credentials: "same-origin", headers: { "X-CSRFToken": jeton } })
-      .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) {
-        if (!r.ok) throw new Error(j.erreur || "Le site n'a pas accepté l'envoi (" + r.status + "). Recharge la page.");
-        return j; }); }, function () { throw new Error("Pas de réseau. Ton enregistrement est toujours là : réessaie."); });
-  }
+  function envoyer(url, donnees) { return E.envoyer(url, donnees, jeton); }
   function message(texte, erreur) {
     var m = zone.querySelector("[data-message]"); if (!m) return;
     m.textContent = texte || ""; m.className = "co-studio__message" + (erreur ? " est-faux" : "");
@@ -93,7 +87,7 @@
         }).catch(function (e) { message(e.message || "Son illisible. Recommence.", true); });
       };
       enreg.start(); b.textContent = "Arrêter"; b.classList.add("est-ici");
-      var celui = enreg; setTimeout(function () { if (enreg === celui) arreter(); }, 5000);
+      var celui = enreg; setTimeout(function () { if (enreg === celui) arreter(); }, phrase(mots[ici]) ? 11000 : 5000);
     }).catch(function () { message("Micro refusé. Autorise le micro pour ce site dans les réglages du navigateur.", true); });
   }
 
@@ -108,7 +102,7 @@
       envoyer(base + m.id + "/son/", d).then(function (r) { m.statut = r.statut; m.son = r.son; m.remarque = ""; avancer(); })
         .catch(function (e) { b.disabled = false; message(e.message, true); });
     }));
-    a.appendChild(el("p", "co-indice", "En gardant, tu confirmes que le mot et son sens sont justes."));
+    a.appendChild(el("p", "co-indice", "En gardant, tu confirmes que " + (phrase(mots[ici]) ? "la phrase et sa traduction sont justes." : "le mot et son sens sont justes.")));
   }
   function avancer() {
     for (var k = 1; k <= mots.length; k++) { var i = (ici + k) % mots.length; if (!fait(mots[i])) { ici = i; return dessiner(true); } }
@@ -129,7 +123,7 @@
     var c = el("label", "tc-case"), x = el("input"); x.type = "checkbox"; x.required = true; c.appendChild(x);
     c.appendChild(el("span", "", "Cette personne accepte que sa voix soit diffusée sur Kaloum24.")); f.appendChild(c);
     var b = el("button", "tc-bouton", "Commencer"); f.appendChild(b);
-    f.appendChild(el("p", "co-indice", "Choisis un endroit calme. Tiens le téléphone à une main de ta bouche. Dis seulement le mot, normalement."));
+    f.appendChild(el("p", "co-indice", "Choisis un endroit calme. Tiens le téléphone à une main de ta bouche. Dis seulement le mot ou la phrase, normalement."));
     f.addEventListener("submit", function (e) { e.preventDefault(); reglage.nom = n.value.trim(); reglage.accord = true; garder(); dessiner(); });
     zone.appendChild(f);
   }
@@ -140,12 +134,12 @@
     arreter(); zone.textContent = "";
     var m = mots[ici], faits = mots.filter(fait).length;
     if (!m) { zone.appendChild(el("p", "", "Aucun mot dans le cours.")); return; }
-    zone.appendChild(el("p", "co-compte", faits + " sur " + mots.length + " mots prêts. Voix : " + reglage.nom + "."));
+    zone.appendChild(el("p", "co-compte", faits + " sur " + mots.length + " prêts. Voix : " + reglage.nom + "."));
     zone.lastChild.appendChild(bouton("Changer", "tc-retirer", function () { reglage.accord = false; accord(); }));
 
     var carte = el("div", "co-studio__carte");
     carte.appendChild(el("p", "co-indice", m.lecon));
-    var f = el("p", "co-mot co-enonce"); f.lang = "ff"; f.innerHTML = m.html; carte.appendChild(f); /* HTML échappé par le serveur */
+    var f = el("p", "co-mot co-enonce" + (phrase(m) ? " co-enonce--phrase" : "")); f.lang = "ff"; f.innerHTML = m.html; carte.appendChild(f); /* HTML échappé par le serveur */
     carte.appendChild(el("p", "co-sens", m.sens));
     carte.appendChild(el("p", "co-indice", m.source + ", " + m.page));
     var etat = m.statut === "valide" ? (m.son ? "Validé et enregistré" : "Validé, voix à enregistrer") : m.statut === "a_corriger" ? "À corriger : " + m.remarque : "À valider";
@@ -156,21 +150,35 @@
     var msg = el("p", "co-studio__message"); msg.setAttribute("data-message", ""); msg.setAttribute("aria-live", "polite"); carte.appendChild(msg);
 
     var autres = el("div", "co-studio__autres");
-    if (m.statut !== "valide") autres.appendChild(bouton("Le mot est juste, j'enregistrerai plus tard", "tc-retirer", function () { avis("valide"); }));
+    var dc = el("details"); dc.appendChild(el("summary", "", phrase(m) ? "Corriger la phrase" : "Corriger le sens"));
+    dc.appendChild(E.correction(m, function (d) {
+      envoyer(base + m.id + "/avis/", d).then(function (r) {
+        m.statut = r.statut; m.remarque = ""; m.forme = r.mot.forme; m.html = r.mot.html; m.sens = r.mot.sens; m.son = r.mot.son;
+        dessiner(); message(m.son ? "Corrigé." : "Corrigé. Il reste à enregistrer la voix.");
+      }).catch(function (x) { message(x.message, true); });
+    }));
+    autres.appendChild(dc);
+    if (m.statut !== "valide") autres.appendChild(bouton((phrase(m) ? "La phrase est juste" : "Le mot est juste") + ", j'enregistrerai plus tard", "tc-retirer", function () { avis("valide"); }));
     var d = el("details"), s = el("summary", "", "Il y a une erreur"), t = el("textarea"); t.setAttribute("aria-label", "Ce qui ne va pas"); t.rows = 2; t.value = m.remarque || "";
     d.appendChild(s); d.appendChild(t); d.appendChild(bouton("Signaler", "tc-bouton tc-bouton--secondaire", function () { avis("a_corriger", t.value.trim()); })); autres.appendChild(d);
     carte.appendChild(autres); zone.appendChild(carte);
 
     var nav = el("p", "co-studio__nav");
-    nav.appendChild(bouton("Mot précédent", "tc-bouton tc-bouton--secondaire", function () { ici = (ici + mots.length - 1) % mots.length; dessiner(); }));
-    nav.appendChild(bouton("Mot suivant", "tc-bouton tc-bouton--secondaire", function () { ici = (ici + 1) % mots.length; dessiner(); }));
+    nav.appendChild(bouton("Précédent", "tc-bouton tc-bouton--secondaire", function () { ici = (ici + mots.length - 1) % mots.length; dessiner(); }));
+    nav.appendChild(bouton("Suivant", "tc-bouton tc-bouton--secondaire", function () { ici = (ici + 1) % mots.length; dessiner(); }));
     zone.appendChild(nav);
-    var liste = el("ol", "co-studio__liste");
+    /* Une liste par leçon ; seule la leçon en cours est ouverte. */
+    var liste = null, titre = null, groupe = null;
     mots.forEach(function (x, i) {
+      if (x.lecon !== titre) {
+        titre = x.lecon; var ceux = mots.filter(function (y) { return y.lecon === titre; });
+        groupe = el("details", "co-studio__groupe"); groupe.open = m.lecon === titre;
+        groupe.appendChild(el("summary", "", titre + "\u00a0: " + ceux.filter(fait).length + " sur " + ceux.length));
+        liste = el("ol", "co-studio__liste"); groupe.appendChild(liste); zone.appendChild(groupe);
+      }
       var li = el("li"), b = bouton(x.forme, (i === ici ? "est-ici " : "") + (fait(x) ? "est-fait" : x.statut === "a_corriger" ? "est-faux" : ""), function () { ici = i; dessiner(true); });
       b.lang = "ff"; b.appendChild(el("span", "co-cache", fait(x) ? " (prêt)" : x.statut === "a_corriger" ? " (à corriger)" : " (à faire)")); li.appendChild(b); liste.appendChild(li);
     });
-    zone.appendChild(liste);
     if (haut) zone.scrollIntoView({ block: "start" });
   }
   var premier = mots.findIndex(function (m) { return !fait(m); }); ici = premier < 0 ? 0 : premier;

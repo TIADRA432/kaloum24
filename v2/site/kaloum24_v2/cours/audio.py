@@ -7,6 +7,7 @@ import wave
 
 POIDS_MAX = 600 * 1024
 DUREE_MAX_MS = 6000
+DUREE_MAX_PHRASE_MS = 12000
 DUREE_MIN_MS = 150
 
 
@@ -14,12 +15,13 @@ class AudioRefuse(ValueError):
     """Message affichable tel quel à la personne qui enregistre."""
 
 
-def verifier_wav(fichier):
-    """Renvoie (octets, durée en ms) ou lève AudioRefuse."""
+def verifier_wav(fichier, phrase=False):
+    """Renvoie (octets, durée en ms) ou lève AudioRefuse. Une phrase peut durer plus longtemps qu'un mot."""
+    trop_long = f"Enregistrement trop long. Dis seulement {'la phrase' if phrase else 'le mot'}."
     if fichier is None:
         raise AudioRefuse("Aucun enregistrement reçu. Recommence.")
     if fichier.size > POIDS_MAX:
-        raise AudioRefuse("Enregistrement trop long. Dis seulement le mot.")
+        raise AudioRefuse(trop_long)
     octets = fichier.read()
     try:
         with wave.open(io.BytesIO(octets)) as w:
@@ -33,6 +35,6 @@ def verifier_wav(fichier):
     duree = round(trames * 1000 / cadence)
     if duree < DUREE_MIN_MS:
         raise AudioRefuse("Rien n'a été entendu. Rapproche le téléphone et recommence.")
-    if duree > DUREE_MAX_MS:
-        raise AudioRefuse("Enregistrement trop long. Dis seulement le mot.")
+    if duree > (DUREE_MAX_PHRASE_MS if phrase else DUREE_MAX_MS):
+        raise AudioRefuse(trop_long)
     return octets, duree

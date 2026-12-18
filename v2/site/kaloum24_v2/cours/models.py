@@ -1,8 +1,9 @@
 """Cours de pulaar (pular du Fuuta Jaloo). Voir docs/PLAN_COURS_PULAAR.md.
 
 Deux règles tiennent dans le code :
-1. Chaque mot a une source et une page : on cite où il est attesté.
-2. Une leçon n'est publique que si TOUS ses mots ont été validés par une personne.
+1. Chaque mot a une source et une page : on cite où il est attesté. Une phrase écrite pour le cours le dit, et
+   cite la tournure attestée qui lui sert de modèle.
+2. Une leçon n'est publique que si TOUS ses mots et TOUTES ses phrases ont été validés par une personne.
 """
 import re
 import unicodedata
@@ -22,7 +23,7 @@ from wagtail.models import Orderable
 
 from kaloum24_v2.pulaar.models import PulaarSource
 
-from .blocs import CorpsLecon, mots_du_bloc
+from .blocs import CorpsLecon, ids_du_bloc, mots_du_bloc
 
 APOSTROPHES = str.maketrans({"’": "'", "ʼ": "'", "‘": "'", "`": "'"})
 
@@ -34,11 +35,14 @@ def normaliser(texte):
 class Mot(models.Model):
     A_VALIDER, VALIDE, A_CORRIGER = "a_valider", "valide", "a_corriger"
     STATUTS = [(A_VALIDER, "À valider"), (VALIDE, "Validé"), (A_CORRIGER, "À corriger")]
+    MOT, PHRASE = "mot", "phrase"
+    NATURES = [(MOT, "Mot"), (PHRASE, "Phrase")]
 
-    forme = models.CharField("mot", max_length=120)
-    marque = models.CharField("mot avec le son étudié entre crochets", max_length=140, blank=True,
+    nature = models.CharField(max_length=10, choices=NATURES, default=MOT)
+    forme = models.CharField("mot ou phrase", max_length=200)
+    marque = models.CharField("mot avec le son étudié entre crochets", max_length=220, blank=True,
                               help_text="Ex. « [aa]mugol » : le son entre crochets est souligné dans la leçon.")
-    sens_fr = models.CharField("sens en français", max_length=200)
+    sens_fr = models.CharField("sens en français", max_length=250)
     source = models.ForeignKey(PulaarSource, on_delete=models.PROTECT, related_name="mots_cours",
                                help_text="Ouvrage où le mot est attesté.")
     page = models.CharField("page", max_length=60)
@@ -73,6 +77,28 @@ class Mot(models.Model):
         return self.statut == self.VALIDE
 
     @property
+    def est_phrase(self):
+        return self.nature == self.PHRASE
+
+    def jetons(self):
+        """Les mots d'une phrase, sans la ponctuation, pour l'exercice « remets dans l'ordre »."""
+        return [j for j in (re.sub(r"^[«\"(]+|[.,;:!?…»\")]+$", "", x) for x in self.forme.split()) if j]
+
+    def corriger(self, forme, sens, utilisateur):
+        """Texte réécrit par une personne de l'équipe : il est validé, et la voix qui disait l'ancien texte est retirée."""
+        forme, sens = normaliser(" ".join(forme.split())), " ".join(sens.split())
+        change = forme != self.forme
+        crochet = self.son_etudie
+        if change:
+            self.marque = forme.replace(crochet, f"[{crochet}]", 1) if crochet and forme.count(crochet) == 1 else ""
+            self.enregistrements.filter(actif=True).update(actif=False)
+        self.forme, self.sens_fr, self.remarque = forme, sens, ""
+        self.statut, self.valide_par, self.valide_le = self.VALIDE, utilisateur, timezone.now()
+        self.full_clean()
+        self.save()
+        return change
+
+    @property
     def forme_html(self):
         texte = escape(self.marque or self.forme)
         return mark_safe(texte.replace("[", '<mark class="co-son">').replace("]", "</mark>"))
@@ -103,13 +129,15 @@ class Mot(models.Model):
 
     def depublier_lecons(self):
         """Un mot contesté ne reste pas en ligne : ses leçons repassent en brouillon. Renvoie leurs titres."""
-        touchees = [x for x in Lecon.objects.publiees() if any(m.pk == self.pk for m in x.mots())]
+        lecons = list(Lecon.objects.publiees())
+        ids = mots_par_lecon(lecons)
+        touchees = [x for x in lecons if self.pk in ids[x.pk]]
         Lecon.objects.filter(pk__in=[x.pk for x in touchees]).update(statut=Lecon.BROUILLON)
         return [x.titre_fr for x in touchees]
 
     def en_json(self):
-        return {"id": self.pk, "forme": self.forme, "html": str(self.forme_html), "sens": self.sens_fr,
-                "son": self.son_url}
+        return {"id": self.pk, "nature": self.nature, "forme": self.forme, "html": str(self.forme_html),
+                "sens": self.sens_fr, "son": self.son_url}
 
 
 def chemin_audio(instance, nom):
@@ -197,8 +225,8 @@ class Lecon(ClusterableModel):
         for bloc in self.corps:
             for mot in mots_du_bloc(bloc):
                 vus.setdefault(mot.pk, mot)
-        for ex in self.exercices.select_related("mot", "autre"):
-            for mot in (ex.mot, ex.autre):
+        for ex in self.exercices.select_related("mot", "autre", "faux_1", "faux_2"):
+            for mot in (ex.mot, ex.autre, ex.faux_1, ex.faux_2):
                 if mot:
                     vus.setdefault(mot.pk, mot)
         return list(vus.values())
@@ -214,24 +242,43 @@ class Lecon(ClusterableModel):
                 raise ValidationError({"statut": f"{len(reste)} mot(s) à valider avant de publier : {noms}."})
 
 
+def mots_par_lecon(lecons):
+    """{numéro de leçon: [numéros de ses mots, dans l'ordre]}, en une requête quel que soit le nombre de leçons."""
+    lecons = list(lecons)
+    ids = {x.pk: [i for bloc in x.corps.raw_data for i in ids_du_bloc(bloc)] for x in lecons}
+    for ligne in Exercice.objects.filter(lecon__in=ids).values_list("lecon_id", "mot_id", "autre_id", "faux_1_id", "faux_2_id"):
+        ids[ligne[0]] += [i for i in ligne[1:] if i]
+    return {pk: list(dict.fromkeys(liste)) for pk, liste in ids.items()}
+
+
 class Exercice(Orderable):
-    SENS, MOT, TROU, ECRIRE, OREILLE = "sens", "mot", "trou", "ecrire", "oreille"
+    SENS, MOT, TROU, ECRIRE, OREILLE, REPONSE, ORDRE = "sens", "mot", "trou", "ecrire", "oreille", "reponse", "ordre"
     TYPES = [
         (SENS, "Le mot est donné, trouver le sens"),
         (MOT, "Le sens est donné, trouver le mot"),
         (TROU, "Compléter le mot (son entre crochets)"),
         (ECRIRE, "Écrire le mot"),
         (OREILLE, "Écouter et reconnaître (masqué sans enregistrement)"),
+        (REPONSE, "Trouver la bonne réponse à une phrase"),
+        (ORDRE, "Remettre les mots d'une phrase dans l'ordre"),
     ]
     CONSIGNES = {SENS: "Que veut dire ce mot\u00a0?", MOT: "Quel mot correspond à ce sens\u00a0?", TROU: "Complète le mot.",
                  ECRIRE: "Écris le mot en pular.", OREILLE: "Quel mot entends-tu\u00a0?"}
+    CONSIGNES_PHRASE = {SENS: "Que veut dire cette phrase\u00a0?", MOT: "Comment le dis-tu en pular\u00a0?",
+                        TROU: "Complète la phrase.", ECRIRE: "Écris la phrase en pular.",
+                        OREILLE: "Quelle phrase entends-tu\u00a0?", REPONSE: "On te dit ceci. Que réponds-tu\u00a0?",
+                        ORDRE: "Remets les mots dans l'ordre."}
 
     lecon = ParentalKey(Lecon, on_delete=models.CASCADE, related_name="exercices")
     type = models.CharField(max_length=10, choices=TYPES)
     mot = models.ForeignKey(Mot, on_delete=models.PROTECT, related_name="+", verbose_name="mot attendu")
     autre = models.ForeignKey(Mot, on_delete=models.PROTECT, related_name="+", null=True, blank=True,
                               verbose_name="mot à ne pas confondre")
-    choix = models.CharField("choix pour « compléter »", max_length=60, blank=True, help_text="Ex. « a|aa » ou « y|ƴ ».")
+    faux_1 = models.ForeignKey(Mot, on_delete=models.PROTECT, related_name="+", null=True, blank=True,
+                               verbose_name="mauvaise réponse 1", help_text="Pour « trouver la bonne réponse ».")
+    faux_2 = models.ForeignKey(Mot, on_delete=models.PROTECT, related_name="+", null=True, blank=True,
+                               verbose_name="mauvaise réponse 2")
+    choix = models.CharField("choix pour « compléter »", max_length=120, blank=True, help_text="Ex. « a|aa » ou « y|ƴ ».")
     explication = models.CharField(max_length=250, blank=True, help_text="Vide : les deux mots et leur sens.")
 
     class Meta(Orderable.Meta):
@@ -245,20 +292,41 @@ class Exercice(Orderable):
                 raise ValidationError({"choix": f"La bonne réponse « {self.mot.son_etudie} » n'est pas dans les choix."})
         if self.type == self.OREILLE and not self.autre_id:
             raise ValidationError({"autre": "Indique le mot à ne pas confondre."})
+        if self.type == self.REPONSE and not (self.autre_id and self.faux_1_id):
+            raise ValidationError({"autre": "Indique la phrase entendue (« mot à ne pas confondre ») et au moins une mauvaise réponse."})
+        if self.type == self.ORDRE and self.mot_id and not 3 <= len(self.mot.jetons()) <= 9:
+            raise ValidationError({"mot": "Choisis une phrase de 3 à 9 mots."})
+
+    def consigne(self):
+        return (self.CONSIGNES_PHRASE if self.mot.est_phrase or self.type not in self.CONSIGNES else self.CONSIGNES)[self.type]
 
     def liste_choix(self):
         return [c.strip() for c in normaliser(self.choix).split("|") if c.strip()]
 
     def jouable(self):
-        return self.type != self.OREILLE or bool(self.mot.son_url and self.autre and self.autre.son_url)
+        """Faux si un son manque, ou si une correction du texte a rendu la question impossible : on la masque."""
+        if self.type == self.OREILLE:
+            return bool(self.mot.son_url and self.autre and self.autre.son_url)
+        if self.type == self.TROU:
+            return bool(self.mot.son_etudie) and self.mot.son_etudie in self.liste_choix()
+        if self.type == self.REPONSE:
+            return bool(self.autre and self.faux_1)
+        if self.type == self.ORDRE:
+            return 3 <= len(self.mot.jetons()) <= 9
+        return True
 
     def en_json(self, mots):
         """Exercice prêt à jouer. `mots` : mots de la leçon, où l'on prend les autres réponses proposées."""
         m, a = self.mot, self.autre
-        d = {"id": self.pk, "type": self.type, "consigne": self.CONSIGNES[self.type], "mot": m.en_json(),
+        d = {"id": self.pk, "type": self.type, "consigne": self.consigne(), "mot": m.en_json(),
              "explication": self.explication or " ".join(f"{x.forme}\u00a0: {x.sens_fr}." for x in (m, a) if x)}
         if self.type == self.TROU:
             d.update(trou=str(self.mot.trou_html), choix=[{"v": c, "t": c} for c in self.liste_choix()], juste=m.son_etudie)
+        elif self.type == self.REPONSE:
+            d.update(entendu=a.en_json(), juste=str(m.pk), explication=self.explication or f"{m.forme}\u00a0: {m.sens_fr}",
+                     choix=[{"v": str(x.pk), "t": x.forme, "ff": True} for x in (m, self.faux_1, self.faux_2) if x])
+        elif self.type == self.ORDRE:
+            d.update(jetons=m.jetons(), juste=" ".join(m.jetons()), explication=self.explication)
         elif self.type in (self.SENS, self.MOT, self.OREILLE):
             groupe = [m] + ([a] if a else [])
             if self.type != self.OREILLE:  # complète à quatre réponses, sens tous différents
@@ -266,7 +334,7 @@ class Exercice(Orderable):
                 for x in mots[i + 1:] + mots[:i]:  # départ décalé : pas toujours les mêmes réponses
                     if len(groupe) >= 4:
                         break
-                    if x.pk not in {g.pk for g in groupe} and x.sens_fr not in {g.sens_fr for g in groupe}:
+                    if x.nature == m.nature and x.pk not in {g.pk for g in groupe} and x.sens_fr not in {g.sens_fr for g in groupe}:
                         groupe.append(x)
             d.update(choix=[{"v": str(x.pk), "t": x.sens_fr if self.type == self.SENS else x.forme,
                              "ff": self.type != self.SENS} for x in groupe], juste=str(m.pk))

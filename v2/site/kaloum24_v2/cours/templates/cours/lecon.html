@@ -13,9 +13,9 @@
 {% block contenu %}
 {% if equipe and restants or equipe and sans_son %}
 <div class="tc-note"><strong>Vue de l'équipe.</strong>
-  {% if restants %}{{ restants|length }} mot{{ restants|length|pluralize }} à valider avant de publier.{% endif %}
+  {% if restants %}Mots et phrases à valider avant de publier : {{ restants|length }}.{% endif %}
   {% if sans_son %}{{ sans_son|length }} sans enregistrement : les exercices d'écoute concernés sont masqués.{% endif %}
-  <a href="{% url 'cours:studio' %}">Ouvrir le studio</a></div>
+  <p class="co-liens"><a href="{% url 'cours:studio_relire' lecon.slug %}">Relire la leçon</a><a href="{% url 'cours:studio' %}">Enregistrer les voix</a></p></div>
 {% endif %}
 
 <div class="co-lecon" data-lecon="{{ lecon.slug }}">
@@ -43,6 +43,21 @@
       {% if e.type == 'labo' %}{{ e.donnees|json_script:e.donnees_id }}{% endif %}
     </div>
 
+    {% elif e.type == 'dialogue' %}
+    <div class="co-dialogue" data-dialogue>
+      {% if e.sonore %}<p class="co-dialogue__outils"><button type="button" class="co-ecouter co-ecouter--suite" data-suite-sons hidden>Écouter tout</button></p>{% endif %}
+      <ol>
+        {% for r in e.repliques %}
+        <li class="co-replique{% if r.qui == e.repliques.0.qui %} co-replique--a{% endif %}">
+          <span class="co-replique__qui">{{ r.qui }}</span>
+          <span class="co-mot" lang="ff">{{ r.mot.forme_html }}</span>
+          <span class="co-sens">{{ r.mot.sens_fr }}</span>
+          {% if r.mot.son_url %}<button type="button" class="co-ecouter" data-son="{{ r.mot.son_url }}">Écouter<span class="co-cache"> {{ r.mot.forme }}</span></button>{% endif %}
+        </li>
+        {% endfor %}
+      </ol>
+    </div>
+
     {% elif e.type == 'mots' %}
     <ul class="co-mots">{% for m in e.mots %}<li>{% include "cours/_mot.html" with mot=m %}</li>{% endfor %}</ul>
 
@@ -63,11 +78,13 @@
 {{ mots_json|json_script:"mots-json" }}
 
 <details class="co-sources"><summary>D'où viennent ces mots</summary>
-  <p>Chaque mot est attesté dans un ouvrage. Les sens sont rédigés par Kaloum24.</p>
+  <p>Chaque mot est attesté dans un ouvrage. Les sens sont rédigés par Kaloum24.{% if phrases %} Les phrases sont écrites pour ce cours, sur des tournures attestées, et validées par un locuteur avant publication.{% endif %}</p>
   {% for source, liste in sources %}
   <p><strong>{{ source.name }}</strong>{% if source.license %}, {{ source.license }}{% endif %}<br>
   {% for m in liste %}<span lang="ff">{{ m.forme }}</span> {{ m.page }}{% if not forloop.last %}, {% endif %}{% endfor %}.</p>
   {% endfor %}
+  {% if equipe and phrases %}<p><strong>Phrases du cours</strong> (vue de l'équipe)<br>
+  {% for m in phrases %}<span lang="ff">{{ m.forme }}</span> {{ m.page }}{% if not forloop.last %}<br>{% endif %}{% endfor %}</p>{% endif %}
 </details>
 {% endblock %}
 {% block scripts %}<script src="{% static 'cours/js/progres.js' %}" defer></script>

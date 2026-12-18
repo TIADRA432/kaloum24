@@ -1,0 +1,18 @@
+{% extends "pulaar/base.html" %}
+{% load static %}
+{% block titre %}Relire : {{ lecon.titre_fr }}{% endblock %}
+{% block tete %}<link rel="stylesheet" href="{% static 'cours/css/cours.css' %}">{% endblock %}
+{% block entete %}
+  <p class="co-retour"><a href="{% url 'cours:index' %}">Toutes les leçons</a></p>
+  <h1>Relire : {{ lecon.titre_fr }}</h1>
+  <p class="tc-chapeau">Touche « Juste » ou « Corriger ». Ce que tu écris remplace notre texte tout de suite.</p>
+{% endblock %}
+{% block contenu %}
+<noscript><p>La relecture a besoin de JavaScript.</p></noscript>
+<p class="co-liens"><a href="{{ lecon.get_absolute_url }}">Voir la leçon comme un élève</a>{% if admin_url %}<a href="{{ admin_url }}">Modifier ses explications ou la publier</a>{% endif %}</p>
+<div class="co-lecon" data-relire data-base="{% url 'cours:studio' %}" data-tout="{% url 'cours:studio_valider_lecon' lecon.slug %}" data-jeton="{{ csrf_token }}"></div>
+{{ mots_json|json_script:"mots-json" }}
+{% if suivante %}<p class="co-suivant"><a href="{% url 'cours:studio_relire' suivante.slug %}">Relire la leçon suivante : {{ suivante.titre_fr }}</a></p>{% endif %}
+{% endblock %}
+{% block scripts %}<script src="{% static 'cours/js/equipe.js' %}" defer></script>
+<script src="{% static 'cours/js/relire.js' %}" defer></script>{% endblock %}

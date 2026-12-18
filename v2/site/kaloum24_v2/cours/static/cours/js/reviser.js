@@ -16,8 +16,9 @@
   }
   var exercices = J.melanger(dus).slice(0, 20).map(function (m, i) {
     var sens = i % 2 === 0;
-    var autres = J.melanger(mots.filter(function (x) { return x.id !== m.id && x.sens !== m.sens; })).slice(0, 3);
-    return { id: "r" + m.id, type: sens ? "sens" : "mot", consigne: sens ? "Que veut dire ce mot\u00a0?" : "Quel mot correspond à ce sens\u00a0?",
+    var autres = J.melanger(mots.filter(function (x) { return x.id !== m.id && x.sens !== m.sens && x.nature === m.nature; })).slice(0, 3);
+    var phrase = m.nature === "phrase";
+    return { id: "r" + m.id, type: sens ? "sens" : "mot", consigne: sens ? "Que veut dire " + (phrase ? "cette phrase" : "ce mot") + "\u00a0?" : phrase ? "Comment le dis-tu en pular\u00a0?" : "Quel mot correspond à ce sens\u00a0?",
       mot: m, explication: m.forme + "\u00a0: " + m.sens + ".", juste: String(m.id),
       choix: [m].concat(autres).map(function (x) { return { v: String(x.id), t: sens ? x.sens : x.forme, ff: !sens }; }) };
   });

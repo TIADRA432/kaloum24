@@ -361,10 +361,10 @@
    "description": "Ce que l'oreille distingue, et comment on l'écrit."
   },
   {
-   "slug": "verbe-simple",
+   "slug": "se-debrouiller",
    "ordre": 1,
-   "titre": "Le verbe simple",
-   "description": "Comment un verbe change de sens en changeant de fin."
+   "titre": "Se débrouiller",
+   "description": "Saluer, acheter, compter, raconter : le pular de tous les jours."
   }
  ],
  "lecons": [
@@ -702,8 +702,8 @@
    ]
   },
   {
-   "module": "verbe-simple",
-   "ordre": 1,
+   "module": "se-debrouiller",
+   "ordre": 85,
    "slug": "les-trois-voix-du-verbe",
    "titre": "Les trois voix du verbe",
    "titre_ff": "",
