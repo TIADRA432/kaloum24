@@ -616,6 +616,8 @@ class PulaarConjugation(Orderable):
                               on_delete=models.SET_NULL, related_name="+")
     person = models.CharField("personne", max_length=40, blank=True)
     form = models.CharField("forme", max_length=200)
+    dialect = models.ForeignKey(PulaarDialect, verbose_name="dialecte", null=True, blank=True,
+                                on_delete=models.PROTECT, related_name="+")
     note = models.CharField("note", max_length=200, blank=True)
     source = models.ForeignKey(PulaarSource, verbose_name="source", null=True, blank=True,
                                on_delete=models.PROTECT, related_name="+")
