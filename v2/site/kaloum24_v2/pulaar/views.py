@@ -12,6 +12,7 @@ from urllib.parse import parse_qsl, urlencode
 from django.views.decorators.http import require_http_methods
 
 from . import liens
+from .conjugaison import grouper_conjugaisons
 from .forms import ProposalForm
 from .models import (PulaarDialect, PulaarDomain, PulaarEntry, PulaarEntryVariant, PulaarNounClass, PulaarPos,
                      PulaarProposal, PulaarRelation)
@@ -64,7 +65,8 @@ def _termes(request=None, detail=False):
           .prefetch_related("senses", "variants", "translations__external_dictionary"))
     if detail:  # fiche d'un mot : médias et liens (inutiles pour une liste de cartes)
         qs = qs.prefetch_related("pronunciations", "audios__audio", "images__image", "relations",
-                                 "relations_entrantes", "examples", "conjugations__voice", "extensions")
+                                 "relations_entrantes", "examples", "conjugations__voice",
+                                 "conjugations__dialect", "conjugations__source", "extensions")
         qs = qs.select_related("root", "voice")
     return qs
 
@@ -256,9 +258,7 @@ def terme(request, slug):
         n = tr.sense_number
         cible = sens[n - 1]["traductions"] if n and 1 <= n <= len(sens) else traductions
         cible.setdefault(tr.language_code, []).append(tr)
-    conjugaison = {}
-    for c in t.conjugations.all():
-        conjugaison.setdefault((c.tense, c.voice.name_fr if c.voice else ""), []).append(c)
+    conjugaison_groupes = grouper_conjugaisons(t.conjugations.all(), t.dialect_id)
     non_public = not (t.status != t.BROUILLON and t.source.is_publishable)
     # Média : public seulement avec consentement / droits vérifiés ; l'équipe voit tout, marqué.
     audios = [a for a in t.audios.all() if equipe or a.public]
@@ -279,7 +279,7 @@ def terme(request, slug):
     seo = _seo_fiche(request, t, senses)
     return render(request, "pulaar/terme.html", _ctx(
         request, seo=seo, retour=_retour(request), mot_avant=avant, mot_apres=apres, terme=t, traductions=traductions,
-        sens=sens, exemples=exemples, conjugaison=[(k[0], k[1], v) for k, v in conjugaison.items()],
+        sens=sens, exemples=exemples, conjugaison_groupes=conjugaison_groupes,
         extensions=list(t.extensions.all()), non_public=non_public, audios=audios, images=images,
         prononciations=list(t.pronunciations.all()), liens=_liens(request, t, sans=("plural", "singular")),
         pluriels=pluriels, singuliers=singuliers, variantes=variantes, forme_de=forme_de))
