@@ -141,8 +141,12 @@ class PulaarVerbalExtension(models.Model):
         verbose_name_plural = "extensions verbales"
         constraints = [models.UniqueConstraint(fields=["dialect", "marker"], name="uq_extension_dialect_marker")]
 
+    @property
+    def marqueur_propre(self):
+        return self.marker.strip("-")
+
     def __str__(self):
-        return f"-{self.marker.strip('-')}-" + (f" ({self.name_fr})" if self.name_fr else "")
+        return f"-{self.marqueur_propre}-" + (f" ({self.name_fr})" if self.name_fr else "")
 
 
 class PulaarRoot(models.Model):
