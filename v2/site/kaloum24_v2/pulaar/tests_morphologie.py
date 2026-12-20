@@ -53,8 +53,53 @@ class FicheParSensTests(TestCase):
         self.assertIn("Conjugaison", html)
         self.assertIn("mi yahii", html)
         self.assertIn("Temps A", html)
+        self.assertIn("Grammaire citée", html)
+        self.assertIn("p. 12", html)
         self.assertIn("Racine :", html)
         self.assertIn("-ir-", html)
+        self.assertNotIn("data-conj-tabs", html)
+
+    def test_conjugaison_regroupee_par_parler_et_libelles_temps(self):
+        voix = PulaarVoice.objects.create(code="active", name_fr="Voix active", name_ff="Baɗoowal")
+        fuf = PulaarDialect.objects.get(code="fuf")
+        fuc = PulaarDialect.objects.get(code="fuc")
+        fuh = PulaarDialect.objects.get(code="fuh")
+        s_fuf = PulaarSource.objects.create(name="Source Fuuta Jaloo", rights_status="open_license")
+        s_fuc = PulaarSource.objects.create(name="Source Fuuta Tooro", rights_status="open_license")
+        s_fuh = PulaarSource.objects.create(name="Source Niger", rights_status="open_license")
+        # L'entrée est en fuf : l'onglet fuf doit être actif par défaut même si créé après.
+        PulaarConjugation.objects.create(
+            entry=self.e, dialect=fuc, voice=voix, tense="preterit_accompli",
+            person="3sg / 3pl", form="o yahiino / ɓe njahiino", source=s_fuc,
+        )
+        PulaarConjugation.objects.create(
+            entry=self.e, dialect=fuh, voice=voix, tense="inaccompli_progressif",
+            person="3sg / 3pl", form="o na yaha", source=s_fuh,
+        )
+        PulaarConjugation.objects.create(
+            entry=self.e, dialect=fuf, voice=voix, tense="accompli_general",
+            person="3sg / 3pl", form="o yahii / ɓe yahii", source=s_fuf,
+        )
+        PulaarConjugation.objects.create(
+            entry=self.e, dialect=fuf, voice=voix, tense="accompli_negatif",
+            person="3sg / 3pl", form="o yahaali / ɓe yahaali", note="Négation -aali", source=s_fuf,
+        )
+        html = self.page()
+        self.assertIn("data-conj-tabs", html)
+        self.assertIn('data-conj-tab="fuf"', html)
+        self.assertIn('class="tc-conj-onglet is-active" data-conj-tab="fuf"', html)
+        self.assertIn("Accompli général", html)
+        self.assertIn("Accompli négatif", html)
+        self.assertIn("Prétérit accompli", html)
+        self.assertIn("Inaccompli progressif", html)
+        self.assertNotIn("accompli_general", html)
+        self.assertIn("Baɗoowal", html)
+        self.assertIn("Source Fuuta Jaloo", html)
+        self.assertIn("Source Fuuta Tooro", html)
+        self.assertIn("Source Niger", html)
+        self.assertLess(html.index('id="conj-fuf"'), html.index('id="conj-fuc"'))
+        self.assertLess(html.index('id="conj-fuc"'), html.index('id="conj-fuh"'))
+        self.assertLess(html.index("Accompli général"), html.index("Accompli négatif"))
 
     def test_aucune_donnee_inventee_au_semis(self):
         for m in (PulaarVoice, PulaarVerbalExtension, PulaarRoot, PulaarConjugation):

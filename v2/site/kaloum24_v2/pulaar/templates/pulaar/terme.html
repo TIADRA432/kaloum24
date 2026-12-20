@@ -1,5 +1,5 @@
 {% extends "pulaar/base.html" %}
-{% load wagtailimages_tags pulaar_tags %}
+{% load static wagtailimages_tags pulaar_tags %}
 {% block titre %}{{ terme.lemma }} : définition en pulaar — Dictionnaire pulaar{% endblock %}
 
 {% block entete %}
@@ -95,14 +95,43 @@
 </ul>
 {% endif %}
 
-{% if conjugaison %}
+{% if conjugaison_groupes %}
 <h2>Conjugaison</h2>
 <p class="tc-meta">Formes attestées par les sources citées ; aucune forme n'est générée automatiquement.</p>
-{% for temps, voix, formes in conjugaison %}
-<table class="tc-conj">
-  <caption>{{ temps }}{% if voix %} — {{ voix|lower }}{% endif %}</caption>
-  <tbody>{% for c in formes %}<tr><th scope="row">{{ c.person }}</th><td lang="ff">{{ c.form }}{% if c.note %} <small>({{ c.note }})</small>{% endif %}</td></tr>{% endfor %}</tbody>
-</table>
+{% if conjugaison_groupes|length > 1 %}
+<div class="tc-conj-onglets" data-conj-tabs aria-label="Parlers">
+  {% for d in conjugaison_groupes %}
+    <button type="button" class="tc-conj-onglet{% if d.est_defaut %} is-active{% endif %}" data-conj-tab="{{ d.code }}" aria-controls="conj-{{ d.code }}" aria-pressed="{% if d.est_defaut %}true{% else %}false{% endif %}">{{ d.nom }} <span class="tc-conj-onglet__code">({{ d.code }})</span></button>
+  {% endfor %}
+</div>
+{% endif %}
+{% for d in conjugaison_groupes %}
+<section class="tc-conj-bloc" id="conj-{{ d.code }}" data-conj-panel="{{ d.code }}">
+  {% if d.est_nomme %}
+    <h3 class="tc-conj__dialecte">{{ d.nom }} <span class="tc-meta">({{ d.code }})</span></h3>
+  {% endif %}
+  {% for g in d.voix_groupes %}
+  <div class="tc-conj-wrap">
+    <table class="tc-conj">
+      {% if g.voix or g.source_unique %}
+      <caption>{% if g.voix %}{{ g.voix }}{% if g.voix_ff %} <span lang="ff">({{ g.voix_ff }})</span>{% endif %}{% endif %}{% if g.voix and g.source_unique %} · {% endif %}{% if g.source_unique %}<span class="tc-meta">Source : {{ g.source_unique }}</span>{% endif %}</caption>
+      {% endif %}
+      <thead>
+        <tr><th scope="col">Temps / aspect</th><th scope="col">Personne</th><th scope="col">Forme</th></tr>
+      </thead>
+      <tbody>
+      {% for r in g.lignes %}
+        <tr>
+          <th scope="row" class="tc-conj__temps">{{ r.temps }}</th>
+          <td class="tc-conj__pers">{{ r.person|default:"—" }}</td>
+          <td lang="ff" class="tc-conj__forme">{{ r.form }}{% if r.note or r.source_detail %} <small class="tc-conj__detail" lang="fr">({% if r.note %}{{ r.note }}{% endif %}{% if r.note and r.source_detail %} — {% endif %}{% if r.source_detail %}{{ r.source_detail }}{% endif %})</small>{% endif %}</td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% endfor %}
+</section>
 {% endfor %}
 {% endif %}
 
@@ -144,4 +173,8 @@
     {% if terme.source.url %}<br><a href="{{ terme.source.url }}" target="_blank" rel="noopener noreferrer">Voir la source</a>{% endif %}</p>
 </aside>
 </div>
+{% endblock %}
+
+{% block scripts %}
+{% if conjugaison_groupes|length > 1 %}<script src="{% static 'pulaar/js/conjugaison.js' %}" defer></script>{% endif %}
 {% endblock %}

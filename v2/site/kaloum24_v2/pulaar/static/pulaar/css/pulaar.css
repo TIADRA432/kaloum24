@@ -275,7 +275,24 @@ a.tc-lien[data-match="flexion"] { text-decoration-style: dashed; }
 .tc-exemple { margin: .2rem 0 .2rem 1.2rem; font-style: italic; }
 .tc-sens-livre { margin: .2rem 0 .5rem; padding-left: .8rem; border-left: 2px solid currentColor; max-width: 62ch; font-size: .98rem; }
 .tc-equiv-sens { margin-left: 1.2rem; }
-.tc-conj { border-collapse: collapse; margin: 0 0 1rem; min-width: 260px; }
-.tc-conj caption { text-align: left; font-weight: 700; padding: .3rem 0; }
-.tc-conj th, .tc-conj td { border-bottom: 1px solid var(--tc-gris-doux); padding: .25rem .6rem; text-align: left; }
-.tc-conj th { font-weight: 400; opacity: .75; }
+.tc-conj-onglets { display: flex; flex-wrap: wrap; gap: .4rem; margin: .75rem 0 1rem; }
+.tc-conj-onglet { padding: .35rem .8rem; min-height: 2.5rem; border: 1px solid var(--tc-or); background: var(--tc-blanc);
+  color: var(--tc-bordeaux); font-family: var(--tc-corps); font-size: .85rem; font-weight: 600; cursor: pointer;
+  text-align: left; }
+.tc-conj-onglet:hover { background: var(--tc-ivoire); }
+.tc-conj-onglet.is-active { background: var(--tc-bordeaux); border-color: var(--tc-bordeaux); color: var(--tc-blanc); }
+.tc-conj-onglet__code { font-weight: 400; opacity: .85; }
+.tc-conj-bloc { margin: 0 0 1.25rem; }
+.tc-conj__dialecte { font-size: 1rem; margin: .5rem 0 .35rem; color: var(--tc-bordeaux); }
+.tc-conj-wrap { max-width: 100%; overflow-x: auto; }
+.tc-conj { border-collapse: collapse; margin: 0 0 1rem; width: 100%; font-size: .95rem; }
+.tc-conj caption { text-align: left; font-weight: 700; padding: .3rem 0 .45rem; }
+.tc-conj th, .tc-conj td { border-bottom: 1px solid var(--tc-trait); padding: .35rem .6rem .35rem 0; text-align: left; vertical-align: top; }
+.tc-conj thead th { font-size: .78rem; text-transform: uppercase; letter-spacing: .03em; color: var(--tc-gris-doux);
+  border-bottom: 2px solid var(--tc-or); font-weight: 600; }
+.tc-conj__temps { font-weight: 600; white-space: nowrap; }
+.tc-conj__pers { color: var(--tc-gris-doux); white-space: nowrap; }
+.tc-conj__detail { color: var(--tc-gris-doux); font-size: .82em; }
+@media (max-width: 640px) {
+  .tc-conj__temps, .tc-conj__pers { white-space: normal; }
+}
