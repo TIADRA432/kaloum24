@@ -20,7 +20,7 @@
   {% if terme.root or terme.voice or extensions %}<p class="tc-meta tc-morpho">
     {% if terme.root %}Racine : <span lang="ff">{{ terme.root.form }}</span>{% endif %}
     {% if terme.voice %}{% if terme.root %} · {% endif %}Voix : {{ terme.voice.name_fr|lower }}{% endif %}
-    {% if extensions %}{% if terme.root or terme.voice %} · {% endif %}Extensions : {% for x in extensions %}<span lang="ff">-{{ x.marker }}-</span>{% if x.name_fr %} ({{ x.name_fr }}){% endif %}{% if not forloop.last %}, {% endif %}{% endfor %}{% endif %}
+    {% if extensions %}{% if terme.root or terme.voice %} · {% endif %}Extensions : {% for x in extensions %}<span lang="ff">-{{ x.marqueur_propre }}-</span>{% if x.name_fr %} ({{ x.name_fr }}){% endif %}{% if not forloop.last %}, {% endif %}{% endfor %}{% endif %}
   </p>{% endif %}
   {% if prononciations or audios %}
   <p class="tc-prononciation">

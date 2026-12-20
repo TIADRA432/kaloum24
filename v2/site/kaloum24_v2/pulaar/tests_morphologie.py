@@ -59,6 +59,16 @@ class FicheParSensTests(TestCase):
         self.assertIn("-ir-", html)
         self.assertNotIn("data-conj-tabs", html)
 
+    def test_extension_avec_tirets_sans_double_tiret(self):
+        src = PulaarSource.objects.create(name="Grammaire", rights_status="open_license")
+        x = PulaarVerbalExtension.objects.create(marker="-in-", name_fr="Causatif")
+        self.e.extensions.add(x)
+        self.e.root = PulaarRoot.objects.create(form="yah", source=src)
+        self.e.save()
+        html = self.page()
+        self.assertIn("-in-", html)
+        self.assertNotIn("--in--", html)
+
     def test_conjugaison_regroupee_par_parler_et_libelles_temps(self):
         voix = PulaarVoice.objects.create(code="active", name_fr="Voix active", name_ff="Baɗoowal")
         fuf = PulaarDialect.objects.get(code="fuf")
@@ -114,3 +124,83 @@ class FicheParSensTests(TestCase):
         self.assertContains(r, "Morphologie")
         for nom in ("pulaarvoice", "pulaarverbalextension", "pulaarroot"):
             self.assertEqual(self.client.get(reverse(f"wagtailsnippets_pulaar_{nom}:list")).status_code, 200)
+
+
+class MorphologieVerbesTests(TestCase):
+    @classmethod
+    def setUpTestData(cls):
+        call_command("seed_pulaar", verbosity=0)
+        cls.src = PulaarSource.objects.create(name="Corpus test", rights_status="open_license")
+        cls.fuc = PulaarDialect.objects.get(code="fuc")
+        cls.fuf = PulaarDialect.objects.get(code="fuf")
+        cls.verbe = PulaarPos.objects.get(code="verbe")
+        cls.v_act = PulaarVoice.objects.create(code="active", name_fr="Voix active", name_ff="Baɗoowal")
+        cls.v_mid = PulaarVoice.objects.create(code="middle", name_fr="Voix moyenne", name_ff="Baɗotoowal")
+        cls.v_pas = PulaarVoice.objects.create(code="passive", name_fr="Voix passive", name_ff="Baɗeteewal")
+        for m in ("-in-", "-t-", "-an-", "-ir-", "-id-", "-ondir-", "-oy-"):
+            PulaarVerbalExtension.objects.create(marker=m, name_fr=m.strip("-"))
+
+    def _cree(self, lemma, dialect=None, **kw):
+        return PulaarEntry.objects.create(
+            lemma=lemma, dialect=dialect or self.fuc, pos=self.verbe, source=self.src, **kw
+        )
+
+    def test_rattachement_famille_et_citations(self):
+        aafde = self._cree("Aafde")
+        aaftoyaade = self._cree("Aaftoyaade")
+        aafeede = self._cree("Aafeede")
+        barkinorgol = self._cree(
+            "barkinorgol", dialect=self.fuf,
+            etymology="Ko baɗal mahiraangal e ɗaɗol bark- e ɓeyditte sabaabinoowal -in- e kuutorowal -or- (-ir-).",
+        )
+        dogde = self._cree("Dogde")  # verbe isolé : ne doit pas créer de racine orpheline
+        adde = self._cree("Adde")
+        addude = self._cree("Addude")  # géminée dd : ne doit pas être décomposée en ad + -d-
+        boygugol = self._cree(
+            "boygugol", dialect=self.fuf,
+            usage_note="Kuutorteengal e ɓeyditte kuutorowal -ir- so ina haalee koyngal (boygira).",
+        )
+        faux_nom = self._cree("Ruuftannde")
+        PulaarSense.objects.create(entry=faux_nom, text="innde ngonka iwnde he gollal ruuftude.", sort_order=0)
+        manuelle = self._cree("Suuɗde", voice=self.v_mid)  # choix manuel conservé
+
+        # Dry-run : aucune écriture en base
+        from io import StringIO
+        out_sim = StringIO()
+        call_command("rattacher_morphologie_verbes", stdout=out_sim)
+        self.assertIn("SIMULATION", out_sim.getvalue())
+        self.assertEqual(PulaarRoot.objects.count(), 0)
+        aafde.refresh_from_db()
+        self.assertIsNone(aafde.voice)
+
+        # Application réelle
+        out_app = StringIO()
+        call_command("rattacher_morphologie_verbes", "--appliquer", stdout=out_app)
+        self.assertIn("APPLIQUÉ", out_app.getvalue())
+
+        for e in (aafde, aaftoyaade, aafeede, barkinorgol, dogde, adde, addude, boygugol, faux_nom, manuelle):
+            e.refresh_from_db()
+
+        self.assertEqual(aafde.voice_id, self.v_act.pk)
+        self.assertEqual(aaftoyaade.voice_id, self.v_mid.pk)
+        self.assertEqual(aafeede.voice_id, self.v_pas.pk)
+        self.assertEqual(barkinorgol.voice_id, self.v_act.pk)
+        self.assertIsNone(faux_nom.voice_id)
+        self.assertEqual(manuelle.voice_id, self.v_mid.pk)  # jamais écrasé
+
+        self.assertEqual(aafde.root.form, "aaf")
+        self.assertEqual(aaftoyaade.root_id, aafde.root_id)
+        self.assertEqual(aafeede.root_id, aafde.root_id)
+        self.assertEqual(aafde.root.source_id, self.src.pk)
+        self.assertEqual(barkinorgol.root.form, "bark")
+        self.assertIsNone(dogde.root_id)
+
+        self.assertEqual(sorted(x.marqueur_propre for x in aaftoyaade.extensions.all()), ["oy", "t"])
+        self.assertEqual(sorted(x.marqueur_propre for x in barkinorgol.extensions.all()), ["in", "ir"])
+        self.assertEqual(list(addude.extensions.all()), [])
+        self.assertEqual(list(boygugol.extensions.all()), [])
+
+        # Idempotence au second passage
+        out_re = StringIO()
+        call_command("rattacher_morphologie_verbes", "--appliquer", stdout=out_re)
+        self.assertIn("voix liées : 0, extensions : 0 sur 0 verbe(s), racines : 0", out_re.getvalue())
