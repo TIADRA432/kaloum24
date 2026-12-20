@@ -320,7 +320,7 @@ def _seo_fiche(request, t, senses):
 
 def domaine(request, slug):
     d = get_object_or_404(PulaarDomain, slug=slug)
-    termes = _termes(request).sans_renvois().filter(domain=d).order_by("lemma")
+    termes = _termes(request).sans_renvois().filter(Q(domain=d) | Q(senses__domains=d)).distinct().order_by("lemma")
     seo = _seo(request, f"{d.name} — dictionnaire pulaar", reverse("pulaar:domaine", args=[d.slug]),
                f"Mots pulaar du domaine « {d.name} », avec leur définition en pulaar et leurs traductions.")
     return render(request, "pulaar/domaine.html", _ctx(request, seo=seo, domaine=d, termes=termes))

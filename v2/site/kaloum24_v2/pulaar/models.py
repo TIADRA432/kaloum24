@@ -412,6 +412,10 @@ class PulaarSense(Orderable):
     # (voir liens.py). Vide = pas encore calculée : on affiche alors le texte brut.
     text_html = models.TextField(blank=True, default="", editable=False)
     liens_version = models.CharField(max_length=20, blank=True, default="", editable=False)
+    domains = models.ManyToManyField(
+        PulaarDomain, through="PulaarSenseDomain", verbose_name="domaines", blank=True,
+        editable=False, related_name="senses"
+    )
 
     def save(self, *args, **kwargs):
         self.text_key = cle_recherche(self.text)
@@ -433,6 +437,28 @@ class PulaarSense(Orderable):
 
     def __str__(self):
         return f"{self.entry_id} — {self.text[:40]}"
+
+
+class PulaarSenseDomain(models.Model):
+    """Rattachement d'un sens à un ou plusieurs domaines thématiques (aligné sur Supabase)."""
+
+    id = models.BigAutoField(primary_key=True)
+    sense = models.ForeignKey(PulaarSense, verbose_name="sens", on_delete=models.CASCADE, related_name="sense_domains")
+    domain = models.ForeignKey(PulaarDomain, verbose_name="domaine", on_delete=models.CASCADE, related_name="sense_domains")
+    sort_order = models.PositiveSmallIntegerField("ordre", default=1)
+    is_primary = models.BooleanField("domaine principal", default=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["sort_order", "id"]
+        verbose_name = "domaine du sens"
+        verbose_name_plural = "domaines des sens"
+        constraints = [
+            models.UniqueConstraint(fields=["sense", "domain"], name="uq_pulaarsensedomain_sense_domain"),
+        ]
+
+    def __str__(self):
+        return f"{self.sense_id} → {self.domain_id}"
 
 
 class PulaarEntryVariant(Orderable):

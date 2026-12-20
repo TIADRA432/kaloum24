@@ -28,8 +28,8 @@ from wagtail.signal_handlers import disable_reference_index_auto_update
 
 from . import liens
 from .models import (
-    PulaarDialect, PulaarEntry, PulaarEntryVariant, PulaarExample, PulaarImportBatch, PulaarNounClass,
-    PulaarPos, PulaarRelation, PulaarSense, PulaarSource, PulaarTranslation,
+    PulaarDialect, PulaarDomain, PulaarEntry, PulaarEntryVariant, PulaarExample, PulaarImportBatch, PulaarNounClass,
+    PulaarPos, PulaarRelation, PulaarSense, PulaarSenseDomain, PulaarSource, PulaarTranslation,
 )
 from .slug import cle_recherche, slugify_pulaar
 
@@ -156,6 +156,10 @@ def importer(data, contenu_brut, nom_fichier, utilisateur=None):
             },
         )
         classes_nominales = {(c.dialect_id, c.marker): c for c in PulaarNounClass.objects.all()}
+        domaines_par_cle = {}
+        for dom in PulaarDomain.objects.all():
+            domaines_par_cle[dom.slug.casefold()] = dom
+            domaines_par_cle[dom.name.casefold()] = dom
         marqueurs_connus = {m for (_, m) in classes_nominales} | ({
             (e.get("noun_class_marker") or "") for e in data["entries"]} - {""})
         cles_existantes = set(PulaarEntry.objects.values_list("dialect_id", "lemma", "pos_id", "homonym_index"))
@@ -173,7 +177,7 @@ def importer(data, contenu_brut, nom_fichier, utilisateur=None):
             if not pile:
                 return
             entrees = PulaarEntry.objects.bulk_create([p["entree"] for p in pile])
-            sens, exemples, variantes, traductions = [], [], [], []
+            sens, exemples, variantes, traductions, sens_domaines = [], [], [], [], []
             for e, p in zip(entrees, pile):
                 if p["ref"] is not None:
                     par_ref[p["ref"]] = e.pk
@@ -191,7 +195,20 @@ def importer(data, contenu_brut, nom_fichier, utilisateur=None):
                                                         search_key=cle_recherche(forme)))
                 for i, t in enumerate(p["translations"], 1):
                     traductions.append(PulaarTranslation(entry=e, sort_order=i, source=source, **t))
-            PulaarSense.objects.bulk_create(sens)
+            sens_crees = PulaarSense.objects.bulk_create(sens)
+            if sens_crees:
+                idx_sens = 0
+                for p in pile:
+                    domaines_entree = p["sense_domains"]
+                    for _ in p["senses"]:
+                        s_obj = sens_crees[idx_sens]
+                        idx_sens += 1
+                        for ordre, dom_obj in enumerate(domaines_entree, 1):
+                            sens_domaines.append(
+                                PulaarSenseDomain(sense=s_obj, domain=dom_obj, sort_order=ordre, is_primary=(ordre == 1))
+                            )
+                if sens_domaines:
+                    PulaarSenseDomain.objects.bulk_create(sens_domaines, ignore_conflicts=True)
             PulaarExample.objects.bulk_create(exemples)
             PulaarEntryVariant.objects.bulk_create(variantes)
             PulaarTranslation.objects.bulk_create(traductions)
@@ -241,15 +258,23 @@ def importer(data, contenu_brut, nom_fichier, utilisateur=None):
                 sans_def += 1
 
             origine = it.get("origin") if it.get("origin") in dict(PulaarEntry.ORIGINES) else ""
+            domaines_resolus = []
+            for brut_dom in [it.get("domain_slug") or it.get("domain")] + list(it.get("domains") or []):
+                cle_d = (brut_dom or "").strip().casefold()
+                dom_obj = domaines_par_cle.get(cle_d) if cle_d else None
+                if dom_obj and dom_obj not in domaines_resolus:
+                    domaines_resolus.append(dom_obj)
+            domaine = domaines_resolus[0] if domaines_resolus else None
             pile.append({
                 "entree": PulaarEntry(lemma=it["lemma"][:200], slug=slug, dialect=dialecte, pos=pos,
-                                      homonym_index=indice, noun_class=classe, source=source,
+                                      homonym_index=indice, noun_class=classe, domain=domaine, source=source,
                                       search_key=cle_recherche(it["lemma"][:200]),
                                       origin=origine, origin_language=(it.get("origin_language") or "")[:80],
                                       usage_note=it.get("usage_note") or "",
                                       status=PulaarEntry.DOCUMENTE, import_batch=lot),
                 "senses": texte_sens, "examples": it.get("examples", []),
                 "formes": _formes(it), "translations": traductions,
+                "sense_domains": domaines_resolus,
                 "ref": it.get("ref"), "relations": it.get("relations") or [],
             })
             crees += 1
