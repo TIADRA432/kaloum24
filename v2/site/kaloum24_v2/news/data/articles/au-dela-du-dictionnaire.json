@@ -1,0 +1,193 @@
+{
+ "title": "Au-delà du dictionnaire : faire du pulaar une infrastructure régionale",
+ "slug": "au-dela-du-dictionnaire-pulaar-infrastructure-regionale",
+ "rubrique": "Pulaar",
+ "signature": "Rédaction Kaloum24",
+ "introduction": "Avec Saggitorde Pulaar et un projet de formation pan-dialectale, Winndere.com et le consortium TIADRA, adossés à Kaloum24, veulent transformer les données linguistiques existantes en outils d'apprentissage, d'intégration ouest-africaine et de souveraineté culturelle.",
+ "sources": "<p>Base Saggitorde Pulaar (chiffres relevés le 21 décembre 2026) ; ACALAN / Union africaine ; propos de l'initiateur.</p>",
+ "body": [
+  {
+   "type": "box",
+   "value": {
+    "title": "Sommaire",
+    "text": "<ol><li><a href=\"#de-latlantique-au-nil\">De l'Atlantique au Nil</a></li><li><a href=\"#plus-de-30-millions-de-locuteurs-natifs\">Plus de 30 millions de locuteurs natifs</a></li><li><a href=\"#une-grammaire-de-haute-precision\">Une grammaire de haute précision</a></li><li><a href=\"#saggitorde-pulaar-la-base\">Saggitorde Pulaar : la base</a></li><li><a href=\"#une-ecole-pan-dialectale-en-preparation\">Une école pan-dialectale en préparation</a></li><li><a href=\"#des-archives-a-lavenir\">Des archives à l'avenir</a></li></ol>"
+   }
+  },
+  {
+   "type": "paragraph",
+   "value": "<p>Réduire Saggitorde Pulaar à un simple lexique en ligne reviendrait à manquer l'essentiel. Une <b>masse considérable</b> de lexiques, de grammaires, de corpus numériques et de productions médiatiques existe déjà autour de la langue peule, mais ces savoirs restent fragmentés entre régions, imprimés rares et chapelles dialectales.</p><p>L'ambition : <b>fédérer cette matière première</b> pour bâtir des services utiles aux Haalpulaar et à l'ensemble des locuteurs du continuum peul, mais aussi aux voisins, acteurs économiques, institutions, chercheurs et membres de la diaspora qui veulent ou doivent pratiquer la langue.</p>"
+  },
+  {
+   "type": "subheading",
+   "value": "De l'Atlantique au Nil"
+  },
+  {
+   "type": "paragraph",
+   "value": "<p>Rattaché au rameau sénégambien des langues atlantiques (famille Niger-Congo), aux côtés du wolof et du sérère, le pulaar/fulfulde déploie un <b>continuum transfrontalier</b> sur près d'une vingtaine d'États : de la Sénégambie et du Fouta-Djalon jusqu'au Cameroun, au Tchad et au Soudan.</p><p>Langue officielle ou nationale dans plusieurs pays d'Afrique de l'Ouest et du Sahel, il est reconnu par l'<b>Académie africaine des langues (ACALAN)</b>, institution de l'Union africaine, comme langue transfrontalière véhiculaire dotée de sa propre commission (FULCOM). Sur le terrain, c'est une langue de commerce et de mobilité. La rédaction de RFI en fulfulde, installée à Dakar, témoigne d'un public large et connecté.</p>"
+  },
+  {
+   "type": "subheading",
+   "value": "Plus de 30 millions de locuteurs natifs"
+  },
+  {
+   "type": "table",
+   "value": {
+    "data": [
+     [
+      "Cercle de pratique",
+      "Ordre de grandeur",
+      "Profils concernés"
+     ],
+     [
+      "Locuteurs natifs et actifs (L1)",
+      "Plus de 30 millions (estimations récentes : 37 à 40 millions)",
+      "Langue maternelle, près de vingt pays d'Afrique de l'Ouest, du Sahel et d'Afrique centrale"
+     ],
+     [
+      "Langue seconde (L2)",
+      "Plusieurs millions supplémentaires",
+      "Commerçants, voisins, usagers des grands bassins d'échanges (Guinée, Sénégambie, Mali, Niger, Nord-Cameroun)"
+     ],
+     [
+      "Cercle élargi (connaisseurs partiels)",
+      "+15 à 20 % du socle natif (projection)",
+      "Notions actives ou passives, milieu plurilingue ou attachement culturel"
+     ]
+    ],
+    "first_row_is_table_header": true,
+    "first_col_is_header": false,
+    "table_header_choice": "row",
+    "table_caption": ""
+   }
+  },
+  {
+   "type": "paragraph",
+   "value": "<p><i>Les 15 à 20 % d'usagers partiels restent une projection, faute de recensement linguistique harmonisé à l'échelle du continent.</i></p>"
+  },
+  {
+   "type": "subheading",
+   "value": "Une grammaire de haute précision"
+  },
+  {
+   "type": "paragraph",
+   "value": "<ul><li><b>Un système nominal structuré</b> : 24 à 26 classes nominales selon les variétés, qui régissent accords, pluriels, diminutifs et augmentatifs.</li><li><b>L'alternance consonantique initiale</b> : l'initiale d'un mot change selon la classe ou le nombre (<i>debbo / rewɓe</i>, <i>geddo / yedduɓe</i>, <i>suudu / cuuɗi</i>).</li><li><b>Trois voix</b> : active (Baɗoowal), moyenne (Baɗotoowal) et passive (Baɗeteewal), des aspects accompli et inaccompli, des extensions verbales (-t, -d, -n, -r, -indir/-ondir).</li><li><b>Des nuances fines</b> : un « nous » exclusif (amen / amin) et inclusif (men / meeɗen), et des faux-amis entre dialectes : <i>aamude</i> (« être paresseux » au Fuuta Jaloo, « élever un enfant » en fulfulde) ou <i>feewude</i> (« être droit » contre « être froid »).</li><li><b>Une capacité scientifique</b> : des mathématiques (anndal hiisa, Gannde Hiisiwe) à l'informatique, au droit et à la médecine.</li></ul>"
+  },
+  {
+   "type": "quote",
+   "value": {
+    "quote": "Nous ne construisons pas simplement un dictionnaire de plus. Des décennies de recherches, de lexiques et de grammaires dorment dans des livres rares ou des fichiers isolés, pendant que des millions de personnes ont besoin d'outils pratiques pour lire, écrire et travailler en pulaar. Notre pari : faire de ces données une véritable infrastructure linguistique, avec un dictionnaire où le pulaar se définit par lui-même et une école qui mène au niveau pan-dialectal.",
+    "attribution": "Abdourahmane « Samba » Barry, initiateur de Saggitorde Pulaar · Winndere.com / consortium TIADRA"
+   }
+  },
+  {
+   "type": "subheading",
+   "value": "Saggitorde Pulaar : la base"
+  },
+  {
+   "type": "paragraph",
+   "value": "<p>Développée avec Django et Supabase (modèle v6), la base <a href=\"/pulaar/\">Saggitorde Pulaar</a> suit une doctrine éditoriale stricte :</p><ul><li><b>Le pulaar comme langue de définition</b> : le français et l'anglais servent de passerelles. <b>21 650</b> des 27 664 termes documentés ont déjà une définition en pulaar.</li><li><b>Dix variétés codifiées (ISO 639-3)</b> : du pular de Guinée (fuf) et du pulaar sénégalo-mauritanien (fuc) au fulfulde du Maasina (ffm), du Burkina et du Niger (fuh, fuq), du Nigeria (fuv) ou de l'Adamaoua (fub), autour du tronc commun (ful).</li><li><b>Traçabilité</b> : chaque entrée renvoie à une source répertoriée ; les licences ouvertes (lexique de l'ARPRIM en CC BY 4.0, Wiktionary en CC BY-SA 4.0) conservent leur attribution.</li></ul>"
+  },
+  {
+   "type": "table",
+   "value": {
+    "data": [
+     [
+      "La base au 21 décembre 2026",
+      "Volume"
+     ],
+     [
+      "Termes documentés en ligne",
+      "27 664"
+     ],
+     [
+      "Sens enregistrés",
+      "25 729"
+     ],
+     [
+      "Formes de conjugaison",
+      "10 350"
+     ],
+     [
+      "Liens sens-domaines",
+      "18 989"
+     ],
+     [
+      "Domaines (Hiisa, Ordinateer, Cellal, Jannde, Taariika, Ganndal…)",
+      "50"
+     ],
+     [
+      "Sources répertoriées",
+      "16"
+     ]
+    ],
+    "first_row_is_table_header": true,
+    "first_col_is_header": false,
+    "table_header_choice": "row",
+    "table_caption": ""
+   }
+  },
+  {
+   "type": "paragraph",
+   "value": "<p>Il manque un mot ? <a href=\"/pulaar/proposer/\"><b>Proposez-le au dictionnaire</b></a>.</p>"
+  },
+  {
+   "type": "subheading",
+   "value": "Une école pan-dialectale en préparation"
+  },
+  {
+   "type": "paragraph",
+   "value": "<p>Un dictionnaire ne suffit pas à former des locuteurs autonomes. Le projet prépare une <b>école de pulaar standard pan-dialectal</b>, appuyée sur les corpus, les tableaux de conjugaison et les phrases d'usage. Les premières leçons sont en cours de relecture ; voici le parcours visé.</p>"
+  },
+  {
+   "type": "table",
+   "value": {
+    "data": [
+     [
+      "Parcours",
+      "Public",
+      "Objectifs"
+     ],
+     [
+      "Niveau 1 : Socle et communication (A1–A2)",
+      "Débutants, diaspora, professionnels en mobilité",
+      "Alphabet harmonisé (ɓ, ɗ, ƴ, ŋ, voyelles longues), salutations et needi, dialogues du quotidien, premiers accords de classes"
+     ],
+     [
+      "Niveau 2 : Structure et morphologie (B1–B2)",
+      "Apprenants intermédiaires, jeunes scolarisés",
+      "Classes nominales, alternances consonantiques, trois voix, extensions verbales"
+     ],
+     [
+      "Niveau 3 : Maîtrise pan-dialectale (C1)",
+      "Cadres, journalistes, enseignants, rédacteurs",
+      "Rédaction analytique, terminologies scientifiques et économiques, textes de toutes les aires peules"
+     ],
+     [
+      "Passerelle : natifs vers le pan-dialectal",
+      "Locuteurs d'une variété (fuf, fuc, ffm, fuh, fub…)",
+      "Correspondances grammaticales (-gol / -de), faux-amis, registre compris de Dakar à N'Djamena"
+     ]
+    ],
+    "first_row_is_table_header": true,
+    "first_col_is_header": false,
+    "table_header_choice": "row",
+    "table_caption": ""
+   }
+  },
+  {
+   "type": "subheading",
+   "value": "Des archives à l'avenir"
+  },
+  {
+   "type": "paragraph",
+   "value": "<p>Depuis les conférences sur l'harmonisation des alphabets ouest-africains jusqu'aux recommandations de l'ACALAN, des générations de linguistes et de passeurs ont constitué un patrimoine de premier plan : Henri Gaden et Louis Faidherbe, Abuu Sih (<i>Saggitorde Mawnde</i>) et Oumar Bah (<i>Dictionnaire Pular-Français</i>), Yéro Sylla, Aliou Mohamadou, Abdourahmane Diallo, Oumar Niang, Henry Tourneux, Yaya Daïrou, ou encore les données ouvertes de l'ARPRIM.</p><p>En reliant ces références à une base vivante, un conjugueur multi-dialectal et une école, Winndere.com et le consortium TIADRA changent de perspective : il ne s'agit plus de défendre le pulaar par nostalgie, mais d'en faire un <b>outil de travail, de science et d'intégration régionale</b>.</p>"
+  },
+  {
+   "type": "box",
+   "value": {
+    "title": "À lire aussi",
+    "text": "<ul><li><a href=\"/actualites/alkule-latin-potndinaade-no-pular-winndirtee/\">Alkule latin potndinaaɗe : no Pular winndirtee e laawol gootol</a></li><li><a href=\"/pulaar/\">Consulter le dictionnaire Pulaar</a></li></ul>"
+   }
+  }
+ ]
+}
