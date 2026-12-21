@@ -32,13 +32,23 @@ def enregistrer_entetes_securite(app):
     if not app.config["SECURITY_HEADERS_ENABLED"]:
         return
 
+    script_src = "'self' 'unsafe-inline'"
+    connect_src = "'self'"
+    if app.config.get("GA_MEASUREMENT_ID") or app.config.get("GTM_CONTAINER_ID"):
+        script_src += " https://www.googletagmanager.com"
+        connect_src += (
+            " https://*.google-analytics.com"
+            " https://*.analytics.google.com"
+            " https://www.googletagmanager.com"
+        )
+
     csp = "; ".join([
         "default-src 'self'",
-        "script-src 'self' 'unsafe-inline'",
+        f"script-src {script_src}",
         "style-src 'self' 'unsafe-inline'",
         "img-src 'self' data: https:",
         "font-src 'self'",
-        "connect-src 'self'",
+        f"connect-src {connect_src}",
         "frame-ancestors 'none'",
         "base-uri 'self'",
         "form-action 'self'",

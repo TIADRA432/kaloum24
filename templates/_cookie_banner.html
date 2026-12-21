@@ -1,0 +1,110 @@
+{% if (config.GA_MEASUREMENT_ID or config.GTM_CONTAINER_ID) and not (request.endpoint and request.endpoint.startswith('admin.')) %}
+<style>
+.k24-cookie-banner {
+  position: fixed;
+  left: 16px;
+  right: 16px;
+  bottom: 16px;
+  z-index: 400;
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 16px 20px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  background: var(--paper-raised, var(--tc-blanc, #FBFAF6));
+  color: var(--body-text, var(--tc-gris-encre, #14171F));
+  border: 1px solid var(--line, var(--tc-sable, #D8D2C2));
+  border-top: 3px solid var(--signal, var(--tc-bordeaux, #C4181F));
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.18);
+  font-family: var(--font-body, var(--tc-corps, sans-serif));
+  font-size: 0.9rem;
+  line-height: 1.45;
+}
+.k24-cookie-banner[hidden] { display: none; }
+.k24-cookie-banner__text {
+  flex: 1 1 320px;
+  margin: 0;
+}
+.k24-cookie-banner__title {
+  display: block;
+  font-weight: 700;
+  margin-bottom: 2px;
+  color: var(--ink, var(--tc-noir-vineux, #14171F));
+}
+.k24-cookie-banner__actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+}
+.k24-cookie-btn {
+  appearance: none;
+  cursor: pointer;
+  padding: 8px 16px;
+  border: 1px solid var(--ink, var(--tc-bordeaux, #14171F));
+  background: transparent;
+  color: var(--ink, var(--tc-gris-encre, #14171F));
+  font: inherit;
+  font-weight: 600;
+  font-size: 0.85rem;
+  transition: opacity 0.15s ease, background-color 0.15s ease;
+}
+.k24-cookie-btn:hover { opacity: 0.85; }
+.k24-cookie-btn--accept {
+  background: var(--signal, var(--tc-bordeaux, #C4181F));
+  border-color: var(--signal, var(--tc-bordeaux, #C4181F));
+  color: #FFFFFF;
+}
+@media (max-width: 600px) {
+  .k24-cookie-banner { left: 10px; right: 10px; bottom: 10px; padding: 14px 16px; }
+  .k24-cookie-banner__actions { width: 100%; justify-content: flex-end; }
+}
+</style>
+
+<div class="k24-cookie-banner" id="k24CookieBanner" role="dialog" aria-live="polite" aria-label="Gestion des cookies" hidden>
+  <p class="k24-cookie-banner__text">
+    <strong class="k24-cookie-banner__title">Mesure d'audience</strong>
+    Nous utilisons Google Analytics uniquement avec votre accord pour mesurer la fréquentation de {{ site_name or "Kaloum24" }} et améliorer nos contenus.
+  </p>
+  <div class="k24-cookie-banner__actions">
+    <button type="button" class="k24-cookie-btn" id="k24CookieReject">Refuser</button>
+    <button type="button" class="k24-cookie-btn k24-cookie-btn--accept" id="k24CookieAccept">Accepter</button>
+  </div>
+</div>
+
+<script>
+(function () {
+  var KEY = "k24_cookie_consent";
+  var banner = document.getElementById("k24CookieBanner");
+  var btnAccept = document.getElementById("k24CookieAccept");
+  var btnReject = document.getElementById("k24CookieReject");
+  if (!banner || !btnAccept || !btnReject) return;
+
+  function show() { banner.hidden = false; }
+  function hide() { banner.hidden = true; }
+
+  window.k24OpenCookieBanner = function () { show(); };
+
+  btnAccept.addEventListener("click", function () {
+    try { localStorage.setItem(KEY, "granted"); } catch (e) {}
+    if (window.k24LoadGA) window.k24LoadGA();
+    hide();
+  });
+
+  btnReject.addEventListener("click", function () {
+    try { localStorage.setItem(KEY, "denied"); } catch (e) {}
+    if (window.k24RevokeGA) window.k24RevokeGA();
+    hide();
+  });
+
+  var choice = null;
+  try { choice = localStorage.getItem(KEY); } catch (e) {}
+  if (choice !== "granted" && choice !== "denied") {
+    show();
+  }
+})();
+</script>
+{% endif %}

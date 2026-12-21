@@ -1,4 +1,20 @@
 {% extends "base.html" %}
+{% block head_extra %}
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebSite",
+  "name": {{ site_name|tojson }},
+  "url": {{ site_url|tojson }},
+  "description": {{ config.SITE_DESCRIPTION|tojson }},
+  "potentialAction": {
+    "@type": "SearchAction",
+    "target": {{ (site_url.rstrip('/') ~ url_for('main.search') ~ '?q={search_term_string}')|tojson }},
+    "query-input": "required name=search_term_string"
+  }
+}
+</script>
+{% endblock %}
 {% block content %}
 
 <section class="hero">

@@ -215,6 +215,30 @@ def sitemap():
     return Response(xml, mimetype="application/xml")
 
 
+@main_bp.route("/news-sitemap.xml")
+def news_sitemap():
+    """Sitemap Google News : articles publiés durant les 48 dernières heures."""
+    from datetime import datetime, timedelta
+    limite = datetime.utcnow() - timedelta(hours=48)
+    articles = (
+        _published()
+        .filter(Article.created_at >= limite)
+        .order_by(Article.created_at.desc())
+        .limit(1000)
+        .all()
+    )
+    xml = render_template("news_sitemap.xml", articles=articles)
+    return Response(xml, mimetype="application/xml")
+
+
+@main_bp.route("/google36c9496e8947125d.html")
+def google_site_verification_file():
+    return Response(
+        "google-site-verification: google36c9496e8947125d.html",
+        mimetype="text/html",
+    )
+
+
 @main_bp.route("/robots.txt")
 def robots():
     site = current_app.config["SITE_URL"].rstrip("/")
@@ -224,8 +248,13 @@ def robots():
         "Disallow: /admin/",
         "Disallow: /compte",
         "Disallow: /recherche",
+        "Disallow: /connexion",
+        "Disallow: /inscription",
+        "Disallow: /mot-de-passe-oublie",
+        "Disallow: /reinitialiser/",
         "",
         f"Sitemap: {site}/sitemap.xml",
+        f"Sitemap: {site}/news-sitemap.xml",
     ]
     return Response("\n".join(lignes), mimetype="text/plain")
 
