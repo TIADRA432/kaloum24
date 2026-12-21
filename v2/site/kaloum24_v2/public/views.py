@@ -40,6 +40,15 @@ def health(request):
 
 
 @require_GET
+def google_site_verification(request):
+    """Fichier de validation Google Search Console."""
+    return HttpResponse(
+        "google-site-verification: google36c9496e8947125d.html",
+        content_type="text/html; charset=utf-8",
+    )
+
+
+@require_GET
 def robots(request):
     """robots.txt : tout est fermé tant que SEO_NOINDEX est actif, sinon seules
     l'administration et la recherche interne sont exclues."""

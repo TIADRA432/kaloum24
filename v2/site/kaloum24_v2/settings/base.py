@@ -23,6 +23,9 @@ SEO_NOINDEX = os.environ.get("SEO_NOINDEX", "False").lower() == "true"
 # Codes de vérification Search Console / Bing Webmaster (balise meta) : non secrets, posés sur Render.
 GOOGLE_SITE_VERIFICATION = os.environ.get("GOOGLE_SITE_VERIFICATION", "")
 BING_SITE_VERIFICATION = os.environ.get("BING_SITE_VERIFICATION", "")
+# Google Tag Manager / GA4 (identifiants publics, surchargeables par l'environnement).
+GTM_CONTAINER_ID = os.environ.get("GTM_CONTAINER_ID", "GTM-NP7PTBF4").strip()
+GA_MEASUREMENT_ID = os.environ.get("GA_MEASUREMENT_ID", "").strip()
 
 if "CSRF_TRUSTED_ORIGINS" in os.environ:
     CSRF_TRUSTED_ORIGINS = os.environ["CSRF_TRUSTED_ORIGINS"].split(",")
@@ -315,7 +318,7 @@ WAGTAILADMIN_BASE_URL = "http://example.com"
 WAGTAILADMIN_NOTIFICATION_INCLUDE_SUPERUSERS = False
 
 # Custom image model
-# https://docs.wagtail.io/en/stable/advanced_topics/images/custom_image_model.html
+# https://docs.wagtail.org/en/stable/advanced_topics/images/custom_image_model.html
 WAGTAILIMAGES_IMAGE_MODEL = "images.CustomImage"
 WAGTAILIMAGES_FEATURE_DETECTION_ENABLED = False
 

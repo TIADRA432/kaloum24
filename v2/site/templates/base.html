@@ -48,6 +48,7 @@
 
         {% endblock %}
         <link rel="stylesheet" type="text/css" href="{% static 'home/k24.css' %}">
+        {% include "components/_analytics.html" %}
     </head>
 
     <body class="{% block body_class %}{% endblock %}">
@@ -71,6 +72,6 @@
         {% block extra_js %}
 
         {% endblock %}
+        {% include "components/_cookie_banner.html" %}
     </body>
 </html>
-
