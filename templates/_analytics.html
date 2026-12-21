@@ -1,0 +1,64 @@
+{% set _ga_id = config.GA_MEASUREMENT_ID %}
+{% set _gtm_id = config.GTM_CONTAINER_ID %}
+{% if (_ga_id or _gtm_id) and not (request.endpoint and request.endpoint.startswith('admin.')) %}
+<!-- Google Tag Manager / GA4 — chargement conditionné au consentement explicite -->
+<script>
+(function () {
+  var GA_ID = {{ _ga_id | tojson }};
+  var GTM_ID = {{ _gtm_id | tojson }};
+  var CONSENT_KEY = "k24_cookie_consent";
+  var loaded = false;
+
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){ window.dataLayer.push(arguments); }
+  window.gtag = window.gtag || gtag;
+
+  gtag("consent", "default", {
+    analytics_storage: "denied",
+    ad_storage: "denied",
+    ad_user_data: "denied",
+    ad_personalization: "denied"
+  });
+
+  window.k24LoadGA = function () {
+    if (loaded) {
+      gtag("consent", "update", { analytics_storage: "granted" });
+      return;
+    }
+    loaded = true;
+    gtag("js", new Date());
+    gtag("consent", "update", { analytics_storage: "granted" });
+
+    if (GTM_ID) {
+      var gtm = document.createElement("script");
+      gtm.async = true;
+      gtm.src = "https://www.googletagmanager.com/gtm.js?id=" + encodeURIComponent(GTM_ID);
+      document.head.appendChild(gtm);
+    }
+
+    if (GA_ID) {
+      var ga = document.createElement("script");
+      ga.async = true;
+      ga.src = "https://www.googletagmanager.com/gtag/js?id=" + encodeURIComponent(GA_ID);
+      document.head.appendChild(ga);
+      gtag("config", GA_ID);
+    }
+  };
+
+  window.k24RevokeGA = function () {
+    gtag("consent", "update", {
+      analytics_storage: "denied",
+      ad_storage: "denied",
+      ad_user_data: "denied",
+      ad_personalization: "denied"
+    });
+  };
+
+  try {
+    if (localStorage.getItem(CONSENT_KEY) === "granted") {
+      window.k24LoadGA();
+    }
+  } catch (e) {}
+})();
+</script>
+{% endif %}

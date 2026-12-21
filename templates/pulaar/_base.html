@@ -4,9 +4,14 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{% block titre %}Pulaar{% endblock %} — Kaloum24</title>
+  <meta name="robots" content="index, follow, max-image-preview:large">
+  {% if config.GOOGLE_SITE_VERIFICATION %}
+  <meta name="google-site-verification" content="{{ config.GOOGLE_SITE_VERIFICATION }}">
+  {% endif %}
   <link rel="icon" href="{{ url_for('static', filename='img/tiadra/favicon-512.png') }}">
   <link rel="stylesheet" href="{{ url_for('static', filename='css/pulaar.css') }}">
   {% block head_extra %}{% endblock %}
+  {% include "_analytics.html" %}
 </head>
 <body class="tc">
   <div class="tc-entete">
@@ -43,5 +48,6 @@
 
     {% block contenu %}{% endblock %}
   </div>
+  {% include "_cookie_banner.html" %}
 </body>
 </html>

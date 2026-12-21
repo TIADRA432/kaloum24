@@ -22,6 +22,10 @@
 {
   "@context": "https://schema.org",
   "@type": "NewsArticle",
+  "mainEntityOfPage": {
+    "@type": "WebPage",
+    "@id": {{ (site_url.rstrip('/') ~ url_for('main.article_detail', slug=article.slug))|tojson }}
+  },
   "headline": {{ article.title|tojson }},
   "description": {{ article.summary|tojson }},
   "datePublished": "{{ article.created_at.isoformat() }}",

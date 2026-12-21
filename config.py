@@ -162,6 +162,17 @@ class Config:
     LOG_MAX_BYTES = int(os.environ.get("LOG_MAX_BYTES", str(5 * 1024 * 1024)))
     LOG_BACKUP_COUNT = int(os.environ.get("LOG_BACKUP_COUNT", "5"))
 
+    # ---------- Référencement / Google Search Console ----------
+    # Valeur de l'attribut content de la balise meta google-site-verification
+    # fournie par Google Search Console. Laisser vide si non utilisé.
+    GOOGLE_SITE_VERIFICATION = os.environ.get("GOOGLE_SITE_VERIFICATION", "").strip()
+
+    # ---------- Mesure d'audience (Google Tag Manager / GA4) ----------
+    # GTM_CONTAINER_ID (ex. GTM-XXXXXXX) et/ou GA_MEASUREMENT_ID (ex. G-XXXXXXXXXX).
+    # Laisser les deux vides pour désactiver (aucune requête externe n'est émise).
+    GTM_CONTAINER_ID = os.environ.get("GTM_CONTAINER_ID", "GTM-NP7PTBF4").strip()
+    GA_MEASUREMENT_ID = os.environ.get("GA_MEASUREMENT_ID", "").strip()
+
     # ---------- Stripe ----------
     STRIPE_SECRET_KEY = os.environ.get("STRIPE_SECRET_KEY", "")
     STRIPE_PUBLISHABLE_KEY = os.environ.get("STRIPE_PUBLISHABLE_KEY", "")

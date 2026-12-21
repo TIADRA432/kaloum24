@@ -21,6 +21,10 @@
 
 <title>{% block title %}{{ site_name }} — {{ site_tagline }}{% endblock %}</title>
 <meta name="description" content="{% block meta_description %}{{ config.SITE_DESCRIPTION }}{% endblock %}">
+<meta name="robots" content="{% block robots %}index, follow, max-image-preview:large{% endblock %}">
+{% if config.GOOGLE_SITE_VERIFICATION %}
+<meta name="google-site-verification" content="{{ config.GOOGLE_SITE_VERIFICATION }}">
+{% endif %}
 <link rel="canonical" href="{% block canonical %}{{ site_url }}{{ request.path }}{% endblock %}">
 
 {# --- Open Graph : aperçu correct lors des partages WhatsApp et Facebook --- #}
@@ -41,6 +45,7 @@
 <link rel="stylesheet" href="{{ url_for('static', filename='css/fonts.css') }}">
 <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
 {% block head_extra %}{% endblock %}
+{% include "_analytics.html" %}
 </head>
 <body>
 
@@ -166,11 +171,12 @@
   </div>
   <div class="site-footer__bottom">
     <span>© {{ current_year }} {{ site_name }}</span>
-    <span><a href="{{ url_for('main.rss') }}">RSS</a> · <a href="{{ url_for('main.sitemap') }}">Plan du site</a></span>
+    <span><a href="{{ url_for('main.rss') }}">RSS</a> · <a href="{{ url_for('main.sitemap') }}">Plan du site</a>{% if (config.GA_MEASUREMENT_ID or config.GTM_CONTAINER_ID) and not (request.endpoint and request.endpoint.startswith('admin.')) %} · <a href="#cookies" onclick="event.preventDefault(); if (window.k24OpenCookieBanner) window.k24OpenCookieBanner();">Cookies</a>{% endif %}</span>
   </div>
 </footer>
 
 <script src="{{ url_for('static', filename='js/main.js') }}"></script>
 {% block scripts %}{% endblock %}
+{% include "_cookie_banner.html" %}
 </body>
 </html>
