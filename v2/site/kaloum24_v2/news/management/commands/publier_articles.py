@@ -11,6 +11,8 @@ from pathlib import Path
 
 from django.core.management.base import BaseCommand
 from django.db import transaction
+from django.db.models import Q
+from wagtail.images import get_image_model
 from wagtail.contrib.redirects.models import Redirect
 from wagtail.log_actions import log
 from wagtail.models import PageLogEntry, Site
@@ -36,6 +38,30 @@ class Command(BaseCommand):
             with transaction.atomic():
                 self._importer(listing, doc)
 
+    def _images(self, doc):
+        """Remplace chaque nom d'image du JSON par l'identifiant de l'image de la médiathèque
+        (titre = nom du fichier envoyé, avec ou sans extension). Renvoie (image, corps, manquantes)."""
+        Image = get_image_model()
+        trouvees, manquantes = {}, []
+
+        def ident(nom):
+            if nom not in trouvees:
+                img = Image.objects.filter(
+                    Q(title__iexact=nom) | Q(title__iexact=nom + ".jpeg") | Q(title__iexact=nom + ".jpg")
+                    | Q(title__iexact=nom + ".png")).first()
+                trouvees[nom] = img.pk if img else None
+                if img is None:
+                    manquantes.append(nom)
+            return trouvees[nom]
+
+        def conv(bloc):
+            v = bloc.get("value")
+            if bloc["type"] == "image" and isinstance(v, dict) and isinstance(v.get("image"), str):
+                return {**bloc, "value": {**v, "image": ident(v["image"])}}
+            return bloc
+
+        return [conv(b) for b in doc.get("image", [])], [conv(b) for b in doc["body"]], manquantes
+
     def _importer(self, listing, doc):
         page = (ArticlePage.objects.filter(slug=doc["slug"]).first()
                 or ArticlePage.objects.filter(slug=doc.get("ancien_slug", "")).first())
@@ -46,7 +72,13 @@ class Command(BaseCommand):
             if doc.get("version", 1) <= deja:
                 self.stdout.write(f"« {doc['title']} » : déjà importé, rien à faire.")
                 return
-            page.introduction, page.body = doc["introduction"], json.dumps(doc["body"])
+            image, corps, manquantes = self._images(doc)
+            if manquantes:
+                self.stdout.write(f"« {doc['title']} » : images absentes de la médiathèque ({', '.join(manquantes)}), mise à jour reportée.")
+                return
+            page.introduction, page.body = doc["introduction"], json.dumps(corps)
+            if image:
+                page.image = json.dumps(image)
             if doc.get("sources"):
                 page.sources = doc["sources"]
             page.save()
