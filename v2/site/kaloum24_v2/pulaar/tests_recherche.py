@@ -181,3 +181,38 @@ class PageRechercheTests(TestCase):
         r_lemme = self.client.get(reverse("pulaar:accueil"), {"q": "eau", "portee": "lemme"})
         self.assertNotContains(r_lemme, "ndiyam")
         self.assertContains(r_lemme, "Aucun résultat")
+
+
+class SuggestApiTests(TestCase):
+    @classmethod
+    def setUpTestData(cls):
+        call_command("seed_pulaar", verbosity=0)
+        src_pub = PulaarSource.objects.create(name="Libre", rights_status="open_license")
+        src_priv = PulaarSource.objects.create(name="Privée", rights_status="restricted")
+        d = PulaarDialect.objects.get(code="fuf")
+        verbe = PulaarPos.objects.get(code="verbe")
+        v_act = PulaarVoice.objects.create(code="active", name_fr="Voix active")
+        cls.e = PulaarEntry.objects.create(lemma="anndude", dialect=d, pos=verbe, source=src_pub, voice=v_act)
+        PulaarTranslation.objects.create(entry=cls.e, language_code="fra", term="savoir")
+        cls.e_priv = PulaarEntry.objects.create(lemma="anndinde", dialect=d, pos=verbe, source=src_priv)
+        cls.e_draft = PulaarEntry.objects.create(
+            lemma="annditde", dialect=d, pos=verbe, source=src_pub, status=PulaarEntry.BROUILLON
+        )
+
+    def test_suggest_court_et_visibilite(self):
+        url = reverse("pulaar:suggest")
+        self.assertEqual(self.client.get(url, {"q": "a"}).json(), {"results": []})
+        data = self.client.get(url, {"q": "annd"}).json()
+        lemmas = [r["lemma"] for r in data["results"]]
+        self.assertEqual(lemmas, ["anndude"])
+        self.assertNotIn("anndinde", lemmas)
+        self.assertNotIn("annditde", lemmas)
+
+    def test_suggest_traduction_et_portee(self):
+        url = reverse("pulaar:suggest")
+        data = self.client.get(url, {"q": "savoir", "portee": "tout"}).json()
+        self.assertEqual(data["results"][0]["lemma"], "anndude")
+        self.assertEqual(data["results"][0]["raison"], "traduction exacte")
+        self.assertEqual(data["results"][0]["translation"], "savoir")
+        data_lemme = self.client.get(url, {"q": "savoir", "portee": "lemme"}).json()
+        self.assertEqual(data_lemme["results"], [])
