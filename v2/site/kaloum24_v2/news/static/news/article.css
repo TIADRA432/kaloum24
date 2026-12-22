@@ -31,3 +31,16 @@
 .art-sources { max-width: 44rem; margin: 2rem auto 0; padding-top: 1rem; border-top: 1px solid color-mix(in srgb, currentColor 30%, transparent); font-size: 0.9375rem; }
 .art-sources h2 { font-size: 1rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; margin-bottom: 0.5rem; }
 @media (max-width: 640px) { .art-body { font-size: 1.0625rem; } .art-subheading { font-size: 1.5rem; } .art-quote { font-size: 1.25rem; } }
+
+/* Sommaire : les intertitres ne passent pas sous l'en-tête */
+.art-subheading { scroll-margin-top: 6rem; }
+/* Gras « métal » (bronze), contraste lisible sur crème et sur nuit */
+.art-body .rich-text b, .art-body .rich-text strong { font-weight: 700; color: #7a3d08; }
+@supports ((-webkit-background-clip: text) or (background-clip: text)) {
+  .art-body .rich-text b, .art-body .rich-text strong { background: linear-gradient(175deg, #5e2e05 20%, #9a4f0b 50%, #5e2e05 80%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+}
+.dark .art-body .rich-text b, .dark .art-body .rich-text strong { background-image: linear-gradient(175deg, #e8a04a 20%, #ffe0ae 50%, #e8a04a 80%); }
+/* Tableaux du corps d'article : défilement horizontal sur téléphone */
+#art-corps table { display: block; max-width: 100%; overflow-x: auto; border-collapse: collapse; font-size: 0.9375rem; line-height: 1.5; margin: 1.5rem 0; }
+#art-corps th, #art-corps td { padding: 0.5rem 0.75rem; text-align: left; vertical-align: top; border: 1px solid color-mix(in srgb, currentColor 25%, transparent); min-width: 8rem; }
+#art-corps th { background: color-mix(in srgb, currentColor 10%, transparent); font-weight: 700; }

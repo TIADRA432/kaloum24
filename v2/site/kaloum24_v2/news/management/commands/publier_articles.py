@@ -56,6 +56,8 @@ class Command(BaseCommand):
             page.body = json.dumps(doc["body"])
             page.save()
 
+        if doc.get("sources"):
+            page.sources = doc["sources"]
         revision = page.save_revision(log_action=ACTION)
         revision.publish()
         if ancienne_adresse and not ancienne_adresse.endswith(f"/{doc['slug']}/"):
