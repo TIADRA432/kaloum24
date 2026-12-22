@@ -25,7 +25,7 @@ def flux_rss(request):
     """Liste des flux RSS : tous les articles, puis un flux par rubrique."""
     from kaloum24_v2.utils.models import ArticleTopic
 
-    return render(request, "pages/flux_rss.html", {"rubriques": ArticleTopic.objects.order_by("title")})
+    return render(request, "pages/flux_rss.html", {"rubriques": ArticleTopic.objects.filter(article_pages__isnull=False).distinct().order_by("title")})
 
 
 @require_GET

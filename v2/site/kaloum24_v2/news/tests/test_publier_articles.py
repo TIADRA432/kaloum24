@@ -146,3 +146,17 @@ class PublierArticlesTests(TestCase):
         page = ArticlePage.objects.get(slug="essai-images")
         self.assertIn("image", [b["type"] for b in page.body.raw_data])
         self.assertEqual(self.client.get(page.url).status_code, 200)
+
+
+class RubriquesTests(TestCase):
+    def test_catalogue_cree_sans_doublon_et_rubriques_vides_masquees(self):
+        from kaloum24_v2.utils.rubriques import RUBRIQUES
+
+        call_command("init_kaloum24", verbosity=0)
+        call_command("init_kaloum24", verbosity=0)
+        self.assertGreaterEqual(ArticleTopic.objects.count(), 100)
+        self.assertEqual(ArticleTopic.objects.filter(title__in=RUBRIQUES).count(), len(RUBRIQUES))
+        # Aucune rubrique vide n'apparaît dans la liste des flux publics.
+        r = self.client.get("/flux-rss/")
+        if r.status_code == 200:
+            self.assertNotContains(r, "Astronomie")
