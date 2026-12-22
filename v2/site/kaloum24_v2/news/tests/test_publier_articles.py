@@ -61,3 +61,34 @@ class PublierArticlesTests(TestCase):
         page.refresh_from_db()
         self.assertEqual(page.introduction, "Corrigé par la rédaction")
         self.assertEqual(ArticlePage.objects.filter(title=self.doc["title"]).count(), 1)
+
+    def test_nouvelle_version_met_a_jour_le_corps_seulement(self):
+        import pathlib
+        import tempfile
+
+        from kaloum24_v2.news.management.commands import publier_articles as cmd
+
+        call_command("publier_articles", verbosity=0)
+        page = ArticlePage.objects.get(slug=self.doc["slug"])
+        autre = AuthorSnippet.objects.create(title="Signature de l'équipe")
+        page.author = autre
+        page.introduction = "Corrigé par la rédaction"
+        page.save_revision().publish()
+        call_command("publier_articles", verbosity=0)  # même version : rien ne bouge
+        page.refresh_from_db()
+        self.assertEqual(page.introduction, "Corrigé par la rédaction")
+
+        nouveau = {**self.doc, "version": 2, "introduction": "Nouvelle introduction"}
+        with tempfile.TemporaryDirectory() as d:
+            (pathlib.Path(d) / "a.json").write_text(json.dumps(nouveau), encoding="utf-8")
+            ancien, cmd.DOSSIER = cmd.DOSSIER, pathlib.Path(d)
+            try:
+                call_command("publier_articles", verbosity=0)
+                page.introduction = "Encore corrigé"
+                page.save_revision().publish()
+                call_command("publier_articles", verbosity=0)  # idempotent
+            finally:
+                cmd.DOSSIER = ancien
+        page.refresh_from_db()
+        self.assertEqual(page.introduction, "Encore corrigé")
+        self.assertEqual(page.author, autre)

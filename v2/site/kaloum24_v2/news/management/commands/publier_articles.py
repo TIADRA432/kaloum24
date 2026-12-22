@@ -12,6 +12,7 @@ from pathlib import Path
 from django.core.management.base import BaseCommand
 from django.db import transaction
 from wagtail.contrib.redirects.models import Redirect
+from wagtail.log_actions import log
 from wagtail.models import PageLogEntry, Site
 
 from kaloum24_v2.news.models import ArticlePage, NewsListingPage
@@ -19,6 +20,7 @@ from kaloum24_v2.utils.models import ArticleTopic, AuthorSnippet
 
 DOSSIER = Path(__file__).resolve().parents[2] / "data" / "articles"
 ACTION = "kaloum24.import"
+MAJ = "kaloum24.import.maj"
 
 
 class Command(BaseCommand):
@@ -38,7 +40,19 @@ class Command(BaseCommand):
         page = (ArticlePage.objects.filter(slug=doc["slug"]).first()
                 or ArticlePage.objects.filter(slug=doc.get("ancien_slug", "")).first())
         if page and PageLogEntry.objects.filter(page=page, action=ACTION).exists():
-            self.stdout.write(f"« {doc['title']} » : déjà importé, rien à faire.")
+            # Une nouvelle « version » du fichier remplace introduction, corps et sources
+            # (historique conservé) ; signature, rubrique et réglages ne bougent pas.
+            deja = max([1] + [(e.data or {}).get("version", 1) for e in PageLogEntry.objects.filter(page=page, action=MAJ)])
+            if doc.get("version", 1) <= deja:
+                self.stdout.write(f"« {doc['title']} » : déjà importé, rien à faire.")
+                return
+            page.introduction, page.body = doc["introduction"], json.dumps(doc["body"])
+            if doc.get("sources"):
+                page.sources = doc["sources"]
+            page.save()
+            page.save_revision().publish()
+            log(page, MAJ, data={"version": doc["version"]})
+            self.stdout.write(f"« {doc['title']} » mis à jour (version {doc['version']}).")
             return
 
         ancienne_adresse = None

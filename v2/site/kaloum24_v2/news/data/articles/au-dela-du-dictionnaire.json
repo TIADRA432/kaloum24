@@ -4,7 +4,8 @@
  "rubrique": "Pulaar",
  "signature": "Rédaction Kaloum24",
  "introduction": "Avec Saggitorde Pulaar et un projet de formation pan-dialectale, Winndere.com et le consortium TIADRA, adossés à Kaloum24, veulent transformer les données linguistiques existantes en outils d'apprentissage, d'intégration ouest-africaine et de souveraineté culturelle.",
- "sources": "<p>Base Saggitorde Pulaar (chiffres relevés le 21 décembre 2026) ; ACALAN / Union africaine ; propos de l'initiateur.</p>",
+ "version": 2,
+ "sources": "<p>Base Saggitorde Pulaar (chiffres arrondis, relevés le 22 décembre 2026) ; ACALAN / Union africaine ; propos de l'initiateur.</p>",
  "body": [
   {
    "type": "box",
@@ -85,31 +86,31 @@
   },
   {
    "type": "paragraph",
-   "value": "<p>Développée avec Django et Supabase (modèle v6), la base <a href=\"/pulaar/\">Saggitorde Pulaar</a> suit une doctrine éditoriale stricte :</p><ul><li><b>Le pulaar comme langue de définition</b> : le français et l'anglais servent de passerelles. <b>21 650</b> des 27 664 termes documentés ont déjà une définition en pulaar.</li><li><b>Dix variétés codifiées (ISO 639-3)</b> : du pular de Guinée (fuf) et du pulaar sénégalo-mauritanien (fuc) au fulfulde du Maasina (ffm), du Burkina et du Niger (fuh, fuq), du Nigeria (fuv) ou de l'Adamaoua (fub), autour du tronc commun (ful).</li><li><b>Traçabilité</b> : chaque entrée renvoie à une source répertoriée ; les licences ouvertes (lexique de l'ARPRIM en CC BY 4.0, Wiktionary en CC BY-SA 4.0) conservent leur attribution.</li></ul>"
+   "value": "<p>Développée avec Django et Supabase (modèle v6), la base <a href=\"/pulaar/\">Saggitorde Pulaar</a> suit une doctrine éditoriale stricte :</p><ul><li><b>Le pulaar comme langue de définition</b> : le français et l'anglais servent de passerelles. <b>plus de 21 000</b> des plus de 27 000 termes documentés ont déjà une définition en pulaar.</li><li><b>Dix variétés codifiées (ISO 639-3)</b> : du pular de Guinée (fuf) et du pulaar sénégalo-mauritanien (fuc) au fulfulde du Maasina (ffm), du Burkina et du Niger (fuh, fuq), du Nigeria (fuv) ou de l'Adamaoua (fub), autour du tronc commun (ful).</li><li><b>Traçabilité</b> : chaque entrée renvoie à une source répertoriée ; les licences ouvertes (lexique de l'ARPRIM en CC BY 4.0, Wiktionary en CC BY-SA 4.0) conservent leur attribution.</li></ul>"
   },
   {
    "type": "table",
    "value": {
     "data": [
      [
-      "La base au 21 décembre 2026",
+      "La base au 22 décembre 2026",
       "Volume"
      ],
      [
       "Termes documentés en ligne",
-      "27 664"
+      "plus de 27 000"
      ],
      [
       "Sens enregistrés",
-      "25 729"
+      "plus de 25 000"
      ],
      [
       "Formes de conjugaison",
-      "10 350"
+      "plus de 10 000"
      ],
      [
       "Liens sens-domaines",
-      "18 989"
+      "près de 19 000"
      ],
      [
       "Domaines (Hiisa, Ordinateer, Cellal, Jannde, Taariika, Ganndal…)",
