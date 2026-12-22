@@ -1,0 +1,61 @@
+{% extends "pulaar/base.html" %}
+{% load static %}
+{% block titre %}S'entraîner avec le dictionnaire{% endblock %}
+{% block tete %}<link rel="stylesheet" href="{% static 'cours/css/cours.css' %}">{% endblock %}
+{% block entete %}
+  <p class="co-retour"><a href="{% url 'cours:index' %}">Toutes les leçons</a></p>
+  <h1>S'entraîner avec le dictionnaire</h1>
+  <p class="tc-chapeau">Séries dynamiques tirées des entrées publiées du dictionnaire pulaar (avec traduction française).</p>
+{% endblock %}
+{% block contenu %}
+{% if racine_active %}
+<p class="co-entrainer-racine">
+  Racine sélectionnée : <strong lang="ff">√{{ racine_active.form }}</strong>
+  · <a href="{% url 'pulaar:racine' racine_active.pk racine_active.slug %}">Voir la famille morphologique</a>
+  · <a href="{% url 'cours:entrainer' %}">Tout le dictionnaire</a>
+</p>
+{% endif %}
+
+<form class="co-entrainer-filtres" method="get" action="{% url 'cours:entrainer' %}">
+  {% if racine_active %}<input type="hidden" name="racine" value="{{ racine_active.pk }}-{{ racine_active.slug }}">{% endif %}
+  {% if not racine_active %}
+  <label for="f-domaine">Domaine
+    <select id="f-domaine" name="domaine">
+      <option value="">Tous les domaines</option>
+      {% for d in domaines %}
+      <option value="{{ d.slug }}"{% if domaine_actif and d.pk == domaine_actif.pk %} selected{% endif %}>{{ d.name }}</option>
+      {% endfor %}
+    </select>
+  </label>
+  {% endif %}
+  <label for="f-mode">Type d'exercice
+    <select id="f-mode" name="mode">
+      {% for code, libelle in modes %}
+      <option value="{{ code }}"{% if code == mode_actif %} selected{% endif %}>{{ libelle }}</option>
+      {% endfor %}
+    </select>
+  </label>
+  <label for="f-n">Nombre de mots
+    <select id="f-n" name="n">
+      {% for qte in longueurs %}
+      <option value="{{ qte }}"{% if qte == nombre_actif %} selected{% endif %}>{{ qte }}</option>
+      {% endfor %}
+    </select>
+  </label>
+  <button type="submit" class="tc-bouton">Nouvelle série</button>
+</form>
+
+{% if exercices_json %}
+<noscript><p>Ces exercices ont besoin de JavaScript.</p></noscript>
+<div class="co-lecon">
+  <div data-entrainer data-accueil="{% url 'cours:index' %}" data-relancer="{{ request.get_full_path }}"></div>
+</div>
+{{ exercices_json|json_script:"exercices-dico-json" }}
+{% else %}
+<p class="tc-vide">Aucune entrée traduite en français n'est disponible pour cette sélection.
+  {% if domaine_actif or racine_active %}<a href="{% url 'cours:entrainer' %}">Essayer tout le dictionnaire</a>.{% endif %}</p>
+{% endif %}
+{% endblock %}
+{% block scripts %}<script src="{% static 'cours/js/progres.js' %}" defer></script>
+<script src="{% static 'cours/js/jeu.js' %}" defer></script>
+<script src="{% static 'cours/js/entrainer.js' %}" defer></script>{% endblock %}

@@ -1,3 +1,4 @@
+import random
 import re
 from functools import wraps
 from urllib.parse import urlencode
@@ -5,14 +6,22 @@ from urllib.parse import urlencode
 from django.core.exceptions import PermissionDenied, ValidationError
 from django.core.files.base import ContentFile
 from django.db import transaction
-from django.db.models import Prefetch
+from django.db.models import Exists, OuterRef, Prefetch, Q
 from django.http import Http404, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
+from django.utils.html import escape
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_GET, require_POST
 
-from kaloum24_v2.pulaar.models import PulaarEntry
+from kaloum24_v2.pulaar.models import (
+    PulaarAudio,
+    PulaarDomain,
+    PulaarEntry,
+    PulaarRoot,
+    PulaarSenseDomain,
+    PulaarTranslation,
+)
 from kaloum24_v2.pulaar.slug import cle_recherche
 from kaloum24_v2.pulaar.views import _ctx, _seo
 
@@ -165,6 +174,176 @@ def reviser(request):
     return render(request, "cours/reviser.html", _ctx(
         request, mots_json=[m.en_json() for m in mots], section="cours",
         seo=_seo(request, "Réviser — cours de pulaar", reverse("cours:reviser"), noindex=True)))
+
+
+MODES_ENTRAINEMENT = [
+    ("mix", "Mélange"),
+    ("sens", "Pulaar → Français"),
+    ("mot", "Français → Pulaar"),
+    ("ecrire", "Écrire en pulaar"),
+]
+LONGUEURS_ENTRAINEMENT = [5, 10, 15]
+
+
+def _mot_dico_json(entree):
+    """Convertit une entrée du dictionnaire (avec traductions fra préchargées) au format K24Jeu."""
+    trads = [t.term.strip() for t in entree.translations.all() if t.language_code == "fra" and t.term.strip()]
+    if not trads:
+        return None
+    audios = list(entree.audios.all())
+    son = audios[0].audio.file.url if audios and audios[0].audio_id else ""
+    infos = []
+    if entree.pos_id:
+        infos.append(entree.pos.name_fr)
+    if entree.voice_id:
+        infos.append(entree.voice.name_fr)
+    if entree.root_id:
+        infos.append(f"√{entree.root.form}")
+    return {
+        "id": entree.pk,
+        "nature": "mot",
+        "forme": entree.lemma,
+        "html": escape(entree.lemma),
+        "sens": trads[0],
+        "son": son,
+        "explication": f"{entree.lemma}\u00a0: {trads[0]}." + (f" ({', '.join(infos)})" if infos else ""),
+    }
+
+
+def _construire_exercices_dico(candidats, mode, nombre, distracteurs=None):
+    """Génère une série d'exercices dynamiques compatibles avec K24Jeu.lancer."""
+    if not candidats:
+        return []
+    tire = random.sample(candidats, min(nombre, len(candidats)))
+    pool = list(candidats)
+    vus = {m["id"] for m in pool}
+    for d in (distracteurs or []):
+        if d["id"] not in vus:
+            pool.append(d)
+            vus.add(d["id"])
+    exercices = []
+    for i, m in enumerate(tire):
+        if mode == "mix":
+            t = "ecrire" if (i % 4 == 3) else ("sens" if i % 2 == 0 else "mot")
+        else:
+            t = mode
+        if t in ("sens", "mot"):
+            autres = [x for x in pool if x["id"] != m["id"] and cle_recherche(x["sens"]) != cle_recherche(m["sens"])]
+            if len(autres) < 1:
+                t = "ecrire"
+        ex = {
+            "id": f"d{m['id']}-{t}",
+            "type": t,
+            "mot": m,
+            "explication": m["explication"],
+        }
+        if t == "sens":
+            choisis = random.sample(autres, min(3, len(autres)))
+            ex["consigne"] = "Que veut dire ce mot\u00a0?"
+            ex["juste"] = str(m["id"])
+            ex["choix"] = [{"v": str(x["id"]), "t": x["sens"], "ff": False} for x in [m] + choisis]
+        elif t == "mot":
+            choisis = random.sample(autres, min(3, len(autres)))
+            ex["consigne"] = "Quel mot correspond à ce sens\u00a0?"
+            ex["juste"] = str(m["id"])
+            ex["choix"] = [{"v": str(x["id"]), "t": x["forme"], "ff": True} for x in [m] + choisis]
+        else:
+            ex["consigne"] = "Écris ce mot en pulaar."
+            ex["juste"] = m["forme"]
+        exercices.append(ex)
+    return exercices
+
+
+@never_cache
+@require_GET
+def entrainer(request):
+    """Exercices dynamiques tirés du dictionnaire pulaar (domaine, racine ou ensemble du lexique)."""
+    a_trad_fr = Exists(PulaarTranslation.objects.filter(entry_id=OuterRef("pk"), language_code="fra"))
+    base = (
+        PulaarEntry.objects.visibles_pour(request.user)
+        .sans_renvois()
+        .filter(a_trad_fr)
+    )
+    dom_ids = set(base.exclude(domain_id=None).values_list("domain_id", flat=True).distinct())
+    dom_ids.update(
+        PulaarSenseDomain.objects.filter(sense__entry__in=base)
+        .values_list("domain_id", flat=True)
+        .distinct()
+    )
+    domaines = list(PulaarDomain.objects.filter(pk__in=dom_ids).order_by("name"))
+
+    domaine_slug = (request.GET.get("domaine") or "").strip()
+    domaine_obj = next((d for d in domaines if d.slug == domaine_slug), None) if domaine_slug else None
+
+    racine_param = (request.GET.get("racine") or "").strip()
+    racine_obj = None
+    if racine_param:
+        m_pk = re.match(r"^(\d+)(?:-|$)", racine_param)
+        if m_pk:
+            racine_obj = PulaarRoot.objects.filter(pk=int(m_pk.group(1))).first()
+
+    mode = (request.GET.get("mode") or "mix").strip()
+    if mode not in {k for k, _ in MODES_ENTRAINEMENT}:
+        mode = "mix"
+    try:
+        nombre = int(request.GET.get("n") or 10)
+    except ValueError:
+        nombre = 10
+    if nombre not in LONGUEURS_ENTRAINEMENT:
+        nombre = 10
+
+    pref_trads = Prefetch(
+        "translations",
+        queryset=PulaarTranslation.objects.filter(language_code="fra").order_by("sort_order", "id"),
+    )
+    pref_audios = Prefetch(
+        "audios",
+        queryset=PulaarAudio.objects.filter(consent_given=True).select_related("audio").order_by("sort_order", "id"),
+    )
+    qs = base.select_related("pos", "voice", "root").prefetch_related(pref_trads, pref_audios)
+    if racine_obj is not None:
+        qs = qs.filter(root=racine_obj)
+    elif domaine_obj is not None:
+        sense_entry_ids = PulaarSenseDomain.objects.filter(domain=domaine_obj).values("sense__entry_id")
+        qs = qs.filter(Q(domain=domaine_obj) | Q(pk__in=sense_entry_ids))
+
+    candidats = [m for e in qs.order_by("?")[:200] if (m := _mot_dico_json(e))]
+    distracteurs = []
+    if 0 < len(candidats) < 8:
+        ids_exclus = [m["id"] for m in candidats]
+        sup_qs = (
+            base.exclude(pk__in=ids_exclus)
+            .select_related("pos", "voice", "root")
+            .prefetch_related(pref_trads, pref_audios)
+            .order_by("?")[:30]
+        )
+        distracteurs = [m for e in sup_qs if (m := _mot_dico_json(e))]
+
+    exercices = _construire_exercices_dico(candidats, mode, nombre, distracteurs=distracteurs)
+    return render(
+        request,
+        "cours/entrainer.html",
+        _ctx(
+            request,
+            section="cours",
+            domaines=domaines,
+            domaine_actif=domaine_obj,
+            racine_active=racine_obj,
+            modes=MODES_ENTRAINEMENT,
+            mode_actif=mode,
+            longueurs=LONGUEURS_ENTRAINEMENT,
+            nombre_actif=nombre,
+            nb_disponibles=len(candidats),
+            exercices_json=exercices,
+            seo=_seo(
+                request,
+                "S'entraîner avec le dictionnaire — cours de pulaar",
+                reverse("cours:entrainer"),
+                "Exercices dynamiques tirés du dictionnaire pulaar : QCM pulaar-français, français-pulaar et écriture.",
+                noindex=True,
+            ),
+        ),
+    )
 
 
 # --- Studio : validation et enregistrement des mots, réservés à l'équipe -----------------------------

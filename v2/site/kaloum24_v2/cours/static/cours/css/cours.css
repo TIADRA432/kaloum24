@@ -187,3 +187,10 @@ button.tc-bouton, button.tc-retirer { font-family: var(--tc-corps); }
 .co-dico-liens { display: inline-flex; flex-wrap: wrap; align-items: baseline; gap: .25rem; font-size: .82rem; color: var(--tc-gris-doux); }
 .co-dico-lien { color: var(--tc-bordeaux); text-decoration: underline dotted; text-underline-offset: 2px; }
 .co-dico-lien:hover, .co-dico-lien:focus-visible { text-decoration-style: solid; }
+
+/* Entraînement dynamique tiré du dictionnaire */
+.co-entrainer-filtres { display: flex; flex-wrap: wrap; gap: .75rem 1rem; align-items: flex-end; background: var(--tc-ivoire); padding: 1rem 1.2rem; margin: 0 0 1.6rem; border-left: 4px solid var(--tc-or); }
+.co-entrainer-filtres label { display: flex; flex-direction: column; gap: .25rem; font-size: .9rem; font-weight: 600; color: var(--tc-gris-encre); }
+.co-entrainer-filtres select { font: 400 1rem var(--tc-corps); min-height: 2.75rem; padding: .35rem .65rem; border: 1px solid var(--tc-sable); background: var(--tc-blanc); color: var(--tc-gris-encre); }
+.co-entrainer-filtres .tc-bouton { min-height: 2.75rem; }
+.co-entrainer-racine { margin: 0 0 1.2rem; font-size: .95rem; }

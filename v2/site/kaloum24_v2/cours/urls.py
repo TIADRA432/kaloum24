@@ -6,6 +6,7 @@ app_name = "cours"
 
 urlpatterns = [
     path("", vues.index, name="index"),
+    path("entrainer/", vues.entrainer, name="entrainer"),
     path("reviser/", vues.reviser, name="reviser"),
     path("studio/", vues.studio, name="studio"),
     path("studio/lecon/<slug:slug>/", vues.studio_relire, name="studio_relire"),
