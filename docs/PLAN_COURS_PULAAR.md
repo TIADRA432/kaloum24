@@ -218,3 +218,29 @@ Le propriétaire a demandé d'avancer pendant la nuit ; il corrige le lendemain.
 | 17 | Dire où tu as mal | 22 | Choisir |
 
 **Reste à faire** : « go » pour la PR n° 20, correction par le propriétaire, voix, publication ; puis niveau 2 ; puis leçons 23 à 33.
+
+## 15. Avancement au 2026-12-22 (PR #35 à #40)
+
+L'ensemble du parcours grammatical en **33 leçons** (*Précis*, A. Diallo 2015) est désormais intégré en brouillon et déployé sur Render + Supabase (`qlkeieckyhvpjmyzuwjk`) :
+
+| PR | Commit | Contenu |
+|---|---|---|
+| **#35** | `24c6dc2` | Pont bidirectionnel `Cours ↔ Dictionnaire ↔ Racine` (`_attacher_dictionnaire`, bloc *« Dans le cours »* sur `terme.html`, zéro migration) |
+| **#36** | `62c832c` | Exercices dynamiques `/pulaar/cours/entrainer/` tirés du dictionnaire (filtre par domaine `entry.domain` + `PulaarSenseDomain` ou par racine `?racine=<pk>-<slug>`, modes `mix`/`sens`/`mot`/`ecrire`, longueurs `5`/`10`/`15`, réutilise `K24Jeu`) |
+| **#37** | `68e7921` | **Feccere 4** (`cours/data/niveau2.json`, module `maitriser-la-grammaire`, Jaŋɗe 13–22 : **10 leçons**, **96 nouveaux mots**, source `AD`/`K24`, zéro texte recopié) |
+| **#38** | `dcefa6d` | **Feccere 5** (`cours/data/niveau3.json`, module `extensions-et-phrases`, Jaŋɗe 23–33 : **11 leçons**, **73 nouveaux mots**, extensions verbales et subordonnées) |
+| **#39** | `c1c5175` | **Feccere 6** (`/pulaar/cours/memento/`, tableaux de synthèse : pronoms personnels, alternance consonantique, extensions verbales, idéophones, grands nombres) |
+| **#40** | `acfc28c` | Recherche dictionnaire : rang `2` *« autre forme exacte »* placé avant *« contient »* (ex. `ndiyan` → `Ndiyam` en tête sur `/pulaar/` et `/pulaar/api/suggest/`) |
+
+**État vérifié en production (`2026-12-22`)** :
+- **Routes HTTP `200`** : `/pulaar/`, `/pulaar/racines/`, `/pulaar/api/suggest/?q=am`, `/pulaar/cours/entrainer/`, `/pulaar/cours/memento/`.
+- **Supabase `cours_*`** : **4 modules** (`sons-et-ecriture` 2, `se-debrouiller` 12, `maitriser-la-grammaire` 10, `extensions-et-phrases` 11), **35 leçons** (toutes `brouillon`), **545 mots & phrases**, **271 exercices**.
+- **Rapprochement Feccere 7 (*Kelmeendi Mawndi*)** : lecture seule (`1 379` entrées → `977` déjà présentes après normalisation `ny→ñ` et `-ugol/-agol/-egol/-irgol`, `402` absentes ; `source_id = 7` reste `to_check`). **9 variantes nasales Fuuta Jaloo** rattachées dans `pulaar_pulaarentryvariant` (`6158–6164` en `variant`, `6165–6166` en `agreement`).
+
+**Orthographe** : `ɲ` harmonisé en **`ñ`** dans les lots `niveau2.json`, `niveau3.json` et le mémento pour cohérence avec le clavier virtuel de `jeu.js` et le dictionnaire.
+
+**Reste à faire** :
+- Redéployer Render pour mettre en ligne la PR **#40** (`acfc28c`).
+- Relecture humaine, validation et enregistrement audio des leçons encore en `brouillon` au Studio avant publication.
+- Resynchroniser le miroir Confluence (non accessible depuis cet environnement).
+- Anciennes branches `origin/agent/cours-niveau-2` et `origin/agent/cours-niveau-3` à archiver/supprimer après arbitrage du propriétaire (non fusionnées dans `feat/kaloum24-v2-render`).
