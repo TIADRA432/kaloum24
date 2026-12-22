@@ -1,0 +1,1703 @@
+{
+ "sources": [
+  {
+   "cle": "AD",
+   "nom": "Précis de grammaire et de lexique du peul du Fouta Djallon (Abdourahmane Diallo, 2015)",
+   "url": "",
+   "licence": "Tous droits réservés (ILCAA, Tokyo)",
+   "note": "Cité comme référence (forme attestée, page). Aucun texte repris."
+  },
+  {
+   "cle": "K24",
+   "nom": "Phrases du cours de pulaar (Kaloum24)",
+   "url": "",
+   "licence": "Kaloum24",
+   "note": "Phrases écrites pour le cours, proposées par une IA sur des tournures attestées dont la page est citée. Chacune doit être validée par un locuteur avant publication. Aucun dialogue ni texte d'ouvrage repris."
+  }
+ ],
+ "modules": [
+  {
+   "slug": "maitriser-la-grammaire",
+   "ordre": 2,
+   "titre": "Approfondir la grammaire",
+   "description": "Classes plurielles, diminutifs, comparaison, futur, progressif, passé -no et alternance consonantique (Jaŋɗe 13 à 22)."
+  }
+ ],
+ "mots": [
+  {
+   "forme": "rawandu",
+   "nature": "mot",
+   "marque": "",
+   "sens": "chien",
+   "source": "AD",
+   "page": "Feccere 4, J. 13"
+  },
+  {
+   "forme": "dawaaɗi",
+   "nature": "mot",
+   "marque": "dawaa[ɗi]",
+   "sens": "chiens",
+   "source": "AD",
+   "page": "Feccere 4, J. 13"
+  },
+  {
+   "forme": "sonndu",
+   "nature": "mot",
+   "marque": "",
+   "sens": "oiseau",
+   "source": "AD",
+   "page": "Feccere 4, J. 13"
+  },
+  {
+   "forme": "colli",
+   "nature": "mot",
+   "marque": "",
+   "sens": "oiseaux",
+   "source": "AD",
+   "page": "Feccere 4, J. 13"
+  },
+  {
+   "forme": "cuuɗi",
+   "nature": "mot",
+   "marque": "cuu[ɗi]",
+   "sens": "maisons",
+   "source": "AD",
+   "page": "Feccere 4, J. 13"
+  },
+  {
+   "forme": "nagge",
+   "nature": "mot",
+   "marque": "",
+   "sens": "vache",
+   "source": "AD",
+   "page": "Feccere 4, J. 13"
+  },
+  {
+   "forme": "puccu",
+   "nature": "mot",
+   "marque": "",
+   "sens": "cheval",
+   "source": "AD",
+   "page": "Feccere 4, J. 13"
+  },
+  {
+   "forme": "pucci",
+   "nature": "mot",
+   "marque": "",
+   "sens": "chevaux",
+   "source": "AD",
+   "page": "Feccere 4, J. 13"
+  },
+  {
+   "forme": "sari",
+   "nature": "mot",
+   "marque": "",
+   "sens": "lièvre",
+   "source": "AD",
+   "page": "Feccere 4, J. 13"
+  },
+  {
+   "forme": "bonooru",
+   "nature": "mot",
+   "marque": "",
+   "sens": "hyène",
+   "source": "AD",
+   "page": "Feccere 4, J. 13"
+  },
+  {
+   "forme": "nanngugol",
+   "nature": "mot",
+   "marque": "",
+   "sens": "attraper, saisir",
+   "source": "AD",
+   "page": "Feccere 4, J. 13"
+  },
+  {
+   "forme": "ɓoggol",
+   "nature": "mot",
+   "marque": "",
+   "sens": "corde",
+   "source": "AD",
+   "page": "Feccere 4, J. 13"
+  },
+  {
+   "forme": "ɓoggi",
+   "nature": "mot",
+   "marque": "",
+   "sens": "cordes",
+   "source": "AD",
+   "page": "Feccere 4, J. 13"
+  },
+  {
+   "forme": "Yo pucci ɗin ndogu ka laawol.",
+   "nature": "phrase",
+   "marque": "[Yo] pucci ɗin ndogu ka laawol.",
+   "sens": "Que les chevaux courent sur le chemin.",
+   "source": "K24",
+   "page": "modèle : Diallo Feccere 4, J. 13"
+  },
+  {
+   "forme": "Wata paykoy koy ɓadito dawaaɗi ɗin.",
+   "nature": "phrase",
+   "marque": "[Wata] paykoy koy ɓadito dawaaɗi ɗin.",
+   "sens": "Que les petits enfants ne s'approchent pas des chiens.",
+   "source": "K24",
+   "page": "modèle : Diallo Feccere 4, J. 13"
+  },
+  {
+   "forme": "ɓernde",
+   "nature": "mot",
+   "marque": "",
+   "sens": "cœur",
+   "source": "AD",
+   "page": "Feccere 4, J. 14"
+  },
+  {
+   "forme": "ɓerɗe",
+   "nature": "mot",
+   "marque": "ɓer[ɗe]",
+   "sens": "cœurs",
+   "source": "AD",
+   "page": "Feccere 4, J. 14"
+  },
+  {
+   "forme": "koyngal",
+   "nature": "mot",
+   "marque": "",
+   "sens": "pied, jambe",
+   "source": "AD",
+   "page": "Feccere 4, J. 14"
+  },
+  {
+   "forme": "koyɗe",
+   "nature": "mot",
+   "marque": "koy[ɗe]",
+   "sens": "pieds, jambes",
+   "source": "AD",
+   "page": "Feccere 4, J. 14"
+  },
+  {
+   "forme": "junngo",
+   "nature": "mot",
+   "marque": "",
+   "sens": "main, bras",
+   "source": "AD",
+   "page": "Feccere 4, J. 14"
+  },
+  {
+   "forme": "juuɗe",
+   "nature": "mot",
+   "marque": "juu[ɗe]",
+   "sens": "mains, bras",
+   "source": "AD",
+   "page": "Feccere 4, J. 14"
+  },
+  {
+   "forme": "baafal",
+   "nature": "mot",
+   "marque": "",
+   "sens": "porte",
+   "source": "AD",
+   "page": "Feccere 4, J. 14"
+  },
+  {
+   "forme": "baafe",
+   "nature": "mot",
+   "marque": "",
+   "sens": "portes",
+   "source": "AD",
+   "page": "Feccere 4, J. 14"
+  },
+  {
+   "forme": "laɓi",
+   "nature": "mot",
+   "marque": "",
+   "sens": "couteau",
+   "source": "AD",
+   "page": "Feccere 4, J. 14"
+  },
+  {
+   "forme": "laɓe",
+   "nature": "mot",
+   "marque": "",
+   "sens": "couteaux",
+   "source": "AD",
+   "page": "Feccere 4, J. 14"
+  },
+  {
+   "forme": "maa",
+   "nature": "mot",
+   "marque": "",
+   "sens": "il faut absolument",
+   "source": "AD",
+   "page": "Feccere 4, J. 14"
+  },
+  {
+   "forme": "bee",
+   "nature": "mot",
+   "marque": "",
+   "sens": "chaque, quel que soit",
+   "source": "AD",
+   "page": "Feccere 4, J. 14"
+  },
+  {
+   "forme": "foo",
+   "nature": "mot",
+   "marque": "",
+   "sens": "même, n'importe quel",
+   "source": "AD",
+   "page": "Feccere 4, J. 14"
+  },
+  {
+   "forme": "Maa a reenike ka laawol.",
+   "nature": "phrase",
+   "marque": "[Maa] a reenike ka laawol.",
+   "sens": "Il faut absolument que tu fasses attention sur la route.",
+   "source": "K24",
+   "page": "modèle : Diallo Feccere 4, J. 14"
+  },
+  {
+   "forme": "Nokku foo o yahi o taway koreeji.",
+   "nature": "phrase",
+   "marque": "",
+   "sens": "Quel que soit l'endroit où il va, il trouvera des proches.",
+   "source": "K24",
+   "page": "modèle : Diallo Feccere 4, J. 14"
+  },
+  {
+   "forme": "paykun",
+   "nature": "mot",
+   "marque": "pay[kun]",
+   "sens": "petit enfant",
+   "source": "AD",
+   "page": "Feccere 4, J. 15"
+  },
+  {
+   "forme": "paykoy",
+   "nature": "mot",
+   "marque": "pay[koy]",
+   "sens": "petits enfants",
+   "source": "AD",
+   "page": "Feccere 4, J. 15"
+  },
+  {
+   "forme": "nakkun",
+   "nature": "mot",
+   "marque": "",
+   "sens": "petite vache maigre",
+   "source": "AD",
+   "page": "Feccere 4, J. 15"
+  },
+  {
+   "forme": "laɓel",
+   "nature": "mot",
+   "marque": "laɓ[el]",
+   "sens": "petit couteau",
+   "source": "AD",
+   "page": "Feccere 4, J. 15"
+  },
+  {
+   "forme": "laɓoy",
+   "nature": "mot",
+   "marque": "",
+   "sens": "petits couteaux",
+   "source": "AD",
+   "page": "Feccere 4, J. 15"
+  },
+  {
+   "forme": "ndiyakal",
+   "nature": "mot",
+   "marque": "ndiya[kal]",
+   "sens": "une petite goutte d'eau",
+   "source": "AD",
+   "page": "Feccere 4, J. 15"
+  },
+  {
+   "forme": "lamɗakal",
+   "nature": "mot",
+   "marque": "",
+   "sens": "une pincée de sel",
+   "source": "AD",
+   "page": "Feccere 4, J. 15"
+  },
+  {
+   "forme": "ɓurugol",
+   "nature": "mot",
+   "marque": "",
+   "sens": "dépasser, être plus que",
+   "source": "AD",
+   "page": "Feccere 4, J. 16"
+  },
+  {
+   "forme": "jaasugol",
+   "nature": "mot",
+   "marque": "",
+   "sens": "être moindre, moins que",
+   "source": "AD",
+   "page": "Feccere 4, J. 16"
+  },
+  {
+   "forme": "fotugol",
+   "nature": "mot",
+   "marque": "",
+   "sens": "être égal à",
+   "source": "AD",
+   "page": "Feccere 4, J. 16"
+  },
+  {
+   "forme": "wa",
+   "nature": "mot",
+   "marque": "",
+   "sens": "comme, autant que",
+   "source": "AD",
+   "page": "Feccere 4, J. 16"
+  },
+  {
+   "forme": "njanɗude",
+   "nature": "mot",
+   "marque": "",
+   "sens": "être grand de taille",
+   "source": "AD",
+   "page": "Feccere 4, J. 16"
+  },
+  {
+   "forme": "ƴoyre",
+   "nature": "mot",
+   "marque": "",
+   "sens": "intelligence, finesse",
+   "source": "AD",
+   "page": "Feccere 4, J. 16"
+  },
+  {
+   "forme": "Aamadu no njanɗiri wa Umaru.",
+   "nature": "phrase",
+   "marque": "",
+   "sens": "Amadou est aussi grand qu'Oumar.",
+   "source": "K24",
+   "page": "modèle : Diallo Feccere 4, J. 16"
+  },
+  {
+   "forme": "Labe no ɓuri Pita yaajude.",
+   "nature": "phrase",
+   "marque": "Labe no [ɓuri] Pita yaajude.",
+   "sens": "Labé est plus grande que Pita.",
+   "source": "K24",
+   "page": "modèle : Diallo Feccere 4, J. 16"
+  },
+  {
+   "forme": "Weloo no jaasi moto jaawgol.",
+   "nature": "phrase",
+   "marque": "",
+   "sens": "Le vélo est moins rapide que la moto.",
+   "source": "K24",
+   "page": "modèle : Diallo Feccere 4, J. 16"
+  },
+  {
+   "forme": "hoore",
+   "nature": "mot",
+   "marque": "",
+   "sens": "tête",
+   "source": "AD",
+   "page": "Feccere 4, J. 17"
+  },
+  {
+   "forme": "yitere",
+   "nature": "mot",
+   "marque": "",
+   "sens": "œil",
+   "source": "AD",
+   "page": "Feccere 4, J. 17"
+  },
+  {
+   "forme": "gite",
+   "nature": "mot",
+   "marque": "",
+   "sens": "yeux",
+   "source": "AD",
+   "page": "Feccere 4, J. 17"
+  },
+  {
+   "forme": "nowru",
+   "nature": "mot",
+   "marque": "",
+   "sens": "oreille",
+   "source": "AD",
+   "page": "Feccere 4, J. 17"
+  },
+  {
+   "forme": "noppi",
+   "nature": "mot",
+   "marque": "",
+   "sens": "oreilles",
+   "source": "AD",
+   "page": "Feccere 4, J. 17"
+  },
+  {
+   "forme": "reedu",
+   "nature": "mot",
+   "marque": "",
+   "sens": "ventre",
+   "source": "AD",
+   "page": "Feccere 4, J. 17"
+  },
+  {
+   "forme": "deeɗi",
+   "nature": "mot",
+   "marque": "",
+   "sens": "ventres",
+   "source": "AD",
+   "page": "Feccere 4, J. 17"
+  },
+  {
+   "forme": "honndu",
+   "nature": "mot",
+   "marque": "",
+   "sens": "doigt",
+   "source": "AD",
+   "page": "Feccere 4, J. 17"
+  },
+  {
+   "forme": "kolli",
+   "nature": "mot",
+   "marque": "",
+   "sens": "doigts",
+   "source": "AD",
+   "page": "Feccere 4, J. 17"
+  },
+  {
+   "forme": "makko",
+   "nature": "mot",
+   "marque": "",
+   "sens": "son / sa (personne, classe o)",
+   "source": "AD",
+   "page": "Feccere 4, J. 17"
+  },
+  {
+   "forme": "maɓɓe",
+   "nature": "mot",
+   "marque": "",
+   "sens": "leur (personnes, classe ɓe)",
+   "source": "AD",
+   "page": "Feccere 4, J. 17"
+  },
+  {
+   "forme": "mayru",
+   "nature": "mot",
+   "marque": "",
+   "sens": "son / sa (classe ndu, ex. suudu)",
+   "source": "AD",
+   "page": "Feccere 4, J. 17"
+  },
+  {
+   "forme": "maggal",
+   "nature": "mot",
+   "marque": "",
+   "sens": "son / sa (classe ngal, ex. leggal)",
+   "source": "AD",
+   "page": "Feccere 4, J. 17"
+  },
+  {
+   "forme": "winnday",
+   "nature": "mot",
+   "marque": "winnd[ay]",
+   "sens": "écrira",
+   "source": "AD",
+   "page": "Feccere 4, J. 18"
+  },
+  {
+   "forme": "winndataa",
+   "nature": "mot",
+   "marque": "winnd[ataa]",
+   "sens": "n'écrira pas",
+   "source": "AD",
+   "page": "Feccere 4, J. 18"
+  },
+  {
+   "forme": "winndoto",
+   "nature": "mot",
+   "marque": "winnd[oto]",
+   "sens": "s'inscrira",
+   "source": "AD",
+   "page": "Feccere 4, J. 18"
+  },
+  {
+   "forme": "winndotaako",
+   "nature": "mot",
+   "marque": "winnd[otaako]",
+   "sens": "ne s'inscrira pas",
+   "source": "AD",
+   "page": "Feccere 4, J. 18"
+  },
+  {
+   "forme": "winndete",
+   "nature": "mot",
+   "marque": "winnd[ete]",
+   "sens": "sera écrit",
+   "source": "AD",
+   "page": "Feccere 4, J. 18"
+  },
+  {
+   "forme": "winndetaake",
+   "nature": "mot",
+   "marque": "winnd[etaake]",
+   "sens": "ne sera pas écrit",
+   "source": "AD",
+   "page": "Feccere 4, J. 18"
+  },
+  {
+   "forme": "Janngo mi yahay Labe.",
+   "nature": "phrase",
+   "marque": "Janngo mi yah[ay] Labe.",
+   "sens": "Demain j'irai à Labé.",
+   "source": "K24",
+   "page": "modèle : Diallo Feccere 4, J. 18"
+  },
+  {
+   "forme": "Leeter on winndete janngo.",
+   "nature": "phrase",
+   "marque": "",
+   "sens": "La lettre sera écrite demain.",
+   "source": "K24",
+   "page": "modèle : Diallo Feccere 4, J. 18"
+  },
+  {
+   "forme": "dawata",
+   "nature": "mot",
+   "marque": "daw[ata]",
+   "sens": "se lève tôt (focus)",
+   "source": "AD",
+   "page": "Feccere 4, J. 19"
+  },
+  {
+   "forme": "arata",
+   "nature": "mot",
+   "marque": "",
+   "sens": "viendra (focus)",
+   "source": "AD",
+   "page": "Feccere 4, J. 19"
+  },
+  {
+   "forme": "hirtotoo",
+   "nature": "mot",
+   "marque": "hirt[otoo]",
+   "sens": "dînera (focus)",
+   "source": "AD",
+   "page": "Feccere 4, J. 19"
+  },
+  {
+   "forme": "wartotoo",
+   "nature": "mot",
+   "marque": "",
+   "sens": "reviendra (focus)",
+   "source": "AD",
+   "page": "Feccere 4, J. 19"
+  },
+  {
+   "forme": "gasetee",
+   "nature": "mot",
+   "marque": "gas[etee]",
+   "sens": "sera terminé (focus)",
+   "source": "AD",
+   "page": "Feccere 4, J. 19"
+  },
+  {
+   "forme": "wernetee",
+   "nature": "mot",
+   "marque": "",
+   "sens": "sera hébergé (focus)",
+   "source": "AD",
+   "page": "Feccere 4, J. 19"
+  },
+  {
+   "forme": "Ko hannde ɓe wartotoo.",
+   "nature": "phrase",
+   "marque": "",
+   "sens": "C'est aujourd'hui qu'ils reviendront.",
+   "source": "K24",
+   "page": "modèle : Diallo Feccere 4, J. 19"
+  },
+  {
+   "forme": "Ko janngo golle ɗen gasetee.",
+   "nature": "phrase",
+   "marque": "Ko janngo golle ɗen gas[etee].",
+   "sens": "C'est demain que le travail sera terminé.",
+   "source": "K24",
+   "page": "modèle : Diallo Feccere 4, J. 19"
+  },
+  {
+   "forme": "fijude",
+   "nature": "mot",
+   "marque": "",
+   "sens": "jouer (en cours, actif)",
+   "source": "AD",
+   "page": "Feccere 4, J. 20"
+  },
+  {
+   "forme": "waajaade",
+   "nature": "mot",
+   "marque": "",
+   "sens": "conseiller (en cours, moyen)",
+   "source": "AD",
+   "page": "Feccere 4, J. 20"
+  },
+  {
+   "forme": "limeede",
+   "nature": "mot",
+   "marque": "",
+   "sens": "être compté (en cours, passif)",
+   "source": "AD",
+   "page": "Feccere 4, J. 20"
+  },
+  {
+   "forme": "woo",
+   "nature": "mot",
+   "marque": "",
+   "sens": "chaque, tout (renforce la généralité)",
+   "source": "AD",
+   "page": "Feccere 4, J. 20"
+  },
+  {
+   "forme": "Paate no fijude balon.",
+   "nature": "phrase",
+   "marque": "",
+   "sens": "Paté est en train de jouer au ballon.",
+   "source": "K24",
+   "page": "modèle : Diallo Feccere 4, J. 20"
+  },
+  {
+   "forme": "Ñannde woo ko kesun ara.",
+   "nature": "phrase",
+   "marque": "Ñannde [woo] ko kesun ara.",
+   "sens": "Chaque jour apporte du nouveau.",
+   "source": "K24",
+   "page": "modèle : Diallo Feccere 4, J. 20"
+  },
+  {
+   "forme": "yahi",
+   "nature": "mot",
+   "marque": "",
+   "sens": "est parti",
+   "source": "AD",
+   "page": "Feccere 4, J. 21"
+  },
+  {
+   "forme": "yahuno",
+   "nature": "mot",
+   "marque": "yahu[no]",
+   "sens": "était parti",
+   "source": "AD",
+   "page": "Feccere 4, J. 21"
+  },
+  {
+   "forme": "lootike",
+   "nature": "mot",
+   "marque": "",
+   "sens": "s'est lavé",
+   "source": "AD",
+   "page": "Feccere 4, J. 21"
+  },
+  {
+   "forme": "lootikeno",
+   "nature": "mot",
+   "marque": "lootike[no]",
+   "sens": "s'était lavé",
+   "source": "AD",
+   "page": "Feccere 4, J. 21"
+  },
+  {
+   "forme": "heɓaama",
+   "nature": "mot",
+   "marque": "",
+   "sens": "a été reçu",
+   "source": "AD",
+   "page": "Feccere 4, J. 21"
+  },
+  {
+   "forme": "heɓaamano",
+   "nature": "mot",
+   "marque": "heɓaama[no]",
+   "sens": "avait été reçu",
+   "source": "AD",
+   "page": "Feccere 4, J. 21"
+  },
+  {
+   "forme": "Mi jannguno seeɗa ɓaawo ɗoo.",
+   "nature": "phrase",
+   "marque": "Mi janngu[no] seeɗa ɓaawo ɗoo.",
+   "sens": "J'avais étudié un peu autrefois.",
+   "source": "K24",
+   "page": "modèle : Diallo Feccere 4, J. 21"
+  },
+  {
+   "forme": "Rowani hari mi maruno puccu.",
+   "nature": "phrase",
+   "marque": "",
+   "sens": "L'an dernier, j'avais un cheval.",
+   "source": "K24",
+   "page": "modèle : Diallo Feccere 4, J. 21"
+  },
+  {
+   "forme": "horde",
+   "nature": "mot",
+   "marque": "",
+   "sens": "calebasse",
+   "source": "AD",
+   "page": "Feccere 4, J. 22"
+  },
+  {
+   "forme": "kore",
+   "nature": "mot",
+   "marque": "",
+   "sens": "calebasses",
+   "source": "AD",
+   "page": "Feccere 4, J. 22"
+  },
+  {
+   "forme": "fayannde",
+   "nature": "mot",
+   "marque": "",
+   "sens": "marmite",
+   "source": "AD",
+   "page": "Feccere 4, J. 22"
+  },
+  {
+   "forme": "payanɗe",
+   "nature": "mot",
+   "marque": "[p]ayanɗe",
+   "sens": "marmites",
+   "source": "AD",
+   "page": "Feccere 4, J. 22"
+  },
+  {
+   "forme": "ndemri",
+   "nature": "mot",
+   "marque": "",
+   "sens": "agriculture, récolte",
+   "source": "AD",
+   "page": "Feccere 4, J. 22"
+  },
+  {
+   "forme": "ngarii",
+   "nature": "mot",
+   "marque": "",
+   "sens": "sont venus",
+   "source": "AD",
+   "page": "Feccere 4, J. 22"
+  },
+  {
+   "forme": "njahii",
+   "nature": "mot",
+   "marque": "",
+   "sens": "sont allés",
+   "source": "AD",
+   "page": "Feccere 4, J. 22"
+  }
+ ],
+ "lecons": [
+  {
+   "module": "maitriser-la-grammaire",
+   "ordre": 130,
+   "slug": "pluriels-en-di",
+   "titre": "Les pluriels en -ɗi et l'ordre (yo / wata)",
+   "titre_ff": "Kello keewal -ɗi e yamal",
+   "objectif": "former les pluriels de la classe -ɗi (ɗin) et donner un ordre ou une interdiction à la 3e personne avec yo et wata",
+   "minutes": 7,
+   "corps": [
+    {
+     "type": "comparer",
+     "titre": "Du singulier au pluriel en -ɗi (ɗin)",
+     "texte": "<p>La classe plurielle <b>-ɗi</b> (article <i>ɗin</i>) regroupe de nombreux noms non humains venus des classes <i>-ndu</i>, <i>-nge</i>, <i>-ngu</i>, <i>-kol</i> ou <i>-ki</i>. La consonne initiale change souvent au pluriel.</p>",
+     "colonnes": [
+      "Singulier",
+      "Pluriel (-ɗi)"
+     ],
+     "lignes": [
+      {
+       "etiquette": "chien",
+       "mots": [
+        "rawandu",
+        "dawaaɗi"
+       ]
+      },
+      {
+       "etiquette": "oiseau",
+       "mots": [
+        "sonndu",
+        "colli"
+       ]
+      },
+      {
+       "etiquette": "maison",
+       "mots": [
+        "suudu",
+        "cuuɗi"
+       ]
+      },
+      {
+       "etiquette": "vache",
+       "mots": [
+        "nagge",
+        "na'i"
+       ]
+      },
+      {
+       "etiquette": "cheval",
+       "mots": [
+        "puccu",
+        "pucci"
+       ]
+      }
+     ]
+    },
+    {
+     "type": "mots",
+     "titre": "Autres mots utiles",
+     "texte": "<p>Deux noms fréquents et le verbe attraper utilisés pour pratiquer l'ordre avec <i>yo</i> et la défense avec <i>wata</i>.</p>",
+     "mots": [
+      "sari",
+      "bonooru",
+      "nanngugol",
+      "ɓoggol",
+      "ɓoggi"
+     ]
+    },
+    {
+     "type": "regle",
+     "titre": "Ordonner avec yo, interdire avec wata",
+     "texte": "<p>Pour exprimer un souhait ou un ordre à la 3e personne (<i>qu'il… / qu'ils…</i>), on place <b>yo</b> devant le sujet. Pour interdire (<i>qu'il ne… pas</i>), on utilise <b>wata</b>.</p>",
+     "linguiste": "<p>Voir <i>Feccere 4, Jaŋde 13</i> (kello keewal <i>-ɗi</i> et yamal / tinndinol <i>yo</i> e <i>wata</i>). L'article défini pluriel correspondant est <i>ɗin</i>.</p>"
+    },
+    {
+     "type": "dialogue",
+     "titre": "Exemples en contexte",
+     "texte": "<p>Deux répliques illustrant le pluriel en <i>-ɗi</i> et l'opposition <i>yo / wata</i>.</p>",
+     "repliques": [
+      [
+       "A",
+       "Yo pucci ɗin ndogu ka laawol."
+      ],
+      [
+       "B",
+       "Wata paykoy koy ɓadito dawaaɗi ɗin."
+      ]
+     ]
+    }
+   ],
+   "exercices": [
+    {
+     "type": "sens",
+     "mot": "dawaaɗi"
+    },
+    {
+     "type": "mot",
+     "mot": "cuuɗi",
+     "autre": "suudu"
+    },
+    {
+     "type": "trou",
+     "mot": "dawaaɗi",
+     "choix": "ɗi|ɗe"
+    },
+    {
+     "type": "trou",
+     "mot": "Yo pucci ɗin ndogu ka laawol.",
+     "choix": "Yo|Wata"
+    },
+    {
+     "type": "ordre",
+     "mot": "Yo pucci ɗin ndogu ka laawol."
+    }
+   ]
+  },
+  {
+   "module": "maitriser-la-grammaire",
+   "ordre": 140,
+   "slug": "pluriels-en-de",
+   "titre": "Les pluriels en -ɗe et l'obligation (maa, bee, foo)",
+   "titre_ff": "Kello keewal -ɗe e tilsagol",
+   "objectif": "former les pluriels de la classe -ɗe (ɗen) et exprimer l'obligation ou l'indéfini avec maa, bee et foo",
+   "minutes": 7,
+   "corps": [
+    {
+     "type": "comparer",
+     "titre": "Du singulier au pluriel en -ɗe (ɗen)",
+     "texte": "<p>La classe plurielle <b>-ɗe</b> (article <i>ɗen</i>) rassemble beaucoup d'objets et de parties du corps issus des classes <i>-nde</i>, <i>-ngal</i>, <i>-ngo</i> ou <i>-ki</i>.</p>",
+     "colonnes": [
+      "Singulier",
+      "Pluriel (-ɗe)"
+     ],
+     "lignes": [
+      {
+       "etiquette": "cœur",
+       "mots": [
+        "ɓernde",
+        "ɓerɗe"
+       ]
+      },
+      {
+       "etiquette": "pied",
+       "mots": [
+        "koyngal",
+        "koyɗe"
+       ]
+      },
+      {
+       "etiquette": "main",
+       "mots": [
+        "junngo",
+        "juuɗe"
+       ]
+      },
+      {
+       "etiquette": "porte",
+       "mots": [
+        "baafal",
+        "baafe"
+       ]
+      },
+      {
+       "etiquette": "couteau",
+       "mots": [
+        "laɓi",
+        "laɓe"
+       ]
+      }
+     ]
+    },
+    {
+     "type": "mots",
+     "titre": "Obligation et généralisation",
+     "texte": "<p>Trois petits mots très fréquents à l'oral.</p>",
+     "mots": [
+      "maa",
+      "bee",
+      "foo"
+     ]
+    },
+    {
+     "type": "dialogue",
+     "titre": "Sur la route",
+     "texte": "<p>Conseil bref avec <i>maa</i> et <i>koyɗe</i>.</p>",
+     "repliques": [
+      [
+       "A",
+       "Maa a reenike ka laawol."
+      ],
+      [
+       "B",
+       "Nokku foo o yahi o taway koreeji."
+      ]
+     ]
+    },
+    {
+     "type": "regle",
+     "titre": "Reconnaître -ɗe face à -ɗi",
+     "texte": "<p>Le déterminant pluriel de <b>-ɗe</b> est <i>ɗen</i> (<i>koyɗe ɗen</i>, <i>juuɗe ɗen</i>, <i>baafe ɗen</i>), alors que celui de <b>-ɗi</b> est <i>ɗin</i>.</p>",
+     "linguiste": "<p>Référence : <i>Feccere 4, Jaŋde 14</i> (kello keewal <i>-ɗe</i>, marqueurs <i>maa, bee, foo</i>).</p>"
+    }
+   ],
+   "exercices": [
+    {
+     "type": "sens",
+     "mot": "juuɗe"
+    },
+    {
+     "type": "mot",
+     "mot": "koyɗe",
+     "autre": "koyngal"
+    },
+    {
+     "type": "trou",
+     "mot": "ɓerɗe",
+     "choix": "ɗe|ɗi"
+    },
+    {
+     "type": "trou",
+     "mot": "Maa a reenike ka laawol.",
+     "choix": "Maa|Wata"
+    },
+    {
+     "type": "ordre",
+     "mot": "Maa a reenike ka laawol."
+    }
+   ]
+  },
+  {
+   "module": "maitriser-la-grammaire",
+   "ordre": 150,
+   "slug": "les-diminutifs",
+   "titre": "Les diminutifs (-kun, -ngel, -kal, -koy)",
+   "titre_ff": "Kelle famɗitingol",
+   "objectif": "reconnaître et former les diminutifs singuliers (-kun, -ngel, -kal) et pluriels (-koy)",
+   "minutes": 6,
+   "corps": [
+    {
+     "type": "comparer",
+     "titre": "Du nom neutre au diminutif",
+     "texte": "<p>En pular, changer la classe d'un nom suffit à le rendre petit ou affectueux : <b>-kun</b> et <b>-ngel</b> au singulier, <b>-koy</b> au pluriel, et <b>-kal</b> pour une très petite quantité de liquide ou de matière.</p>",
+     "colonnes": [
+      "Forme de base",
+      "Diminutif"
+     ],
+     "lignes": [
+      {
+       "etiquette": "enfant",
+       "mots": [
+        "ɓiɗɗo",
+        "paykun"
+       ]
+      },
+      {
+       "etiquette": "petits enfants",
+       "mots": [
+        "paykoy",
+        "nakkun"
+       ]
+      },
+      {
+       "etiquette": "couteau",
+       "mots": [
+        "laɓel",
+        "laɓoy"
+       ]
+      },
+      {
+       "etiquette": "un peu",
+       "mots": [
+        "ndiyakal",
+        "lamɗakal"
+       ]
+      }
+     ]
+    },
+    {
+     "type": "regle",
+     "titre": "Kelle famɗitingol (classes diminutives)",
+     "texte": "<p>Au singulier, <b>-kun</b> est la forme la plus courante au Fuuta Jaloo, <b>-ngel</b> est aussi attesté, et <b>-kal</b> s'emploie pour les liquides/poudres. Au pluriel, tous se regroupent en <b>-koy</b>.</p>",
+     "linguiste": "<p>Voir <i>Feccere 4, Jaŋde 15</i> : diagramme des quatre classes diminutives <i>kun, ngel, kal</i> (singulier) et <i>koy</i> (pluriel).</p>"
+    }
+   ],
+   "exercices": [
+    {
+     "type": "sens",
+     "mot": "paykun"
+    },
+    {
+     "type": "mot",
+     "mot": "ndiyakal",
+     "autre": "lamɗakal"
+    },
+    {
+     "type": "trou",
+     "mot": "paykoy",
+     "choix": "koy|kun"
+    },
+    {
+     "type": "trou",
+     "mot": "laɓel",
+     "choix": "el|al"
+    },
+    {
+     "type": "ecrire",
+     "mot": "paykun"
+    }
+   ]
+  },
+  {
+   "module": "maitriser-la-grammaire",
+   "ordre": 160,
+   "slug": "comparer",
+   "titre": "Comparer : égalité, supériorité, infériorité",
+   "titre_ff": "Yerondirgol",
+   "objectif": "comparer deux personnes ou deux choses avec wa / foti, ɓuri et jaasi",
+   "minutes": 6,
+   "corps": [
+    {
+     "type": "mots",
+     "titre": "Les verbes de comparaison",
+     "texte": "<p>En pular, on compare principalement à l'aide de trois verbes/mots-outils.</p>",
+     "mots": [
+      "ɓurugol",
+      "jaasugol",
+      "fotugol",
+      "wa",
+      "njanɗude",
+      "ƴoyre"
+     ]
+    },
+    {
+     "type": "dialogue",
+     "titre": "Comparaisons du quotidien",
+     "texte": "<p>Trois modèles : égalité (<i>wa</i>), supériorité (<i>ɓuri</i>) et infériorité (<i>jaasi</i>).</p>",
+     "repliques": [
+      [
+       "A",
+       "Aamadu no njanɗiri wa Umaru."
+      ],
+      [
+       "B",
+       "Labe no ɓuri Pita yaajude."
+      ],
+      [
+       "A",
+       "Weloo no jaasi moto jaawgol."
+      ]
+     ]
+    },
+    {
+     "type": "regle",
+     "titre": "Yerondirgol (les quatre degrés)",
+     "texte": "<p><b>Égalité</b> : <i>wa / no foti</i>. <b>Supériorité</b> : <i>ɓuri</i>. <b>Infériorité</b> : <i>jaasi</i>. <b>Superlatif</b> : <i>ko … ɓuri fow</i> (c'est … le plus de tous).</p>",
+     "linguiste": "<p>Référence : <i>Feccere 4, Jaŋde 16</i> (fotondiral, ɓural, cakkitinal, ɓurungal fow).</p>"
+    }
+   ],
+   "exercices": [
+    {
+     "type": "sens",
+     "mot": "ɓurugol"
+    },
+    {
+     "type": "mot",
+     "mot": "jaasugol",
+     "autre": "ɓurugol"
+    },
+    {
+     "type": "trou",
+     "mot": "Labe no ɓuri Pita yaajude.",
+     "choix": "ɓuri|jaasi"
+    },
+    {
+     "type": "ordre",
+     "mot": "Aamadu no njanɗiri wa Umaru."
+    },
+    {
+     "type": "ordre",
+     "mot": "Labe no ɓuri Pita yaajude."
+    }
+   ]
+  },
+  {
+   "module": "maitriser-la-grammaire",
+   "ordre": 170,
+   "slug": "corps-et-possession",
+   "titre": "Le corps humain et la possession",
+   "titre_ff": "Terɗe ɓanndu e jeyal",
+   "objectif": "nommer les principales parties du corps et construire la possession (rectum + regens) avec les pronoms de classes",
+   "minutes": 7,
+   "corps": [
+    {
+     "type": "comparer",
+     "titre": "Parties du corps (singulier / pluriel)",
+     "texte": "<p>Associe chaque partie du corps à son pluriel.</p>",
+     "colonnes": [
+      "Singulier",
+      "Pluriel"
+     ],
+     "lignes": [
+      {
+       "etiquette": "tête",
+       "mots": [
+        "hoore",
+        "ko'e"
+       ]
+      },
+      {
+       "etiquette": "œil",
+       "mots": [
+        "yitere",
+        "gite"
+       ]
+      },
+      {
+       "etiquette": "oreille",
+       "mots": [
+        "nowru",
+        "noppi"
+       ]
+      },
+      {
+       "etiquette": "ventre",
+       "mots": [
+        "reedu",
+        "deeɗi"
+       ]
+      },
+      {
+       "etiquette": "doigt",
+       "mots": [
+        "honndu",
+        "kolli"
+       ]
+      }
+     ]
+    },
+    {
+     "type": "mots",
+     "titre": "Pronoms possessifs de classes",
+     "texte": "<p>Le pronom possessif s'accorde avec la classe du <b>possesseur</b> (<i>o → makko</i>, <i>ɓe → maɓɓe</i>, <i>ndu → mayru</i>, <i>ngal → maggal</i>).</p>",
+     "mots": [
+      "makko",
+      "maɓɓe",
+      "mayru",
+      "maggal"
+     ]
+    },
+    {
+     "type": "regle",
+     "titre": "Mahdi jeyal (ordre possédé + possesseur)",
+     "texte": "<p>On place toujours la chose possédée avant le possesseur : <i>ɓanndu Demba ndun</i> (le corps de Demba), <i>koyngal makko</i> (son pied).</p>",
+     "linguiste": "<p>Référence : <i>Feccere 4, Jaŋde 17</i> (rectum-regens et lontooji jeyal kelle).</p>"
+    }
+   ],
+   "exercices": [
+    {
+     "type": "sens",
+     "mot": "gite"
+    },
+    {
+     "type": "mot",
+     "mot": "noppi",
+     "autre": "nowru"
+    },
+    {
+     "type": "sens",
+     "mot": "maɓɓe"
+    },
+    {
+     "type": "mot",
+     "mot": "mayru",
+     "autre": "maggal"
+    },
+    {
+     "type": "ecrire",
+     "mot": "yitere"
+    }
+   ]
+  },
+  {
+   "module": "maitriser-la-grammaire",
+   "ordre": 180,
+   "slug": "futur-et-habituel",
+   "titre": "Le futur et l'habituel (-ay, -oto, -ete)",
+   "titre_ff": "Faro garoowol e koowangal",
+   "objectif": "conjuguer un verbe au futur ou à l'habituel (affirmatif et négatif) aux trois voix",
+   "minutes": 7,
+   "corps": [
+    {
+     "type": "comparer",
+     "titre": "Les trois voix au futur / habituel",
+     "texte": "<p>À l'imperfectif III, chaque voix possède sa paire affirmative et négative : actif <b>-ay / -ataa</b>, moyen <b>-oto / -otaako</b>, passif <b>-ete / -etaake</b>.</p>",
+     "colonnes": [
+      "Affirmatif",
+      "Négatif"
+     ],
+     "lignes": [
+      {
+       "etiquette": "actif",
+       "mots": [
+        "winnday",
+        "winndataa"
+       ]
+      },
+      {
+       "etiquette": "moyen",
+       "mots": [
+        "winndoto",
+        "winndotaako"
+       ]
+      },
+      {
+       "etiquette": "passif",
+       "mots": [
+        "winndete",
+        "winndetaake"
+       ]
+      }
+     ]
+    },
+    {
+     "type": "dialogue",
+     "titre": "Projets pour demain",
+     "texte": "<p>Observe la différence entre voix active et voix passive au futur.</p>",
+     "repliques": [
+      [
+       "A",
+       "Janngo mi yahay Labe."
+      ],
+      [
+       "B",
+       "Leeter on winndete janngo."
+      ]
+     ]
+    },
+    {
+     "type": "regle",
+     "titre": "Mémoriser les terminaisons",
+     "texte": "<p>Retiens la symétrie : <b>-ay / -ataa</b> (actif), <b>-oto / -otaako</b> (moyen), <b>-ete / -etaake</b> (passif).</p>",
+     "linguiste": "<p>Référence : <i>Feccere 4, Jaŋde 18</i> (faro garoowol e koowangal : tabitingol et calagol).</p>"
+    }
+   ],
+   "exercices": [
+    {
+     "type": "sens",
+     "mot": "winnday"
+    },
+    {
+     "type": "mot",
+     "mot": "winndetaake",
+     "autre": "winndataa"
+    },
+    {
+     "type": "trou",
+     "mot": "winndoto",
+     "choix": "oto|ete"
+    },
+    {
+     "type": "trou",
+     "mot": "Janngo mi yahay Labe.",
+     "choix": "ay|ete"
+    },
+    {
+     "type": "ordre",
+     "mot": "Leeter on winndete janngo."
+    }
+   ]
+  },
+  {
+   "module": "maitriser-la-grammaire",
+   "ordre": 190,
+   "slug": "mise-en-relief-futur",
+   "titre": "Mettre en relief une action future (-ata, -otoo, -etee)",
+   "titre_ff": "Tintinere faro garoowol",
+   "objectif": "utiliser la forme focalisée de l'imperfectif (-ata, -otoo, -etee) avec ko",
+   "minutes": 6,
+   "corps": [
+    {
+     "type": "comparer",
+     "titre": "Forme simple vs forme focalisée",
+     "texte": "<p>Lorsqu'un élément est mis en relief par <b>ko</b> (question ou réponse précise), la terminaison change : actif <b>-ata</b>, moyen <b>-otoo</b>, passif <b>-etee</b>.</p>",
+     "colonnes": [
+      "Simple",
+      "Focalisée (avec ko)"
+     ],
+     "lignes": [
+      {
+       "etiquette": "actif",
+       "mots": [
+        "dawata",
+        "arata"
+       ]
+      },
+      {
+       "etiquette": "moyen",
+       "mots": [
+        "hirtotoo",
+        "wartotoo"
+       ]
+      },
+      {
+       "etiquette": "passif",
+       "mots": [
+        "gasetee",
+        "wernetee"
+       ]
+      }
+     ]
+    },
+    {
+     "type": "dialogue",
+     "titre": "Questions avec ko",
+     "texte": "<p>Chaque phrase met en relief le moment ou le lieu avec <i>ko</i>.</p>",
+     "repliques": [
+      [
+       "A",
+       "Ko hannde ɓe wartotoo."
+      ],
+      [
+       "B",
+       "Ko janngo golle ɗen gasetee."
+      ]
+     ]
+    },
+    {
+     "type": "regle",
+     "titre": "Longueur des voyelles au focus",
+     "texte": "<p>Attention à l'allongement final aux voix moyenne et passive : <b>-otoo</b> et <b>-etee</b> (contre <i>-oto</i> et <i>-ete</i> à la forme simple).</p>",
+     "linguiste": "<p>Référence : <i>Feccere 4, Jaŋde 19</i> (tintinere faro garoowol, imperfectif IV).</p>"
+    }
+   ],
+   "exercices": [
+    {
+     "type": "sens",
+     "mot": "hirtotoo"
+    },
+    {
+     "type": "mot",
+     "mot": "gasetee",
+     "autre": "dawata"
+    },
+    {
+     "type": "trou",
+     "mot": "hirtotoo",
+     "choix": "otoo|etee"
+    },
+    {
+     "type": "trou",
+     "mot": "Ko janngo golle ɗen gasetee.",
+     "choix": "etee|ata"
+    },
+    {
+     "type": "ordre",
+     "mot": "Ko janngo golle ɗen gasetee."
+    }
+   ]
+  },
+  {
+   "module": "maitriser-la-grammaire",
+   "ordre": 200,
+   "slug": "progressif-et-woo",
+   "titre": "L'action en cours et « woo » (chaque, tout, aucun)",
+   "titre_ff": "Gollal jokkungal e woo",
+   "objectif": "dire ce que quelqu'un est en train de faire (no + infinitif) et employer woo",
+   "minutes": 6,
+   "corps": [
+    {
+     "type": "mots",
+     "titre": "Formes du progressif aux trois voix",
+     "texte": "<p>Pour une action en cours, on associe le pronom/marqueur <b>no / himo / hiɓe</b> à l'infinitif en <b>-de</b> (actif), <b>-aade</b> (moyen) ou <b>-eede</b> (passif).</p>",
+     "mots": [
+      "fijude",
+      "waajaade",
+      "limeede",
+      "woo"
+     ]
+    },
+    {
+     "type": "dialogue",
+     "titre": "Au moment présent",
+     "texte": "<p>Deux exemples de progressif et un emploi de <i>woo</i>.</p>",
+     "repliques": [
+      [
+       "A",
+       "Paate no fijude balon."
+      ],
+      [
+       "B",
+       "Ñannde woo ko kesun ara."
+      ]
+     ]
+    },
+    {
+     "type": "regle",
+     "titre": "Verbes d'état et woo",
+     "texte": "<p>Les verbes d'état (<i>yiɗi, anndi, waawi</i>) n'emploient pas <i>-de</i> au présent. Avec un nom, <b>woo</b> signifie <i>chaque</i> (<i>neɗɗo woo</i>) ; en phrase négative, il renforce <i>aucun / personne</i>.</p>",
+     "linguiste": "<p>Référence : <i>Feccere 4, Jaŋde 20</i> (gollal jokkungal e saanga jooniijo, verbes d'état, particule <i>woo</i>).</p>"
+    }
+   ],
+   "exercices": [
+    {
+     "type": "sens",
+     "mot": "waajaade"
+    },
+    {
+     "type": "mot",
+     "mot": "limeede",
+     "autre": "fijude"
+    },
+    {
+     "type": "trou",
+     "mot": "Ñannde woo ko kesun ara.",
+     "choix": "woo|maa"
+    },
+    {
+     "type": "ordre",
+     "mot": "Paate no fijude balon."
+    },
+    {
+     "type": "ordre",
+     "mot": "Ñannde woo ko kesun ara."
+    }
+   ]
+  },
+  {
+   "module": "maitriser-la-grammaire",
+   "ordre": 210,
+   "slug": "passe-lointain-no",
+   "titre": "Le passé lointain avec -no",
+   "titre_ff": "Saanga ɓennuɗo -no",
+   "objectif": "situé une action dans un passé révolu ou antérieur en ajoutant le morphème -no",
+   "minutes": 6,
+   "corps": [
+    {
+     "type": "comparer",
+     "titre": "Ajouter -no pour reculer dans le passé",
+     "texte": "<p>Le morphème <b>-no</b> s'attache au verbe conjugué pour marquer une action ancienne ou antérieure (souvent équivalent du plus-que-parfait ou de l'imparfait).</p>",
+     "colonnes": [
+      "Passé proche",
+      "Avec -no (révolu)"
+     ],
+     "lignes": [
+      {
+       "etiquette": "partir",
+       "mots": [
+        "yahi",
+        "yahuno"
+       ]
+      },
+      {
+       "etiquette": "se laver",
+       "mots": [
+        "lootike",
+        "lootikeno"
+       ]
+      },
+      {
+       "etiquette": "être reçu",
+       "mots": [
+        "heɓaama",
+        "heɓaamano"
+       ]
+      }
+     ]
+    },
+    {
+     "type": "dialogue",
+     "titre": "Souvenirs",
+     "texte": "<p>Deux phrases simples avec <i>hari</i> et <i>-no</i>.</p>",
+     "repliques": [
+      [
+       "A",
+       "Mi jannguno seeɗa ɓaawo ɗoo."
+      ],
+      [
+       "B",
+       "Rowani hari mi maruno puccu."
+      ]
+     ]
+    },
+    {
+     "type": "regle",
+     "titre": "Emploi de hari avec -no",
+     "texte": "<p>On combine souvent <b>hari</b> (<i>il y avait / c'était le cas que</i>) avec <b>-no</b> pour planter le décor d'un récit au passé.</p>",
+     "linguiste": "<p>Référence : <i>Feccere 4, Jaŋde 21</i> (daande saanga ɓennuɗo kiiɗɗo <i>-no</i>).</p>"
+    }
+   ],
+   "exercices": [
+    {
+     "type": "sens",
+     "mot": "yahuno"
+    },
+    {
+     "type": "mot",
+     "mot": "lootikeno",
+     "autre": "heɓaamano"
+    },
+    {
+     "type": "trou",
+     "mot": "yahuno",
+     "choix": "no|ay"
+    },
+    {
+     "type": "trou",
+     "mot": "Mi jannguno seeɗa ɓaawo ɗoo.",
+     "choix": "no|ta"
+    },
+    {
+     "type": "ordre",
+     "mot": "Rowani hari mi maruno puccu."
+    }
+   ]
+  },
+  {
+   "module": "maitriser-la-grammaire",
+   "ordre": 220,
+   "slug": "alternance-consonantique",
+   "titre": "L'alternance consonantique (waylital korooji)",
+   "titre_ff": "Waylital korooji",
+   "objectif": "reconnaître les six séries d'alternance à l'initiale des mots (f/p, s/c, h/k, w/b/mb, r/d/nd, y/j/nj)",
+   "minutes": 7,
+   "corps": [
+    {
+     "type": "comparer",
+     "titre": "Les séries de base en action",
+     "texte": "<p>Au début d'un mot, la consonne change selon la classe nominale ou le nombre : continue (<i>f, s, h, r, w, y</i>) → occlusive (<i>p, c, k, d, b, j</i>) → prénasalisée (<i>mb, nd, nj, ng</i>).</p>",
+     "colonnes": [
+      "Singulier (continue)",
+      "Pluriel (occlusive)"
+     ],
+     "lignes": [
+      {
+       "etiquette": "r / d",
+       "mots": [
+        "rawandu",
+        "dawaaɗi"
+       ]
+      },
+      {
+       "etiquette": "h / k",
+       "mots": [
+        "horde",
+        "kore"
+       ]
+      },
+      {
+       "etiquette": "f / p",
+       "mots": [
+        "fayannde",
+        "payanɗe"
+       ]
+      },
+      {
+       "etiquette": "s / c",
+       "mots": [
+        "sonndu",
+        "colli"
+       ]
+      }
+     ]
+    },
+    {
+     "type": "mots",
+     "titre": "De la racine à la famille de mots",
+     "texte": "<p>Une même famille montre les trois degrés : <i>r</i> dans <i>remoowo</i>, <i>nd</i> dans <i>ndemri</i>.</p>",
+     "mots": [
+      "remoowo",
+      "ndemri",
+      "ngarii",
+      "njahii"
+     ]
+    },
+    {
+     "type": "regle",
+     "titre": "Les trois paliers du waylital korooji",
+     "texte": "<p><b>Continues</b> : f, s, h, r, w, y. <b>Occlusives</b> : p, c, k, d, b, j, g. <b>Prénasalisées</b> : mb, nd, nj, ng. Connaître ces paires permet de retrouver facilement un mot dans le dictionnaire.</p>",
+     "linguiste": "<p>Référence : <i>Feccere 4, Jaŋde 22</i> (diagramme d'alternance w/b/mb, r/d/nd, y/j/nj, s/c, f/p, h/k).</p>"
+    }
+   ],
+   "exercices": [
+    {
+     "type": "sens",
+     "mot": "horde"
+    },
+    {
+     "type": "mot",
+     "mot": "payanɗe",
+     "autre": "fayannde"
+    },
+    {
+     "type": "trou",
+     "mot": "payanɗe",
+     "choix": "p|f"
+    },
+    {
+     "type": "sens",
+     "mot": "ndemri"
+    },
+    {
+     "type": "ecrire",
+     "mot": "kore"
+    }
+   ]
+  }
+ ]
+}
