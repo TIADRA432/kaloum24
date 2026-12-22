@@ -55,17 +55,27 @@ class RechercheTests(TestCase):
     def test_classement(self):
         r = self.rangs("demngal")  # tapé sans ɗ
         self.assertEqual(r["Ɗemngal"], 1)
-        self.assertEqual(r["Ɗemngalaaji"], 3)
-        self.assertEqual(r["Pulaar-ɗemngal"], 4)
-        self.assertEqual(r["Haala"], 7)
+        self.assertEqual(r["Ɗemngalaaji"], 4)
+        self.assertEqual(r["Pulaar-ɗemngal"], 5)
+        self.assertEqual(r["Haala"], 8)
         ordre = [PulaarEntry.objects.get(pk=i).lemma for i, _ in chercher(PulaarEntry.objects.all(), "demngal")]
         self.assertEqual(ordre[0], "Ɗemngal")  # le mot exact vient avant tout le reste
 
     def test_variante_traduction_sans_doublon(self):
-        self.assertEqual(self.rangs("demdal")["Lawol"], 5)
-        self.assertEqual(self.rangs("langue")["Koyɗol"], 6)
+        self.assertEqual(self.rangs("demdal")["Lawol"], 2)
+        self.assertEqual(self.rangs("demda")["Lawol"], 6)
+        self.assertEqual(self.rangs("langue")["Koyɗol"], 7)
         ids = [i for i, _ in chercher(PulaarEntry.objects.all(), "demngal")]
         self.assertEqual(len(ids), len(set(ids)))
+
+    def test_variante_exacte_avant_contient(self):
+        e_contient = PulaarEntry.objects.create(lemma="jaayndiyanke", dialect=self.d, pos=self.nom, source=self.src)
+        e_cible = PulaarEntry.objects.create(lemma="Ndiyam", dialect=self.d, pos=self.nom, source=self.src)
+        PulaarEntryVariant.objects.create(entry=e_cible, form="ndiyan")
+        res = [PulaarEntry.objects.get(pk=i).lemma for i, _ in chercher(PulaarEntry.objects.all(), "ndiyan")]
+        self.assertLess(res.index("Ndiyam"), res.index(e_contient.lemma))
+        data = self.client.get(reverse("pulaar:suggest"), {"q": "ndiyan"}).json()
+        self.assertEqual(data["results"][0]["lemma"], "Ndiyam")
 
     def test_traduction_exacte_avant_definition_et_exemple(self):
         res = [PulaarEntry.objects.get(pk=i).lemma for i, _ in chercher(PulaarEntry.objects.all(), "langue")]
