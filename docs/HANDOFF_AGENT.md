@@ -151,6 +151,6 @@ Ajouter une ligne avant de commencer, la retirer à la fin (voir `AGENTS.md` §6
 
 **Entrée agents** : `AGENTS.md` (règles, rôles, cycle, collaboration). **Technique** : `docs/ARCHITECTURE_TECHNIQUE.md`.
 
-**Planification** : `docs/PLAN_EVOLUTION.md` (étude des références, propositions, backlog priorisé et sprints S0–S8) `docs/PLAN_OBSERVATOIRE_PRIX.md` (volet Prix, P1–P4) et `docs/PLAN_COMMUNAUTE.md` (commentaires, comptes, forum : C1–C3). Ce sont les documents de pilotage : suivre l'ordre du backlog (§5 bis), un sprint à la fois.
+**Planification** : `docs/FRISE_CHRONOLOGIQUE.md` (frise événementielle août 2026 → 2027, métriques live, feuille de route modulaire et protocole de création de nouveaux modules), `docs/PLAN_EVOLUTION.md` (étude des références, propositions, backlog priorisé et sprints S0–S8) `docs/PLAN_OBSERVATOIRE_PRIX.md` (volet Prix, P1–P4) et `docs/PLAN_COMMUNAUTE.md` (commentaires, comptes, forum : C1–C3). Ce sont les documents de pilotage : suivre l'ordre du backlog (§5 bis), un sprint à la fois.
 
 `docs/v2/` (architecture, plan de migration, plan de tests, feuille de route : historique du prototype), `PLAN_PULAAR.md`, `PLAN_REDACTION.md`, `GUIDE_REDACTION.md`, `docs/RECOVERY_RENDER_DATABASE_2026-10-31.md` (sur sa branche), catalogue de ressources Pulaar (`catalogue_ressources_pulaar.md`).
