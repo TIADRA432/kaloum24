@@ -4,7 +4,18 @@
  "rubrique": "Pulaar",
  "signature": "Rédaction Kaloum24",
  "introduction": "Avec Saggitorde Pulaar et un projet de formation pan-dialectale, Winndere.com et le consortium TIADRA, adossés à Kaloum24, veulent transformer les données linguistiques existantes en outils d'apprentissage, d'intégration ouest-africaine et de souveraineté culturelle.",
- "version": 2,
+ "version": 3,
+ "image": [
+  {
+   "type": "image",
+   "value": {
+    "image": "IMG_0511",
+    "image_alt_text": "Collage en lamelles de bois clair sur fond noir : deux grands arbres, un soleil rond, deux oiseaux et deux bœufs qui broutent",
+    "caption": "Œuvre en lamelles de bois sur fond noir",
+    "credit": "Auteur à préciser"
+   }
+  }
+ ],
  "sources": "<p>Base Saggitorde Pulaar (chiffres arrondis, relevés le 22 décembre 2026) ; ACALAN / Union africaine ; propos de l'initiateur.</p>",
  "body": [
   {
@@ -25,6 +36,15 @@
   {
    "type": "paragraph",
    "value": "<p>Rattaché au rameau sénégambien des langues atlantiques (famille Niger-Congo), aux côtés du wolof et du sérère, le pulaar/fulfulde déploie un <b>continuum transfrontalier</b> sur près d'une vingtaine d'États : de la Sénégambie et du Fouta-Djalon jusqu'au Cameroun, au Tchad et au Soudan.</p><p>Langue officielle ou nationale dans plusieurs pays d'Afrique de l'Ouest et du Sahel, il est reconnu par l'<b>Académie africaine des langues (ACALAN)</b>, institution de l'Union africaine, comme langue transfrontalière véhiculaire dotée de sa propre commission (FULCOM). Sur le terrain, c'est une langue de commerce et de mobilité. La rédaction de RFI en fulfulde, installée à Dakar, témoigne d'un public large et connecté.</p>"
+  },
+  {
+   "type": "image",
+   "value": {
+    "image": "IMG_0507",
+    "image_alt_text": "Foule d'hommes et de femmes au milieu de bovins, sur un marché de bétail",
+    "caption": "Marché de bétail",
+    "credit": "Source : Internet, auteur non identifié"
+   }
   },
   {
    "type": "subheading",
@@ -74,6 +94,15 @@
    "value": "<ul><li><b>Un système nominal structuré</b> : 24 à 26 classes nominales selon les variétés, qui régissent accords, pluriels, diminutifs et augmentatifs.</li><li><b>L'alternance consonantique initiale</b> : l'initiale d'un mot change selon la classe ou le nombre (<i>debbo / rewɓe</i>, <i>geddo / yedduɓe</i>, <i>suudu / cuuɗi</i>).</li><li><b>Trois voix</b> : active (Baɗoowal), moyenne (Baɗotoowal) et passive (Baɗeteewal), des aspects accompli et inaccompli, des extensions verbales (-t, -d, -n, -r, -indir/-ondir).</li><li><b>Des nuances fines</b> : un « nous » exclusif (amen / amin) et inclusif (men / meeɗen), et des faux-amis entre dialectes : <i>aamude</i> (« être paresseux » au Fuuta Jaloo, « élever un enfant » en fulfulde) ou <i>feewude</i> (« être droit » contre « être froid »).</li><li><b>Une capacité scientifique</b> : des mathématiques (anndal hiisa, Gannde Hiisiwe) à l'informatique, au droit et à la médecine.</li></ul>"
   },
   {
+   "type": "image",
+   "value": {
+    "image": "IMG_0506",
+    "image_alt_text": "Jeune femme écrivant au tableau noir des mots en pulaar, dont « debbo » découpé en syllabes",
+    "caption": "Cours d'écriture du pulaar",
+    "credit": "Source : Internet, auteur non identifié"
+   }
+  },
+  {
    "type": "quote",
    "value": {
     "quote": "Nous ne construisons pas simplement un dictionnaire de plus. Des décennies de recherches, de lexiques et de grammaires dorment dans des livres rares ou des fichiers isolés, pendant que des millions de personnes ont besoin d'outils pratiques pour lire, écrire et travailler en pulaar. Notre pari : faire de ces données une véritable infrastructure linguistique, avec un dictionnaire où le pulaar se définit par lui-même et une école qui mène au niveau pan-dialectal.",
@@ -87,6 +116,24 @@
   {
    "type": "paragraph",
    "value": "<p>Développée avec Django et Supabase (modèle v6), la base <a href=\"/pulaar/\">Saggitorde Pulaar</a> suit une doctrine éditoriale stricte :</p><ul><li><b>Le pulaar comme langue de définition</b> : le français et l'anglais servent de passerelles. <b>plus de 21 000</b> des plus de 27 000 termes documentés ont déjà une définition en pulaar.</li><li><b>Dix variétés codifiées (ISO 639-3)</b> : du pular de Guinée (fuf) et du pulaar sénégalo-mauritanien (fuc) au fulfulde du Maasina (ffm), du Burkina et du Niger (fuh, fuq), du Nigeria (fuv) ou de l'Adamaoua (fub), autour du tronc commun (ful).</li><li><b>Traçabilité</b> : chaque entrée renvoie à une source répertoriée ; les licences ouvertes (lexique de l'ARPRIM en CC BY 4.0, Wiktionary en CC BY-SA 4.0) conservent leur attribution.</li></ul>"
+  },
+  {
+   "type": "image",
+   "value": {
+    "image": "b3341744-e2f2-40ca-a749-9de3a38efce1",
+    "image_alt_text": "Fiche du mot aaden dans le dictionnaire : définitions en pulaar, traductions, origine, note d'usage et source",
+    "caption": "Fiche du mot aaden dans le dictionnaire",
+    "credit": "Capture d'écran Kaloum24"
+   }
+  },
+  {
+   "type": "image",
+   "value": {
+    "image": "cee1ed93-3315-49f0-a630-c3603d3e8e55",
+    "image_alt_text": "Page d'accueil du dictionnaire Pulaar : barre de recherche, alphabet, classes nominales en couleur et domaines",
+    "caption": "Page d'accueil du dictionnaire Pulaar sur Kaloum24",
+    "credit": "Capture d'écran Kaloum24"
+   }
   },
   {
    "type": "table",
@@ -140,6 +187,15 @@
    "value": "<p>Un dictionnaire ne suffit pas à former des locuteurs autonomes. Le projet prépare une <b>école de pulaar standard pan-dialectal</b>, appuyée sur les corpus, les tableaux de conjugaison et les phrases d'usage. Les premières leçons sont en cours de relecture ; voici le parcours visé.</p>"
   },
   {
+   "type": "image",
+   "value": {
+    "image": "IMG_0509",
+    "image_alt_text": "Enseignante souriante devant un tableau noir où est écrit « Pulaar, Français, English », face à des élèves assis",
+    "caption": "Une classe trilingue",
+    "credit": "Source : Internet, auteur non identifié"
+   }
+  },
+  {
    "type": "table",
    "value": {
     "data": [
@@ -182,6 +238,15 @@
   {
    "type": "paragraph",
    "value": "<p>Depuis les conférences sur l'harmonisation des alphabets ouest-africains jusqu'aux recommandations de l'ACALAN, des générations de linguistes et de passeurs ont constitué un patrimoine de premier plan : Henri Gaden et Louis Faidherbe, Abuu Sih (<i>Saggitorde Mawnde</i>) et Oumar Bah (<i>Dictionnaire Pular-Français</i>), Yéro Sylla, Aliou Mohamadou, Abdourahmane Diallo, Oumar Niang, Henry Tourneux, Yaya Daïrou, ou encore les données ouvertes de l'ARPRIM.</p><p>En reliant ces références à une base vivante, un conjugueur multi-dialectal et une école, Winndere.com et le consortium TIADRA changent de perspective : il ne s'agit plus de défendre le pulaar par nostalgie, mais d'en faire un <b>outil de travail, de science et d'intégration régionale</b>.</p>"
+  },
+  {
+   "type": "image",
+   "value": {
+    "image": "IMG_0510",
+    "image_alt_text": "Page de couverture de Saggitorde, par Abuu Sih : « Muulngo ɗimmo e ballondiral loowgol nate, musiɗɓe teddubɓe »",
+    "caption": "Couverture de Saggitorde, d'Abuu Sih",
+    "credit": "Abuu Sih"
+   }
   },
   {
    "type": "box",
