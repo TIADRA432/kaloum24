@@ -40,3 +40,7 @@
   .art-body .rich-text b, .art-body .rich-text strong { background: linear-gradient(175deg, #5e2e05 20%, #9a4f0b 50%, #5e2e05 80%); -webkit-background-clip: text; background-clip: text; color: transparent; }
 }
 .dark .art-body .rich-text b, .dark .art-body .rich-text strong { background-image: linear-gradient(175deg, #e8a04a 20%, #ffe0ae 50%, #e8a04a 80%); }
+/* Tableaux du corps d'article : défilement horizontal sur téléphone */
+#art-corps table { display: block; max-width: 100%; overflow-x: auto; border-collapse: collapse; font-size: 0.9375rem; line-height: 1.5; margin: 1.5rem 0; }
+#art-corps th, #art-corps td { padding: 0.5rem 0.75rem; text-align: left; vertical-align: top; border: 1px solid color-mix(in srgb, currentColor 25%, transparent); min-width: 8rem; }
+#art-corps th { background: color-mix(in srgb, currentColor 10%, transparent); font-weight: 700; }
