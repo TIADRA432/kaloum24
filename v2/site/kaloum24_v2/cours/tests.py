@@ -459,3 +459,113 @@ class PontCoursDictionnaireTests(CoursBase):
         self.assertNotIn("Dans le cours", html_anon)
 
 
+class EntrainerDictionnaireTests(CoursBase):
+    def _peupler(self):
+        from kaloum24_v2.pulaar.models import (
+            PulaarDialect,
+            PulaarDomain,
+            PulaarEntry,
+            PulaarPos,
+            PulaarRoot,
+            PulaarSense,
+            PulaarSenseDomain,
+            PulaarTranslation,
+            PulaarVoice,
+        )
+
+        src_pub = PulaarSource.objects.create(name="Dico Libre", rights_status="open_license")
+        src_priv = PulaarSource.objects.create(name="Dico Privé", rights_status="restricted")
+        fuf = PulaarDialect.objects.get_or_create(code="fuf", defaults={"name": "Pular du Fuuta Jaloo"})[0]
+        verbe = PulaarPos.objects.get_or_create(code="verbe", defaults={"name_fr": "Verbe"})[0]
+        dom_sante = PulaarDomain.objects.create(name="Cellal")
+        dom_agri = PulaarDomain.objects.create(name="Demal")
+        voix = PulaarVoice.objects.create(code="active", name_fr="Voix active")
+        racine = PulaarRoot.objects.create(form="am", dialect=fuf, source=src_pub)
+
+        mots = [
+            ("amugol", "danser", dom_sante, racine),
+            ("amnaagol", "faire danser", None, racine),
+            ("ñawde", "être malade", None, None),
+            ("remugol", "cultiver", dom_agri, None),
+            ("ndiyam", "eau", dom_agri, None),
+        ]
+        entrees = {}
+        for lemme, fr, dom, rac in mots:
+            e = PulaarEntry.objects.create(
+                lemma=lemme, dialect=fuf, pos=verbe, source=src_pub, domain=dom, root=rac, voice=voix if rac else None
+            )
+            PulaarTranslation.objects.create(entry=e, language_code="fra", term=fr, source=src_pub)
+            entrees[lemme] = e
+
+        # Rattachement multi-domaines via PulaarSenseDomain pour ñawde → Cellal
+        sens = PulaarSense.objects.create(entry=entrees["ñawde"], text="wonaa selli", source=src_pub)
+        PulaarSenseDomain.objects.create(sense=sens, domain=dom_sante)
+
+        # Entrées exclues : sans traduction française, brouillon, source restreinte
+        PulaarEntry.objects.create(lemma="sansfr", dialect=fuf, pos=verbe, source=src_pub)
+        e_brouillon = PulaarEntry.objects.create(
+            lemma="brouillonmot", dialect=fuf, pos=verbe, source=src_pub, status=PulaarEntry.BROUILLON
+        )
+        PulaarTranslation.objects.create(entry=e_brouillon, language_code="fra", term="caché", source=src_pub)
+        e_priv = PulaarEntry.objects.create(lemma="privemot", dialect=fuf, pos=verbe, source=src_priv)
+        PulaarTranslation.objects.create(entry=e_priv, language_code="fra", term="restreint", source=src_priv)
+
+        return dom_sante, dom_agri, racine, entrees
+
+    def _lire_exercices(self, reponse):
+        import json
+        import re
+        html = reponse.content.decode()
+        m = re.search(r'<script id="exercices-dico-json" type="application/json">(.*?)</script>', html, re.S)
+        self.assertIsNotNone(m, "Le bloc JSON exercices-dico-json doit être présent")
+        return json.loads(m.group(1)), html
+
+    def test_vide_sans_entrees(self):
+        r = self.client.get(reverse("cours:entrainer"))
+        self.assertEqual(r.status_code, 200)
+        self.assertContains(r, "Aucune entrée traduite en français")
+
+    def test_filtre_visibilite_et_modes(self):
+        self._peupler()
+        r = self.client.get(reverse("cours:entrainer"), {"mode": "mix", "n": "5"})
+        self.assertEqual(r.status_code, 200)
+        exercices, _ = self._lire_exercices(r)
+        self.assertEqual(len(exercices), 5)
+        formes = {ex["mot"]["forme"] for ex in exercices}
+        self.assertNotIn("sansfr", formes)
+        self.assertNotIn("brouillonmot", formes)
+        self.assertNotIn("privemot", formes)
+        self.assertTrue(any(ex["type"] == "ecrire" for ex in exercices))
+        for mode in ("sens", "mot", "ecrire"):
+            rm = self.client.get(reverse("cours:entrainer"), {"mode": mode, "n": "5"})
+            exs, _ = self._lire_exercices(rm)
+            self.assertTrue(all(ex["type"] == mode for ex in exs))
+
+    def test_filtre_domaine_inclut_sensedomain(self):
+        dom_sante, _, _, _ = self._peupler()
+        r = self.client.get(reverse("cours:entrainer"), {"domaine": dom_sante.slug, "mode": "sens", "n": "10"})
+        exercices, _ = self._lire_exercices(r)
+        formes = {ex["mot"]["forme"] for ex in exercices}
+        self.assertEqual(formes, {"amugol", "ñawde"})
+        # Les QCM complètent jusqu'à 4 choix via les autres entrées publiques
+        for ex in exercices:
+            self.assertEqual(len(ex["choix"]), 4)
+
+    def test_filtre_racine_et_liens_navigation(self):
+        _, _, racine, _ = self._peupler()
+        self.publier()
+        # Lien depuis l'accueil du cours
+        html_index = self.client.get(reverse("cours:index")).content.decode()
+        self.assertIn(reverse("cours:entrainer"), html_index)
+        # Lien depuis la page racine du dictionnaire
+        html_racine = self.client.get(reverse("pulaar:racine", args=[racine.pk, racine.slug])).content.decode()
+        url_racine_train = f"{reverse('cours:entrainer')}?racine={racine.pk}-{racine.slug}"
+        self.assertIn(url_racine_train, html_racine)
+        # Exécution de l'entraînement sur cette racine
+        r = self.client.get(reverse("cours:entrainer"), {"racine": f"{racine.pk}-{racine.slug}", "mode": "sens"})
+        exercices, html = self._lire_exercices(r)
+        self.assertEqual({ex["mot"]["forme"] for ex in exercices}, {"amugol", "amnaagol"})
+        self.assertIn(f"√{racine.form}", html)
+        self.assertIn(reverse("pulaar:racine", args=[racine.pk, racine.slug]), html)
+
+

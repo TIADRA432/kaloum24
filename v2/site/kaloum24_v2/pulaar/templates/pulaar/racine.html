@@ -18,6 +18,9 @@
     Famille morphologique{% if racine.dialect %}, {{ racine.dialect.name|lower }}{% endif %}
     · {{ total }} terme{{ total|pluralize }}
   </p>
+  {% if total %}
+  <p class="tc-meta"><a href="{% url 'cours:entrainer' %}?racine={{ racine.pk }}-{{ racine.slug }}">S'entraîner sur cette racine →</a></p>
+  {% endif %}
   {% if racine.note %}<p class="tc-meta">{{ racine.note }}</p>{% endif %}
   {% if racine.source %}<p class="tc-meta">Source : {{ racine.source.name }}{% if racine.source_locator %}, {{ racine.source_locator }}{% endif %}</p>{% endif %}
 {% endblock %}
