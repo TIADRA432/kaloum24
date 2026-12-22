@@ -1,0 +1,1416 @@
+{
+ "sources": [
+  {
+   "cle": "AD",
+   "nom": "Précis de grammaire et de lexique du peul du Fouta Djallon (Abdourahmane Diallo, 2015)",
+   "url": "",
+   "licence": "Tous droits réservés (ILCAA, Tokyo)",
+   "note": "Cité comme référence (forme attestée, page). Aucun texte repris."
+  },
+  {
+   "cle": "K24",
+   "nom": "Phrases du cours de pulaar (Kaloum24)",
+   "url": "",
+   "licence": "Kaloum24",
+   "note": "Phrases écrites pour le cours, proposées par une IA sur des tournures attestées dont la page est citée. Chacune doit être validée par un locuteur avant publication. Aucun dialogue ni texte d'ouvrage repris."
+  }
+ ],
+ "modules": [
+  {
+   "slug": "extensions-et-phrases",
+   "ordre": 3,
+   "titre": "Extensions verbales et phrases complexes",
+   "description": "Dérivation verbale (-an-, -it-, -in-, -ir-, -id-, -ndir-, -inkin-, -or-, -oy-), parenté et propositions subordonnées (Jaŋɗe 23 à 33)."
+  }
+ ],
+ "mots": [
+  {
+   "forme": "winndangol",
+   "nature": "mot",
+   "marque": "winnd[an]gol",
+   "sens": "écrire pour / à quelqu'un",
+   "source": "AD",
+   "page": "Feccere 5, J. 23"
+  },
+  {
+   "forme": "winnditugol",
+   "nature": "mot",
+   "marque": "winnd[it]ugol",
+   "sens": "réécrire",
+   "source": "AD",
+   "page": "Feccere 5, J. 23"
+  },
+  {
+   "forme": "uddugol",
+   "nature": "mot",
+   "marque": "",
+   "sens": "fermer",
+   "source": "AD",
+   "page": "Feccere 5, J. 23"
+  },
+  {
+   "forme": "udditugol",
+   "nature": "mot",
+   "marque": "udd[it]ugol",
+   "sens": "ouvrir",
+   "source": "AD",
+   "page": "Feccere 5, J. 23"
+  },
+  {
+   "forme": "anndingol",
+   "nature": "mot",
+   "marque": "annd[in]gol",
+   "sens": "informer, faire savoir",
+   "source": "AD",
+   "page": "Feccere 5, J. 23"
+  },
+  {
+   "forme": "janngingol",
+   "nature": "mot",
+   "marque": "janng[in]gol",
+   "sens": "enseigner, faire étudier",
+   "source": "AD",
+   "page": "Feccere 5, J. 23"
+  },
+  {
+   "forme": "Jannoowo on jannginii almudɓe ɓen pular.",
+   "nature": "phrase",
+   "marque": "Jannoowo on janng[in]ii almudɓe ɓen pular.",
+   "sens": "L'enseignant a enseigné le pular aux élèves.",
+   "source": "K24",
+   "page": "modèle : Diallo Feccere 5, J. 23"
+  },
+  {
+   "forme": "O udditii baafal suudu ndun.",
+   "nature": "phrase",
+   "marque": "O udd[it]ii baafal suudu ndun.",
+   "sens": "Il a ouvert la porte de la maison.",
+   "source": "K24",
+   "page": "modèle : Diallo Feccere 5, J. 23"
+  },
+  {
+   "forme": "taƴirgol",
+   "nature": "mot",
+   "marque": "taƴ[ir]gol",
+   "sens": "couper avec (instrument)",
+   "source": "AD",
+   "page": "Feccere 5, J. 24"
+  },
+  {
+   "forme": "golldugol",
+   "nature": "mot",
+   "marque": "",
+   "sens": "travailler ensemble",
+   "source": "AD",
+   "page": "Feccere 5, J. 24"
+  },
+  {
+   "forme": "pottindirgol",
+   "nature": "mot",
+   "marque": "pott[indir]gol",
+   "sens": "se rencontrer mutuellement",
+   "source": "AD",
+   "page": "Feccere 5, J. 24"
+  },
+  {
+   "forme": "ballondiral",
+   "nature": "mot",
+   "marque": "",
+   "sens": "entraide mutuelle",
+   "source": "AD",
+   "page": "Feccere 5, J. 24"
+  },
+  {
+   "forme": "Men ngaridii gila subaka ka luumo.",
+   "nature": "phrase",
+   "marque": "Men ngar[id]ii gila subaka ka luumo.",
+   "sens": "Nous sommes venus ensemble depuis le matin au marché.",
+   "source": "K24",
+   "page": "modèle : Diallo Feccere 5, J. 24"
+  },
+  {
+   "forme": "Worɓe ɓen pottindiri ka caka saare.",
+   "nature": "phrase",
+   "marque": "Worɓe ɓen pott[indir]i ka caka saare.",
+   "sens": "Les hommes se sont rencontrés au centre de la ville.",
+   "source": "K24",
+   "page": "modèle : Diallo Feccere 5, J. 24"
+  },
+  {
+   "forme": "nawninkinaagol",
+   "nature": "mot",
+   "marque": "nawn[inkin]aagol",
+   "sens": "faire semblant d'être malade",
+   "source": "AD",
+   "page": "Feccere 5, J. 25"
+  },
+  {
+   "forme": "huutorgol",
+   "nature": "mot",
+   "marque": "huut[or]gol",
+   "sens": "se servir de, utiliser",
+   "source": "AD",
+   "page": "Feccere 5, J. 25"
+  },
+  {
+   "forme": "soodoygol",
+   "nature": "mot",
+   "marque": "sood[oy]gol",
+   "sens": "aller acheter (ailleurs)",
+   "source": "AD",
+   "page": "Feccere 5, J. 25"
+  },
+  {
+   "forme": "yahoygol",
+   "nature": "mot",
+   "marque": "yah[oy]gol",
+   "sens": "partir ailleurs pour faire",
+   "source": "AD",
+   "page": "Feccere 5, J. 25"
+  },
+  {
+   "forme": "O soodoyii maaro ka saare.",
+   "nature": "phrase",
+   "marque": "O sood[oy]ii maaro ka saare.",
+   "sens": "Il est allé acheter du riz en ville.",
+   "source": "K24",
+   "page": "modèle : Diallo Feccere 5, J. 25"
+  },
+  {
+   "forme": "O huutori laɓel ngel e golle makko.",
+   "nature": "phrase",
+   "marque": "",
+   "sens": "Il s'est servi du petit couteau dans son travail.",
+   "source": "K24",
+   "page": "modèle : Diallo Feccere 5, J. 25"
+  },
+  {
+   "forme": "nge",
+   "nature": "mot",
+   "marque": "",
+   "sens": "qui / que (classe nge, ex. vache)",
+   "source": "AD",
+   "page": "Feccere 5, J. 26"
+  },
+  {
+   "forme": "ɗe",
+   "nature": "mot",
+   "marque": "",
+   "sens": "qui / que (classe ɗe, ex. livres)",
+   "source": "AD",
+   "page": "Feccere 5, J. 26"
+  },
+  {
+   "forme": "Debbo mo ari on no defa.",
+   "nature": "phrase",
+   "marque": "Debbo [mo] ari on no defa.",
+   "sens": "La femme qui est venue cuisine.",
+   "source": "K24",
+   "page": "modèle : Diallo Feccere 5, J. 26"
+  },
+  {
+   "forme": "Defte ɗe o janni ɗen no tiiɗi.",
+   "nature": "phrase",
+   "marque": "Defte [ɗe] o janni ɗen no tiiɗi.",
+   "sens": "Les livres qu'il a lus sont difficiles.",
+   "source": "K24",
+   "page": "modèle : Diallo Feccere 5, J. 26"
+  },
+  {
+   "forme": "baabiraawo",
+   "nature": "mot",
+   "marque": "",
+   "sens": "père (formel)",
+   "source": "AD",
+   "page": "Feccere 5, J. 27"
+  },
+  {
+   "forme": "baabiraaɓe",
+   "nature": "mot",
+   "marque": "",
+   "sens": "pères",
+   "source": "AD",
+   "page": "Feccere 5, J. 27"
+  },
+  {
+   "forme": "neeniraawo",
+   "nature": "mot",
+   "marque": "",
+   "sens": "mère (formel)",
+   "source": "AD",
+   "page": "Feccere 5, J. 27"
+  },
+  {
+   "forme": "neeniraaɓe",
+   "nature": "mot",
+   "marque": "",
+   "sens": "mères",
+   "source": "AD",
+   "page": "Feccere 5, J. 27"
+  },
+  {
+   "forme": "kootiraawo",
+   "nature": "mot",
+   "marque": "",
+   "sens": "grand frère / grande sœur",
+   "source": "AD",
+   "page": "Feccere 5, J. 27"
+  },
+  {
+   "forme": "kootiraaɓe",
+   "nature": "mot",
+   "marque": "",
+   "sens": "aînés",
+   "source": "AD",
+   "page": "Feccere 5, J. 27"
+  },
+  {
+   "forme": "miñiraawo",
+   "nature": "mot",
+   "marque": "",
+   "sens": "petit frère / petite sœur",
+   "source": "AD",
+   "page": "Feccere 5, J. 27"
+  },
+  {
+   "forme": "miñiraaɓe",
+   "nature": "mot",
+   "marque": "",
+   "sens": "cadets",
+   "source": "AD",
+   "page": "Feccere 5, J. 27"
+  },
+  {
+   "forme": "wonndema",
+   "nature": "mot",
+   "marque": "",
+   "sens": "que (déclaratif)",
+   "source": "AD",
+   "page": "Feccere 5, J. 27"
+  },
+  {
+   "forme": "dendiraawo",
+   "nature": "mot",
+   "marque": "",
+   "sens": "cousin croisé",
+   "source": "AD",
+   "page": "Feccere 5, J. 27"
+  },
+  {
+   "forme": "esiraawo",
+   "nature": "mot",
+   "marque": "",
+   "sens": "beau-parent",
+   "source": "AD",
+   "page": "Feccere 5, J. 27"
+  },
+  {
+   "forme": "O hollitii wonndema o aray janngo.",
+   "nature": "phrase",
+   "marque": "O hollitii [wonndema] o aray janngo.",
+   "sens": "Il a déclaré qu'il viendra demain.",
+   "source": "K24",
+   "page": "modèle : Diallo Feccere 5, J. 27"
+  },
+  {
+   "forme": "Mi huli wata o majju ka laawol.",
+   "nature": "phrase",
+   "marque": "",
+   "sens": "Je crains qu'il ne se perde en route.",
+   "source": "K24",
+   "page": "modèle : Diallo Feccere 5, J. 27"
+  },
+  {
+   "forme": "nde",
+   "nature": "mot",
+   "marque": "",
+   "sens": "quand, lorsque",
+   "source": "AD",
+   "page": "Feccere 5, J. 28"
+  },
+  {
+   "forme": "gila",
+   "nature": "mot",
+   "marque": "",
+   "sens": "depuis que",
+   "source": "AD",
+   "page": "Feccere 5, J. 28"
+  },
+  {
+   "forme": "ado",
+   "nature": "mot",
+   "marque": "",
+   "sens": "avant que",
+   "source": "AD",
+   "page": "Feccere 5, J. 28"
+  },
+  {
+   "forme": "haa",
+   "nature": "mot",
+   "marque": "",
+   "sens": "jusqu'à ce que",
+   "source": "AD",
+   "page": "Feccere 5, J. 28"
+  },
+  {
+   "forme": "Nde o yetti ka galle o tawi baaba.",
+   "nature": "phrase",
+   "marque": "[Nde] o yetti ka galle o tawi baaba.",
+   "sens": "Quand il arriva à la maison, il trouva son père.",
+   "source": "K24",
+   "page": "modèle : Diallo Feccere 5, J. 28"
+  },
+  {
+   "forme": "Gila subaka haa fanaa o golli.",
+   "nature": "phrase",
+   "marque": "[Gila] subaka haa fanaa o golli.",
+   "sens": "Du matin jusqu'à midi, il a travaillé.",
+   "source": "K24",
+   "page": "modèle : Diallo Feccere 5, J. 28"
+  },
+  {
+   "forme": "ɓay",
+   "nature": "mot",
+   "marque": "",
+   "sens": "puisque, vu que",
+   "source": "AD",
+   "page": "Feccere 5, J. 29"
+  },
+  {
+   "forme": "ngam",
+   "nature": "mot",
+   "marque": "",
+   "sens": "parce que, car",
+   "source": "AD",
+   "page": "Feccere 5, J. 29"
+  },
+  {
+   "forme": "sabu",
+   "nature": "mot",
+   "marque": "",
+   "sens": "parce que, à cause de",
+   "source": "AD",
+   "page": "Feccere 5, J. 29"
+  },
+  {
+   "forme": "almaamiyaagal",
+   "nature": "mot",
+   "marque": "almaami[yaagal]",
+   "sens": "fonction d'imam",
+   "source": "AD",
+   "page": "Feccere 5, J. 29"
+  },
+  {
+   "forme": "soferyaagal",
+   "nature": "mot",
+   "marque": "sofer[yaagal]",
+   "sens": "métier de chauffeur",
+   "source": "AD",
+   "page": "Feccere 5, J. 29"
+  },
+  {
+   "forme": "O artaali hannde sabu oto makko boni.",
+   "nature": "phrase",
+   "marque": "O artaali hannde [sabu] oto makko boni.",
+   "sens": "Il n'est pas revenu aujourd'hui parce que sa voiture est tombée en panne.",
+   "source": "K24",
+   "page": "modèle : Diallo Feccere 5, J. 29"
+  },
+  {
+   "forme": "O sonkii ngam o muusee.",
+   "nature": "phrase",
+   "marque": "",
+   "sens": "Il a crié parce qu'il a mal.",
+   "source": "K24",
+   "page": "modèle : Diallo Feccere 5, J. 29"
+  },
+  {
+   "forme": "fii yo",
+   "nature": "mot",
+   "marque": "",
+   "sens": "pour que, afin que",
+   "source": "AD",
+   "page": "Feccere 5, J. 30"
+  },
+  {
+   "forme": "ngam yo",
+   "nature": "mot",
+   "marque": "",
+   "sens": "afin que (objectif)",
+   "source": "AD",
+   "page": "Feccere 5, J. 30"
+  },
+  {
+   "forme": "wata",
+   "nature": "mot",
+   "marque": "",
+   "sens": "de peur que, pour ne pas",
+   "source": "AD",
+   "page": "Feccere 5, J. 30"
+  },
+  {
+   "forme": "O yahii ka bitiki fii yo o soodu nebban.",
+   "nature": "phrase",
+   "marque": "O yahii ka bitiki [fii yo] o soodu nebban.",
+   "sens": "Il est allé à la boutique pour acheter de l'huile.",
+   "source": "K24",
+   "page": "modèle : Diallo Feccere 5, J. 30"
+  },
+  {
+   "forme": "O dogii law wata o leel.",
+   "nature": "phrase",
+   "marque": "O dogii law [wata] o leel.",
+   "sens": "Il a couru vite pour ne pas être en retard.",
+   "source": "K24",
+   "page": "modèle : Diallo Feccere 5, J. 30"
+  },
+  {
+   "forme": "hakkee ko",
+   "nature": "mot",
+   "marque": "",
+   "sens": "tellement… que",
+   "source": "AD",
+   "page": "Feccere 5, J. 31"
+  },
+  {
+   "forme": "tampugol",
+   "nature": "mot",
+   "marque": "",
+   "sens": "être fatigué, s'épuiser",
+   "source": "AD",
+   "page": "Feccere 5, J. 31"
+  },
+  {
+   "forme": "yurmeende",
+   "nature": "mot",
+   "marque": "",
+   "sens": "compassion, bonté",
+   "source": "AD",
+   "page": "Feccere 5, J. 31"
+  },
+  {
+   "forme": "julde",
+   "nature": "mot",
+   "marque": "",
+   "sens": "fête religieuse",
+   "source": "AD",
+   "page": "Feccere 5, J. 31"
+  },
+  {
+   "forme": "Ndiyan ɗan toɓii haa maayo ngon heewi.",
+   "nature": "phrase",
+   "marque": "Ndiyan ɗan toɓii [haa] maayo ngon heewi.",
+   "sens": "La pluie est tombée au point que la rivière a débordé.",
+   "source": "K24",
+   "page": "modèle : Diallo Feccere 5, J. 31"
+  },
+  {
+   "forme": "Paykun kun dogii haa kon tampi.",
+   "nature": "phrase",
+   "marque": "",
+   "sens": "L'enfant a couru jusqu'à être fatigué.",
+   "source": "K24",
+   "page": "modèle : Diallo Feccere 5, J. 31"
+  },
+  {
+   "forme": "si",
+   "nature": "mot",
+   "marque": "",
+   "sens": "si (condition)",
+   "source": "AD",
+   "page": "Feccere 5, J. 32"
+  },
+  {
+   "forme": "so",
+   "nature": "mot",
+   "marque": "",
+   "sens": "si / quand (variante)",
+   "source": "AD",
+   "page": "Feccere 5, J. 32"
+  },
+  {
+   "forme": "seedamfeere",
+   "nature": "mot",
+   "marque": "",
+   "sens": "diplôme, certificat",
+   "source": "AD",
+   "page": "Feccere 5, J. 32"
+  },
+  {
+   "forme": "toɓo",
+   "nature": "mot",
+   "marque": "",
+   "sens": "pluie",
+   "source": "AD",
+   "page": "Feccere 5, J. 32"
+  },
+  {
+   "forme": "Si a janngii laaɓi, a heɓay seedamfeere nden.",
+   "nature": "phrase",
+   "marque": "[Si] a janngii laaɓi, a heɓay seedamfeere nden.",
+   "sens": "Si tu étudies bien, tu obtiendras le diplôme.",
+   "source": "K24",
+   "page": "modèle : Diallo Feccere 5, J. 32"
+  },
+  {
+   "forme": "So toɓo ngon toɓii, remooɓe ɓen weltoto.",
+   "nature": "phrase",
+   "marque": "[So] toɓo ngon toɓii, remooɓe ɓen weltoto.",
+   "sens": "Quand la pluie tombe, les cultivateurs se réjouissent.",
+   "source": "K24",
+   "page": "modèle : Diallo Feccere 5, J. 32"
+  },
+  {
+   "forme": "hay si",
+   "nature": "mot",
+   "marque": "",
+   "sens": "même si, bien que",
+   "source": "AD",
+   "page": "Feccere 5, J. 33"
+  },
+  {
+   "forme": "hattaa si",
+   "nature": "mot",
+   "marque": "",
+   "sens": "quoique, même si",
+   "source": "AD",
+   "page": "Feccere 5, J. 33"
+  },
+  {
+   "forme": "woɗɗugol",
+   "nature": "mot",
+   "marque": "",
+   "sens": "être loin, éloigné",
+   "source": "AD",
+   "page": "Feccere 5, J. 33"
+  },
+  {
+   "forme": "dartingol",
+   "nature": "mot",
+   "marque": "",
+   "sens": "arrêter, interrompre",
+   "source": "AD",
+   "page": "Feccere 5, J. 33"
+  },
+  {
+   "forme": "Men njahay hay si toɓo ngon no toɓa.",
+   "nature": "phrase",
+   "marque": "Men njahay [hay si] toɓo ngon no toɓa.",
+   "sens": "Nous irons même s'il pleut.",
+   "source": "K24",
+   "page": "modèle : Diallo Feccere 5, J. 33"
+  },
+  {
+   "forme": "Hattaa si laawol ngol no woɗɗi o hewtay.",
+   "nature": "phrase",
+   "marque": "[Hattaa si] laawol ngol no woɗɗi o hewtay.",
+   "sens": "Même si la route est longue, il arrivera.",
+   "source": "K24",
+   "page": "modèle : Diallo Feccere 5, J. 33"
+  }
+ ],
+ "lecons": [
+  {
+   "module": "extensions-et-phrases",
+   "ordre": 230,
+   "slug": "extensions-verbales-1",
+   "titre": "Extensions verbales I (-an-, -it-, -in-)",
+   "titre_ff": "Jokkondirɗe golleeji I",
+   "objectif": "former et comprendre les verbes dérivés avec -an- (pour quelqu'un), -it- (répétitif/réversif) et -in- (causatif)",
+   "minutes": 7,
+   "corps": [
+    {
+     "type": "comparer",
+     "titre": "Trois extensions essentielles",
+     "texte": "<p>Ajouter un suffixe au radical change précisément le sens du verbe : <b>-an-</b> (bénéfactif / pour quelqu'un), <b>-it-</b> (répéter ou inverser), <b>-in-</b> (faire faire / causatif).</p>",
+     "colonnes": [
+      "Verbe simple",
+      "Verbe dérivé"
+     ],
+     "lignes": [
+      {
+       "etiquette": "-an-",
+       "mots": [
+        "winndugol",
+        "winndangol"
+       ]
+      },
+      {
+       "etiquette": "-it- (rép.)",
+       "mots": [
+        "winnditugol",
+        "uddugol"
+       ]
+      },
+      {
+       "etiquette": "-it- (rév.)",
+       "mots": [
+        "udditugol",
+        "anndingol"
+       ]
+      },
+      {
+       "etiquette": "-in-",
+       "mots": [
+        "janngingol",
+        "anndugol"
+       ]
+      }
+     ]
+    },
+    {
+     "type": "dialogue",
+     "titre": "En classe",
+     "texte": "<p>Deux exemples combinant <i>-an-</i>, <i>-it-</i> et <i>-in-</i>.</p>",
+     "repliques": [
+      [
+       "A",
+       "Jannoowo on jannginii almudɓe ɓen pular."
+      ],
+      [
+       "B",
+       "O udditii baafal suudu ndun."
+      ]
+     ]
+    },
+    {
+     "type": "regle",
+     "titre": "Gollanande, fillitagol, waɗingol",
+     "texte": "<p><b>-an-</b> introduit un bénéficiaire (<i>winndanii mo</i>, lui a écrit). <b>-it-</b> inverse ou répète (<i>uddugol → udditugol</i>). <b>-in-</b> fait faire l'action (<i>anndugol → anndingol</i>).</p>",
+     "linguiste": "<p>Référence : <i>Feccere 5, Jaŋde 23</i> (jokkondirɗe golleeji I). Ces extensions sont aussi reliées dans le dictionnaire pulaar.</p>"
+    }
+   ],
+   "exercices": [
+    {
+     "type": "sens",
+     "mot": "udditugol"
+    },
+    {
+     "type": "mot",
+     "mot": "janngingol",
+     "autre": "winndangol"
+    },
+    {
+     "type": "trou",
+     "mot": "winndangol",
+     "choix": "an|it"
+    },
+    {
+     "type": "trou",
+     "mot": "O udditii baafal suudu ndun.",
+     "choix": "it|in"
+    },
+    {
+     "type": "ordre",
+     "mot": "O udditii baafal suudu ndun."
+    }
+   ]
+  },
+  {
+   "module": "extensions-et-phrases",
+   "ordre": 240,
+   "slug": "extensions-verbales-2",
+   "titre": "Extensions verbales II (-ir-, -id-, -ndir-)",
+   "titre_ff": "Jokkondirɗe golleeji II",
+   "objectif": "exprimer le moyen (-ir-), l'action ensemble (-id-) et la réciprocité (-ndir-)",
+   "minutes": 7,
+   "corps": [
+    {
+     "type": "mots",
+     "titre": "Moyen, accompagnement, réciprocité",
+     "texte": "<p>Observe comment ces trois suffixes organisent la relation entre les participants.</p>",
+     "mots": [
+      "taƴirgol",
+      "golldugol",
+      "pottindirgol",
+      "ballondiral"
+     ]
+    },
+    {
+     "type": "dialogue",
+     "titre": "Au marché",
+     "texte": "<p>Trois phrases courtes illustrant <i>-ir-</i>, <i>-id-</i> et <i>-ndir-</i>.</p>",
+     "repliques": [
+      [
+       "A",
+       "Men ngaridii gila subaka ka luumo."
+      ],
+      [
+       "B",
+       "Worɓe ɓen pottindiri ka caka saare."
+      ]
+     ]
+    },
+    {
+     "type": "regle",
+     "titre": "Ne pas confondre -id- et -ndir-",
+     "texte": "<p><b>-ir-</b> indique l'outil ou la manière. <b>-id- / -d-</b> indique qu'on agit ensemble. <b>-ndir-</b> indique une action réciproque (<i>l'un l'autre</i>).</p>",
+     "linguiste": "<p>Référence : <i>Feccere 5, Jaŋde 24</i> (jokkondirɗe golleeji II : instrumental, associatif, réciproque).</p>"
+    }
+   ],
+   "exercices": [
+    {
+     "type": "sens",
+     "mot": "taƴirgol"
+    },
+    {
+     "type": "mot",
+     "mot": "pottindirgol",
+     "autre": "golldugol"
+    },
+    {
+     "type": "trou",
+     "mot": "Men ngaridii gila subaka ka luumo.",
+     "choix": "id|ir"
+    },
+    {
+     "type": "ordre",
+     "mot": "Worɓe ɓen pottindiri ka caka saare."
+    },
+    {
+     "type": "ecrire",
+     "mot": "ballondiral"
+    }
+   ]
+  },
+  {
+   "module": "extensions-et-phrases",
+   "ordre": 250,
+   "slug": "extensions-verbales-3",
+   "titre": "Extensions verbales III (-inkin-, -or-, -oy-)",
+   "titre_ff": "Jokkondirɗe golleeji III",
+   "objectif": "reconnaître la simulation (-inkin-), le moyen modal (-or-) et le déplacement pour agir (-oy-)",
+   "minutes": 6,
+   "corps": [
+    {
+     "type": "mots",
+     "titre": "Trois nuances très expressives",
+     "texte": "<p>Ces trois extensions sont très fréquentes à l'oral et dans les contes.</p>",
+     "mots": [
+      "nawninkinaagol",
+      "huutorgol",
+      "soodoygol",
+      "yahoygol"
+     ]
+    },
+    {
+     "type": "dialogue",
+     "titre": "En pratique",
+     "texte": "<p>Deux emplois concrets de <i>-oy-</i> et <i>-inkin-</i>.</p>",
+     "repliques": [
+      [
+       "A",
+       "O soodoyii maaro ka saare."
+      ],
+      [
+       "B",
+       "O huutori laɓel ngel e golle makko."
+      ]
+     ]
+    },
+    {
+     "type": "regle",
+     "titre": "Mémoriser -inkin-, -or-, -oy-",
+     "texte": "<p><b>-inkin-</b> = faire semblant. <b>-or-</b> = utiliser / faire d'une certaine manière (voix moyenne). <b>-oy-</b> = aller faire quelque part (idée de déplacement).</p>",
+     "linguiste": "<p>Référence : <i>Feccere 5, Jaŋde 25</i> (nannkikinaagol, modal moyen, allatif / distributif).</p>"
+    }
+   ],
+   "exercices": [
+    {
+     "type": "sens",
+     "mot": "nawninkinaagol"
+    },
+    {
+     "type": "mot",
+     "mot": "soodoygol",
+     "autre": "huutorgol"
+    },
+    {
+     "type": "trou",
+     "mot": "O soodoyii maaro ka saare.",
+     "choix": "oy|or"
+    },
+    {
+     "type": "ordre",
+     "mot": "O soodoyii maaro ka saare."
+    },
+    {
+     "type": "ecrire",
+     "mot": "huutorgol"
+    }
+   ]
+  },
+  {
+   "module": "extensions-et-phrases",
+   "ordre": 260,
+   "slug": "propositions-relatives",
+   "titre": "Les propositions relatives (mo, ɓe, nge, ɗe)",
+   "titre_ff": "Konngi jokkondirɗi",
+   "objectif": "relier deux phrases avec le pronom relatif accordé à la classe du nom",
+   "minutes": 6,
+   "corps": [
+    {
+     "type": "mots",
+     "titre": "Le pronom relatif suit la classe du nom",
+     "texte": "<p>Comme l'article, le pronom relatif reprend la classe de l'antécédent.</p>",
+     "mots": [
+      "mo",
+      "ɓe",
+      "nge",
+      "ɗe"
+     ]
+    },
+    {
+     "type": "dialogue",
+     "titre": "Deux phrases réunies",
+     "texte": "<p>Remarque que la classe est reprise à la fin du groupe relatif.</p>",
+     "repliques": [
+      [
+       "A",
+       "Debbo mo ari on no defa."
+      ],
+      [
+       "B",
+       "Defte ɗe o janni ɗen no tiiɗi."
+      ]
+     ]
+    },
+    {
+     "type": "regle",
+     "titre": "Structure d'une relative",
+     "texte": "<p><b>Nom + pronom relatif + verbe + article de classe</b> : <i>Debbo mo ari on</i> (la femme qui est venue). L'accord de classe garantit la clarté de la phrase.</p>",
+     "linguiste": "<p>Référence : <i>Feccere 5, Jaŋde 26</i> (konngol jokkondirngol e innde).</p>"
+    }
+   ],
+   "exercices": [
+    {
+     "type": "sens",
+     "mot": "nge"
+    },
+    {
+     "type": "trou",
+     "mot": "Debbo mo ari on no defa.",
+     "choix": "mo|ɗe"
+    },
+    {
+     "type": "trou",
+     "mot": "Defte ɗe o janni ɗen no tiiɗi.",
+     "choix": "ɗe|mo"
+    },
+    {
+     "type": "ordre",
+     "mot": "Debbo mo ari on no defa."
+    },
+    {
+     "type": "ordre",
+     "mot": "Defte ɗe o janni ɗen no tiiɗi."
+    }
+   ]
+  },
+  {
+   "module": "extensions-et-phrases",
+   "ordre": 270,
+   "slug": "parente-et-completives",
+   "titre": "La parenté (-iraawo) et les complétives (wonndema, yo)",
+   "titre_ff": "Koreeji e konngi loowdi gollal",
+   "objectif": "nommer la famille proche avec -iraawo / -iraaɓe et rapporter une parole avec wonndema ou yo",
+   "minutes": 7,
+   "corps": [
+    {
+     "type": "comparer",
+     "titre": "Termes de parenté (-iraawo / -iraaɓe)",
+     "texte": "<p>Le suffixe <b>-iraawo</b> (pluriel <b>-iraaɓe</b>) forme les noms formels de parenté.</p>",
+     "colonnes": [
+      "Singulier",
+      "Pluriel"
+     ],
+     "lignes": [
+      {
+       "etiquette": "père",
+       "mots": [
+        "baabiraawo",
+        "baabiraaɓe"
+       ]
+      },
+      {
+       "etiquette": "mère",
+       "mots": [
+        "neeniraawo",
+        "neeniraaɓe"
+       ]
+      },
+      {
+       "etiquette": "aîné",
+       "mots": [
+        "kootiraawo",
+        "kootiraaɓe"
+       ]
+      },
+      {
+       "etiquette": "cadet",
+       "mots": [
+        "miñiraawo",
+        "miñiraaɓe"
+       ]
+      }
+     ]
+    },
+    {
+     "type": "mots",
+     "titre": "Introduire une complétive",
+     "texte": "<p><b>wonndema</b> rapporte un fait ; <b>yo</b> rapporte un ordre ou un souhait.</p>",
+     "mots": [
+      "wonndema",
+      "dendiraawo",
+      "esiraawo"
+     ]
+    },
+    {
+     "type": "dialogue",
+     "titre": "Rapporter un message",
+     "texte": "<p>Deux complétives usuelles.</p>",
+     "repliques": [
+      [
+       "A",
+       "O hollitii wonndema o aray janngo."
+      ],
+      [
+       "B",
+       "Mi huli wata o majju ka laawol."
+      ]
+     ]
+    }
+   ],
+   "exercices": [
+    {
+     "type": "sens",
+     "mot": "dendiraawo"
+    },
+    {
+     "type": "mot",
+     "mot": "miñiraawo",
+     "autre": "kootiraawo"
+    },
+    {
+     "type": "trou",
+     "mot": "O hollitii wonndema o aray janngo.",
+     "choix": "wonndema|gila"
+    },
+    {
+     "type": "ordre",
+     "mot": "O hollitii wonndema o aray janngo."
+    },
+    {
+     "type": "ecrire",
+     "mot": "wonndema"
+    }
+   ]
+  },
+  {
+   "module": "extensions-et-phrases",
+   "ordre": 280,
+   "slug": "subordonnees-temporelles",
+   "titre": "Le temps : quand, depuis, avant, jusqu'à",
+   "titre_ff": "Konngi jokkondirɗi saanga",
+   "objectif": "situé deux actions dans le temps avec nde, gila, ado et haa",
+   "minutes": 6,
+   "corps": [
+    {
+     "type": "mots",
+     "titre": "Les quatre connecteurs de temps",
+     "texte": "<p>Mémorise ces quatre mots pour raconter un enchaînement d'événements.</p>",
+     "mots": [
+      "nde",
+      "gila",
+      "ado",
+      "haa"
+     ]
+    },
+    {
+     "type": "dialogue",
+     "titre": "Enchaîner des actions",
+     "texte": "<p>Exemples simples à la maison.</p>",
+     "repliques": [
+      [
+       "A",
+       "Nde o yetti ka galle o tawi baaba."
+      ],
+      [
+       "B",
+       "Gila subaka haa fanaa o golli."
+      ]
+     ]
+    },
+    {
+     "type": "regle",
+     "titre": "Repère chronologique",
+     "texte": "<p><b>nde</b> (ou <i>tuma nde</i>) marque la simultanéité, <b>gila</b> le point de départ, <b>ado</b> (ou <i>ko adii</i>) l'antériorité, et <b>haa</b> la limite finale.</p>",
+     "linguiste": "<p>Référence : <i>Feccere 5, Jaŋde 28</i> (konngi jokkondirɗi saanga).</p>"
+    }
+   ],
+   "exercices": [
+    {
+     "type": "sens",
+     "mot": "ado"
+    },
+    {
+     "type": "mot",
+     "mot": "gila",
+     "autre": "haa"
+    },
+    {
+     "type": "trou",
+     "mot": "Nde o yetti ka galle o tawi baaba.",
+     "choix": "Nde|Ado"
+    },
+    {
+     "type": "trou",
+     "mot": "Gila subaka haa fanaa o golli.",
+     "choix": "Gila|Nde"
+    },
+    {
+     "type": "ordre",
+     "mot": "Gila subaka haa fanaa o golli."
+    }
+   ]
+  },
+  {
+   "module": "extensions-et-phrases",
+   "ordre": 290,
+   "slug": "cause-et-yaagal",
+   "titre": "Exprimer la cause (ɓay, ngam, sabu, fii) et -yaagal",
+   "titre_ff": "Konngi sabbowooji e -yaagal",
+   "objectif": "expliquer la raison d'un fait et former des noms abstraits avec -yaagal",
+   "minutes": 6,
+   "corps": [
+    {
+     "type": "mots",
+     "titre": "Marqueurs de cause et noms abstraits",
+     "texte": "<p>Le suffixe <b>-yaagal</b> désigne une fonction, un métier ou un état abstrait.</p>",
+     "mots": [
+      "ɓay",
+      "ngam",
+      "sabu",
+      "almaamiyaagal",
+      "soferyaagal"
+     ]
+    },
+    {
+     "type": "dialogue",
+     "titre": "Justifier un retard",
+     "texte": "<p>Deux façons naturelles d'exprimer la cause.</p>",
+     "repliques": [
+      [
+       "A",
+       "O artaali hannde sabu oto makko boni."
+      ],
+      [
+       "B",
+       "O sonkii ngam o muusee."
+      ]
+     ]
+    },
+    {
+     "type": "regle",
+     "titre": "Cause et suffixe -yaagal",
+     "texte": "<p><b>ɓay / ko ɓay</b> présente une cause connue ; <b>ngam / sabu</b> introduit la raison précise ; <b>fii / ko fii</b> signifie <i>au sujet de / pour la raison que</i>.</p>",
+     "linguiste": "<p>Référence : <i>Feccere 5, Jaŋde 29</i> (konngi sabbowooji et kente <i>-yaagal</i>).</p>"
+    }
+   ],
+   "exercices": [
+    {
+     "type": "sens",
+     "mot": "ɓay"
+    },
+    {
+     "type": "mot",
+     "mot": "soferyaagal",
+     "autre": "almaamiyaagal"
+    },
+    {
+     "type": "trou",
+     "mot": "almaamiyaagal",
+     "choix": "yaagal|iraawo"
+    },
+    {
+     "type": "trou",
+     "mot": "O artaali hannde sabu oto makko boni.",
+     "choix": "sabu|ado"
+    },
+    {
+     "type": "ordre",
+     "mot": "O sonkii ngam o muusee."
+    }
+   ]
+  },
+  {
+   "module": "extensions-et-phrases",
+   "ordre": 300,
+   "slug": "subordonnees-finales",
+   "titre": "Exprimer le but (fii yo, ngam yo, wata)",
+   "titre_ff": "Konngi faandaare",
+   "objectif": "dire dans quel but on agit (fii yo / ngam yo) ou ce qu'on veut éviter (wata)",
+   "minutes": 5,
+   "corps": [
+    {
+     "type": "mots",
+     "titre": "But positif et but négatif",
+     "texte": "<p>Combine la cause (<i>fii, ngam</i>) avec le subjonctif (<i>yo</i>) pour obtenir <i>afin que / pour que</i>.</p>",
+     "mots": [
+      "fii yo",
+      "ngam yo",
+      "wata"
+     ]
+    },
+    {
+     "type": "dialogue",
+     "titre": "Objectif et précaution",
+     "texte": "<p>Deux exemples simples du quotidien.</p>",
+     "repliques": [
+      [
+       "A",
+       "O yahii ka bitiki fii yo o soodu nebban."
+      ],
+      [
+       "B",
+       "O dogii law wata o leel."
+      ]
+     ]
+    },
+    {
+     "type": "regle",
+     "titre": "Konngi faandaare",
+     "texte": "<p>Pour le but positif : <b>fii yo</b> ou <b>ngam yo</b> + verbe. Pour éviter un résultat : <b>wata</b> + verbe.</p>",
+     "linguiste": "<p>Référence : <i>Feccere 5, Jaŋde 30</i> (subordonnées finales).</p>"
+    }
+   ],
+   "exercices": [
+    {
+     "type": "sens",
+     "mot": "fii yo"
+    },
+    {
+     "type": "trou",
+     "mot": "O yahii ka bitiki fii yo o soodu nebban.",
+     "choix": "fii yo|wata"
+    },
+    {
+     "type": "trou",
+     "mot": "O dogii law wata o leel.",
+     "choix": "wata|fii yo"
+    },
+    {
+     "type": "ordre",
+     "mot": "O dogii law wata o leel."
+    },
+    {
+     "type": "ecrire",
+     "mot": "wata"
+    }
+   ]
+  },
+  {
+   "module": "extensions-et-phrases",
+   "ordre": 310,
+   "slug": "subordonnees-consecutives",
+   "titre": "Exprimer la conséquence (haa, hakkee ko)",
+   "titre_ff": "Konngi battane",
+   "objectif": "relier une action à son résultat ou son intensité avec haa et hakkee ko",
+   "minutes": 5,
+   "corps": [
+    {
+     "type": "mots",
+     "titre": "Marqueurs de conséquence",
+     "texte": "<p>Deux expressions essentielles pour insister sur le résultat.</p>",
+     "mots": [
+      "hakkee ko",
+      "tampugol",
+      "yurmeende",
+      "julde"
+     ]
+    },
+    {
+     "type": "dialogue",
+     "titre": "Résultat et intensité",
+     "texte": "<p>Deux exemples de conséquence directe.</p>",
+     "repliques": [
+      [
+       "A",
+       "Ndiyan ɗan toɓii haa maayo ngon heewi."
+      ],
+      [
+       "B",
+       "Paykun kun dogii haa kon tampi."
+      ]
+     ]
+    },
+    {
+     "type": "regle",
+     "titre": "Konngi battane",
+     "texte": "<p><b>haa</b> (ou <i>haa tawi</i>) signifie <i>au point que / si bien que</i>. <b>hakkee ko</b> met l'accent sur la cause intense : <i>tellement… que</i>.</p>",
+     "linguiste": "<p>Référence : <i>Feccere 5, Jaŋde 31</i> (subordonnées consécutives).</p>"
+    }
+   ],
+   "exercices": [
+    {
+     "type": "sens",
+     "mot": "hakkee ko"
+    },
+    {
+     "type": "mot",
+     "mot": "yurmeende",
+     "autre": "julde"
+    },
+    {
+     "type": "trou",
+     "mot": "Ndiyan ɗan toɓii haa maayo ngon heewi.",
+     "choix": "haa|ado"
+    },
+    {
+     "type": "ordre",
+     "mot": "Paykun kun dogii haa kon tampi."
+    },
+    {
+     "type": "ecrire",
+     "mot": "yurmeende"
+    }
+   ]
+  },
+  {
+   "module": "extensions-et-phrases",
+   "ordre": 320,
+   "slug": "subordonnees-conditionnelles",
+   "titre": "La condition avec « si » et « so »",
+   "titre_ff": "Konngi sarɗi",
+   "objectif": "formuler une condition réelle ou hypothétique avec si, si tawii et so",
+   "minutes": 5,
+   "corps": [
+    {
+     "type": "mots",
+     "titre": "Mots de la condition",
+     "texte": "<p><b>si</b> et <b>so</b> introduisent une condition ; le temps du verbe distingue le réel de l'irréel.</p>",
+     "mots": [
+      "si",
+      "so",
+      "seedamfeere",
+      "toɓo"
+     ]
+    },
+    {
+     "type": "dialogue",
+     "titre": "Conditions simples",
+     "texte": "<p>Deux exemples au présent/futur.</p>",
+     "repliques": [
+      [
+       "A",
+       "Si a janngii laaɓi, a heɓay seedamfeere nden."
+      ],
+      [
+       "B",
+       "So toɓo ngon toɓii, remooɓe ɓen weltoto."
+      ]
+     ]
+    },
+    {
+     "type": "regle",
+     "titre": "Condition réelle vs irréelle",
+     "texte": "<p>Au réel : <b>si + accompli</b> → <b>futur</b>. À l'irréel du passé : on ajoute <b>-no</b> (<i>si a annduno…</i> = si tu avais su…).</p>",
+     "linguiste": "<p>Référence : <i>Feccere 5, Jaŋde 32</i> (konngi sarɗi).</p>"
+    }
+   ],
+   "exercices": [
+    {
+     "type": "sens",
+     "mot": "seedamfeere"
+    },
+    {
+     "type": "mot",
+     "mot": "toɓo",
+     "autre": "seedamfeere"
+    },
+    {
+     "type": "trou",
+     "mot": "Si a janngii laaɓi, a heɓay seedamfeere nden.",
+     "choix": "Si|Haa"
+    },
+    {
+     "type": "trou",
+     "mot": "So toɓo ngon toɓii, remooɓe ɓen weltoto.",
+     "choix": "So|Ado"
+    },
+    {
+     "type": "ordre",
+     "mot": "So toɓo ngon toɓii, remooɓe ɓen weltoto."
+    }
+   ]
+  },
+  {
+   "module": "extensions-et-phrases",
+   "ordre": 330,
+   "slug": "subordonnees-concessives",
+   "titre": "La concession : même si (hay si, hattaa si)",
+   "titre_ff": "Konngi kalɓorɗi",
+   "objectif": "exprimer l'opposition ou la concession avec hay si, hay so, hattaa si et no… non…",
+   "minutes": 5,
+   "corps": [
+    {
+     "type": "mots",
+     "titre": "Exprimer « même si »",
+     "texte": "<p>Dernière famille de subordonnées du livre : la concession.</p>",
+     "mots": [
+      "hay si",
+      "hattaa si",
+      "woɗɗugol",
+      "dartingol"
+     ]
+    },
+    {
+     "type": "dialogue",
+     "titre": "Tenir bon malgré tout",
+     "texte": "<p>Deux exemples de concession.</p>",
+     "repliques": [
+      [
+       "A",
+       "Men njahay hay si toɓo ngon no toɓa."
+      ],
+      [
+       "B",
+       "Hattaa si laawol ngol no woɗɗi o hewtay."
+      ]
+     ]
+    },
+    {
+     "type": "regle",
+     "titre": "Konngi kalɓorɗi",
+     "texte": "<p><b>hay si / hay so</b> et <b>hattaa si</b> signifient <i>même si / bien que</i>. La tournure <b>no … non …</b> signifie <i>quelque … que</i> (<i>no o tampiri non</i> = quelque fatigué qu'il fût).</p>",
+     "linguiste": "<p>Référence : <i>Feccere 5, Jaŋde 33</i> (subordonnées concessives). Bravo : tu as parcouru l'ensemble des 33 leçons de grammaire !</p>"
+    }
+   ],
+   "exercices": [
+    {
+     "type": "sens",
+     "mot": "hay si"
+    },
+    {
+     "type": "mot",
+     "mot": "dartingol",
+     "autre": "woɗɗugol"
+    },
+    {
+     "type": "trou",
+     "mot": "Men njahay hay si toɓo ngon no toɓa.",
+     "choix": "hay si|fii yo"
+    },
+    {
+     "type": "trou",
+     "mot": "Hattaa si laawol ngol no woɗɗi o hewtay.",
+     "choix": "Hattaa si|Gila"
+    },
+    {
+     "type": "ordre",
+     "mot": "Men njahay hay si toɓo ngon no toɓa."
+    }
+   ]
+  }
+ ]
+}
