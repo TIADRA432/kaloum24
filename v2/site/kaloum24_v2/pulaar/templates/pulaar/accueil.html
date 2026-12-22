@@ -7,9 +7,20 @@
   <p class="tc-chapeau">{{ total_termes }} terme{{ total_termes|pluralize }} documenté{{ total_termes|pluralize }}. Chaque mot garde sa classe et sa source.</p>
   <form class="tc-recherche" method="get" action="{% url 'pulaar:accueil' %}" role="search">
     <input type="hidden" name="lang" value="{{ langue_ui }}">
+    {% if dialecte %}<input type="hidden" name="dialecte" value="{{ dialecte }}">{% endif %}
+    {% if classe %}<input type="hidden" name="classe" value="{{ classe }}">{% endif %}
+    {% if voix %}<input type="hidden" name="voix" value="{{ voix }}">{% endif %}
+    {% if ext %}<input type="hidden" name="ext" value="{{ ext }}">{% endif %}
+    {% if conj %}<input type="hidden" name="conj" value="1">{% endif %}
+    {% if audio %}<input type="hidden" name="audio" value="1">{% endif %}
+    {% if cn %}<input type="hidden" name="cn" value="{{ cn }}">{% endif %}
     <input type="search" name="q" value="{{ q }}" aria-label="Chercher un mot" autocomplete="off"
            placeholder="{% t 'mot' %} pulaar {% t 'ou' %} français">
     <button type="submit">{% t 'chercher' %}</button>
+    <fieldset class="tc-portee" aria-label="Portée de la recherche">
+      <label><input type="radio" name="portee" value="tout"{% if portee != 'lemme' %} checked{% endif %}> Lemme + contenu</label>
+      <label><input type="radio" name="portee" value="lemme"{% if portee == 'lemme' %} checked{% endif %}> Lemme seulement</label>
+    </fieldset>
   </form>
   <p class="tc-aide-recherche">Sans clavier pulaar : <em>d</em> trouve aussi <em>ɗ</em>, <em>b</em> trouve <em>ɓ</em>, <em>y</em> trouve <em>ƴ</em>.</p>
 {% endblock %}
@@ -38,9 +49,11 @@
   {% endif %}
 </div>
 
-{% if dialectes|length > 1 or classes|length > 1 %}
 <form class="tc-filtres" method="get" action="{% url 'pulaar:accueil' %}">
-  <input type="hidden" name="lang" value="{{ langue_ui }}">{% if q %}<input type="hidden" name="q" value="{{ q }}">{% endif %}
+  <input type="hidden" name="lang" value="{{ langue_ui }}">
+  {% if q %}<input type="hidden" name="q" value="{{ q }}">{% endif %}
+  {% if portee == 'lemme' %}<input type="hidden" name="portee" value="lemme">{% endif %}
+  {% if cn %}<input type="hidden" name="cn" value="{{ cn }}">{% endif %}
   {% if dialectes|length > 1 %}<label>Variété <select name="dialecte">
     <option value="">Toutes</option>
     {% for d in dialectes %}<option value="{{ d.code }}"{% if d.code == dialecte %} selected{% endif %}>{{ d.name }}</option>{% endfor %}
@@ -49,9 +62,19 @@
     <option value="">Toutes</option>
     {% for c in classes %}<option value="{{ c.code }}"{% if c.code == classe %} selected{% endif %}>{{ c.name_fr }}</option>{% endfor %}
   </select></label>{% endif %}
+  {% if voix_liste %}<label>Voix <select name="voix">
+    <option value="">Toutes</option>
+    {% for v in voix_liste %}<option value="{{ v.code }}"{% if v.code == voix %} selected{% endif %}>{{ v.name_fr }}</option>{% endfor %}
+  </select></label>{% endif %}
+  {% if extensions_liste %}<label>Extension <select name="ext">
+    <option value="">Toutes</option>
+    {% for x in extensions_liste %}<option value="{{ x.marqueur_propre }}"{% if x.marqueur_propre == ext %} selected{% endif %}>-{{ x.marqueur_propre }}-{% if x.name_fr %} ({{ x.name_fr }}){% endif %}</option>{% endfor %}
+  </select></label>{% endif %}
+  <label class="tc-filtres__coche"><input type="checkbox" name="conj" value="1"{% if conj %} checked{% endif %}> Avec conjugaison</label>
+  <label class="tc-filtres__coche"><input type="checkbox" name="audio" value="1"{% if audio %} checked{% endif %}> Avec audio</label>
   <button type="submit">Filtrer</button>
+  {% if a_filtres %}<a class="tc-filtres__reset" href="{% url 'pulaar:accueil' %}?lang={{ langue_ui }}{% if q %}&q={{ q|urlencode }}{% endif %}">Réinitialiser</a>{% endif %}
 </form>
-{% endif %}
 
 {% if q %}
   <h2 class="tc-liste-titre">Résultats pour « {{ q }} » <span class="tc-compteur">({{ nb_resultats }})</span></h2>
@@ -59,6 +82,8 @@
   <h2 class="tc-liste-titre">Mots en « {{ lettre|upper }} » <span class="tc-compteur">({{ nb_resultats }})</span></h2>
 {% elif cn %}
   <h2 class="tc-liste-titre">Classe « {{ cn }} » <span class="tc-compteur">({{ nb_resultats }})</span></h2>
+{% elif a_filtres %}
+  <h2 class="tc-liste-titre">Termes filtrés <span class="tc-compteur">({{ nb_resultats }})</span></h2>
 {% else %}
   {% if domaines %}
   <h2>{% t 'domaine' %}s</h2>

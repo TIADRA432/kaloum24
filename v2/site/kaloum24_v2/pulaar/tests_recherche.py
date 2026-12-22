@@ -4,7 +4,8 @@ from django.core.management import call_command
 from django.test import TestCase
 from django.urls import reverse
 
-from .models import PulaarDialect, PulaarEntry, PulaarEntryVariant, PulaarPos, PulaarSense, PulaarSource, PulaarTranslation
+from .models import (PulaarConjugation, PulaarDialect, PulaarEntry, PulaarEntryVariant, PulaarExample, PulaarPos,
+                     PulaarSense, PulaarSource, PulaarTranslation, PulaarVerbalExtension, PulaarVoice)
 from .recherche import chercher
 from .slug import cle_recherche
 
@@ -41,25 +42,45 @@ class RechercheTests(TestCase):
         cls.def_cible = e("Haala", "ko ɗemngal wiyetee noon")
         cls.trad = e("Koyɗol")
         PulaarTranslation.objects.create(entry=cls.trad, language_code="fra", term="langue parlée")
+        cls.trad_exact = e("Haalde")
+        PulaarTranslation.objects.create(entry=cls.trad_exact, language_code="fra", term="langue")
+        cls.def_langue = e("Konngol", "ko langue woni e ɗemngal")
+        cls.ex_langue = e("Winndude")
+        PulaarExample.objects.create(entry=cls.ex_langue, text="Mi janngi", translation="J'ai appris la langue")
         cls.verbal = e("Ɓaylo", pos=cls.verbe)
 
-    def rangs(self, q):
-        return {PulaarEntry.objects.get(pk=i).lemma: r for i, r in chercher(PulaarEntry.objects.all(), q)}
+    def rangs(self, q, portee="tout"):
+        return {PulaarEntry.objects.get(pk=i).lemma: r for i, r in chercher(PulaarEntry.objects.all(), q, portee=portee)}
 
     def test_classement(self):
         r = self.rangs("demngal")  # tapé sans ɗ
         self.assertEqual(r["Ɗemngal"], 1)
-        self.assertEqual(r["Ɗemngalaaji"], 2)
-        self.assertEqual(r["Pulaar-ɗemngal"], 3)
-        self.assertEqual(r["Haala"], 5)
+        self.assertEqual(r["Ɗemngalaaji"], 3)
+        self.assertEqual(r["Pulaar-ɗemngal"], 4)
+        self.assertEqual(r["Haala"], 7)
         ordre = [PulaarEntry.objects.get(pk=i).lemma for i, _ in chercher(PulaarEntry.objects.all(), "demngal")]
         self.assertEqual(ordre[0], "Ɗemngal")  # le mot exact vient avant tout le reste
 
     def test_variante_traduction_sans_doublon(self):
-        self.assertEqual(self.rangs("demdal")["Lawol"], 4)
+        self.assertEqual(self.rangs("demdal")["Lawol"], 5)
         self.assertEqual(self.rangs("langue")["Koyɗol"], 6)
         ids = [i for i, _ in chercher(PulaarEntry.objects.all(), "demngal")]
         self.assertEqual(len(ids), len(set(ids)))
+
+    def test_traduction_exacte_avant_definition_et_exemple(self):
+        res = [PulaarEntry.objects.get(pk=i).lemma for i, _ in chercher(PulaarEntry.objects.all(), "langue")]
+        self.assertEqual(res[0], "Haalde")  # traduction exacte
+        self.assertLess(res.index("Haalde"), res.index("Koyɗol"))  # exacte avant partielle
+        self.assertLess(res.index("Koyɗol"), res.index("Konngol"))  # traduction avant définition
+        self.assertLess(res.index("Konngol"), res.index("Winndude"))  # définition avant exemple
+
+    def test_portee_lemme_exclut_contenu(self):
+        r_lemme = self.rangs("langue", portee="lemme")
+        self.assertEqual(r_lemme, {})
+        r_dem = self.rangs("demngal", portee="lemme")
+        self.assertIn("Ɗemngal", r_dem)
+        self.assertIn("Ɗemngalaaji", r_dem)
+        self.assertNotIn("Haala", r_dem)  # présent seulement dans la définition
 
     def test_saisie_courte_ne_ramene_pas_les_textes(self):
         r = self.rangs("b")
@@ -115,3 +136,48 @@ class PageRechercheTests(TestCase):
         r = self.client.get(reverse("pulaar:accueil"), {"q": "baaba", "dialecte": "fuf"})
         self.assertContains(r, "q=baaba")
         self.assertContains(r, "dialecte=fuf")
+
+    def test_filtres_morphologiques_et_conjugaison(self):
+        src = PulaarSource.objects.first()
+        d = PulaarDialect.objects.get(code="fuf")
+        verbe = PulaarPos.objects.get(code="verbe")
+        v_act = PulaarVoice.objects.create(code="active", name_fr="Voix active")
+        v_mid = PulaarVoice.objects.create(code="middle", name_fr="Voix moyenne")
+        ext_in = PulaarVerbalExtension.objects.create(marker="-in-", name_fr="Causatif")
+        e_act = PulaarEntry.objects.create(lemma="jannginde", dialect=d, pos=verbe, source=src, voice=v_act)
+        e_act.extensions.add(ext_in)
+        e_act.save()
+        PulaarConjugation.objects.create(entry=e_act, tense="accompli_general", form="mi jannginii", source=src)
+        PulaarEntry.objects.create(lemma="jooɗaade", dialect=d, pos=verbe, source=src, voice=v_mid)
+
+        r_voix = self.client.get(reverse("pulaar:accueil"), {"voix": "active"})
+        self.assertContains(r_voix, "jannginde")
+        self.assertNotContains(r_voix, "jooɗaade")
+
+        r_ext = self.client.get(reverse("pulaar:accueil"), {"ext": "in"})
+        self.assertContains(r_ext, "jannginde")
+        self.assertNotContains(r_ext, "jooɗaade")
+
+        r_conj = self.client.get(reverse("pulaar:accueil"), {"conj": "1"})
+        self.assertContains(r_conj, "jannginde")
+        self.assertNotContains(r_conj, "jooɗaade")
+
+        # Liens cliquables sur la fiche terme
+        html_terme = self.client.get(reverse("pulaar:terme", args=[e_act.slug])).content.decode()
+        self.assertIn("?voix=active", html_terme)
+        self.assertIn("?ext=in", html_terme)
+
+    def test_portee_lemme_dans_la_page(self):
+        src = PulaarSource.objects.first()
+        d = PulaarDialect.objects.get(code="fuf")
+        nom = PulaarPos.objects.get(code="nom")
+        e = PulaarEntry.objects.create(lemma="ndiyam", dialect=d, pos=nom, source=src)
+        PulaarTranslation.objects.create(entry=e, language_code="fra", term="eau")
+
+        r_tout = self.client.get(reverse("pulaar:accueil"), {"q": "eau", "portee": "tout"})
+        self.assertContains(r_tout, "ndiyam")
+        self.assertContains(r_tout, "traduction exacte")
+
+        r_lemme = self.client.get(reverse("pulaar:accueil"), {"q": "eau", "portee": "lemme"})
+        self.assertNotContains(r_lemme, "ndiyam")
+        self.assertContains(r_lemme, "Aucun résultat")
