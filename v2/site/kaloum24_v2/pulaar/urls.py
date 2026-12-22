@@ -11,4 +11,5 @@ urlpatterns = [
     path("racine/<int:pk>-<slug:slug>/", views.racine, name="racine"),
     path("domaine/<slug:slug>/", views.domaine, name="domaine"),
     path("proposer/", views.proposer, name="proposer"),
+    path("api/suggest/", views.suggest, name="suggest"),
 ]

@@ -3,6 +3,7 @@ from django.core.paginator import Paginator
 from django.core.cache import cache
 from django.db.models import Count, Max, Q
 from django.db.models.functions import Substr, Upper
+from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.templatetags.static import static
 from django.urls import reverse
@@ -470,6 +471,44 @@ def racine(request, pk, slug):
     return render(request, "pulaar/racine.html", _ctx(
         request, seo=seo, racine=r, groupes=groupes, total=len(termes), apercu_equipe=_apercu(request),
     ))
+
+
+def suggest(request):
+    """Autocomplétion JSON légère utilisant le même classement que la recherche."""
+    q = request.GET.get("q", "").strip()[:80]
+    portee = "lemme" if request.GET.get("portee", "").strip() == "lemme" else "tout"
+    if len(q) < 2:
+        return JsonResponse({"results": []})
+    base = _termes(request).sans_renvois()
+    trouves = chercher(base, q, portee=portee)[:8]
+    if not trouves:
+        return JsonResponse({"results": []})
+    rangs = dict(trouves)
+    par_id = {
+        e.pk: e
+        for e in base.filter(pk__in=rangs)
+        .select_related("pos", "voice")
+        .prefetch_related("translations")
+    }
+    lang = _langue(request)
+    items = []
+    for pk, rang in trouves:
+        e = par_id.get(pk)
+        if not e:
+            continue
+        fra = next((tr.term for tr in e.translations.all() if tr.language_code == "fra"), "")
+        items.append({
+            "lemma": e.lemma,
+            "slug": e.slug,
+            "url": f"{reverse('pulaar:terme', args=[e.slug])}?lang={lang}",
+            "raison": RAISONS[rang],
+            "pos": e.pos.name_fr.lower() if e.pos_id else "",
+            "voice": e.voice.name_fr.lower() if e.voice_id else "",
+            "translation": fra,
+        })
+    resp = JsonResponse({"results": items})
+    resp["Cache-Control"] = "no-store" if _apercu(request) else "public, max-age=60"
+    return resp
 
 
 def domaine(request, slug):

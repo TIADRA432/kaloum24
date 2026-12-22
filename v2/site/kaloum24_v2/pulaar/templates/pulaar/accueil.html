@@ -1,5 +1,5 @@
 {% extends "pulaar/base.html" %}
-{% load pulaar_tags %}
+{% load static pulaar_tags %}
 {% block titre %}Dictionnaire Pulaar{% endblock %}
 
 {% block entete %}
@@ -15,6 +15,7 @@
     {% if audio %}<input type="hidden" name="audio" value="1">{% endif %}
     {% if cn %}<input type="hidden" name="cn" value="{{ cn }}">{% endif %}
     <input type="search" name="q" value="{{ q }}" aria-label="Chercher un mot" autocomplete="off"
+           data-suggest-url="{% url 'pulaar:suggest' %}"
            placeholder="{% t 'mot' %} pulaar {% t 'ou' %} français">
     <button type="submit">{% t 'chercher' %}</button>
     <fieldset class="tc-portee" aria-label="Portée de la recherche">
@@ -114,4 +115,8 @@
 {% endif %}
 <p class="tc-pied-liste">{{ termes_monolingues }} terme{{ termes_monolingues|pluralize }} sur {{ total_termes }} {% if termes_monolingues == 1 %}a{% else %}ont{% endif %} une définition en pulaar.
   <a href="{% url 'pulaar:proposer' %}?lang={{ langue_ui }}">{% t 'proposer_un_mot' %}</a></p>
+{% endblock %}
+
+{% block scripts %}
+<script src="{% static 'pulaar/js/suggest.js' %}" defer></script>
 {% endblock %}
