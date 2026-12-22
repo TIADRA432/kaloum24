@@ -1,0 +1,45 @@
+{% extends "pulaar/base.html" %}
+{% block titre %}Racine √{{ racine.form }} — Dictionnaire pulaar{% endblock %}
+
+{% block entete %}
+  <nav class="tc-navmot" aria-label="Navigation dans le dictionnaire">
+    <a href="{% url 'pulaar:accueil' %}?lang={{ langue_ui }}" class="tc-navmot__retour">← Retour au dictionnaire</a>
+    <form class="tc-navmot__recherche" method="get" action="{% url 'pulaar:accueil' %}" role="search">
+      <input type="hidden" name="lang" value="{{ langue_ui }}">
+      <input type="search" name="q" aria-label="Chercher un autre mot" placeholder="Chercher un autre mot" autocomplete="off">
+      <button type="submit">Chercher</button>
+    </form>
+  </nav>
+  <div class="tc-motentete">
+    <h1 lang="ff">√{{ racine.form }}</h1>
+  </div>
+  <p class="tc-chapeau">
+    Famille morphologique{% if racine.dialect %}, {{ racine.dialect.name|lower }}{% endif %}
+    · {{ total }} terme{{ total|pluralize }}
+  </p>
+  {% if racine.note %}<p class="tc-meta">{{ racine.note }}</p>{% endif %}
+  {% if racine.source %}<p class="tc-meta">Source : {{ racine.source.name }}{% if racine.source_locator %}, {{ racine.source_locator }}{% endif %}</p>{% endif %}
+{% endblock %}
+
+{% block contenu %}
+{% if groupes|length > 1 %}
+<nav class="tc-racine-nav" aria-label="Voix verbales">
+  {% for g in groupes %}
+    <a href="#voix-{{ g.code }}" class="tc-racine-nav__lien">{{ g.nom }}{% if g.nom_ff %} <span lang="ff">({{ g.nom_ff }})</span>{% endif %} <span class="tc-meta">({{ g.termes|length }})</span></a>
+  {% endfor %}
+</nav>
+{% endif %}
+
+{% for g in groupes %}
+<section class="tc-racine-bloc" id="voix-{{ g.code }}">
+  <h2>{{ g.nom }}{% if g.nom_ff %} <span lang="ff" class="tc-meta">({{ g.nom_ff }})</span>{% endif %} <span class="tc-meta">({{ g.termes|length }})</span></h2>
+  <ul class="tc-liste">
+  {% for t in g.termes %}
+    {% include "pulaar/_carte.html" %}
+  {% endfor %}
+  </ul>
+</section>
+{% empty %}
+<p class="tc-vide">Aucun terme visible rattaché à cette racine pour l'instant.</p>
+{% endfor %}
+{% endblock %}

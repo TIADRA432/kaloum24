@@ -18,7 +18,7 @@
   <p class="tc-chapeau">{{ terme.pos.name_fr }}, {{ terme.dialect.name|lower }}
     {% if terme.domain %} · <a href="{% url 'pulaar:domaine' terme.domain.slug %}">{{ terme.domain.name }}</a>{% endif %}</p>
   {% if terme.root or terme.voice or extensions %}<p class="tc-meta tc-morpho">
-    {% if terme.root %}Racine : <span lang="ff">{{ terme.root.form }}</span>{% endif %}
+    {% if terme.root %}Racine : <a href="{% url 'pulaar:racine' terme.root.pk terme.root.slug %}" lang="ff">√{{ terme.root.form }}</a>{% endif %}
     {% if terme.voice %}{% if terme.root %} · {% endif %}Voix : {{ terme.voice.name_fr|lower }}{% endif %}
     {% if extensions %}{% if terme.root or terme.voice %} · {% endif %}Extensions : {% for x in extensions %}<span lang="ff">-{{ x.marqueur_propre }}-</span>{% if x.name_fr %} ({{ x.name_fr }}){% endif %}{% if not forloop.last %}, {% endif %}{% endfor %}{% endif %}
   </p>{% endif %}
@@ -144,6 +144,18 @@
 {% if terme.usage_note %}
 <h2>Note d'usage</h2>
 <p>{{ terme.usage_note|linebreaksbr }}</p>
+{% endif %}
+
+{% if famille_racine %}
+<section class="tc-famille" aria-label="De la même racine">
+  <h2>De la même racine <a href="{% url 'pulaar:racine' terme.root.pk terme.root.slug %}" lang="ff">√{{ terme.root.form }}</a></h2>
+  <ul class="tc-liens">
+  {% for e in famille_racine %}
+    <li><a href="{% url 'pulaar:terme' e.slug %}" lang="ff">{{ e.lemma }}</a>{% if e.voice %} <span class="tc-meta">({{ e.voice.name_fr|lower }})</span>{% endif %}{% for x in e.extensions.all %}{% if forloop.first %} <span class="tc-meta" lang="ff">{% endif %}-{{ x.marqueur_propre }}-{% if not forloop.last %}, {% else %}</span>{% endif %}{% endfor %}</li>
+  {% endfor %}
+  </ul>
+  {% if nb_famille_racine > 0 %}<p class="tc-meta"><a href="{% url 'pulaar:racine' terme.root.pk terme.root.slug %}">Voir toute la famille ({{ nb_famille_racine|add:1 }} terme{{ nb_famille_racine|add:1|pluralize }}) →</a></p>{% endif %}
+</section>
 {% endif %}
 
 {% if liens %}

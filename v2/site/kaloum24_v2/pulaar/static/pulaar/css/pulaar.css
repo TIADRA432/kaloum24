@@ -296,3 +296,12 @@ a.tc-lien[data-match="flexion"] { text-decoration-style: dashed; }
 @media (max-width: 640px) {
   .tc-conj__temps, .tc-conj__pers { white-space: normal; }
 }
+
+/* Famille morphologique / page racine */
+.tc-morpho a { font-weight: 600; }
+.tc-racine-nav { display: flex; flex-wrap: wrap; gap: .5rem; margin: 0 0 1.25rem; }
+.tc-racine-nav__lien { padding: .35rem .75rem; border: 1px solid var(--tc-or); color: var(--tc-bordeaux);
+  text-decoration: none; font-size: .9rem; font-weight: 600; background: var(--tc-blanc); }
+.tc-racine-nav__lien:hover, .tc-racine-nav__lien:focus-visible { background: var(--tc-ivoire); }
+.tc-racine-bloc { margin: 0 0 1.5rem; }
+.tc-famille .tc-liens { display: flex; flex-wrap: wrap; gap: .35rem 1.1rem; list-style: none; padding: 0; }

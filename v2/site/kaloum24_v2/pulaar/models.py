@@ -22,7 +22,7 @@ from modelcluster.models import ClusterableModel
 from wagtail.models import Orderable
 
 from .admin_forms import EntryAdminForm
-from .slug import cle_recherche, forme_exacte, slug_unique
+from .slug import cle_recherche, forme_exacte, slug_unique, slugify_pulaar
 
 SOURCE_COMMUNAUTE = "communaute"
 DIALECTE_PAR_DEFAUT = "fuf"
@@ -166,6 +166,10 @@ class PulaarRoot(models.Model):
         verbose_name = "racine"
         verbose_name_plural = "racines"
         constraints = [models.UniqueConstraint(fields=["dialect", "form"], name="uq_root_dialect_form")]
+
+    @property
+    def slug(self):
+        return slugify_pulaar(self.form)
 
     def __str__(self):
         return f"√{self.form}"

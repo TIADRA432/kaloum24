@@ -204,3 +204,86 @@ class MorphologieVerbesTests(TestCase):
         out_re = StringIO()
         call_command("rattacher_morphologie_verbes", "--appliquer", stdout=out_re)
         self.assertIn("voix liées : 0, extensions : 0 sur 0 verbe(s), racines : 0", out_re.getvalue())
+
+
+class PageRacineTests(TestCase):
+    @classmethod
+    def setUpTestData(cls):
+        call_command("seed_pulaar", verbosity=0)
+        cls.src_pub = PulaarSource.objects.create(name="ARPRIM", rights_status="open_license")
+        cls.src_priv = PulaarSource.objects.create(name="Privée", rights_status="restricted")
+        cls.fuc = PulaarDialect.objects.get(code="fuc")
+        cls.verbe = PulaarPos.objects.get(code="verbe")
+        cls.v_act = PulaarVoice.objects.create(code="active", name_fr="Voix active", name_ff="Baɗoowal")
+        cls.v_mid = PulaarVoice.objects.create(code="middle", name_fr="Voix moyenne")
+        cls.v_pas = PulaarVoice.objects.create(code="passive", name_fr="Voix passive")
+        cls.ext_t = PulaarVerbalExtension.objects.create(marker="-t-", name_fr="Réversif")
+        cls.racine = PulaarRoot.objects.create(form="aaɓ", dialect=cls.fuc, source=cls.src_pub, note="Sens racine")
+
+        cls.e1 = PulaarEntry.objects.create(
+            lemma="aaɓde", dialect=cls.fuc, pos=cls.verbe, source=cls.src_pub,
+            root=cls.racine, voice=cls.v_act,
+        )
+        cls.e2 = PulaarEntry.objects.create(
+            lemma="aaɓtaade", dialect=cls.fuc, pos=cls.verbe, source=cls.src_pub,
+            root=cls.racine, voice=cls.v_mid,
+        )
+        cls.e2.extensions.add(cls.ext_t)
+        cls.e2.save()
+        cls.e3 = PulaarEntry.objects.create(
+            lemma="aaɓeede", dialect=cls.fuc, pos=cls.verbe, source=cls.src_pub,
+            root=cls.racine, voice=cls.v_pas,
+        )
+        cls.e_brouillon = PulaarEntry.objects.create(
+            lemma="aaɓnude", dialect=cls.fuc, pos=cls.verbe, source=cls.src_pub,
+            root=cls.racine, voice=cls.v_act, status=PulaarEntry.BROUILLON,
+        )
+        cls.e_prive = PulaarEntry.objects.create(
+            lemma="aaɓirde", dialect=cls.fuc, pos=cls.verbe, source=cls.src_priv,
+            root=cls.racine, voice=cls.v_act,
+        )
+
+    def test_slug_translitere_lettres_africaines(self):
+        self.assertEqual(self.racine.slug, "aab")
+
+    def test_lien_racine_et_famille_sur_fiche_terme(self):
+        html = self.client.get(reverse("pulaar:terme", args=[self.e1.slug])).content.decode()
+        url_racine = reverse("pulaar:racine", args=[self.racine.pk, self.racine.slug])
+        self.assertIn(f'href="{url_racine}"', html)
+        self.assertIn("De la même racine", html)
+        self.assertIn("aaɓtaade", html)
+        self.assertIn("aaɓeede", html)
+        self.assertIn("-t-", html)
+        self.assertNotIn("aaɓnude", html)
+        self.assertNotIn("aaɓirde", html)
+
+    def test_page_racine_groupement_et_visibilite(self):
+        url = reverse("pulaar:racine", args=[self.racine.pk, self.racine.slug])
+        rep = self.client.get(url)
+        self.assertEqual(rep.status_code, 200)
+        html = rep.content.decode()
+        self.assertIn("√aaɓ", html)
+        self.assertIn("ARPRIM", html)
+        self.assertIn("Sens racine", html)
+        self.assertIn("aaɓde", html)
+        self.assertIn("aaɓtaade", html)
+        self.assertIn("aaɓeede", html)
+        self.assertNotIn("aaɓnude", html)
+        self.assertNotIn("aaɓirde", html)
+        self.assertLess(html.index('id="voix-active"'), html.index('id="voix-middle"'))
+        self.assertLess(html.index('id="voix-middle"'), html.index('id="voix-passive"'))
+
+        # L'équipe voit aussi le brouillon et l'entrée privée
+        admin = get_user_model().objects.create_superuser("adm_racine", "r@b.c", "x")
+        self.client.force_login(admin)
+        html_staff = self.client.get(url).content.decode()
+        self.assertIn("aaɓnude", html_staff)
+        self.assertIn("aaɓirde", html_staff)
+
+    def test_redirection_slug_canonique(self):
+        rep = self.client.get(reverse("pulaar:racine", args=[self.racine.pk, "mauvais-slug"]))
+        self.assertRedirects(
+            rep,
+            reverse("pulaar:racine", args=[self.racine.pk, self.racine.slug]),
+            status_code=301,
+        )
