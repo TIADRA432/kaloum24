@@ -350,13 +350,33 @@ def terme(request, slug):
                   .order_by("voice__name_fr", "lemma", "homonym_index"))
         nb_famille_racine = qs_fam.count()
         famille_racine = list(qs_fam[:24])
+    lecons_cours = _lecons_pour_terme(request.user, t)
     return render(request, "pulaar/terme.html", _ctx(
         request, seo=seo, retour=_retour(request), mot_avant=avant, mot_apres=apres, terme=t, traductions=traductions,
         sens=sens, exemples=exemples, conjugaison_groupes=conjugaison_groupes,
         extensions=list(t.extensions.all()), non_public=non_public, audios=audios, images=images,
         prononciations=list(t.pronunciations.all()), liens=_liens(request, t, sans=("plural", "singular")),
         pluriels=pluriels, singuliers=singuliers, variantes=variantes, forme_de=forme_de,
-        famille_racine=famille_racine, nb_famille_racine=nb_famille_racine))
+        famille_racine=famille_racine, nb_famille_racine=nb_famille_racine, lecons_cours=lecons_cours))
+
+
+def _lecons_pour_terme(user, t):
+    """Leçons visibles dans lesquelles le mot apparaît (hors phrases)."""
+    if not t.search_key:
+        return []
+    from kaloum24_v2.cours.models import Lecon, Mot, mots_par_lecon
+
+    mot_ids = {
+        m_id for m_id, forme in Mot.objects.filter(nature=Mot.MOT).values_list("id", "forme")
+        if cle_recherche(forme) == t.search_key
+    }
+    if not mot_ids:
+        return []
+    lecons = list(Lecon.objects.visibles_pour(user).select_related("module"))
+    if not lecons:
+        return []
+    par_lecon = mots_par_lecon(lecons)
+    return [lec for lec in lecons if mot_ids.intersection(par_lecon.get(lec.pk, ()))][:3]
 
 
 def _seo_fiche(request, t, senses):

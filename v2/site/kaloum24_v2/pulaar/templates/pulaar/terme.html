@@ -183,6 +183,12 @@
   <h2>Source</h2>
   <p>{{ terme.source.name }}{% if terme.source.license %}<br><span class="tc-meta">{{ terme.source.license }}</span>{% endif %}
     {% if terme.source.url %}<br><a href="{{ terme.source.url }}" target="_blank" rel="noopener noreferrer">Voir la source</a>{% endif %}</p>
+  {% if lecons_cours %}
+  <h2>Dans le cours</h2>
+  <ul class="tc-liens">
+    {% for lec in lecons_cours %}<li><a href="{% url 'cours:lecon' lec.slug %}">{{ lec.titre_fr }}</a></li>{% endfor %}
+  </ul>
+  {% endif %}
 </aside>
 </div>
 {% endblock %}

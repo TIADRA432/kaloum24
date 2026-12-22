@@ -12,6 +12,8 @@ from django.urls import reverse
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_GET, require_POST
 
+from kaloum24_v2.pulaar.models import PulaarEntry
+from kaloum24_v2.pulaar.slug import cle_recherche
 from kaloum24_v2.pulaar.views import _ctx, _seo
 
 from .audio import AudioRefuse, verifier_wav
@@ -25,6 +27,45 @@ def _charger(lecon):
     mots = lecon.mots()
     frais = {m.pk: m for m in Mot.objects.filter(pk__in=[m.pk for m in mots]).select_related("source").prefetch_related(SONS)}
     return [frais[m.pk] for m in mots], frais
+
+
+def _attacher_dictionnaire(mots, utilisateur):
+    """Relie en une requête chaque mot (hors phrase) à sa fiche visible du dictionnaire pulaar."""
+    cles = {cle_recherche(m.forme) for m in mots if not m.est_phrase and cle_recherche(m.forme)}
+    for m in mots:
+        m.dico_slug = ""
+        m.dico_root_pk = None
+        m.dico_root_slug = ""
+        m.dico_root_form = ""
+    if not cles:
+        return 0
+    par_cle = {}
+    entrees = (
+        PulaarEntry.objects.visibles_pour(utilisateur).sans_renvois()
+        .filter(search_key__in=cles)
+        .select_related("root", "voice")
+        .order_by("homonym_index", "id")
+    )
+    for e in entrees:
+        actuel = par_cle.get(e.search_key)
+        score = (1 if e.root_id else 0) + (1 if e.voice_id else 0)
+        if actuel is None or score > actuel[0]:
+            par_cle[e.search_key] = (score, e)
+    lies = 0
+    for m in mots:
+        if m.est_phrase:
+            continue
+        paire = par_cle.get(cle_recherche(m.forme))
+        if not paire:
+            continue
+        e = paire[1]
+        m.dico_slug = e.slug
+        if e.root_id:
+            m.dico_root_pk = e.root_id
+            m.dico_root_slug = e.root.slug
+            m.dico_root_form = e.root.form
+        lies += 1
+    return lies
 
 
 def _lignes(bloc, frais):
@@ -92,6 +133,7 @@ def index(request):
 def lecon(request, slug):
     obj = get_object_or_404(Lecon.objects.visibles_pour(request.user).select_related("module"), slug=slug)
     mots, frais = _charger(obj)
+    nb_mots_dico = _attacher_dictionnaire(mots, request.user)
     exercices = list(obj.exercices.select_related("mot", "autre", "faux_1", "faux_2"))
     for ex in exercices:
         ex.mot, ex.autre = frais[ex.mot_id], frais.get(ex.autre_id)
@@ -106,6 +148,7 @@ def lecon(request, slug):
         request, lecon=obj, etapes=_etapes(obj, frais), section="cours",
         exercices=[ex.en_json(mots) for ex in exercices if ex.jouable()],
         mots_json=[m.en_json() for m in mots], suivante=suite[rang + 1] if rang + 1 < len(suite) else None,
+        nb_mots_dico=nb_mots_dico,
         sources=sources.items(), phrases=[m for m in mots if m.est_phrase], rang=rang + 1, equipe=peut_editer(request.user), restants=[m for m in mots if not m.est_valide],
         sans_son=[m for m in mots if not m.son_url],
         seo=_seo(request, f"{obj.titre_fr} — cours de pulaar", obj.get_absolute_url(), f"À la fin, tu sauras {obj.objectif}.",
