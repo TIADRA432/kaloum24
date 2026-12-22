@@ -47,6 +47,12 @@
     {% if cn %}<p class="tc-aide-recherche"><a href="?lang={{ langue_ui }}">Retirer le filtre « {{ cn }} »</a></p>{% endif %}
   </section>
   {% endif %}
+  {% if nb_racines %}
+  <section aria-labelledby="h-racines">
+    <h2 id="h-racines">Par racine</h2>
+    <p><a href="{% url 'pulaar:racines' %}?lang={{ langue_ui }}">Explorer les {{ nb_racines }} racine{{ nb_racines|pluralize }} →</a></p>
+  </section>
+  {% endif %}
 </div>
 
 <form class="tc-filtres" method="get" action="{% url 'pulaar:accueil' %}">

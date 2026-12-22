@@ -1,7 +1,7 @@
 from django.contrib import messages
 from django.core.paginator import Paginator
 from django.core.cache import cache
-from django.db.models import Q
+from django.db.models import Count, Max, Q
 from django.db.models.functions import Substr, Upper
 from django.shortcuts import get_object_or_404, redirect, render
 from django.templatetags.static import static
@@ -180,9 +180,16 @@ def accueil(request):
         base = base.filter(conjugations__isnull=False).distinct()
     if avec_audio:
         base = base.filter(audios__isnull=False).distinct()
-    total = base.count()
-    monolingues = base.filter(senses__isnull=False).distinct().count()
-    lettres = _lettres(base)
+    a_filtres = bool(code_cn or code_dialecte or code_classe or code_voix or code_ext or avec_conj or avec_audio)
+    facettes = _facettes_accueil(request)
+    if a_filtres:
+        total = base.count()
+        monolingues = base.filter(senses__isnull=False).distinct().count()
+        lettres = _lettres(base)
+    else:
+        total = facettes["total"]
+        monolingues = facettes["monolingues"]
+        lettres = facettes["lettres"]
     page = None
     resultats, nb_resultats = [], 0
     if q:
@@ -205,18 +212,6 @@ def accueil(request):
     pl = _pluriels(request, resultats)
     for e in resultats:
         e.pluriels = pl.get(e.pk, [])
-    visibles_sans_renvois = _termes(request).sans_renvois()
-    classes_presentes = sorted(
-        PulaarNounClass.objects.filter(entries__in=visibles_sans_renvois.values("pk")).distinct(),
-        key=lambda c: (cle_recherche(c.marker) or c.marker, c.marker))
-    voix_ids = visibles_sans_renvois.exclude(voice_id__isnull=True).values_list("voice_id", flat=True).distinct()
-    voix_liste = list(PulaarVoice.objects.filter(pk__in=voix_ids).order_by("name_fr"))
-    ext_ids = visibles_sans_renvois.exclude(extensions__isnull=True).values_list("extensions__id", flat=True).distinct()
-    extensions_liste = sorted(
-        PulaarVerbalExtension.objects.filter(pk__in=ext_ids),
-        key=lambda x: (cle_recherche(x.marqueur_propre) or x.marqueur_propre, x.marqueur_propre),
-    )
-    a_filtres = bool(code_cn or code_dialecte or code_classe or code_voix or code_ext or avec_conj or avec_audio)
     # Recherche, filtres et pages suivantes : « noindex, follow » (le robot suit les liens vers
     # les fiches sans indexer des listes en double). L'index alphabétique reste indexable.
     filtre = bool(q or a_filtres or portee == "lemme" or request.GET.get("page", "1") not in ("", "1"))
@@ -224,12 +219,14 @@ def accueil(request):
     seo = _seo(request, "Dictionnaire pulaar" + (f" — lettre {lettre}" if lettre else ""), chemin,
                DESCRIPTION_DICTIONNAIRE, noindex=filtre)
     return render(request, "pulaar/accueil.html", _ctx(
-        request, seo=seo, q=q, portee=portee, resultats=resultats, classes_nominales=classes_presentes, cn=code_cn,
-        domaines=PulaarDomain.objects.all(),
-        dialectes=PulaarDialect.objects.filter(entries__isnull=False).distinct(), dialecte=code_dialecte,
-        classes=PulaarPos.objects.filter(entries__isnull=False).distinct(), classe=code_classe,
-        voix_liste=voix_liste, voix=code_voix,
-        extensions_liste=extensions_liste, ext=code_ext,
+        request, seo=seo, q=q, portee=portee, resultats=resultats,
+        classes_nominales=facettes["classes_presentes"], cn=code_cn,
+        domaines=facettes["domaines"],
+        dialectes=facettes["dialectes"], dialecte=code_dialecte,
+        classes=facettes["classes"], classe=code_classe,
+        voix_liste=facettes["voix_liste"], voix=code_voix,
+        extensions_liste=facettes["extensions_liste"], ext=code_ext,
+        nb_racines=facettes["nb_racines"],
         conj=avec_conj, audio=avec_audio, a_filtres=a_filtres,
         lettres=lettres, lettre=lettre, nb_resultats=nb_resultats,
         total_termes=total, termes_monolingues=monolingues, page=page,
@@ -237,6 +234,44 @@ def accueil(request):
         depuis=urlencode({k: v for k, v in request.GET.items() if k in CLES_RETOUR and v}),
         apercu_equipe=_apercu(request),
     ))
+
+
+CACHE_FACETTES_TTL = 300
+
+
+def _facettes_accueil(request):
+    """Cache léger des compteurs et listes de filtres d'accueil, invalidé automatiquement
+    dès que le nombre ou le dernier ID d'entrées change (et séparé public / équipe)."""
+    meta = PulaarEntry.objects.aggregate(n=Count("id"), m=Max("id"))
+    role = "staff" if _apercu(request) else "pub"
+    cle = f"pulaar:facettes:v1:{role}:{meta['n'] or 0}:{meta['m'] or 0}"
+    data = cache.get(cle)
+    if data is not None:
+        return data
+    visibles = _termes(request).sans_renvois()
+    pks = visibles.values("pk")
+    voix_ids = visibles.exclude(voice_id__isnull=True).values_list("voice_id", flat=True).distinct()
+    ext_ids = visibles.exclude(extensions__isnull=True).values_list("extensions__id", flat=True).distinct()
+    data = {
+        "total": visibles.count(),
+        "monolingues": visibles.filter(senses__isnull=False).distinct().count(),
+        "lettres": _lettres(visibles),
+        "classes_presentes": sorted(
+            PulaarNounClass.objects.filter(entries__in=pks).distinct(),
+            key=lambda c: (cle_recherche(c.marker) or c.marker, c.marker),
+        ),
+        "voix_liste": list(PulaarVoice.objects.filter(pk__in=voix_ids).order_by("name_fr")),
+        "extensions_liste": sorted(
+            PulaarVerbalExtension.objects.filter(pk__in=ext_ids),
+            key=lambda x: (cle_recherche(x.marqueur_propre) or x.marqueur_propre, x.marqueur_propre),
+        ),
+        "dialectes": list(PulaarDialect.objects.filter(entries__isnull=False).distinct()),
+        "classes": list(PulaarPos.objects.filter(entries__isnull=False).distinct()),
+        "domaines": list(PulaarDomain.objects.all()),
+        "nb_racines": visibles.exclude(root_id__isnull=True).values("root_id").distinct().count(),
+    }
+    cache.set(cle, data, CACHE_FACETTES_TTL)
+    return data
 
 
 # Sens du lien vu depuis l'entrée liée : « A a pour pluriel B » → sur B on lit « singulier : A ».
@@ -357,6 +392,46 @@ def _seo_fiche(request, t, senses):
 
 
 ORDRE_VOIX_RACINE = {"active": 0, "middle": 1, "passive": 2}
+
+
+def racines(request):
+    q = request.GET.get("q", "").strip()[:80]
+    code_dialecte = request.GET.get("dialecte", "").strip()[:10]
+    visibles = _termes(request).sans_renvois().exclude(root_id__isnull=True)
+    if code_dialecte:
+        visibles = visibles.filter(root__dialect__code=code_dialecte)
+    comptes = {
+        row["root_id"]: row["n"]
+        for row in visibles.values("root_id").annotate(n=Count("id"))
+    }
+    liste = list(PulaarRoot.objects.filter(pk__in=comptes).select_related("dialect"))
+    if q:
+        k = cle_recherche(q)
+        liste = [
+            r for r in liste
+            if (k and k in cle_recherche(r.form)) or q.lower() in r.form.lower()
+        ]
+    liste.sort(key=lambda r: (cle_recherche(r.form) or r.form, r.form, r.dialect.code if r.dialect_id else ""))
+    for r in liste:
+        r.nb_termes = comptes.get(r.pk, 0)
+    page = Paginator(liste, PAR_PAGE).get_page(request.GET.get("page"))
+    dialectes = list(
+        PulaarDialect.objects.filter(
+            pk__in=PulaarRoot.objects.exclude(dialect_id__isnull=True).values_list("dialect_id", flat=True).distinct()
+        ).order_by("name")
+    )
+    filtre = bool(q or code_dialecte or page.number > 1)
+    seo = _seo(
+        request,
+        "Racines verbales — dictionnaire pulaar",
+        reverse("pulaar:racines"),
+        "Index des racines pulaar et de leurs familles morphologiques (voix active, moyenne, passive et extensions).",
+        noindex=filtre,
+    )
+    return render(request, "pulaar/racines.html", _ctx(
+        request, seo=seo, q=q, dialecte=code_dialecte, dialectes=dialectes,
+        page=page, total=len(liste), qs=_qs(request),
+    ))
 
 
 def racine(request, pk, slug):

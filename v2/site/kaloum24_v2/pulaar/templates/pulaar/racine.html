@@ -4,6 +4,7 @@
 {% block entete %}
   <nav class="tc-navmot" aria-label="Navigation dans le dictionnaire">
     <a href="{% url 'pulaar:accueil' %}?lang={{ langue_ui }}" class="tc-navmot__retour">← Retour au dictionnaire</a>
+    <a href="{% url 'pulaar:racines' %}?lang={{ langue_ui }}" class="tc-navmot__retour">Toutes les racines</a>
     <form class="tc-navmot__recherche" method="get" action="{% url 'pulaar:accueil' %}" role="search">
       <input type="hidden" name="lang" value="{{ langue_ui }}">
       <input type="search" name="q" aria-label="Chercher un autre mot" placeholder="Chercher un autre mot" autocomplete="off">
