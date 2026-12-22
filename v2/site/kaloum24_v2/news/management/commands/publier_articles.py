@@ -11,6 +11,8 @@ from pathlib import Path
 
 from django.core.management.base import BaseCommand
 from django.db import transaction
+from django.db.models import Q
+from wagtail.images import get_image_model
 from wagtail.contrib.redirects.models import Redirect
 from wagtail.log_actions import log
 from wagtail.models import PageLogEntry, Site
@@ -36,17 +38,49 @@ class Command(BaseCommand):
             with transaction.atomic():
                 self._importer(listing, doc)
 
+    def _images(self, doc):
+        """Remplace chaque nom d'image du JSON par l'identifiant de l'image de la médiathèque
+        (titre = nom du fichier envoyé, avec ou sans extension). Renvoie (image, corps, manquantes)."""
+        Image = get_image_model()
+        trouvees, manquantes = {}, []
+
+        def ident(nom):
+            if nom not in trouvees:
+                img = Image.objects.filter(
+                    Q(title__iexact=nom) | Q(title__iexact=nom + ".jpeg") | Q(title__iexact=nom + ".jpg")
+                    | Q(title__iexact=nom + ".png")).first()
+                trouvees[nom] = img.pk if img else None
+                if img is None:
+                    manquantes.append(nom)
+            return trouvees[nom]
+
+        def conv(bloc):
+            v = bloc.get("value")
+            if bloc["type"] == "image" and isinstance(v, dict) and isinstance(v.get("image"), str):
+                return {**bloc, "value": {**v, "image": ident(v["image"])}}
+            return bloc
+
+        return [conv(b) for b in doc.get("image", [])], [conv(b) for b in doc["body"]], manquantes
+
     def _importer(self, listing, doc):
         page = (ArticlePage.objects.filter(slug=doc["slug"]).first()
                 or ArticlePage.objects.filter(slug=doc.get("ancien_slug", "")).first())
         if page and PageLogEntry.objects.filter(page=page, action=ACTION).exists():
             # Une nouvelle « version » du fichier remplace introduction, corps et sources
             # (historique conservé) ; signature, rubrique et réglages ne bougent pas.
-            deja = max([1] + [(e.data or {}).get("version", 1) for e in PageLogEntry.objects.filter(page=page, action=MAJ)])
-            if doc.get("version", 1) <= deja:
+            majs = list(PageLogEntry.objects.filter(page=page, action=MAJ).order_by("id"))
+            deja = max([1] + [(e.data or {}).get("version", 1) for e in majs])
+            sans_images = bool(majs) and (majs[-1].data or {}).get("sans_images")
+            if doc.get("version", 1) <= deja and not sans_images:
                 self.stdout.write(f"« {doc['title']} » : déjà importé, rien à faire.")
                 return
-            page.introduction, page.body = doc["introduction"], json.dumps(doc["body"])
+            image, corps, manquantes = self._images(doc)
+            if manquantes:
+                self.stdout.write(f"« {doc['title']} » : images absentes de la médiathèque ({', '.join(manquantes)}), mise à jour reportée.")
+                return
+            page.introduction, page.body = doc["introduction"], json.dumps(corps)
+            if image:
+                page.image = json.dumps(image)
             if doc.get("sources"):
                 page.sources = doc["sources"]
             page.save()
@@ -56,18 +90,31 @@ class Command(BaseCommand):
             return
 
         ancienne_adresse = None
+        manquantes = []
         if page is None:
             page = ArticlePage(
                 title=doc["title"], slug=doc["slug"],
                 topic=ArticleTopic.objects.get(title=doc["rubrique"]),
                 author=AuthorSnippet.objects.get(title=doc["signature"]),
             )
-            page.introduction, page.body = doc["introduction"], json.dumps(doc["body"])
+            image, corps, manquantes = self._images(doc)
+            if manquantes:
+                corps = [b for b in corps if not (b["type"] == "image" and b["value"].get("image") is None)]
+                image = [b for b in image if b["value"].get("image") is not None]
+            page.introduction, page.body = doc["introduction"], json.dumps(corps)
+            if image:
+                page.image = json.dumps(image)
             listing.add_child(instance=page)
         else:
             ancienne_adresse = page.url_path
             page.title, page.slug, page.introduction = doc["title"], doc["slug"], doc["introduction"]
-            page.body = json.dumps(doc["body"])
+            image, corps, manquantes = self._images(doc)
+            if manquantes:
+                corps = [b for b in corps if not (b["type"] == "image" and b["value"].get("image") is None)]
+                image = [b for b in image if b["value"].get("image") is not None]
+            page.body = json.dumps(corps)
+            if image:
+                page.image = json.dumps(image)
             page.save()
 
         if doc.get("sources"):
@@ -76,6 +123,9 @@ class Command(BaseCommand):
         revision.publish()
         if ancienne_adresse and not ancienne_adresse.endswith(f"/{doc['slug']}/"):
             self._rediriger(page, ancienne_adresse)
+        if manquantes:
+            log(page, MAJ, data={"version": doc.get("version", 1), "sans_images": True})
+            self.stdout.write(f"  images absentes ({', '.join(manquantes)}) : elles seront ajoutées au prochain build.")
         self.stdout.write(f"« {doc['title']} » publié ({page.url_path}).")
 
     def _rediriger(self, page, ancienne_url_path):
