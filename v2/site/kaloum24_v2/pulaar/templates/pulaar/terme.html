@@ -19,8 +19,8 @@
     {% if terme.domain %} · <a href="{% url 'pulaar:domaine' terme.domain.slug %}">{{ terme.domain.name }}</a>{% endif %}</p>
   {% if terme.root or terme.voice or extensions %}<p class="tc-meta tc-morpho">
     {% if terme.root %}Racine : <a href="{% url 'pulaar:racine' terme.root.pk terme.root.slug %}" lang="ff">√{{ terme.root.form }}</a>{% endif %}
-    {% if terme.voice %}{% if terme.root %} · {% endif %}Voix : {{ terme.voice.name_fr|lower }}{% endif %}
-    {% if extensions %}{% if terme.root or terme.voice %} · {% endif %}Extensions : {% for x in extensions %}<span lang="ff">-{{ x.marqueur_propre }}-</span>{% if x.name_fr %} ({{ x.name_fr }}){% endif %}{% if not forloop.last %}, {% endif %}{% endfor %}{% endif %}
+    {% if terme.voice %}{% if terme.root %} · {% endif %}Voix : <a href="{% url 'pulaar:accueil' %}?voix={{ terme.voice.code|urlencode }}&lang={{ langue_ui }}">{{ terme.voice.name_fr|lower }}</a>{% endif %}
+    {% if extensions %}{% if terme.root or terme.voice %} · {% endif %}Extensions : {% for x in extensions %}<a href="{% url 'pulaar:accueil' %}?ext={{ x.marqueur_propre|urlencode }}&lang={{ langue_ui }}" lang="ff">-{{ x.marqueur_propre }}-</a>{% if x.name_fr %} ({{ x.name_fr }}){% endif %}{% if not forloop.last %}, {% endif %}{% endfor %}{% endif %}
   </p>{% endif %}
   {% if prononciations or audios %}
   <p class="tc-prononciation">

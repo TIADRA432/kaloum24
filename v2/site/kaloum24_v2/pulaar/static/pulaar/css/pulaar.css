@@ -305,3 +305,11 @@ a.tc-lien[data-match="flexion"] { text-decoration-style: dashed; }
 .tc-racine-nav__lien:hover, .tc-racine-nav__lien:focus-visible { background: var(--tc-ivoire); }
 .tc-racine-bloc { margin: 0 0 1.5rem; }
 .tc-famille .tc-liens { display: flex; flex-wrap: wrap; gap: .35rem 1.1rem; list-style: none; padding: 0; }
+
+/* Portée de recherche & filtres avancés */
+.tc-recherche { flex-wrap: wrap; }
+.tc-portee { display: flex; flex-wrap: wrap; gap: .9rem; width: 100%; border: 0; padding: .45rem 0 0; margin: 0;
+  font-size: .9rem; }
+.tc-portee label { display: inline-flex; align-items: center; gap: .35rem; cursor: pointer; font-weight: 500; }
+.tc-filtres__coche { display: inline-flex; align-items: center; gap: .35rem; cursor: pointer; }
+.tc-filtres__reset { align-self: center; font-size: .9rem; color: var(--tc-bordeaux); }
