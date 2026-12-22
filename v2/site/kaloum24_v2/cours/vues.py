@@ -165,6 +165,81 @@ def lecon(request, slug):
 
 
 @require_GET
+def memento(request):
+    """Mémento grammatical synthétique (tableaux de référence, Feccere 6)."""
+    pronoms = [
+        ("1re sg", "mi", "miɗo", "lan", "min", "an / am"),
+        ("2e sg", "a", "hiɗa", "ma", "an", "maa"),
+        ("3e sg", "o", "himo", "mo", "kanko", "makko"),
+        ("1re pl excl.", "men", "meɗen", "men", "menen", "amen"),
+        ("1re pl incl.", "en", "hiɗen", "en", "enen", "me'en"),
+        ("2e pl", "on", "hiɗon", "on", "onon", "mon"),
+        ("3e pl", "ɓe", "hiɓe", "ɓe", "kamɓe", "maɓɓe"),
+    ]
+    alternances = [
+        ("f", "p", "—", "fayannde → payanɗe (marmite)"),
+        ("s", "c", "—", "sonndu → colli (oiseau)"),
+        ("h", "k", "—", "horde → kore (calebasse)"),
+        ("w", "b", "mb", "warugol → ɓe ngarii (venir)"),
+        ("r", "d", "nd", "rawandu → dawaaɗi (chien)"),
+        ("y", "j", "nj", "yahugol → ɓe njahii (aller)"),
+    ]
+    extensions = [
+        ("-an-", "Bénéfactif (gollanande)", "faire pour quelqu'un", "winndangol"),
+        ("-it- / -t-", "Répétitif / réversif (fillitagol)", "refaire ou inverser", "udditugol"),
+        ("-in-", "Causatif (waɗingol)", "faire faire", "janngingol"),
+        ("-ir-", "Instrumental / manière", "faire avec", "taƴirgol"),
+        ("-id- / -d-", "Associatif", "faire ensemble", "golldugol"),
+        ("-ndir-", "Réciproque", "l'un l'autre", "pottindirgol"),
+        ("-inkin-", "Simulation (nannkikinaagol)", "faire semblant", "nawninkinaagol"),
+        ("-or-", "Modal moyen", "se servir de", "huutorgol"),
+        ("-oy-", "Allatif", "aller faire ailleurs", "soodoygol"),
+    ]
+    ideophones = [
+        ("cer", "parfaitement propre, pur", "laaɓi cer"),
+        ("tal", "blanc éclatant", "dani tal"),
+        ("kik", "noir comme du charbon", "ɓawli kik"),
+        ("coy", "rouge vif", "woɗi coy"),
+        ("tep", "plein à ras bord", "heewi tep"),
+        ("kor", "tout sec", "yoori kor"),
+        ("foyen", "très léger", "hoyfi foyen"),
+        ("pos", "éclaté net", "fusi pos"),
+        ("ñila", "très mince", "sewi ñila"),
+        ("ter", "exactement égal", "foti ter"),
+        ("pet", "exactement, un seul tout pile", "gooto pet"),
+    ]
+    nombres = [
+        ("100", "teemedere"),
+        ("200", "teemeɗɗe ɗiɗi"),
+        ("1 000", "wuluure (ujunere)"),
+        ("10 000", "guluuji sappo"),
+        ("20 000", "guluuji noogay"),
+        ("100 000", "guluuji teemedere"),
+        ("1 000 000", "miliyon"),
+        ("1 000 000 000", "miliyar"),
+    ]
+    return render(
+        request,
+        "cours/memento.html",
+        _ctx(
+            request,
+            section="cours",
+            pronoms=pronoms,
+            alternances=alternances,
+            extensions=extensions,
+            ideophones=ideophones,
+            nombres=nombres,
+            seo=_seo(
+                request,
+                "Mémento grammatical — cours de pulaar",
+                reverse("cours:memento"),
+                "Tableaux de référence du pular du Fuuta Jaloo : pronoms personnels, alternance consonantique, extensions verbales, idéophones et grands nombres.",
+            ),
+        ),
+    )
+
+
+@require_GET
 def reviser(request):
     """Les mots dus sont choisis dans le navigateur : aucun suivi n'est envoyé au site."""
     ids = {i for liste in mots_par_lecon(Lecon.objects.visibles_pour(request.user)).values() for i in liste}

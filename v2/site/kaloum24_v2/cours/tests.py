@@ -569,3 +569,15 @@ class EntrainerDictionnaireTests(CoursBase):
         self.assertIn(reverse("pulaar:racine", args=[racine.pk, racine.slug]), html)
 
 
+class MementoTests(CoursBase):
+    def test_page_memento_et_lien_accueil(self):
+        self.publier()
+        html_index = self.client.get(reverse("cours:index")).content.decode()
+        self.assertIn(reverse("cours:memento"), html_index)
+        r = self.client.get(reverse("cours:memento"))
+        self.assertEqual(r.status_code, 200)
+        for terme in ("miɗo", "fayannde", "-inkin-", "ñila", "teemedere"):
+            self.assertContains(r, terme)
+        self.assertNotContains(r, "ɲ")
+
+

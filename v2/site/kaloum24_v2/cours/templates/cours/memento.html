@@ -1,0 +1,148 @@
+{% extends "pulaar/base.html" %}
+{% load static %}
+{% block titre %}Mémento grammatical — cours de pulaar{% endblock %}
+{% block tete %}<link rel="stylesheet" href="{% static 'cours/css/cours.css' %}">{% endblock %}
+{% block entete %}
+  <p class="co-retour"><a href="{% url 'cours:index' %}">Toutes les leçons</a></p>
+  <h1>Mémento grammatical</h1>
+  <p class="tc-chapeau">Tableaux de synthèse en pular du Fuuta Jaloo : pronoms, alternance consonantique, extensions verbales, idéophones et grands nombres.</p>
+{% endblock %}
+{% block contenu %}
+<nav class="co-memento-nav" aria-label="Aller à une section">
+  <a href="#pronoms">Pronoms personnels</a>
+  <a href="#alternances">Alternance consonantique</a>
+  <a href="#extensions">Extensions verbales</a>
+  <a href="#ideophones">Idéophones</a>
+  <a href="#nombres">Grands nombres</a>
+</nav>
+
+<section class="co-memento-bloc" id="pronoms">
+  <h2>Pronoms personnels <span class="tc-meta" lang="ff">(lontooji neɗɗankaaku)</span></h2>
+  <div class="co-table-wrap">
+    <table class="co-table">
+      <thead>
+        <tr>
+          <th>Personne</th>
+          <th>Sujet simple</th>
+          <th>Sujet complexe</th>
+          <th>Objet</th>
+          <th>Indépendant</th>
+          <th>Possessif</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for p, s, c, o, i, pos in pronoms %}
+        <tr>
+          <td>{{ p }}</td>
+          <td lang="ff"><strong>{{ s }}</strong></td>
+          <td lang="ff">{{ c }}</td>
+          <td lang="ff">{{ o }}</td>
+          <td lang="ff">{{ i }}</td>
+          <td lang="ff">{{ pos }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="co-memento-bloc" id="alternances">
+  <h2>Alternance consonantique <span class="tc-meta" lang="ff">(waylital korooji)</span></h2>
+  <div class="co-table-wrap">
+    <table class="co-table">
+      <thead>
+        <tr>
+          <th>Continue</th>
+          <th>Occlusive</th>
+          <th>Prénasalisée</th>
+          <th>Exemple</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for cont, occ, pre, ex in alternances %}
+        <tr>
+          <td lang="ff"><strong>{{ cont }}</strong></td>
+          <td lang="ff"><strong>{{ occ }}</strong></td>
+          <td lang="ff"><strong>{{ pre }}</strong></td>
+          <td lang="ff">{{ ex }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="co-memento-bloc" id="extensions">
+  <h2>Extensions verbales <span class="tc-meta" lang="ff">(jokkondirɗe golleeji)</span></h2>
+  <div class="co-table-wrap">
+    <table class="co-table">
+      <thead>
+        <tr>
+          <th>Suffixe</th>
+          <th>Valeur</th>
+          <th>Sens</th>
+          <th>Exemple</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for suf, val, sens, ex in extensions %}
+        <tr>
+          <td lang="ff"><strong>{{ suf }}</strong></td>
+          <td>{{ val }}</td>
+          <td>{{ sens }}</td>
+          <td lang="ff">{{ ex }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="co-memento-bloc" id="ideophones">
+  <h2>Idéophones expressifs <span class="tc-meta" lang="ff">(daaɗe teeŋtinooje)</span></h2>
+  <div class="co-table-wrap">
+    <table class="co-table">
+      <thead>
+        <tr>
+          <th>Idéophone</th>
+          <th>Sens</th>
+          <th>Expression</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for idp, sens, ex in ideophones %}
+        <tr>
+          <td lang="ff"><strong>{{ idp }}</strong></td>
+          <td>{{ sens }}</td>
+          <td lang="ff">{{ ex }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="co-memento-bloc" id="nombres">
+  <h2>Grands nombres <span class="tc-meta" lang="ff">(limmeyje mawɗe)</span></h2>
+  <div class="co-table-wrap">
+    <table class="co-table">
+      <thead>
+        <tr>
+          <th>Nombre</th>
+          <th>En pular</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for ch, ff in nombres %}
+        <tr>
+          <td><strong>{{ ch }}</strong></td>
+          <td lang="ff">{{ ff }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<p class="tc-meta">Référence : <em>Précis de grammaire et de lexique du peul du Fouta Djallon</em> (Abdourahmane Diallo, ILCAA Tokyo, 2015). Orthographe harmonisée avec <code>ñ</code> pour cohérence avec le clavier virtuel et le dictionnaire Kaloum24.</p>
+{% endblock %}

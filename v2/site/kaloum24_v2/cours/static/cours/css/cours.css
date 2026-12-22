@@ -194,3 +194,13 @@ button.tc-bouton, button.tc-retirer { font-family: var(--tc-corps); }
 .co-entrainer-filtres select { font: 400 1rem var(--tc-corps); min-height: 2.75rem; padding: .35rem .65rem; border: 1px solid var(--tc-sable); background: var(--tc-blanc); color: var(--tc-gris-encre); }
 .co-entrainer-filtres .tc-bouton { min-height: 2.75rem; }
 .co-entrainer-racine { margin: 0 0 1.2rem; font-size: .95rem; }
+
+/* Mémento grammatical (tableaux de référence) */
+.co-memento-nav { display: flex; flex-wrap: wrap; gap: .4rem 1.2rem; margin: 0 0 1.8rem; font-size: .95rem; }
+.co-memento-nav a { color: var(--tc-bordeaux); text-decoration: underline; text-underline-offset: 2px; }
+.co-memento-bloc { margin: 0 0 2.5rem; }
+.co-table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.co-table { width: 100%; border-collapse: collapse; margin: .8rem 0 0; font-size: .96rem; }
+.co-table th, .co-table td { text-align: left; padding: .6rem .75rem; border-bottom: 1px solid var(--tc-trait); vertical-align: top; }
+.co-table th { border-bottom: 2px solid var(--tc-bordeaux); font-weight: 600; color: var(--tc-gris-doux); font-size: .88rem; }
+.co-table td[lang="ff"] { font-family: var(--tc-pulaar); }
