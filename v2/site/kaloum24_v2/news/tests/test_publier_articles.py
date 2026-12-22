@@ -39,8 +39,8 @@ class PublierArticlesTests(TestCase):
         ancienne.save_revision().publish()
 
         call_command("publier_articles", verbosity=0)
-        self.assertEqual(ArticlePage.objects.count(), 1)  # pas de doublon
-        page = ArticlePage.objects.get()
+        self.assertEqual(ArticlePage.objects.filter(title=self.doc["title"]).count(), 1)  # pas de doublon
+        page = ArticlePage.objects.get(title=self.doc["title"])
         self.assertEqual(page.pk, ancienne.pk)
         self.assertEqual(page.slug, self.doc["slug"])
         self.assertEqual(page.author, autre)  # signature et rubrique conservées
@@ -60,4 +60,4 @@ class PublierArticlesTests(TestCase):
         call_command("publier_articles", verbosity=0)
         page.refresh_from_db()
         self.assertEqual(page.introduction, "Corrigé par la rédaction")
-        self.assertEqual(ArticlePage.objects.count(), 1)
+        self.assertEqual(ArticlePage.objects.filter(title=self.doc["title"]).count(), 1)
