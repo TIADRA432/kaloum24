@@ -92,3 +92,57 @@ class PublierArticlesTests(TestCase):
         page.refresh_from_db()
         self.assertEqual(page.introduction, "Encore corrigé")
         self.assertEqual(page.author, autre)
+
+    def test_version_avec_image_absente_est_reportee(self):
+        import pathlib
+        import tempfile
+
+        from kaloum24_v2.news.management.commands import publier_articles as cmd
+
+        call_command("publier_articles", verbosity=0)
+        nouveau = {**self.doc, "version": 2, "introduction": "Ne doit pas s'appliquer",
+                   "body": self.doc["body"] + [{"type": "image", "value": {"image": "IMG_0000", "caption": "x"}}]}
+        with tempfile.TemporaryDirectory() as d:
+            (pathlib.Path(d) / "a.json").write_text(json.dumps(nouveau), encoding="utf-8")
+            ancien, cmd.DOSSIER = cmd.DOSSIER, pathlib.Path(d)
+            try:
+                call_command("publier_articles", verbosity=0)
+            finally:
+                cmd.DOSSIER = ancien
+        page = ArticlePage.objects.get(slug=self.doc["slug"])
+        self.assertEqual(page.introduction, self.doc["introduction"])
+
+    def _avec_dossier(self, doc):
+        import pathlib
+        import tempfile
+
+        from kaloum24_v2.news.management.commands import publier_articles as cmd
+
+        with tempfile.TemporaryDirectory() as d:
+            (pathlib.Path(d) / "a.json").write_text(json.dumps(doc), encoding="utf-8")
+            ancien, cmd.DOSSIER = cmd.DOSSIER, pathlib.Path(d)
+            try:
+                call_command("publier_articles", verbosity=0)
+            finally:
+                cmd.DOSSIER = ancien
+
+    def test_creation_sans_image_puis_reprise_apres_envoi(self):
+        from wagtail.images import get_image_model
+        from wagtail.images.tests.utils import get_test_image_file
+
+        doc = {**self.doc, "slug": "essai-images", "title": "Essai images", "version": 1}
+        doc.pop("ancien_slug", None)
+        doc["body"] = self.doc["body"] + [{"type": "image", "value": {"image": "IMG_0001", "caption": "x"}}]
+        self._avec_dossier(doc)
+        page = ArticlePage.objects.get(slug="essai-images")
+        self.assertTrue(page.live)
+        self.assertEqual(self.client.get(page.url).status_code, 200)
+        self.assertNotIn("IMG_0001", json.dumps(list(page.body.raw_data)))
+        # Toujours sans image : rien ne change, pas d'erreur.
+        self._avec_dossier(doc)
+        # L'image est envoyée dans l'admin : le build suivant la rattache.
+        get_image_model().objects.create(title="IMG_0001", file=get_test_image_file())
+        self._avec_dossier(doc)
+        page = ArticlePage.objects.get(slug="essai-images")
+        self.assertIn("image", [b["type"] for b in page.body.raw_data])
+        self.assertEqual(self.client.get(page.url).status_code, 200)
