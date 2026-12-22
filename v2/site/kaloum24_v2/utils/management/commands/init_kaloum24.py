@@ -34,8 +34,7 @@ SOURCES_PRESSE = [  # nom, site, flux, actif, note
      "DÉSACTIVÉ : conditions de réutilisation des flux RFI à vérifier (usage commercial). Activer seulement après accord."),
 ]
 
-RUBRIQUES = ["Politique", "Économie", "Société", "Afrique", "Culture", "Sport", "Pulaar",
-             "Faits divers", "Régions", "Mines & Énergie", "Opinions & Tribunes"]
+from kaloum24_v2.utils.rubriques import RUBRIQUES  # noqa: E402
 INTRO = "L'actualité de Guinée et d'Afrique de l'Ouest, rédigée à Conakry."
 
 
