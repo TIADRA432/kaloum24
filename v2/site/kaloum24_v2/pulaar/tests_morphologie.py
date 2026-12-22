@@ -287,3 +287,21 @@ class PageRacineTests(TestCase):
             reverse("pulaar:racine", args=[self.racine.pk, self.racine.slug]),
             status_code=301,
         )
+
+    def test_index_racines_filtre_et_liens(self):
+        url_idx = reverse("pulaar:racines")
+        html = self.client.get(url_idx).content.decode()
+        self.assertIn("√aaɓ", html)
+        self.assertIn("3 termes", html)  # e1, e2, e3 visibles (pas brouillon ni privé)
+
+        # Recherche tolérante aux lettres africaines (aab -> aaɓ)
+        html_q = self.client.get(url_idx, {"q": "aab"}).content.decode()
+        self.assertIn("√aaɓ", html_q)
+        html_vide = self.client.get(url_idx, {"q": "zzzz"}).content.decode()
+        self.assertIn("Aucune racine trouvée", html_vide)
+
+        # Lien présent depuis l'accueil (compteur en cache) et depuis la fiche racine
+        accueil = self.client.get(reverse("pulaar:accueil")).content.decode()
+        self.assertIn(url_idx, accueil)
+        page_r = self.client.get(reverse("pulaar:racine", args=[self.racine.pk, self.racine.slug])).content.decode()
+        self.assertIn("Toutes les racines", page_r)

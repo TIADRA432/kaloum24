@@ -313,3 +313,11 @@ a.tc-lien[data-match="flexion"] { text-decoration-style: dashed; }
 .tc-portee label { display: inline-flex; align-items: center; gap: .35rem; cursor: pointer; font-weight: 500; }
 .tc-filtres__coche { display: inline-flex; align-items: center; gap: .35rem; cursor: pointer; }
 .tc-filtres__reset { align-self: center; font-size: .9rem; color: var(--tc-bordeaux); }
+
+/* Index des racines */
+.tc-racines-liste { list-style: none; padding: 0; margin: 0 0 1.5rem;
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr)); gap: .6rem; }
+.tc-racine-carte { border: 1px solid var(--tc-trait); background: var(--tc-blanc);
+  padding: .6rem .75rem; display: flex; flex-direction: column; gap: .2rem; }
+.tc-racine-carte__forme { font-weight: 700; font-size: 1.05rem; color: var(--tc-bordeaux); text-decoration: none; }
+.tc-racine-carte__forme:hover, .tc-racine-carte__forme:focus-visible { text-decoration: underline; }

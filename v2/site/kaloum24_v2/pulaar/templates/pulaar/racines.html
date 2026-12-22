@@ -1,0 +1,53 @@
+{% extends "pulaar/base.html" %}
+{% block titre %}Racines — Dictionnaire pulaar{% endblock %}
+
+{% block entete %}
+  <nav class="tc-navmot" aria-label="Navigation dans le dictionnaire">
+    <a href="{% url 'pulaar:accueil' %}?lang={{ langue_ui }}" class="tc-navmot__retour">← Retour au dictionnaire</a>
+  </nav>
+  <div class="tc-motentete">
+    <h1>Racines pulaar</h1>
+  </div>
+  <p class="tc-chapeau">{{ total }} racine{{ total|pluralize }} avec au moins un terme documenté.</p>
+  <form class="tc-recherche" method="get" action="{% url 'pulaar:racines' %}" role="search">
+    <input type="hidden" name="lang" value="{{ langue_ui }}">
+    {% if dialecte %}<input type="hidden" name="dialecte" value="{{ dialecte }}">{% endif %}
+    <input type="search" name="q" value="{{ q }}" aria-label="Chercher une racine" placeholder="Ex. annd, aab, yah…" autocomplete="off">
+    <button type="submit">Chercher</button>
+  </form>
+  {% if dialectes|length > 1 %}
+  <form class="tc-filtres" method="get" action="{% url 'pulaar:racines' %}">
+    <input type="hidden" name="lang" value="{{ langue_ui }}">
+    {% if q %}<input type="hidden" name="q" value="{{ q }}">{% endif %}
+    <label>Variété <select name="dialecte">
+      <option value="">Toutes</option>
+      {% for d in dialectes %}<option value="{{ d.code }}"{% if d.code == dialecte %} selected{% endif %}>{{ d.name }}</option>{% endfor %}
+    </select></label>
+    <button type="submit">Filtrer</button>
+    {% if dialecte %}<a class="tc-filtres__reset" href="{% url 'pulaar:racines' %}?lang={{ langue_ui }}{% if q %}&q={{ q|urlencode }}{% endif %}">Réinitialiser</a>{% endif %}
+  </form>
+  {% endif %}
+{% endblock %}
+
+{% block contenu %}
+{% if page.object_list %}
+<ul class="tc-racines-liste">
+  {% for r in page.object_list %}
+  <li class="tc-racine-carte">
+    <a href="{% url 'pulaar:racine' r.pk r.slug %}" lang="ff" class="tc-racine-carte__forme">√{{ r.form }}</a>
+    <span class="tc-meta">{{ r.nb_termes }} terme{{ r.nb_termes|pluralize }}{% if r.dialect %} · {{ r.dialect.code }}{% endif %}</span>
+  </li>
+  {% endfor %}
+</ul>
+{% else %}
+<p class="tc-vide">Aucune racine trouvée{% if q %} pour « {{ q }} »{% endif %}.</p>
+{% endif %}
+
+{% if page.paginator.num_pages > 1 %}
+<nav class="tc-fil" aria-label="Pages">
+  {% if page.has_previous %}<a href="?{{ qs }}{% if qs %}&{% endif %}page={{ page.previous_page_number }}" rel="prev">← Précédent</a>{% endif %}
+  Page {{ page.number }} sur {{ page.paginator.num_pages }}
+  {% if page.has_next %}<a href="?{{ qs }}{% if qs %}&{% endif %}page={{ page.next_page_number }}" rel="next">Suivant →</a>{% endif %}
+</nav>
+{% endif %}
+{% endblock %}
