@@ -15,7 +15,7 @@ from . import liens
 from .conjugaison import grouper_conjugaisons
 from .forms import ProposalForm
 from .models import (PulaarDialect, PulaarDomain, PulaarEntry, PulaarEntryVariant, PulaarNounClass, PulaarPos,
-                     PulaarProposal, PulaarRelation)
+                     PulaarProposal, PulaarRelation, PulaarRoot)
 from .recherche import RAISONS, chercher
 from .slug import cle_recherche, slugify_pulaar
 
@@ -277,12 +277,21 @@ def terme(request, slug):
         elif any(v.search_key == cle_recherche(forme) for v in variantes):
             forme_de = (forme, "une autre forme")
     seo = _seo_fiche(request, t, senses)
+    famille_racine, nb_famille_racine = [], 0
+    if t.root_id:
+        qs_fam = (PulaarEntry.objects.visibles_pour(request.user).sans_renvois()
+                  .filter(root_id=t.root_id).exclude(pk=t.pk)
+                  .select_related("voice").prefetch_related("extensions")
+                  .order_by("voice__name_fr", "lemma", "homonym_index"))
+        nb_famille_racine = qs_fam.count()
+        famille_racine = list(qs_fam[:24])
     return render(request, "pulaar/terme.html", _ctx(
         request, seo=seo, retour=_retour(request), mot_avant=avant, mot_apres=apres, terme=t, traductions=traductions,
         sens=sens, exemples=exemples, conjugaison_groupes=conjugaison_groupes,
         extensions=list(t.extensions.all()), non_public=non_public, audios=audios, images=images,
         prononciations=list(t.pronunciations.all()), liens=_liens(request, t, sans=("plural", "singular")),
-        pluriels=pluriels, singuliers=singuliers, variantes=variantes, forme_de=forme_de))
+        pluriels=pluriels, singuliers=singuliers, variantes=variantes, forme_de=forme_de,
+        famille_racine=famille_racine, nb_famille_racine=nb_famille_racine))
 
 
 def _seo_fiche(request, t, senses):
@@ -316,6 +325,47 @@ def _seo_fiche(request, t, senses):
     return _seo(request, f"{t.lemma} : définition en pulaar", chemin, texte,
                 noindex=not senses or t.status == PulaarEntry.BROUILLON or not t.source.is_publishable,
                 jsonld=[terme, fil])
+
+
+ORDRE_VOIX_RACINE = {"active": 0, "middle": 1, "passive": 2}
+
+
+def racine(request, pk, slug):
+    r = get_object_or_404(PulaarRoot.objects.select_related("dialect", "source"), pk=pk)
+    if slug != r.slug:
+        return redirect(reverse("pulaar:racine", args=[r.pk, r.slug]), permanent=True)
+    termes = list(
+        _termes(request).sans_renvois().filter(root=r)
+        .select_related("voice").prefetch_related("extensions")
+        .order_by("lemma", "homonym_index")
+    )
+    pl = _pluriels(request, termes)
+    for e in termes:
+        e.pluriels = pl.get(e.pk, [])
+    par_voix = {}
+    for e in termes:
+        if e.voice_id:
+            cle = (ORDRE_VOIX_RACINE.get(e.voice.code, 10), e.voice.name_fr, e.voice.code, e.voice.name_ff)
+        else:
+            cle = (99, "Sans voix précisée", "sans-voix", "")
+        par_voix.setdefault(cle, []).append(e)
+    groupes = [
+        {"code": code, "nom": nom, "nom_ff": nom_ff, "termes": liste}
+        for (_, nom, code, nom_ff), liste in sorted(par_voix.items(), key=lambda kv: (kv[0][0], kv[0][1]))
+    ]
+    chemin = reverse("pulaar:racine", args=[r.pk, r.slug])
+    url = request.build_absolute_uri(chemin)
+    base_url = request.build_absolute_uri("/").rstrip("/")
+    fil = {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [
+        {"@type": "ListItem", "position": 1, "name": "Kaloum24", "item": base_url + "/"},
+        {"@type": "ListItem", "position": 2, "name": "Dictionnaire pulaar", "item": base_url + reverse("pulaar:accueil")},
+        {"@type": "ListItem", "position": 3, "name": f"Racine √{r.form}", "item": url},
+    ]}
+    desc = f"Famille morphologique de la racine pulaar √{r.form} ({len(termes)} terme{'s' if len(termes) > 1 else ''})."
+    seo = _seo(request, f"Racine √{r.form} — dictionnaire pulaar", chemin, desc, noindex=not termes, jsonld=[fil])
+    return render(request, "pulaar/racine.html", _ctx(
+        request, seo=seo, racine=r, groupes=groupes, total=len(termes), apercu_equipe=_apercu(request),
+    ))
 
 
 def domaine(request, slug):
