@@ -421,3 +421,41 @@ class FuzzyInt(int):
         return f"[{self.bas}..{self.haut}]"
 
 
+class PontCoursDictionnaireTests(CoursBase):
+    def test_lien_cours_vers_dictionnaire_et_retour(self):
+        from kaloum24_v2.pulaar.models import PulaarDialect, PulaarEntry, PulaarPos, PulaarRoot, PulaarVoice
+
+        self.publier()
+        src_pub = PulaarSource.objects.create(name="Dico Libre", rights_status="open_license")
+        src_priv = PulaarSource.objects.create(name="Dico Privé", rights_status="restricted")
+        fuf = PulaarDialect.objects.get_or_create(code="fuf", defaults={"name": "Pular du Fuuta Jaloo"})[0]
+        verbe = PulaarPos.objects.get_or_create(code="verbe", defaults={"name_fr": "Verbe"})[0]
+        voix = PulaarVoice.objects.create(code="active", name_fr="Voix active")
+        racine = PulaarRoot.objects.create(form="am", dialect=fuf, source=src_pub)
+
+        mot = next(m for m in self.lecon.mots() if not m.est_phrase)
+        entree_pub = PulaarEntry.objects.create(
+            lemma=mot.forme, dialect=fuf, pos=verbe, source=src_pub, root=racine, voice=voix
+        )
+        PulaarEntry.objects.create(
+            lemma="zprivmot", dialect=fuf, pos=verbe, source=src_priv
+        )
+
+        # Depuis la leçon : lien vers la fiche dictionnaire et vers la racine
+        html_lecon = self.client.get(reverse("cours:lecon", args=[self.lecon.slug])).content.decode()
+        self.assertIn(reverse("pulaar:terme", args=[entree_pub.slug]), html_lecon)
+        self.assertIn(reverse("pulaar:racine", args=[racine.pk, racine.slug]), html_lecon)
+
+        # Depuis la fiche dictionnaire : bloc retour « Dans le cours »
+        html_terme = self.client.get(reverse("pulaar:terme", args=[entree_pub.slug])).content.decode()
+        self.assertIn("Dans le cours", html_terme)
+        self.assertIn(self.lecon.titre_fr, html_terme)
+        self.assertIn(reverse("cours:lecon", args=[self.lecon.slug]), html_terme)
+
+        # Si la leçon repasse en brouillon, un lecteur anonyme ne la voit plus sur la fiche terme
+        self.lecon.statut = Lecon.BROUILLON
+        self.lecon.save(update_fields=["statut"])
+        html_anon = self.client.get(reverse("pulaar:terme", args=[entree_pub.slug])).content.decode()
+        self.assertNotIn("Dans le cours", html_anon)
+
+

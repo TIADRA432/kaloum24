@@ -2,3 +2,4 @@
 <span class="co-mot" lang="ff">{{ mot.forme_html }}</span>
 <span class="co-sens">{{ mot.sens_fr }}</span>
 {% if mot.son_url %}<button type="button" class="co-ecouter" data-son="{{ mot.son_url }}">Écouter<span class="co-cache"> {{ mot.forme }}</span></button>{% endif %}
+{% if mot.dico_slug %}<span class="co-dico-liens"><a class="co-dico-lien" href="{% url 'pulaar:terme' mot.dico_slug %}?lang={{ langue_ui }}">Dico →</a>{% if mot.dico_root_pk %} · <a class="co-dico-lien" href="{% url 'pulaar:racine' mot.dico_root_pk mot.dico_root_slug %}" lang="ff">√{{ mot.dico_root_form }}</a>{% endif %}</span>{% endif %}

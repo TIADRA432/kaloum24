@@ -182,3 +182,8 @@ button.tc-bouton, button.tc-retirer { font-family: var(--tc-corps); }
   .co-suivant .tc-bouton, .co-verdict .tc-bouton { width: 100%; }
   .co-lecons a { grid-template-columns: 1fr; } .co-lecons__etat { grid-row: auto; grid-column: 1; justify-content: flex-start; }
 }
+
+/* Liens vers le dictionnaire pulaar */
+.co-dico-liens { display: inline-flex; flex-wrap: wrap; align-items: baseline; gap: .25rem; font-size: .82rem; color: var(--tc-gris-doux); }
+.co-dico-lien { color: var(--tc-bordeaux); text-decoration: underline dotted; text-underline-offset: 2px; }
+.co-dico-lien:hover, .co-dico-lien:focus-visible { text-decoration-style: solid; }
