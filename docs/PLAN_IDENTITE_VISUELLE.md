@@ -14,7 +14,7 @@ La mission n'est pas « un logo ». C'est un **système** : architecture de marq
 
 | Id | Décision | Proposition par défaut |
 |---|---|---|
-| D1 | **Orthographe** : « Winndere » (deux n, comme la page Facebook) ou « Windere » (un n) | Une seule graphie partout ; « Winndere » après confirmation du sens et de l'orthographe par le propriétaire. Posséder les deux domaines si possible |
+| D1 | **Orthographe** | ✅ **Décidé le 2026-12-23 : « Winndere »** (deux n), partout |
 | D2 | **Domaine** : qui détient quoi, jusqu'à quand | Vérifier chez le registrar avant toute dépense de design |
 | D3 | **Kaloum24** : nom du média à l'intérieur de Winndere, ou remplacé | Conservé, comme média de Winndere |
 | D4 | **Lien avec TIADRA** : signature discrète, ou couleurs et symbole repris | Signature « conçu par TIADRA Consortium » ; identité propre à Winndere |
@@ -72,7 +72,7 @@ Règle proposée : **un seul symbole et une seule typographie ; chaque univers s
 ## 7. Ce que le propriétaire doit fournir
 
 **Indispensable**
-- [ ] Réponses D1 à D6.
+- [ ] Réponses D2 à D6.
 - [ ] Une page « vision » : pourquoi Winndere, pour qui, ce que le nom signifie (avec ses mots).
 - [ ] Trois adjectifs voulus et trois refusés.
 - [ ] Publics par ordre de priorité (Conakry, Fouta, diaspora, étudiants, artisans, journalistes…).
@@ -117,7 +117,7 @@ Pour chaque image : source, auteur si connu, et « ce que j'aime ». Ces images 
 
 | Phase | Contenu | On passe à la suite quand |
 |---|---|---|
-| **0 — Préparation** (propriétaire) | D1 à D6, domaines, éléments du §7 | Dossier complet, orthographe figée |
+| **0 — Préparation** (propriétaire) | D2 à D6, domaines, éléments du §7 | Dossier complet |
 | **1 — Choix du prestataire** | 2 ou 3 devis, portfolios | Contrat signé |
 | **2 — Découverte** | Atelier, audit de l'existant | Synthèse validée par écrit |
 | **3 — Pistes** | 3 directions en situation | Une direction choisie |
