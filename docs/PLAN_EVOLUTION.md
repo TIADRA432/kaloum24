@@ -95,6 +95,22 @@ Demande du propriétaire : définir une vraie identité visuelle (polices, coule
 
 **À fournir si tu l'as** : couleurs ou logos déjà utilisés (Facebook, WhatsApp, cartes), préférences (sobre/vif, couleurs du drapeau ou non), exemples de sites que tu aimes.
 
+## 5 quater. Facebook et identité (2026-12-23)
+
+**Page désignée** : Winndere.communauté. En place côté site : aperçu OpenGraph et boutons de partage. Manquent : lien vers la Page, publication et suivi.
+
+| Id | Contenu | Taille | Critère de réussite |
+|---|---|---|---|
+| F1 | Lien vers la Page dans le pied de page | S | Lien visible en production |
+| F2 | Publications préparées puis validées par le propriétaire avant envoi (Supermetrics) | S | Article publié avec aperçu correct |
+| F3 | Bilan hebdomadaire et commentaires à traiter | S | Premier bilan remis |
+| F4 | Publication automatique depuis Wagtail (API Graph), désactivée par défaut | M | Un article coché paraît une seule fois ; une panne de Meta ne bloque pas le site |
+| F5 | **À valider** : bloc « Sur Facebook » dans la revue de presse, lien collé par la rédaction, chargé seulement au clic (oEmbed Meta, sans jeton depuis le 2026-06-15) | S à M | Publication publique affichée après clic |
+
+Écartés : fil personnel, publication sur profil ou groupe, scrapers.
+
+**Identité visuelle de Winndere** : voir `PLAN_IDENTITE_VISUELLE.md`.
+
 ## 5 bis. Backlog unifié et priorisé (mis à jour le 2026-11-21)
 
 Le volet **Prix** (détails dans `PLAN_OBSERVATOIRE_PRIX.md`) et deux nouvelles pistes s'ajoutent aux sprints S0–S8. Taille : **S** = 1 cycle « go », **M** = 2–3, **L** = 4 ou plus. Valeurs : H = élevée, M = moyenne, B = basse.

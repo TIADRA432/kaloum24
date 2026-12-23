@@ -15,6 +15,7 @@ Kaloum24 = portail d'actualités guinéen en français + dictionnaire Pulaar. La
 | Backlog priorisé, sprints S0–S8, décisions, risques | `docs/PLAN_EVOLUTION.md` (§5 bis, §6, §7) |
 | Baromètre des prix (P1–P4) | `docs/PLAN_OBSERVATOIRE_PRIX.md` |
 | Commentaires, comptes, forum (C1–C3) | `docs/PLAN_COMMUNAUTE.md` |
+| Identité visuelle de Winndere (brief designer) | `docs/PLAN_IDENTITE_VISUELLE.md` |
 | Écrire/publier un article | `docs/GUIDE_REDACTION_WAGTAIL.md` |
 | Référence de pilotage partagée | Confluence : page racine « Kaloum24 » (miroir de `docs/`) |
 
