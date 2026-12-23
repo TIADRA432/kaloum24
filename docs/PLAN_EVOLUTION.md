@@ -111,6 +111,10 @@ Demande du propriétaire : définir une vraie identité visuelle (polices, coule
 
 **Identité visuelle de Winndere** : voir `PLAN_IDENTITE_VISUELLE.md`.
 
+## 5 quinquies. Interaction et notifications (2026-12-23)
+
+Alertes, suivi des contributions, signalements, réactions, canaux et accords : voir `PLAN_INTERACTION.md` (phases N0 à N5). Plan seulement, « go » requis. Premier point : sur Render gratuit, l'envoi SMTP est bloqué.
+
 ## 5 bis. Backlog unifié et priorisé (mis à jour le 2026-11-21)
 
 Le volet **Prix** (détails dans `PLAN_OBSERVATOIRE_PRIX.md`) et deux nouvelles pistes s'ajoutent aux sprints S0–S8. Taille : **S** = 1 cycle « go », **M** = 2–3, **L** = 4 ou plus. Valeurs : H = élevée, M = moyenne, B = basse.
