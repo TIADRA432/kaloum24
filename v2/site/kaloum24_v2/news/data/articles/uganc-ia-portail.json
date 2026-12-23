@@ -1,0 +1,85 @@
+{
+ "title": "UGANC : quand l'intelligence artificielle semble faire le travail à la place des futurs informaticiens",
+ "slug": "uganc-ia-portail-etudiants-informaticiens",
+ "rubrique": "Opinions & Tribunes",
+ "signature": "Rédaction Kaloum24",
+ "introduction": "Le portail de l'Université Gamal Abdel Nasser de Conakry donne, selon l'auteur de cette tribune, l'impression d'avoir été conçu surtout avec l'IA, alors que l'université forme des informaticiens. L'IA doit rester un assistant, pas un substitut.",
+ "version": 1,
+ "image": [
+  {
+   "type": "image",
+   "value": {
+    "image": "JPEG_image",
+    "image_alt_text": "Page d'accueil du portail de l'Université Gamal Abdel Nasser de Conakry sur téléphone : titre « Bienvenue sur le portail », boutons d'activation de compte et de connexion",
+    "caption": "Page d'accueil du portail de l'UGANC",
+    "credit": "Capture d'écran du portail UGANC"
+   }
+  }
+ ],
+ "sources": "<p>Tribune d'opinion ; site officiel de l'UGANC (uganc.edu.gn), guide de création et d'activation de compte (2022).</p>",
+ "body": [
+  {
+   "type": "paragraph",
+   "value": "<p>Il est tout de même regrettable de constater que le portail de l'Université Gamal Abdel Nasser de Conakry présente, <b>au regard de son design et de son fonctionnement, tous les signes d'un site réalisé principalement à l'aide de l'intelligence artificielle</b>. C'est du moins l'impression que dégage la page d'accueil, et c'est l'avis de l'auteur de cette tribune.</p><p>Ce qui interpelle davantage, c'est que l'UGANC est l'une des plus grandes universités de Guinée et dispose de filières spécialisées dans le <b>génie informatique, le développement logiciel et les technologies numériques</b>.</p>"
+  },
+  {
+   "type": "subheading",
+   "value": "Une question de confiance"
+  },
+  {
+   "type": "paragraph",
+   "value": "<p>Une question se pose alors : l'université n'a-t-elle pas suffisamment confiance en ses propres étudiants pour leur confier un projet aussi important ?</p><p>Pourquoi aller chercher des solutions ailleurs ou s'appuyer excessivement sur l'IA, alors que des étudiants sont justement formés au sein de cette institution pour <b>concevoir, développer et maintenir</b> ce genre de plateformes ?</p>"
+  },
+  {
+   "type": "image",
+   "value": {
+    "image": "JPEG_image_2",
+    "image_alt_text": "Logo de l'UGANC : une silhouette noire et rouge bondissant sur un fond orangé, avec la mention « UGANC, Université Gamal Abdel Nasser de Conakry »",
+    "caption": "Le logo de l'UGANC",
+    "credit": "Logo UGANC"
+   }
+  },
+  {
+   "type": "subheading",
+   "value": "L'IA : un outil, pas un prétexte"
+  },
+  {
+   "type": "paragraph",
+   "value": "<p>L'IA est un excellent outil de travail, personne ne le conteste. Mais elle ne devrait pas devenir un prétexte pour <b>mettre de côté les compétences humaines</b>, encore moins celles que l'université a elle-même pour mission de former.</p><p>D'ailleurs, le portail présente déjà certains bugs, ce qui soulève également des interrogations sur sa conception et ses tests.</p>"
+  },
+  {
+   "type": "quote",
+   "value": {
+    "quote": "L'IA doit être un assistant pour nos développeurs, pas un substitut à leurs compétences.",
+    "attribution": "L'auteur de la tribune"
+   }
+  },
+  {
+   "type": "subheading",
+   "value": "Donner leur chance aux étudiants"
+  },
+  {
+   "type": "paragraph",
+   "value": "<p>Une université qui forme des développeurs devrait aussi leur donner l'occasion de démontrer leur savoir-faire. Sinon, quelle valeur accordons-nous réellement à nos propres formations ?</p><p>Confier de vrais projets aux étudiants, c'est leur offrir une expérience concrète, faire vivre les compétences de l'établissement et garder la maîtrise de ses propres outils, de la conception à la maintenance.</p>"
+  },
+  {
+   "type": "subheading",
+   "value": "Ce que l'on sait, et ce que l'on ignore"
+  },
+  {
+   "type": "box",
+   "value": {
+    "title": "Repères de la rédaction",
+    "text": "<ul><li>Le portail dont il est question est hébergé à l'adresse <b>portail.uganc-gtsco.org</b>. Cette adresse figure dans un guide d'activation de compte publié dès 2022 sur le site officiel de l'université (<i>uganc.edu.gn</i>), qui renvoie vers elle.</li><li>La rédaction n'a pas pu établir <b>qui a conçu ce portail, ni avec quels outils</b>. L'usage de l'intelligence artificielle dans sa conception reste une appréciation de l'auteur, non une information vérifiée.</li><li>Recourir à l'IA pour développer un site n'a en soi rien d'illégitime ; la question posée ici est celle de la place accordée aux compétences locales.</li><li>Les bugs signalés par l'auteur n'ont pas été reproduits par la rédaction.</li></ul>"
+   }
+  },
+  {
+   "type": "subheading",
+   "value": "La parole à l'UGANC"
+  },
+  {
+   "type": "paragraph",
+   "value": "<p>Kaloum24 ouvre ses colonnes à la direction de l'université et aux équipes qui ont réalisé le portail : comment a-t-il été conçu, par qui, avec quels outils, et quelle place les étudiants des filières informatiques y ont-ils tenue ? Toute réponse sera publiée.</p><p><i>Cette tribune exprime le point de vue de son auteur.</i></p>"
+  }
+ ]
+}
