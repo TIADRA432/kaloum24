@@ -203,6 +203,18 @@ class PublicTests(CoursBase):
         self.assertContains(self.client.get(reverse("pulaar:accueil")), ">Cours</a>")
         self.assertContains(self.client.get("/sitemap.xml"), lecon.get_absolute_url())
 
+    def test_lecon_ouverte_avec_mots_non_valides_est_signalee(self):
+        lecon = Lecon.objects.get(slug="saluer-et-dire-son-nom")
+        Lecon.objects.filter(pk=lecon.pk).update(statut=Lecon.PUBLIEE)  # ouverte malgré des mots à valider
+        r = self.client.get(lecon.get_absolute_url())
+        self.assertContains(r, "Leçon en cours de relecture")
+        self.assertNotContains(r, "validées par un locuteur avant publication")
+        self.assertNotContains(r, "Vue de l'équipe")
+
+    def test_lecon_validee_sans_bandeau(self):
+        r = self.client.get(self.publier().get_absolute_url())
+        self.assertNotContains(r, "Leçon en cours de relecture")
+
     def test_dialogue(self):
         lecon = self.publier(Lecon.objects.get(slug="saluer-et-dire-son-nom"))
         r = self.client.get(lecon.get_absolute_url())

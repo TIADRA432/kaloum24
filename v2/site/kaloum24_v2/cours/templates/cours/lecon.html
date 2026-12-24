@@ -18,6 +18,10 @@
   <p class="co-liens"><a href="{% url 'cours:studio_relire' lecon.slug %}">Relire la leçon</a><a href="{% url 'cours:studio' %}">Enregistrer les voix</a></p></div>
 {% endif %}
 
+{% if restants and not equipe %}
+<div class="tc-note"><strong>Leçon en cours de relecture.</strong> Des mots ou phrases de cette leçon ({{ restants|length }}) n'ont pas encore été validés par un locuteur. Si une forme te semble inexacte, <a href="{% url 'pulaar:proposer' %}">signale-la</a>.</div>
+{% endif %}
+
 <div class="co-lecon" data-lecon="{{ lecon.slug }}">
   <div class="co-avance" data-avance hidden role="progressbar" aria-valuemin="0" aria-label="Avancement de la leçon"></div>
 
@@ -78,7 +82,7 @@
 {{ mots_json|json_script:"mots-json" }}
 
 <details class="co-sources"><summary>D'où viennent ces mots</summary>
-  <p>Chaque mot est attesté dans un ouvrage. Les sens sont rédigés par Kaloum24.{% if phrases %} Les phrases sont écrites pour ce cours, sur des tournures attestées, et validées par un locuteur avant publication.{% endif %}</p>
+  <p>Chaque mot est attesté dans un ouvrage. Les sens sont rédigés par Kaloum24.{% if phrases %} Les phrases sont écrites pour ce cours, sur des tournures attestées{% if restants %} ; celles qui ne sont pas encore validées par un locuteur sont signalées en haut de la leçon{% else %}, et validées par un locuteur avant publication{% endif %}.{% endif %}</p>
   {% for source, liste in sources %}
   <p><strong>{{ source.name }}</strong>{% if source.license %}, {{ source.license }}{% endif %}<br>
   {% for m in liste %}<span lang="ff">{{ m.forme }}</span> {{ m.page }}{% if not forloop.last %}, {% endif %}{% endfor %}.</p>
