@@ -11,6 +11,7 @@ Règles (voir docs/PLAN_DICTIONNAIRE_PULAAR.md) :
   D4  Ce qui vient d'un fichier ou d'une IA passe par une file de relecture
       humaine (PulaarProposal ; zone d'import complète en phase 3).
 """
+import logging
 from urllib.parse import quote, urlparse
 
 from django.conf import settings
@@ -22,6 +23,7 @@ from modelcluster.models import ClusterableModel
 from wagtail.models import Orderable
 
 from .admin_forms import EntryAdminForm
+from .metadonnees import sans_metadonnees
 from .slug import cle_recherche, forme_exacte, slug_unique, slugify_pulaar
 
 SOURCE_COMMUNAUTE = "communaute"
@@ -847,9 +849,16 @@ class PulaarProposal(models.Model):
             from io import BytesIO
             from django.core.files.images import ImageFile
             with self.image_file.open("rb") as f:
-                fichier = ImageFile(BytesIO(f.read()), name=self.image_file.name.rsplit("/", 1)[-1])
-                img = PulaarImage._meta.get_field("image").related_model(title=f"{entree.lemma} (contribution)", file=fichier)
-                img.save()
+                octets = f.read()
+            try:
+                octets = sans_metadonnees(octets)
+            except (OSError, ValueError):
+                # Fichier illisible : on publie la fiche sans l'image (elle reste dans la proposition).
+                logging.getLogger(__name__).warning("Image de la proposition %s illisible", self.pk)
+                return
+            fichier = ImageFile(BytesIO(octets), name=self.image_file.name.rsplit("/", 1)[-1])
+            img = PulaarImage._meta.get_field("image").related_model(title=f"{entree.lemma} (contribution)", file=fichier)
+            img.save()
             PulaarImage.objects.create(entry=entree, image=img, source=source, rights_ok=False,
                                        credit=(c.get("credit_image") or "").strip()[:300])
 
