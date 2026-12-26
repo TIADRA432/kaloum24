@@ -1,0 +1,47 @@
+{% extends "base_page.html" %}
+{% load static %}
+
+{% block og_title %}Signaler une erreur{% endblock %}
+{% block title %}Signaler une erreur{% endblock title %}
+
+{% block extra_css %}
+    <meta name="robots" content="noindex, follow">
+    <link rel="stylesheet" type="text/css" href="{% static 'home/accueil.css' %}">
+    <link rel="stylesheet" type="text/css" href="{% static 'news/article.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="site-padding site-container acc">
+    <h1 class="rp-titre">Signaler une erreur</h1>
+    {% if envoye %}
+    <p class="rp-intro">Merci — ton signalement a été transmis à la rédaction pour vérification.</p>
+    <p><a class="art-signaler-retour" href="{{ page_url|default:'/' }}">← Retour à la page</a></p>
+    {% else %}
+    <p class="rp-intro">Une coquille, un fait inexact ou un lien cassé ? Aucun nom ni contact n'est demandé.</p>
+    {% if page_titre or page_url %}
+    <p class="art-signaler-cible">Page concernée : <strong>{{ page_titre|default:page_url }}</strong>{% if page_url %} (<a href="{{ page_url }}">voir</a>){% endif %}</p>
+    {% endif %}
+    {% if erreur %}
+    <p class="art-signaler-erreur" role="alert">{{ erreur }}</p>
+    {% endif %}
+    <form method="post" class="art-signaler-form">
+        {% csrf_token %}
+        <input type="hidden" name="page_url" value="{{ page_url }}">
+        <input type="hidden" name="page_titre" value="{{ page_titre }}">
+        <div class="art-signaler-champ">
+            <label for="id_passage">Passage ou mot concerné (facultatif)</label>
+            <input type="text" id="id_passage" name="passage" maxlength="300" value="{{ passage }}">
+        </div>
+        <div class="art-signaler-champ">
+            <label for="id_message">Quelle est l'erreur ? <span aria-hidden="true">*</span></label>
+            <textarea id="id_message" name="message" rows="5" required maxlength="1000">{{ message }}</textarea>
+        </div>
+        <div style="position:absolute;left:-9999px;" aria-hidden="true">
+            <label for="id_site_web">Ne pas remplir</label>
+            <input type="text" id="id_site_web" name="site_web" tabindex="-1" autocomplete="off">
+        </div>
+        <button type="submit" class="art-signaler-btn">Envoyer le signalement</button>
+    </form>
+    {% endif %}
+</div>
+{% endblock %}

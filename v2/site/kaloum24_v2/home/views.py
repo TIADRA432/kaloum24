@@ -1,10 +1,76 @@
 import json
 import os
+from urllib.parse import urlencode
 
+from django.core.cache import cache
 from django.http import HttpResponse
-from django.shortcuts import render
+from django.shortcuts import redirect, render
 from django.templatetags.static import static
-from django.views.decorators.http import require_GET
+from django.urls import reverse
+from django.views.decorators.http import require_GET, require_http_methods
+
+from kaloum24_v2.utils.avis import avertir_equipe
+
+SIGNALEMENTS_PAR_HEURE = 5
+
+
+def _chemin_local(brut):
+    """N'accepte qu'un chemin relatif interne (jamais d'adresse externe ni //...)."""
+    c = (brut or "").strip()[:300]
+    if c.startswith("/") and not c.startswith("//") and "\n" not in c and "\r" not in c:
+        return c
+    return ""
+
+
+def _ip_client(request):
+    return request.META.get("HTTP_X_FORWARDED_FOR", request.META.get("REMOTE_ADDR", "")).split(",")[0].strip()
+
+
+@require_http_methods(["GET", "POST"])
+def signaler_erreur(request):
+    """Formulaire minimal « Signaler une erreur » (sans donnée personnelle, avis via avertir_equipe)."""
+    if request.method == "POST":
+        if request.POST.get("site_web"):  # piège à robots
+            return redirect("/")
+        page_url = _chemin_local(request.POST.get("page_url"))
+        page_titre = " ".join((request.POST.get("page_titre") or "").split())[:150]
+        passage = (request.POST.get("passage") or "").strip()[:300]
+        message = (request.POST.get("message") or "").strip()[:1000]
+        erreur = ""
+        cle = f"k24-signal-{_ip_client(request)}"
+        if cache.get(cle, 0) >= SIGNALEMENTS_PAR_HEURE:
+            erreur = "Trop de signalements en peu de temps. Réessaie dans une heure."
+        elif len(message) < 10:
+            erreur = "Décris brièvement l'erreur (10 caractères au moins)."
+        if erreur:
+            return render(request, "pages/signaler_erreur.html", {
+                "page_url": page_url,
+                "page_titre": page_titre,
+                "passage": passage,
+                "message": message,
+                "erreur": erreur,
+                "envoye": False,
+            }, status=400)
+        lien = request.build_absolute_uri(page_url) if page_url else "(page non précisée)"
+        corps = [f"Page : {page_titre or '(sans titre)'}", f"Adresse : {lien}"]
+        if passage:
+            corps.append(f"Passage concerné : {passage}")
+        corps.append(f"\nDescription :\n{message}\n")
+        avertir_equipe(f"Erreur signalée : {page_titre or page_url or 'Kaloum24'}", "\n".join(corps))
+        cache.set(cle, cache.get(cle, 0) + 1, 3600)
+        params = {"envoye": "1"}
+        if page_url:
+            params["url"] = page_url
+        return redirect(f"{reverse('signaler_erreur')}?{urlencode(params)}")
+
+    return render(request, "pages/signaler_erreur.html", {
+        "page_url": _chemin_local(request.GET.get("url")),
+        "page_titre": " ".join((request.GET.get("titre") or "").split())[:150],
+        "passage": "",
+        "message": "",
+        "erreur": "",
+        "envoye": request.GET.get("envoye") == "1",
+    })
 
 
 def credits_images(request):
