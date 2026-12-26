@@ -593,3 +593,33 @@ class MementoTests(CoursBase):
         self.assertNotContains(r, "ɲ")
 
 
+class HorsLigneCoursTests(CoursBase):
+    def _lire_manifeste(self, html):
+        import re
+        m = re.search(r'<script id="hors-ligne-json" type="application/json">(.*?)</script>', html, re.S)
+        self.assertIsNotNone(m, "Le bloc JSON hors-ligne-json doit être présent")
+        return json.loads(m.group(1))
+
+    def test_hors_ligne_inclut_publiees_et_exclut_brouillons(self):
+        self.publier(self.lecon)
+        brouillon = Lecon.objects.exclude(pk=self.lecon.pk).first()
+
+        # En lecteur anonyme : SW enregistré, index + memento + reviser + leçon publiée uniquement
+        html = self.client.get(reverse("cours:index")).content.decode()
+        self.assertIn("serviceWorker", html)
+        self.assertIn("hors_ligne.js", html)
+        manifeste = self._lire_manifeste(html)
+        self.assertIn(reverse("cours:index"), manifeste["pages"])
+        self.assertIn(reverse("cours:memento"), manifeste["pages"])
+        self.assertIn(reverse("cours:reviser"), manifeste["pages"])
+        self.assertIn(self.lecon.get_absolute_url(), manifeste["pages"])
+        self.assertNotIn(brouillon.get_absolute_url(), manifeste["pages"])
+        self.assertTrue(any("reviser.js" in s for s in manifeste["statiques"]))
+
+        # Même pour l'équipe, aucune leçon brouillon n'est ajoutée au cache hors ligne
+        self.client.force_login(self.samba)
+        manifeste_eq = self._lire_manifeste(self.client.get(reverse("cours:index")).content.decode())
+        self.assertNotIn(brouillon.get_absolute_url(), manifeste_eq["pages"])
+        self.assertFalse(any("/studio/" in p for p in manifeste_eq["pages"]))
+
+

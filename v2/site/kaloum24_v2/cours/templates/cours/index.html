@@ -39,6 +39,15 @@
 {% endfor %}
 <p class="tc-meta">Ta progression reste dans ce navigateur. Elle n'est pas envoyée au site.
   <button type="button" class="tc-retirer" data-oublier hidden>Effacer ma progression</button></p>
+<div class="co-hors-ligne" data-hors-ligne hidden>
+  <p class="tc-meta" data-hl-etat></p>
+  <p class="co-liens">
+    <button type="button" class="tc-bouton tc-bouton--secondaire" data-hl-sauver>Enregistrer pour hors ligne</button>
+    <button type="button" class="tc-retirer" data-hl-retirer hidden>Retirer la copie hors ligne</button>
+  </p>
+</div>
+{{ hors_ligne|json_script:"hors-ligne-json" }}
 {% endblock %}
 {% block scripts %}<script src="{% static 'cours/js/progres.js' %}" defer></script>
-<script src="{% static 'cours/js/accueil.js' %}" defer></script>{% endblock %}
+<script src="{% static 'cours/js/accueil.js' %}" defer></script>
+<script src="{% static 'cours/js/hors_ligne.js' %}" defer></script>{% endblock %}

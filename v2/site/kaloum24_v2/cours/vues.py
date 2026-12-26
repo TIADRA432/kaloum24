@@ -9,6 +9,7 @@ from django.db import transaction
 from django.db.models import Exists, OuterRef, Prefetch, Q
 from django.http import Http404, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
+from django.templatetags.static import static
 from django.urls import reverse
 from django.utils.html import escape
 from django.views.decorators.cache import never_cache
@@ -123,10 +124,31 @@ def index(request):
         if not modules or modules[-1]["module"].pk != lecon.module_id:
             modules.append({"module": lecon.module, "lecons": []})
         modules[-1]["lecons"].append(lecon)
+    publiees = [x for x in lecons if x.statut == Lecon.PUBLIEE]
+    pages_hors_ligne = [reverse("cours:index"), reverse("cours:memento")]
+    if publiees:
+        pages_hors_ligne.append(reverse("cours:reviser"))
+        pages_hors_ligne.extend(x.get_absolute_url() for x in publiees)
+    statiques_hors_ligne = [
+        static(p) for p in (
+            "pulaar/css/pulaar.css",
+            "pulaar/js/ecoute.js",
+            "pulaar/js/liens.js",
+            "pulaar/img/tiadra/tiadra-symbol-color.svg",
+            "cours/css/cours.css",
+            "cours/js/progres.js",
+            "cours/js/jeu.js",
+            "cours/js/reviser.js",
+            "cours/js/lecon.js",
+            "cours/js/accueil.js",
+            "cours/js/hors_ligne.js",
+        )
+    ]
     ctx = {"modules": modules, "equipe": equipe, "section": "cours",
+           "hors_ligne": {"pages": pages_hors_ligne, "statiques": statiques_hors_ligne},
            "seo": _seo(request, "Cours de pulaar", reverse("cours:index"),
                        "Apprendre le pular du Fuuta Jaloo : saluer, acheter, compter, puis lire et écrire. Leçons courtes, gratuites, sans compte.",
-                       noindex=not any(x.statut == Lecon.PUBLIEE for x in lecons))}
+                       noindex=not bool(publiees))}
     if equipe:
         ids = mots_par_lecon(lecons)
         valides = set(Mot.objects.filter(statut=Mot.VALIDE).values_list("pk", flat=True))
