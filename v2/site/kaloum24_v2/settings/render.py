@@ -74,7 +74,13 @@ if AWS_STORAGE_BUCKET_NAME:  # noqa: F405
     INSTALLED_APPS = [a for a in INSTALLED_APPS if a != "wagtail_storages"]  # noqa: F405
 
 # ---- E-mail (notifications de workflow) -------------------------------------
-if os.environ.get("EMAIL_HOST"):
+# Render gratuit bloque les ports SMTP : préférer BREVO_API_KEY (envoi en HTTPS).
+if os.environ.get("BREVO_API_KEY"):
+    EMAIL_BACKEND = "kaloum24_v2.utils.email_brevo.BrevoBackend"
+    BREVO_API_KEY = os.environ["BREVO_API_KEY"]
+    # Doit être un expéditeur vérifié dans le compte Brevo.
+    DEFAULT_FROM_EMAIL = os.environ.get("DEFAULT_FROM_EMAIL", "redaction@kaloum24.com")
+elif os.environ.get("EMAIL_HOST"):
     EMAIL_HOST = os.environ["EMAIL_HOST"]
     EMAIL_PORT = int(os.environ.get("EMAIL_PORT", "587"))
     EMAIL_HOST_USER = os.environ.get("EMAIL_HOST_USER", "")
@@ -83,5 +89,8 @@ if os.environ.get("EMAIL_HOST"):
     DEFAULT_FROM_EMAIL = os.environ.get("DEFAULT_FROM_EMAIL", "redaction@kaloum24.com")
 else:
     EMAIL_BACKEND = "django.core.mail.backends.console.EmailBackend"
+
+# Qui reçoit les avis « à relire » (adresses séparées par des virgules).
+EMAILS_EQUIPE = [a.strip() for a in os.environ.get("EMAILS_EQUIPE", "").split(",") if a.strip()]
 
 WAGTAIL_ENABLE_UPDATE_CHECK = False

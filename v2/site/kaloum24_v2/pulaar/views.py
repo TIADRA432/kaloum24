@@ -14,6 +14,7 @@ from django.views.decorators.http import require_http_methods
 
 from . import liens
 from .conjugaison import grouper_conjugaisons
+from ..utils.avis import avertir_equipe
 from .forms import ProposalForm
 from .models import (PulaarDialect, PulaarDomain, PulaarEntry, PulaarEntryVariant, PulaarNounClass, PulaarPos,
                      PulaarProposal, PulaarRelation, PulaarRoot, PulaarVerbalExtension, PulaarVoice)
@@ -557,7 +558,7 @@ def proposer(request):
             contenu = form.contenu()
             sens = contenu.get("sens", [])
             fra = next((t["mot"] for t in contenu.get("traductions", []) if t["langue"] == "fra"), "")
-            PulaarProposal.objects.create(
+            proposition = PulaarProposal.objects.create(
                 term_lemma=d["term_lemma"].strip(),
                 definition_ff=sens[0]["definition"] if sens else "",
                 plural_form=d["plural_form"].strip(),
@@ -575,6 +576,10 @@ def proposer(request):
                 proposed_by=request.user if request.user.is_authenticated else None,
             )
             cache.set(cle, cache.get(cle, 0) + 1, 3600)
+            lien = request.build_absolute_uri(
+                reverse("wagtailsnippets_pulaar_pulaarproposal:edit", args=[proposition.pk]))
+            avertir_equipe(f"Mot à relire : {proposition.term_lemma}",
+                           f"Un mot a été proposé pour le dictionnaire.\n\nÀ relire ici : {lien}\n")
             messages.success(request, "Merci — ta proposition part en relecture avant toute publication.")
             return redirect(reverse("pulaar:accueil"))
     from .forms import LANGUES

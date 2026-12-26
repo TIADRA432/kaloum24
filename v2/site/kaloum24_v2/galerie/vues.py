@@ -4,11 +4,11 @@ import logging
 
 from django.conf import settings
 from django.core.cache import cache
-from django.core.mail import send_mail
 from django.http import HttpResponseRedirect, JsonResponse
 from django.template.response import TemplateResponse
 from django.urls import reverse
 
+from ..utils.avis import avertir_equipe
 from . import donnees
 from .forms import ContributionForm, mots_cles
 from .models import PhotoGeo
@@ -53,13 +53,11 @@ def _cle_debit(request):
 
 
 def _notifier(photo, request):
-    destinataire = getattr(settings, "GALERIE_EMAIL_MODERATION", None) or settings.DEFAULT_FROM_EMAIL
     lien = request.build_absolute_uri(reverse("wagtailsnippets_galerie_photogeo:edit", args=[photo.pk]))
-    send_mail(
-        f"[Kaloum24] Photo à valider : {photo.titre}",
+    avertir_equipe(
+        f"Photo à valider : {photo.titre}",
         f"Une photo a été proposée pour la galerie.\n\nTitre : {photo.titre}\nLieu : {photo.nom_lieu}\n"
-        f"Crédit : {photo.credit}\n\nÀ valider ou rejeter ici : {lien}\n",
-        settings.DEFAULT_FROM_EMAIL, [destinataire], fail_silently=True,
+        f"\nÀ valider ou rejeter ici : {lien}\n",
     )
 
 
