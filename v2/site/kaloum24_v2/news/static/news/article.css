@@ -44,3 +44,13 @@
 #art-corps table { display: block; max-width: 100%; overflow-x: auto; border-collapse: collapse; font-size: 0.9375rem; line-height: 1.5; margin: 1.5rem 0; }
 #art-corps th, #art-corps td { padding: 0.5rem 0.75rem; text-align: left; vertical-align: top; border: 1px solid color-mix(in srgb, currentColor 25%, transparent); min-width: 8rem; }
 #art-corps th { background: color-mix(in srgb, currentColor 10%, transparent); font-weight: 700; }
+
+/* Signaler une erreur */
+.art-signaler { max-width: 44rem; margin: 1rem auto 0; font-size: 0.9rem; opacity: 0.85; }
+.art-signaler a, .art-signaler-retour, .art-signaler-cible a { text-decoration: underline; }
+.art-signaler-form { max-width: 36rem; margin-top: 1.25rem; display: grid; gap: 1rem; }
+.art-signaler-champ { display: grid; gap: 0.35rem; }
+.art-signaler-champ label { font-weight: 600; font-size: 0.95rem; }
+.art-signaler-champ input, .art-signaler-champ textarea { width: 100%; box-sizing: border-box; padding: 0.65rem 0.75rem; border: 1px solid color-mix(in srgb, currentColor 35%, transparent); background: transparent; color: inherit; font: inherit; }
+.art-signaler-btn { justify-self: start; padding: 0.7rem 1.25rem; background: var(--k24-ocre, #d19f5e); color: #1b1b2f; border: 2px solid var(--k24-indigo, #1e2b63); font-weight: 700; cursor: pointer; }
+.art-signaler-erreur { color: #b91c1c; font-weight: 600; margin-top: 0.75rem; }

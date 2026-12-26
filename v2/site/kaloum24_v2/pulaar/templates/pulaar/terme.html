@@ -191,6 +191,7 @@
   {% endif %}
   <h2>Contribuer</h2>
   <p><a href="{% url 'pulaar:proposer' %}?terme={{ terme.slug }}">Enrichir ou corriger cette fiche</a></p>
+  <p><a href="{% url 'signaler_erreur' %}?url={{ request.path|urlencode }}&amp;titre={{ terme.lemma|urlencode }}">Signaler une erreur</a></p>
 </aside>
 </div>
 {% endblock %}

@@ -20,6 +20,7 @@ const EXCLUS = [
   /^\/sw\.js$/,
   /^\/documents\//,
   /^\/healthz/,
+  /^\/signaler-erreur\//,
   /^\/pulaar\/cours\/studio\//,
   /^\/pulaar\/proposer\//,
   /^\/pulaar\/api\//,
