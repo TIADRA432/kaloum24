@@ -207,6 +207,47 @@ class ContributionTests(TestCase):
         self.assertEqual(p.published_term, e)
         self.assertEqual(PulaarEntry.objects.filter(lemma="nagge").count(), 1)
 
+    def test_lien_et_prefill_depuis_fiche_terme(self):
+        from .models import PulaarDomain, PulaarNounClass
+        src_pub = PulaarSource.objects.create(name="Libre", rights_status="open_license")
+        src_priv = PulaarSource.objects.create(name="Privé", rights_status="restricted")
+        dom = PulaarDomain.objects.create(name="Ngaynaaka")
+        nc = PulaarNounClass.objects.create(marker="nge", dialect=self.fuf)
+        e = PulaarEntry.objects.create(
+            lemma="nagge", dialect=self.fuf, pos=self.nom, source=src_pub, domain=dom, noun_class=nc
+        )
+        PulaarEntryVariant.objects.create(entry=e, form="na'i", kind=PulaarEntryVariant.PLURIEL)
+        e_priv = PulaarEntry.objects.create(lemma="suudo", dialect=self.fuf, pos=self.nom, source=src_priv)
+
+        # La fiche terme pointe vers /pulaar/proposer/?terme=<slug>
+        url_prefill = f"{reverse('pulaar:proposer')}?terme={e.slug}"
+        r_terme = self.client.get(reverse("pulaar:terme", args=[e.slug]))
+        self.assertContains(r_terme, url_prefill)
+        self.assertContains(r_terme, "Enrichir ou corriger cette fiche")
+
+        # Le formulaire est pré-rempli avec l'identité du mot et affiche le bandeau contextuel
+        r_form = self.client.get(reverse("pulaar:proposer"), {"terme": e.slug})
+        self.assertEqual(r_form.status_code, 200)
+        self.assertContains(r_form, "Enrichir la fiche")
+        self.assertContains(r_form, 'value="nagge"')
+        self.assertContains(r_form, "value=\"na&#x27;i\"")
+        self.assertEqual(r_form.context["form"].initial["dialect"], self.fuf.pk)
+        self.assertEqual(r_form.context["form"].initial["pos"], self.nom.pk)
+        self.assertEqual(r_form.context["form"].initial["domain"], dom.pk)
+        self.assertEqual(r_form.context["form"].initial["classe_singulier"], nc.pk)
+
+        # Un lecteur anonyme ne peut pas pré-remplir depuis une entrée non publique
+        r_priv = self.client.get(reverse("pulaar:proposer"), {"terme": e_priv.slug})
+        self.assertEqual(r_priv.status_code, 200)
+        self.assertNotContains(r_priv, "Enrichir la fiche")
+        self.assertNotContains(r_priv, 'value="suudo"')
+        self.assertIsNone(r_priv.context["terme_existant"])
+
+        # En POST invalide, le bandeau contextuel reste affiché
+        r_err = self.client.post(url_prefill, {"term_lemma": "nagge", "dialect": self.fuf.pk, "pos": self.nom.pk})
+        self.assertEqual(r_err.status_code, 200)
+        self.assertContains(r_err, "Enrichir la fiche")
+
 
 def _png():
     import base64

@@ -11,6 +11,10 @@
 {% block contenu %}
 <p class="tc-fil"><a href="{% url 'pulaar:accueil' %}">← Retour à la recherche</a></p>
 
+{% if terme_existant %}
+<p class="tc-note"><strong>Enrichir la fiche <span lang="ff">« {{ terme_existant.lemma }} »</span></strong> ({{ terme_existant.pos.name_fr|lower }}, {{ terme_existant.dialect.name|lower }}). Ajoute ce que tu sais ; ta proposition sera relue avant toute modification. <a href="{% url 'pulaar:terme' terme_existant.slug %}">Voir la fiche</a></p>
+{% endif %}
+
 {% if form.errors %}
 <div class="tc-note" role="alert"><strong>À corriger :</strong>
   <ul>{% for e in form.non_field_errors %}<li>{{ e }}</li>{% endfor %}
