@@ -51,7 +51,8 @@ def service_worker(request):
     version = (os.environ.get("RENDER_GIT_COMMIT") or "dev")[:8]
     precache = [static(p) for p in ("css/main.css", "home/k24.css", "home/vie.css", "home/accueil.css",
                                     "home/fonts/unbounded-600.woff2", "home/fonts/charis-400.woff2")]
-    reponse = render(request, "sw.js", {"version": version, "precache": json.dumps(precache)}, content_type="application/javascript")
+    reponse = render(request, "sw.js", {"version": version, "precache": json.dumps(precache),
+                                        "icone": static("home/icones/icone-192.png")}, content_type="application/javascript")
     reponse["Cache-Control"] = "no-cache"
     return reponse
 

@@ -145,10 +145,15 @@ Ajouter une ligne avant de commencer, la retirer à la fin (voir `AGENTS.md` §6
 |---|---|---|---|---|
 | *(aucun verrou actif — PR #35 à #40 fusionnées dans `feat/kaloum24-v2-render`)* | — | — | — | PR **#40** (`acfc28c`) en attente de redéploiement Render |
 | N0 (avis à l'équipe, confidentialité) | `agent/n0-avis-equipe` | Claude | 2026-12-26 | Non |
+| N2 (alertes aux lecteurs) | `agent/n2-alertes-push` | Claude | 2026-12-27 | Non |
 
 ### Avis à l'équipe (N0)
 
 Variables Render à saisir par le propriétaire : `BREVO_API_KEY` (secret), `DEFAULT_FROM_EMAIL` (expéditeur vérifié dans Brevo), `EMAILS_EQUIPE` (destinataires). Sans `BREVO_API_KEY`, rien ne part sur l'offre gratuite. Critère de réussite : une proposition test déclenche un e-mail reçu. Les images pulaar publiées avant ce changement gardent leurs métadonnées : à contrôler. Politique de confidentialité : brouillon `POLITIQUE_CONFIDENTIALITE_BROUILLON.md`, non publié.
+
+### Alertes aux lecteurs (N2)
+
+App `alertes` (`/alertes/`, admin « Alertes aux lecteurs », super-utilisateur). Inactive sans les trois variables Render `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY` (secret), `VAPID_CONTACT` (`mailto:…`) ; l'écran d'administration crée la paire de clés. Ne jamais changer les clés une fois des lecteurs abonnés. Envoi en arrière-plan : bouton « Relancer » si un redémarrage l'interrompt. Après déploiement : migration `alertes.0001`, contrôler `get_advisors` (RLS). Reste à tester sur un vrai Android et un iPhone installé.
 
 ## 9. Documents
 

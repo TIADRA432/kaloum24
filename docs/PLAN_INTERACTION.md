@@ -127,6 +127,8 @@ Les cookies et l'accord aux notifications sont **deux choses séparées**.
 
 Mesures simples : accords donnés et refusés, désinscriptions, ouvertures, contributions reçues et publiées, délai de réponse.
 
+**État au 2026-12-27** : N0 en production (e-mail à vérifier). N2 codée (app `alertes`), pas encore déployée : abonnement sans compte, rubriques, envoi par le seul super-utilisateur, une alerte par jour, heures calmes. Construite avant N1 à la demande du propriétaire, et avant l'achat du domaine : **les abonnements pris sur onrender.com seront perdus au changement de domaine.**
+
 ## 10. Décisions à prendre (défaut entre parenthèses)
 
 1. Qui relit et répond, et en combien de temps ? (vous + une personne, 48 h). **Sans cette personne, n'ouvrir que N0 et N2.**

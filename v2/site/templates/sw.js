@@ -45,3 +45,19 @@ self.addEventListener("fetch", (e) => {
     })));
   }
 });
+
+/* Alertes : n'affiche que ce que le serveur envoie et n'ouvre que des pages de ce site. */
+self.addEventListener("push", (e) => {
+  let d = {};
+  try { d = e.data.json(); } catch (_) { /* message illisible */ }
+  e.waitUntil(self.registration.showNotification(d.titre || "Kaloum24", {
+    body: d.texte || "", tag: d.url || "/", icon: "{{ icone }}", badge: "{{ icone }}", data: { url: d.url || "/" },
+  }));
+});
+
+self.addEventListener("notificationclick", (e) => {
+  e.notification.close();
+  const cible = new URL(e.notification.data.url, self.location.origin);
+  if (cible.origin !== self.location.origin) return;
+  e.waitUntil(clients.openWindow(cible.href));
+});
