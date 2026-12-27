@@ -1,0 +1,71 @@
+{% extends "pulaar/base.html" %}
+{% load static %}
+
+{% block titre %}{{ lesson.title_fr }} — Pulaar Pandialectal{% endblock %}
+
+{% block tete %}
+<link rel="stylesheet" href="{% static 'pandialectal/css/pandialectal.css' %}">
+{% endblock %}
+
+{% block entete %}
+<p class="pdl-meta" style="margin:0 0 .35rem;">
+  <a href="{% url 'pandialectal:dashboard' %}?lang={{ langue_ui }}">← Retour au parcours</a> · {{ lesson.unit.level.title_fr }} · {{ lesson.unit.title_fr }}
+</p>
+<h1>{{ lesson.title_fr }}</h1>
+{% if lesson.title_fuc %}<p lang="ff" class="pdl-pulaar-lg" style="margin:.25rem 0 .5rem;">{{ lesson.title_fuc }}</p>{% endif %}
+<p class="tc-chapeau">{{ lesson.objective_fr }}</p>
+<p class="pdl-meta">
+  <span class="pdl-badge pdl-badge--review">Statut : {{ lesson.get_linguistic_validation_status_display }}</span>
+  · Source : {{ lesson.source.title }} ({{ lesson.source_locator }})
+</p>
+{% endblock %}
+
+{% block contenu %}
+<div id="pdl-app-root"
+     data-page="lesson"
+     data-core-url="{% static 'pandialectal/core/pulaar-core.mjs' %}"
+     data-sync-push-url="{% url 'pandialectal:sync_push' %}"
+     data-dashboard-url="{% url 'pandialectal:dashboard' %}?lang={{ langue_ui }}"
+     data-next-lesson-url="{% if next_lesson %}{% url 'pandialectal:lesson_detail' next_lesson.slug %}?lang={{ langue_ui }}{% endif %}">
+
+  <div id="pdl-net-banner" class="pdl-banner" hidden aria-live="polite"></div>
+
+  <section aria-label="Carte grammaticale">
+    <div class="pdl-tabs" role="tablist">
+      <button type="button" role="tab" aria-selected="true" data-pdl-tab="learner">Vue Apprenant</button>
+      <button type="button" role="tab" aria-selected="false" data-pdl-tab="linguist">Vue Linguiste (sourcée)</button>
+    </div>
+    <div class="pdl-grammar-box" data-pdl-panel="learner">
+      <p style="margin:0;">{{ lesson.learner_grammar_card_fr }}</p>
+    </div>
+    <div class="pdl-grammar-box" data-pdl-panel="linguist" hidden>
+      <p style="margin:0;">{{ lesson.linguist_grammar_card_fr }}</p>
+    </div>
+  </section>
+
+  <div id="pdl-fatigue-alert" class="pdl-banner pdl-banner--offline" hidden aria-live="polite">
+    <strong>Pause conseillée (mode anti-fatigue) :</strong> plusieurs erreurs consécutives détectées.
+    Prenez 30 secondes pour relire la carte grammaticale ci-dessus ou explorez le module
+    <a href="{% url 'pandialectal:comparer' %}?lang={{ langue_ui }}">Comparer</a> sans aucune pénalité.
+  </div>
+
+  <section class="pdl-exercise" aria-label="Exercices interactifs">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:.4rem;">
+      <strong id="pdl-counter">Chargement des exercices…</strong>
+      <span class="pdl-meta">Clavier Pulaar NFC intégré · Moteur FSRS v5</span>
+    </div>
+    <div class="pdl-progress" aria-hidden="true">
+      <div id="pdl-progress-bar" class="pdl-progress__bar"></div>
+    </div>
+    <div id="pdl-runner">
+      <noscript>JavaScript est requis pour les exercices interactifs hors-ligne.</noscript>
+    </div>
+  </section>
+</div>
+
+<script id="pdl-exercises-data" type="application/json">{{ exercises_json|safe }}</script>
+{% endblock %}
+
+{% block scripts %}
+<script type="module" src="{% static 'pandialectal/js/pandialectal-app.mjs' %}"></script>
+{% endblock %}

@@ -3,7 +3,11 @@ from django.test import TestCase
 
 class PartageTests(TestCase):
     def test_pages_de_service_ont_un_apercu(self):
-        for url, titre in (("/meteo/", "Météo"), ("/revue-de-presse/", "Revue de presse"), ("/convertisseur/", "Convertisseur de devises")):
+        for url, titre in (
+            ("/meteo/", "Météo en Guinée et en Afrique de l'Ouest — Kaloum24"),
+            ("/revue-de-presse/", "Revue de presse guinéenne — Kaloum24"),
+            ("/convertisseur/", "Convertisseur de devises (GNF, EUR, USD, XOF) — Kaloum24"),
+        ):
             r = self.client.get(url)
             self.assertContains(r, f'<meta property="og:title" content="{titre}">', html=False)
             self.assertContains(r, 'property="og:image"')

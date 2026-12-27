@@ -1,0 +1,60 @@
+{% extends "pulaar/base.html" %}
+{% load static %}
+
+{% block titre %}Arbre culturel — Pulaar Pandialectal{% endblock %}
+
+{% block tete %}
+<link rel="stylesheet" href="{% static 'pandialectal/css/pandialectal.css' %}">
+{% endblock %}
+
+{% block entete %}
+<h1>Arbre culturel</h1>
+<p class="tc-chapeau">
+  Proverbes (<em>Pulaareeje</em>), salutations rituelles et conscience pandialectale — débloqués uniquement par
+  <strong>maîtrise linguistique réelle (FSRS)</strong>, jamais par accumulation de points XP.
+</p>
+<nav class="pdl-nav" aria-label="Navigation Pandialectal">
+  <a href="{% url 'pandialectal:dashboard' %}?lang={{ langue_ui }}">Parcours</a>
+  <a href="{% url 'pandialectal:comparer' %}?lang={{ langue_ui }}">Comparer</a>
+  <a href="{% url 'pandialectal:culture' %}?lang={{ langue_ui }}" aria-current="page">Arbre culturel</a>
+</nav>
+{% endblock %}
+
+{% block contenu %}
+<div id="pdl-app-root"
+     data-page="culture"
+     data-core-url="{% static 'pandialectal/core/pulaar-core.mjs' %}"
+     data-sync-push-url="{% url 'pandialectal:sync_push' %}">
+
+  <div id="pdl-net-banner" class="pdl-banner" hidden aria-live="polite"></div>
+
+  <div class="pdl-grid">
+    {% for node in nodes %}
+    <article class="pdl-card pdl-card--locked" data-culture-slug="{{ node.slug }}">
+      <div style="display:flex;justify-content:space-between;gap:.4rem;flex-wrap:wrap;">
+        <span class="pdl-badge">{{ node.get_genre_display }} · {{ node.pedagogical_level_code }}</span>
+        <span class="pdl-badge pdl-badge--review" data-culture-status>Verrouillé — maîtrise FSRS requise</span>
+      </div>
+      <h2 style="margin:.35rem 0 .15rem;font-size:1.1rem;">{{ node.title_fr }}</h2>
+      {% if node.title_fuc %}<div lang="ff" class="pdl-pulaar-lg" style="font-size:1.05rem;">{{ node.title_fuc }}</div>{% endif %}
+      <p class="pdl-meta" style="margin:.25rem 0;">
+        Concepts requis : {% for c in node.required_concept_codes_json %}<code>{{ c }}</code>{% if not forloop.last %}, {% endif %}{% endfor %}
+        (R ≥ {{ node.min_retrievability_required }}, stabilité ≥ {{ node.min_stability_days_required }} j).
+      </p>
+      <div data-culture-body hidden>
+        <p style="margin:.5rem 0;font-size:.92rem;">{{ node.contextual_note_fr }}</p>
+        <p class="pdl-meta" style="margin:0;">
+          Source : {{ node.source.code }} ({{ node.source_locator }}) · Validation culturelle : {{ node.get_cultural_validation_status_display }}
+        </p>
+      </div>
+    </article>
+    {% endfor %}
+  </div>
+</div>
+
+<script id="pdl-culture-data" type="application/json">{{ nodes_json|safe }}</script>
+{% endblock %}
+
+{% block scripts %}
+<script type="module" src="{% static 'pandialectal/js/pandialectal-app.mjs' %}"></script>
+{% endblock %}

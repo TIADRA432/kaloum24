@@ -35,7 +35,8 @@ class DictionnaireSeoTests(TestCase):
         self.assertIn(f'<link rel="canonical" href="http://testserver/pulaar/terme/{self.nagge.slug}/">', html)
         self.assertIn('<meta name="description" content="nagge (nom) : Kulle', html)
         self.assertIn("en français : vache", html)
-        self.assertNotIn('name="robots"', html)
+        self.assertIn('<meta name="robots" content="index, follow, max-image-preview:large">', html)
+        self.assertNotIn("noindex", html)
         donnees = jsonld(html)  # le « </script> » du texte ne casse pas le JSON
         self.assertEqual(donnees[0]["@type"], "DefinedTerm")
         self.assertEqual(donnees[0]["name"], "nagge")
@@ -51,7 +52,8 @@ class DictionnaireSeoTests(TestCase):
         for url in ("/pulaar/?q=nagge", "/pulaar/?cn=ngal", "/pulaar/?page=2"):
             self.assertIn('content="noindex, follow"', self.client.get(url).content.decode(), url)
         html = self.client.get("/pulaar/?lettre=N&lang=ff").content.decode()
-        self.assertNotIn('name="robots"', html)
+        self.assertIn('<meta name="robots" content="index, follow, max-image-preview:large">', html)
+        self.assertNotIn("noindex", html)
         self.assertIn('rel="canonical" href="http://testserver/pulaar/?lettre=N"', html)
         self.assertIn('rel="canonical" href="http://testserver/pulaar/"', self.client.get("/pulaar/?lang=ff").content.decode())
 
@@ -79,7 +81,7 @@ class PagesWagtailSeoTests(TestCase):
         html = self.client.get("/").content.decode()
         titre = re.search(r"<title>(.*?)</title>", html, re.S).group(1)
         self.assertNotIn("- Kaloum24", " ".join(titre.split()))
-        self.assertIn('<meta name="description" content="L&#x27;actualité de Guinée', html)
+        self.assertIn('<meta name="description" content="Kaloum24 : l\'actualité en Guinée', html)
 
     def test_article_description_du_chapo_et_newsarticle(self):
         from kaloum24_v2.home.models import HomePage

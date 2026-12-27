@@ -521,3 +521,47 @@ class GovernanceModelsAndApiTests(TestCase):
             content_type="application/json",
         )
         self.assertEqual(res_pii.status_code, 400)
+
+
+class Lot2SeederAndViewsTests(TestCase):
+    @classmethod
+    def setUpTestData(cls):
+        call_command("init_pandialectal")
+        call_command("seed_pandialectal_lot2")
+
+    def test_seed_lot2_is_idempotent_and_keeps_under_review_status(self):
+        from .models import PdlCrossVarietyAlignment, PdlExercise, PdlLesson, PdlUnit
+
+        call_command("seed_pandialectal_lot2")
+        self.assertEqual(PdlUnit.objects.count(), 4)
+        self.assertEqual(PdlLesson.objects.count(), 8)
+        self.assertEqual(PdlExercise.objects.count(), 25)
+        self.assertEqual(PdlCrossVarietyAlignment.objects.count(), 18)
+        self.assertEqual(PdlCulturalNode.objects.count(), 3)
+        # Règle absolue : aucun contenu seedé n'est publié sans double validation humaine
+        self.assertFalse(PdlLesson.objects.filter(linguistic_validation_status=ValidationStatus.PUBLISHED).exists())
+        self.assertFalse(
+            PdlCrossVarietyAlignment.objects.filter(linguistic_validation_status=ValidationStatus.PUBLISHED).exists()
+        )
+
+    def test_curriculum_api_and_ui_routes(self):
+        res_api = self.client.get(reverse("pandialectal:curriculum"))
+        self.assertEqual(res_api.status_code, 200)
+        payload = res_api.json()
+        self.assertEqual(payload["schema_version"], "pandialectal-curriculum-v1")
+        self.assertEqual(len(payload["levels"]), 5)
+        self.assertEqual(len(payload["comparisons"]), 18)
+        self.assertEqual(len(payload["cultural_nodes"]), 3)
+        tokoraaje_items = [c for c in payload["comparisons"] if c["is_tokoraaje"]]
+        self.assertEqual(len(tokoraaje_items), 6)
+
+        for url in [
+            reverse("pandialectal:dashboard"),
+            reverse("pandialectal:lesson_detail", kwargs={"slug": "pre-a1-l1-alphabet-crochets"}),
+            reverse("pandialectal:comparer"),
+            f"{reverse('pandialectal:comparer')}?mode=tokoraaje",
+            reverse("pandialectal:culture"),
+        ]:
+            resp = self.client.get(url)
+            self.assertEqual(resp.status_code, 200, f"Échec route {url}")
+
