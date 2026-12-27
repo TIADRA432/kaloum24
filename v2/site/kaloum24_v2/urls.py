@@ -30,6 +30,7 @@ urlpatterns = [
     path("django-admin/", admin.site.urls),
     path("admin/", include(wagtailadmin_urls)),
     path("documents/", include(wagtaildocs_urls)),
+    path("pulaar/pandialectal/", include("kaloum24_v2.pandialectal.urls")),
     path("pulaar/cours/", include("kaloum24_v2.cours.urls")),  # avant le dictionnaire
     path("pulaar/", include("kaloum24_v2.pulaar.urls")),
     path("credits-images/", home_views.credits_images, name="credits_images"),
