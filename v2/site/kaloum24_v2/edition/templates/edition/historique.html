@@ -1,0 +1,36 @@
+{% extends "edition/base_edition.html" %}
+
+{% block og_title %}Historique — {{ article.title }} — Kaloum24{% endblock %}
+{% block title %}Historique — {{ article.title }}{% endblock title %}
+
+{% block edition_content %}
+<div class="k24-cpt-entete">
+    <h1 class="rp-titre" style="margin-bottom:0.2rem;">Historique : {{ article.title }}</h1>
+    <a class="k24-cpt-btn-sec" href="{% url 'edition:editer_article' article.pk %}">Retour à l'article</a>
+</div>
+
+{% if entrees %}
+<table class="k24-ed-table">
+    <thead>
+        <tr>
+            <th>Date</th>
+            <th>Action</th>
+            <th>Acteur</th>
+            <th>Détail</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for h in entrees %}
+        <tr>
+            <td>{{ h.horodate|date:"d/m/Y H:i" }}</td>
+            <td><strong>{{ h.get_action_display }}</strong></td>
+            <td>{{ h.acteur_nom }}</td>
+            <td>{{ h.resume }}</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% else %}
+<p>Aucun événement enregistré pour cet article.</p>
+{% endif %}
+{% endblock %}

@@ -21,6 +21,16 @@
     {% if langues_affichees %}
     <p><strong>Langues :</strong> {{ langues_affichees|join:", " }}</p>
     {% endif %}
+    {% if articles_publies %}
+    <section class="k24-cpt-bloc">
+        <h2>Articles publiés ({{ articles_publies|length }})</h2>
+        <ul style="padding-left:1.1rem;display:grid;gap:0.4rem;">
+            {% for ed in articles_publies %}
+            <li><a class="k24-cpt-lien" href="{{ ed.article.url }}">{{ ed.article.title }}</a> — {{ ed.article.topic }}</li>
+            {% endfor %}
+        </ul>
+    </section>
+    {% endif %}
     {% if photos_publiees %}
     <section class="k24-cpt-bloc">
         <h2>Photos publiées sur la carte ({{ photos_publiees|length }})</h2>
