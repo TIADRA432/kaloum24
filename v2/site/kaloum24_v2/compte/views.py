@@ -17,6 +17,9 @@ from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_GET, require_POST, require_http_methods
 
+from kaloum24_v2.galerie.models import PhotoGeo
+from kaloum24_v2.interaction.models import InformationLecteur
+from kaloum24_v2.pulaar.models import PulaarProposal
 from kaloum24_v2.utils.avis import avertir_equipe
 
 from .emails import envoyer_reinitialisation_mdp, envoyer_verification_email
@@ -384,11 +387,29 @@ def tableau(request):
                     )
                     messages.success(request, "Ta demande d'accès Contributeur autorisé a été transmise.")
                     return redirect("compte:tableau")
+        elif action == "retirer_photo":
+            photo = PhotoGeo.objects.filter(pk=request.POST.get("photo_id"), auteur=request.user).first()
+            if photo and photo.statut == PhotoGeo.PUBLIEE:
+                photo.statut = PhotoGeo.REJETEE
+                photo.save(update_fields=["statut"])
+                messages.success(request, f"La photo « {photo.titre} » a été retirée de la carte.")
+            return redirect("compte:tableau")
+
+    mes_photos = list(PhotoGeo.objects.filter(auteur=request.user).order_by("-cree_le")[:25])
+    mes_propositions = list(
+        PulaarProposal.objects.filter(proposed_by=request.user)
+        .select_related("published_term")
+        .order_by("-created_at")[:25]
+    )
+    mes_infos = list(InformationLecteur.objects.filter(auteur=request.user).order_by("-cree_le")[:25])
 
     return render(request, "compte/tableau.html", {
         "profil": profil,
         "langues_choix": LANGUES_MEMBRE,
         "erreur": erreur,
+        "mes_photos": mes_photos,
+        "mes_propositions": mes_propositions,
+        "mes_infos": mes_infos,
     }, status=400 if erreur else 200)
 
 
@@ -429,7 +450,68 @@ def profil_public(request, slug):
         raise Http404
     etiquettes_langues = dict(LANGUES_MEMBRE)
     langues_affichees = [etiquettes_langues[c] for c in (profil.langues or []) if c in etiquettes_langues]
+    photos_publiees = list(
+        PhotoGeo.objects.filter(auteur=profil.user, statut=PhotoGeo.PUBLIEE).order_by("-cree_le")[:12]
+    )
     return render(request, "compte/profil_public.html", {
         "profil": profil,
         "langues_affichees": langues_affichees,
+        "photos_publiees": photos_publiees,
     })
+
+
+def _chercher_par_code(code):
+    propre = (code or "").strip().upper()[:20]
+    if not propre.startswith("K24-") or len(propre) < 8:
+        return None
+
+    photo = PhotoGeo.objects.filter(code_suivi=propre).first()
+    if photo:
+        return {
+            "code": propre,
+            "type": "Photo sur la carte",
+            "titre": photo.titre or f"Photo #{photo.pk}",
+            "date": photo.cree_le,
+            "statut": photo.get_statut_display(),
+            "lien_public": f"/galerie/#photo-{photo.pk}" if photo.statut == PhotoGeo.PUBLIEE else "",
+        }
+
+    prop = PulaarProposal.objects.select_related("published_term").filter(code_suivi=propre).first()
+    if prop:
+        lien = ""
+        if prop.published_term_id:
+            lien = reverse("pulaar:terme", args=[prop.published_term.slug])
+        return {
+            "code": propre,
+            "type": "Proposition dictionnaire pulaar",
+            "titre": prop.term_lemma,
+            "date": prop.created_at,
+            "statut": prop.get_status_display(),
+            "lien_public": lien,
+        }
+
+    info = InformationLecteur.objects.filter(code_suivi=propre).first()
+    if info:
+        return {
+            "code": propre,
+            "type": "Information envoyée à la rédaction",
+            "titre": info.sujet,
+            "date": info.cree_le,
+            "statut": info.get_statut_display(),
+            "lien_public": "",
+        }
+    return None
+
+
+@never_cache
+@require_GET
+def suivi(request, code=""):
+    """Suivi anonyme d'une contribution à partir de son code K24-XXXXXXXX (aucune donnée privée)."""
+    brut = (code or request.GET.get("code") or "").strip().upper()[:20]
+    resultat = _chercher_par_code(brut) if brut else None
+    introuvable = bool(brut and resultat is None)
+    return render(request, "compte/suivi.html", {
+        "code": brut,
+        "resultat": resultat,
+        "introuvable": introuvable,
+    }, status=404 if introuvable else 200)

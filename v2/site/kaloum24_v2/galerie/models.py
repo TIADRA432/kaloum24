@@ -7,6 +7,7 @@ recalculées à chaque enregistrement.
 import re
 from decimal import ROUND_HALF_UP, Decimal
 
+from django.conf import settings
 from django.core.exceptions import ValidationError
 from django.db import models
 from django.utils.html import format_html
@@ -96,6 +97,23 @@ class PhotoGeo(ClusterableModel):
     credit = models.CharField("crédit", max_length=120, blank=True, help_text="Nom affiché sous la photo.")
     licence = models.CharField("licence", max_length=16, choices=LICENCES, default="cc-by-4.0")
     contact = models.EmailField("contact de l'auteur", blank=True, help_text="Jamais publié.")
+    auteur = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name="photos_galerie",
+        editable=False,
+    )
+    code_suivi = models.CharField(
+        "code de suivi",
+        max_length=20,
+        unique=True,
+        null=True,
+        blank=True,
+        editable=False,
+    )
+    nb_signalements = models.PositiveIntegerField("signalements", default=0, editable=False)
     empreinte = models.CharField(max_length=64, null=True, blank=True, unique=True, editable=False)
 
     cree_le = models.DateTimeField("reçue le", auto_now_add=True)
@@ -217,3 +235,9 @@ class GaleriePage(RoutablePageMixin, Page):
         from . import vues
 
         return vues.contribuer(self, request)
+
+    @path("signaler/<int:photo_id>/")
+    def signaler(self, request, photo_id):
+        from . import vues
+
+        return vues.signaler(self, request, photo_id)

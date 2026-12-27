@@ -85,10 +85,17 @@
     });
   });
 
-  function afficher(texte, ok) {
+  function afficher(texte, ok, suiviUrl) {
     message.hidden = false;
     message.className = "gal-message " + (ok ? "gal-message--ok" : "gal-message--erreur");
     message.textContent = texte;
+    if (ok && suiviUrl) {
+      message.appendChild(document.createTextNode(" "));
+      var a = document.createElement("a");
+      a.href = suiviUrl;
+      a.textContent = "Suivre cette contribution";
+      message.appendChild(a);
+    }
     message.scrollIntoView({ block: "nearest" });
   }
 
@@ -109,7 +116,7 @@
     }).then(function (rep) {
       boutonEnvoyer.disabled = false;
       barre.hidden = true;
-      afficher(rep.message, rep.ok);
+      afficher(rep.message, rep.ok, rep.suivi_url);
       if (rep.ok) {
         form.reset(); meta = {}; K24Envoi.remplir(form, meta);
         if (repere && carte) { carte.removeLayer(repere); repere = null; }

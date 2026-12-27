@@ -15,6 +15,9 @@
     <h1 class="rp-titre">J'ai une information</h1>
     {% if envoye %}
     <p class="rp-intro">Merci — ton message a été enregistré dans la file de la rédaction pour vérification.</p>
+    {% if code_suivi %}
+    <p class="k24-info-garde">Code de suivi (sans compte) : <strong><code>{{ code_suivi }}</code></strong> — <a class="k24-lien-souligne" href="{% url 'compte:suivi_code' code_suivi %}">suivre l'état de mon envoi</a>.</p>
+    {% endif %}
     <p><a class="k24-lien-souligne" href="/">← Retour à l'accueil</a></p>
     {% else %}
     <p class="rp-intro">Un fait local, un événement, un document ou une piste à vérifier ? Transmets-le à la rédaction.</p>

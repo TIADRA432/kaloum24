@@ -78,6 +78,52 @@
     </section>
 
     <section class="k24-cpt-bloc">
+        <h2>Mes contributions</h2>
+        {% if mes_photos or mes_propositions or mes_infos %}
+            {% if mes_photos %}
+            <h3>Photos sur la carte ({{ mes_photos|length }})</h3>
+            <ul style="padding-left:1.1rem;display:grid;gap:0.45rem;">
+                {% for ph in mes_photos %}
+                <li>
+                    <strong>{{ ph.titre|default:"Photo" }}</strong> — {{ ph.get_statut_display }}
+                    {% if ph.code_suivi %} · <code>{{ ph.code_suivi }}</code>{% endif %}
+                    {% if ph.statut == "publiee" %}
+                    · <a class="k24-cpt-lien" href="/galerie/#photo-{{ ph.pk }}">voir sur la carte</a>
+                    <form method="post" style="display:inline;margin-left:0.5rem;">{% csrf_token %}<input type="hidden" name="action" value="retirer_photo"><input type="hidden" name="photo_id" value="{{ ph.pk }}"><button type="submit" style="background:none;border:0;padding:0;font:inherit;text-decoration:underline;cursor:pointer;color:#b91c1c;">Retirer</button></form>
+                    {% endif %}
+                </li>
+                {% endfor %}
+            </ul>
+            {% endif %}
+            {% if mes_propositions %}
+            <h3 style="margin-top:1rem;">Propositions dictionnaire pulaar ({{ mes_propositions|length }})</h3>
+            <ul style="padding-left:1.1rem;display:grid;gap:0.45rem;">
+                {% for pr in mes_propositions %}
+                <li>
+                    <strong>{{ pr.term_lemma }}</strong> — {{ pr.get_status_display }}
+                    {% if pr.code_suivi %} · <code>{{ pr.code_suivi }}</code>{% endif %}
+                    {% if pr.published_term %} · <a class="k24-cpt-lien" href="{% url 'pulaar:terme' pr.published_term.slug %}">voir la fiche</a>{% endif %}
+                </li>
+                {% endfor %}
+            </ul>
+            {% endif %}
+            {% if mes_infos %}
+            <h3 style="margin-top:1rem;">Informations envoyées ({{ mes_infos|length }})</h3>
+            <ul style="padding-left:1.1rem;display:grid;gap:0.45rem;">
+                {% for inf in mes_infos %}
+                <li>
+                    <strong>{{ inf.sujet }}</strong> — {{ inf.get_statut_display }}
+                    {% if inf.code_suivi %} · <code>{{ inf.code_suivi }}</code>{% endif %}
+                </li>
+                {% endfor %}
+            </ul>
+            {% endif %}
+        {% else %}
+        <p>Aucune contribution rattachée à ton compte pour l'instant. <a class="k24-cpt-lien" href="{% url 'compte:suivi' %}">Suivre un envoi anonyme avec son code</a>.</p>
+        {% endif %}
+    </section>
+
+    <section class="k24-cpt-bloc">
         <h2>Devenir Contributeur autorisé</h2>
         {% if profil.est_contributeur %}
         <p>Ton compte dispose déjà du statut <strong>{{ profil.get_role_display }}</strong>.</p>

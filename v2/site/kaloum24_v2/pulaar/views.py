@@ -16,6 +16,7 @@ from . import liens
 from .conjugaison import grouper_conjugaisons
 from ..audience.collecte import enregistrer_recherche
 from ..utils.avis import avertir_equipe
+from ..utils.suivi import nouveau_code_suivi
 from .forms import ProposalForm
 from .models import (PulaarDialect, PulaarDomain, PulaarEntry, PulaarEntryVariant, PulaarNounClass, PulaarPos,
                      PulaarProposal, PulaarRelation, PulaarRoot, PulaarVerbalExtension, PulaarVoice)
@@ -613,13 +614,17 @@ def proposer(request):
                 contributor_contact=d["contributor_contact"].strip(),
                 show_name=d["show_name"],
                 proposed_by=request.user if request.user.is_authenticated else None,
+                code_suivi=nouveau_code_suivi(),
             )
             cache.set(cle, cache.get(cle, 0) + 1, 3600)
             lien = request.build_absolute_uri(
                 reverse("wagtailsnippets_pulaar_pulaarproposal:edit", args=[proposition.pk]))
             avertir_equipe(f"Mot à relire : {proposition.term_lemma}",
                            f"Un mot a été proposé pour le dictionnaire.\n\nÀ relire ici : {lien}\n")
-            messages.success(request, "Merci — ta proposition part en relecture avant toute publication.")
+            messages.success(
+                request,
+                f"Merci — ta proposition part en relecture avant toute publication. Code de suivi : {proposition.code_suivi}",
+            )
             return redirect(reverse("pulaar:accueil"))
     from .forms import LANGUES
     return render(request, "pulaar/proposer.html", _ctx(

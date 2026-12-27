@@ -14,5 +14,7 @@ urlpatterns = [
     path("mot-de-passe/", views.mdp_oublie, name="mdp_oublie"),
     path("mot-de-passe/reinit/<str:jeton>/", views.mdp_reinit, name="mdp_reinit"),
     path("supprimer/", views.supprimer, name="supprimer"),
+    path("suivi/", views.suivi, name="suivi"),
+    path("suivi/<str:code>/", views.suivi, name="suivi_code"),
     path("membres/<slug:slug>/", views.profil_public, name="profil_public"),
 ]
