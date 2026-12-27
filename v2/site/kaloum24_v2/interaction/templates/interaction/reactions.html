@@ -1,0 +1,17 @@
+{% load static %}
+<section class="site-padding site-container k24-react" aria-label="Réagir à cet article"
+         data-k24-react data-page-id="{{ page.pk }}"
+         data-url="{% url 'interaction:reagir' page.pk %}">
+    <p class="k24-react-titre">Cet article vous a semblé…</p>
+    <div class="k24-react-btns">
+        {% for b in boutons %}
+        <button type="button" class="k24-react-btn" data-react-type="{{ b.code }}" aria-pressed="false">
+            <span class="k24-react-lib">{{ b.libelle }}</span>
+            <span class="k24-react-n" data-react-count="{{ b.code }}">{{ b.total }}</span>
+        </button>
+        {% endfor %}
+    </div>
+    <p class="k24-react-msg" data-react-msg aria-live="polite"></p>
+</section>
+<link rel="stylesheet" href="{% static 'interaction/interaction.css' %}">
+<script defer src="{% static 'interaction/reactions.js' %}"></script>

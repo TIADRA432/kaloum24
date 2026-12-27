@@ -4,6 +4,8 @@
 {% if une or breves or par_rubrique or mot_du_jour or villes or revue or chiffres %}
 <div class="site-padding site-container acc">
 
+    {% include "interaction/nouveau.html" %}
+
     {% if par_rubrique and listing %}
     <nav class="acc-nav" aria-label="Rubriques">
         {% for bloc in par_rubrique %}<a href="{% pageurl listing %}?topic={{ bloc.rubrique.slug }}">{{ bloc.rubrique.title }}</a>{% endfor %}

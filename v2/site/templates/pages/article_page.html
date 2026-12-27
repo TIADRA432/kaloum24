@@ -1,6 +1,6 @@
 
 {% extends "base_page.html" %}
-{% load wagtailcore_tags wagtailimages_tags static seo_tags %}
+{% load wagtailcore_tags wagtailimages_tags static seo_tags interaction_tags %}
 
 {% block og_type %}article{% endblock %}
 {% block og_description %}{% firstof page.plain_introduction "L'actualité de Guinée et d'Afrique de l'Ouest, rédigée à Conakry." as desc %}{{ desc|truncatechars:200 }}{% endblock %}
@@ -81,8 +81,9 @@
 
 <div id="art-corps">{% include_block page.body %}</div>
 
+{% reactions_article page %}
 {% include "components/partage.html" %}
-<p class="site-padding site-container art-signaler"><a href="{% url 'signaler_erreur' %}?url={{ page.url|urlencode }}&amp;titre={{ page.title|urlencode }}">Signaler une erreur dans cet article</a></p>
+<p class="site-padding site-container art-signaler"><a href="{% url 'signaler_erreur' %}?url={{ page.url|urlencode }}&amp;titre={{ page.title|urlencode }}">Signaler une erreur dans cet article</a> · <a href="{% url 'j_ai_une_info' %}">J'ai une information</a>{% if WHATSAPP_CHAINE_URL %} · <a href="{{ WHATSAPP_CHAINE_URL }}" rel="noopener nofollow" target="_blank">Suivre sur WhatsApp</a>{% endif %}</p>
 
 {% include "alertes/carte.html" %}
 

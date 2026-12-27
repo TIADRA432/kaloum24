@@ -1,0 +1,13 @@
+{% load static %}
+{% if recents_horodates %}
+<aside class="k24-nouveau" data-k24-nouveau hidden aria-live="polite">
+    <div class="k24-nouveau-tete">
+        <p class="k24-nouveau-titre" data-nouveau-titre></p>
+        <button type="button" class="k24-nouveau-fermer" data-nouveau-fermer>Marquer comme vu</button>
+    </div>
+    <ul class="k24-nouveau-liste" data-nouveau-liste></ul>
+</aside>
+{{ recents_horodates|json_script:"k24-recents-data" }}
+<link rel="stylesheet" href="{% static 'interaction/interaction.css' %}">
+<script defer src="{% static 'interaction/nouveau.js' %}"></script>
+{% endif %}

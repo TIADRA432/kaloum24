@@ -43,6 +43,7 @@ INSTALLED_APPS = [
     "kaloum24_v2.galerie",
     "kaloum24_v2.home",
     "kaloum24_v2.images",
+    "kaloum24_v2.interaction",
     "kaloum24_v2.navigation",
     "kaloum24_v2.news",
     "kaloum24_v2.pulaar",
@@ -398,3 +399,7 @@ VAPID_PRIVATE_KEY = os.environ.get("VAPID_PRIVATE_KEY", "").strip()
 VAPID_CONTACT = os.environ.get("VAPID_CONTACT", "").strip()  # « mailto:… »
 ALERTES_PAR_JOUR = 1
 ALERTES_EN_ARRIERE_PLAN = True
+
+# ---- Chaîne WhatsApp (lien public officiel, facultatif) ----------------------
+# Exemple : https://whatsapp.com/channel/<identifiant>
+WHATSAPP_CHAINE_URL = os.environ.get("WHATSAPP_CHAINE_URL", "").strip()

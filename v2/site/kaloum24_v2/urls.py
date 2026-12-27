@@ -5,6 +5,7 @@ from django.urls import include, path
 
 from kaloum24_v2.cours.sitemaps import CoursSitemap
 from kaloum24_v2.home import views as home_views
+from kaloum24_v2.interaction import views as interaction_views
 from kaloum24_v2.news import views_presse as presse_views
 from kaloum24_v2.prix import views as prix_views
 
@@ -35,6 +36,8 @@ urlpatterns = [
     path("sw.js", home_views.service_worker, name="sw"),
     path("hors-ligne/", home_views.hors_ligne, name="hors_ligne"),
     path("signaler-erreur/", home_views.signaler_erreur, name="signaler_erreur"),
+    path("j-ai-une-info/", interaction_views.j_ai_une_info, name="j_ai_une_info"),
+    path("interaction/", include("kaloum24_v2.interaction.urls")),
     path("meteo/", home_views.meteo_page, name="meteo"),
     path("convertisseur/", prix_views.convertisseur, name="convertisseur"),
     path("prix/", include("kaloum24_v2.prix.urls")),

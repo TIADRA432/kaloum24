@@ -21,6 +21,8 @@ const EXCLUS = [
   /^\/documents\//,
   /^\/healthz/,
   /^\/signaler-erreur\//,
+  /^\/j-ai-une-info\//,
+  /^\/interaction\//,
   /^\/pulaar\/cours\/studio\//,
   /^\/pulaar\/proposer\//,
   /^\/pulaar\/api\//,
