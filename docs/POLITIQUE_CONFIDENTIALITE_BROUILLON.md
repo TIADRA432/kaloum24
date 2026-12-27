@@ -35,3 +35,4 @@ Accéder à vos données, les corriger, les faire supprimer, retirer votre accor
 1. Responsable, contact, durées et délai.
 2. Formalité éventuelle auprès de l'autorité de protection des données (juriste).
 3. Transferts hors de Guinée (juriste).
+4. **À mettre à jour avant activation de N1 / N1 bis** (révision `PLAN_INTERACTION.md` du 2026-12-27) : ajouter dans le tableau ci-dessus les nouveaux traitements dès qu'ils seront codés (formulaire « J'ai une information », inscription lettre/WhatsApp et profil volontaire, mesure d'audience propriétaire first-party et consentements associés).
