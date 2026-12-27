@@ -1,0 +1,165 @@
+{% extends "wagtailadmin/base.html" %}
+{% block titletag %}Audience & Abonnés{% endblock %}
+{% block content %}
+{% include "wagtailadmin/shared/header.html" with title="Audience & Abonnés (first-party)" icon="group" %}
+<div class="nice-padding">
+    <p>
+        Période :
+        <a class="button{% if jours == 7 %} button-secondary{% endif %}" href="?jours=7">7 jours</a>
+        <a class="button{% if jours == 30 %} button-secondary{% endif %}" href="?jours=30">30 jours</a>
+        <a class="button{% if jours == 90 %} button-secondary{% endif %}" href="?jours=90">90 jours</a>
+        &nbsp;·&nbsp;
+        <a class="button" href="{% url 'audience_export_abonnes' %}">Exporter abonnés (CSV)</a>
+        <a class="button" href="{% url 'audience_export_recherches' %}">Exporter recherches (CSV)</a>
+    </p>
+
+    <h2>Chiffres clés ({{ jours }} derniers jours)</h2>
+    <table class="listing">
+        <thead>
+            <tr>
+                <th>Pages vues</th>
+                <th>Lus à 50 %</th>
+                <th>Lus jusqu'au bout</th>
+                <th>Taux lecture complète</th>
+                <th>Temps moyen</th>
+                <th>Partages</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td><strong>{{ vues }}</strong></td>
+                <td>{{ lus_50 }}</td>
+                <td>{{ lus_100 }}</td>
+                <td>{{ taux_lecture }} %</td>
+                <td>{{ temps_moyen_s }} s</td>
+                <td>{{ partages }}</td>
+            </tr>
+        </tbody>
+    </table>
+
+    <h2 style="margin-top:2rem;">Base d'abonnés volontaires ({{ nb_abonnes }} actifs)</h2>
+    <p>E-mail : <strong>{{ nb_email }}</strong> · WhatsApp : <strong>{{ nb_whatsapp }}</strong> · Ville renseignée : <strong>{{ nb_avec_ville }}</strong></p>
+
+    {% if top_pages %}
+    <h2 style="margin-top:2rem;">Top pages ({{ jours }} j)</h2>
+    <table class="listing">
+        <thead>
+            <tr>
+                <th>Chemin</th>
+                <th>Vues</th>
+                <th>Lus 50 %</th>
+                <th>Lus 100 %</th>
+                <th>Temps moyen</th>
+                <th>Partages</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for p in top_pages %}
+            <tr>
+                <td><code>{{ p.chemin }}</code></td>
+                <td><strong>{{ p.vues }}</strong></td>
+                <td>{{ p.lus_50 }}</td>
+                <td>{{ p.lus_100 }}</td>
+                <td>{{ p.temps_moyen_s }} s</td>
+                <td>{{ p.partages }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% endif %}
+
+    {% if recherches_vides %}
+    <h2 style="margin-top:2rem;">Recherches sans résultat (opportunités rédaction & dictionnaire)</h2>
+    <table class="listing">
+        <thead>
+            <tr>
+                <th>Source</th>
+                <th>Requête</th>
+                <th>Recherches totales</th>
+                <th>Fois sans résultat</th>
+                <th>Dernière fois</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for r in recherches_vides %}
+            <tr>
+                <td>{{ r.get_source_display }}</td>
+                <td><strong>{{ r.requete_affiche }}</strong></td>
+                <td>{{ r.nb_recherches }}</td>
+                <td><strong>{{ r.sans_resultat_total }}</strong></td>
+                <td>{{ r.derniere_le|date:"d/m/Y H:i" }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% endif %}
+
+    {% if top_recherches %}
+    <h2 style="margin-top:2rem;">Top recherches internes</h2>
+    <table class="listing">
+        <thead>
+            <tr>
+                <th>Source</th>
+                <th>Requête</th>
+                <th>Nb recherches</th>
+                <th>Derniers résultats</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for r in top_recherches %}
+            <tr>
+                <td>{{ r.get_source_display }}</td>
+                <td>{{ r.requete_affiche }}</td>
+                <td><strong>{{ r.nb_recherches }}</strong></td>
+                <td>{{ r.dernier_nb_resultats }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% endif %}
+
+    {% if villes_top or pays_top or rubriques_top or langues_top %}
+    <h2 style="margin-top:2rem;">Profil de la communauté inscrite</h2>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(14rem,1fr));gap:1.5rem;">
+        {% if villes_top %}
+        <div><h3>Villes / préfectures</h3><ul>{% for v in villes_top %}<li>{{ v.ville }} ({{ v.total }})</li>{% endfor %}</ul></div>
+        {% endif %}
+        {% if pays_top %}
+        <div><h3>Pays</h3><ul>{% for p in pays_top %}<li>{{ p.pays }} ({{ p.total }})</li>{% endfor %}</ul></div>
+        {% endif %}
+        {% if rubriques_top %}
+        <div><h3>Rubriques</h3><ul>{% for k, n in rubriques_top %}<li>{{ k }} ({{ n }})</li>{% endfor %}</ul></div>
+        {% endif %}
+        {% if langues_top %}
+        <div><h3>Langues</h3><ul>{% for k, n in langues_top %}<li>{{ k }} ({{ n }})</li>{% endfor %}</ul></div>
+        {% endif %}
+    </div>
+    {% endif %}
+
+    {% if derniers_abonnes %}
+    <h2 style="margin-top:2rem;">Derniers abonnés inscrits</h2>
+    <table class="listing">
+        <thead>
+            <tr>
+                <th>Date</th>
+                <th>E-mail / WhatsApp</th>
+                <th>Nom</th>
+                <th>Ville / Pays</th>
+                <th>Origine</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for a in derniers_abonnes %}
+            <tr>
+                <td>{{ a.cree_le|date:"d/m/Y H:i" }}</td>
+                <td>{% if a.email %}<code>{{ a.email }}</code>{% endif %}{% if a.email and a.whatsapp %}<br>{% endif %}{% if a.whatsapp %}<code>{{ a.whatsapp }}</code>{% endif %}</td>
+                <td>{{ a.nom|default:"—" }}</td>
+                <td>{{ a.ville|default:"—" }}{% if a.pays %} ({{ a.pays }}){% endif %}</td>
+                <td>{{ a.origine_inscription|default:"—" }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% endif %}
+</div>
+{% endblock %}

@@ -49,7 +49,7 @@
 <div class="k24-cookie-banner" id="k24CookieBanner" role="dialog" aria-live="polite" aria-label="Gestion des cookies" hidden>
   <p class="k24-cookie-banner__text">
     <strong class="k24-cookie-banner__title">Mesure d'audience</strong>
-    Nous utilisons Google Analytics uniquement avec votre accord pour mesurer la fréquentation de Kaloum24 et améliorer nos contenus.
+    Nous utilisons Google Analytics et notre mesure de lecture interne uniquement avec votre accord pour connaître la fréquentation de Kaloum24 et améliorer nos contenus.
   </p>
   <div class="k24-cookie-banner__actions">
     <button type="button" class="k24-cookie-btn" id="k24CookieReject">Refuser</button>
@@ -73,6 +73,7 @@
   btnAccept.addEventListener("click", function () {
     try { localStorage.setItem(KEY, "granted"); } catch (e) {}
     if (window.k24LoadGA) window.k24LoadGA();
+    try { window.dispatchEvent(new Event("k24:consent-granted")); } catch (e) {}
     hide();
   });
 

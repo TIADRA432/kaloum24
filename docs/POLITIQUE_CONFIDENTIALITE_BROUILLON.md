@@ -10,8 +10,9 @@
 
 | Quand | Données | Pour quoi |
 |---|---|---|
-| Vous lisez le site | Données techniques de connexion (adresse IP, navigateur) dans les journaux de l'hébergeur | Faire fonctionner et protéger le site |
-| Vous acceptez les statistiques | Mesure d'audience par Google Analytics | Connaître la fréquentation |
+| Vous lisez le site | Données techniques de connexion (adresse IP, navigateur) dans les journaux de l'hébergeur ; compteurs agrégés de pages vues et de recherches internes (sans cookie ni identifiant personnel) | Faire fonctionner, protéger et améliorer le site et le dictionnaire |
+| Vous acceptez les statistiques | Mesure d'audience par Google Analytics et mesure interne de lecture (profondeur de lecture, temps actif, clics de partage) | Connaître la fréquentation et la lecture réelle des contenus |
+| Vous vous inscrivez (« S'inscrire ») | E-mail et/ou numéro WhatsApp ; en option prénom/nom, ville/préfecture, pays, langues, rubriques, tranche d'âge, secteur (avec accord horodaté) | Envoyer les résumés et adapter nos contenus ; désinscription et suppression en un clic |
 | Vous proposez un mot en pulaar | Mot et fiche ; en option nom, contact, voix, image | Relire, vous recontacter, publier après validation |
 | Vous proposez une photo | Photo, titre, lieu, position, description, crédit ; en option e-mail | Relire et afficher sur la carte |
 | Vous acceptez les alertes | Adresse technique de notification du navigateur, clés de chiffrement, rubriques choisies (ni nom ni contact) | Vous envoyer les alertes ; effacée quand vous les coupez depuis le site |
@@ -37,4 +38,3 @@ Accéder à vos données, les corriger, les faire supprimer, retirer votre accor
 1. Responsable, contact, durées et délai.
 2. Formalité éventuelle auprès de l'autorité de protection des données (juriste).
 3. Transferts hors de Guinée (juriste).
-4. **À mettre à jour avant activation de N1 / N1 bis** (révision `PLAN_INTERACTION.md` du 2026-12-27) : ajouter dans le tableau ci-dessus les nouveaux traitements dès qu'ils seront codés (formulaire « J'ai une information », inscription lettre/WhatsApp et profil volontaire, mesure d'audience propriétaire first-party et consentements associés).

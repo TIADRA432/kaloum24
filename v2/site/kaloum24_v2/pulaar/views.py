@@ -14,6 +14,7 @@ from django.views.decorators.http import require_http_methods
 
 from . import liens
 from .conjugaison import grouper_conjugaisons
+from ..audience.collecte import enregistrer_recherche
 from ..utils.avis import avertir_equipe
 from .forms import ProposalForm
 from .models import (PulaarDialect, PulaarDomain, PulaarEntry, PulaarEntryVariant, PulaarNounClass, PulaarPos,
@@ -198,6 +199,8 @@ def accueil(request):
         # Résultats classés (mot exact et traduction exacte d'abord), paginés, avec la raison du résultat.
         trouves = chercher(base, q, portee=portee)
         nb_resultats = len(trouves)
+        if request.GET.get("page", "1") in ("", "1"):
+            enregistrer_recherche("pulaar", q, nb_resultats, request=request)
         page = Paginator(trouves, RESULTATS_PAR_PAGE).get_page(request.GET.get("page"))
         rangs = dict(page.object_list)
         par_id = {e.pk: e for e in base.filter(pk__in=rangs)}

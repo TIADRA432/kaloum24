@@ -58,10 +58,11 @@
   </main>
 
   <footer class="tc-pied">
-    <div class="tc-corps">Dictionnaire pulaar de Kaloum24. Chaque mot garde sa source. <a href="{% url 'pulaar:proposer' %}?lang={{ langue_ui }}">Proposer un mot</a></div>
+    <div class="tc-corps">Dictionnaire pulaar de Kaloum24. Chaque mot garde sa source. <a href="{% url 'pulaar:proposer' %}?lang={{ langue_ui }}">Proposer un mot</a> · <a href="{% url 's_inscrire' %}?origine=pulaar">S'inscrire aux nouveautés</a></div>
   </footer>
   <script src="{% static 'pulaar/js/ecoute.js' %}" defer></script>
   <script src="{% static 'pulaar/js/liens.js' %}" defer></script>
+  <script src="{% static 'audience/mesure.js' %}" defer></script>
   <script>if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("/sw.js").catch(function(){})})}</script>
   {% block scripts %}{% endblock %}
 </body>

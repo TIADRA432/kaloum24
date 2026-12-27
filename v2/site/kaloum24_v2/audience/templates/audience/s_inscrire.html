@@ -1,0 +1,118 @@
+{% extends "base_page.html" %}
+{% load static %}
+
+{% block og_title %}S'inscrire — Kaloum24{% endblock %}
+{% block title %}S'inscrire{% endblock title %}
+
+{% block extra_css %}
+    <meta name="robots" content="noindex, follow">
+    <link rel="stylesheet" type="text/css" href="{% static 'home/accueil.css' %}">
+    <link rel="stylesheet" type="text/css" href="{% static 'audience/audience.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="site-padding site-container acc">
+    <h1 class="rp-titre">Recevoir l'essentiel de Kaloum24</h1>
+
+    {% if inscrit %}
+    <div class="k24-aud-ok">
+        <p class="rp-intro">Merci — ton inscription et tes préférences sont bien enregistrées.</p>
+        {% if lien_desinscription %}
+        <p>Tu peux modifier tes choix ou quitter à tout moment : <a class="k24-aud-lien" href="{{ lien_desinscription }}">gérer / me désinscrire</a>.</p>
+        {% endif %}
+        <p><a class="k24-aud-lien" href="/">← Retour à l'accueil</a></p>
+    </div>
+    {% else %}
+    <p class="rp-intro">Résumés d'actualités, nouveautés du dictionnaire et des cours pulaar. Chaque champ de profil est facultatif et sert uniquement à mieux adapter nos contenus.</p>
+
+    {% if erreur %}
+    <p class="k24-aud-erreur" role="alert">{{ erreur }}</p>
+    {% endif %}
+
+    <form method="post" class="k24-aud-form">
+        {% csrf_token %}
+        <input type="hidden" name="origine_inscription" value="{{ valeurs.origine_inscription }}">
+
+        <fieldset class="k24-aud-groupe">
+            <legend>Où te joindre (au moins un champ) *</legend>
+            <div class="k24-aud-grille">
+                <div class="k24-aud-champ">
+                    <label for="id_email">Adresse e-mail</label>
+                    <input type="email" id="id_email" name="email" maxlength="254" value="{{ valeurs.email }}" placeholder="prenom@exemple.com">
+                </div>
+                <div class="k24-aud-champ">
+                    <label for="id_whatsapp">Numéro WhatsApp / téléphone</label>
+                    <input type="tel" id="id_whatsapp" name="whatsapp" maxlength="40" value="{{ valeurs.whatsapp }}" placeholder="+224 620 00 00 00">
+                </div>
+            </div>
+        </fieldset>
+
+        <fieldset class="k24-aud-groupe">
+            <legend>Mieux te connaître (facultatif)</legend>
+            <div class="k24-aud-grille">
+                <div class="k24-aud-champ">
+                    <label for="id_nom">Prénom ou nom</label>
+                    <input type="text" id="id_nom" name="nom" maxlength="120" value="{{ valeurs.nom }}">
+                </div>
+                <div class="k24-aud-champ">
+                    <label for="id_ville">Ville ou préfecture</label>
+                    <input type="text" id="id_ville" name="ville" maxlength="100" value="{{ valeurs.ville }}" placeholder="Conakry, Labé, Kankan, Paris…">
+                </div>
+                <div class="k24-aud-champ">
+                    <label for="id_pays">Pays de résidence</label>
+                    <input type="text" id="id_pays" name="pays" maxlength="80" value="{{ valeurs.pays }}" placeholder="Guinée, Sénégal, France…">
+                </div>
+                <div class="k24-aud-champ">
+                    <label for="id_tranche_age">Tranche d'âge</label>
+                    <select id="id_tranche_age" name="tranche_age">
+                        {% for code, libelle in tranches_age %}
+                        <option value="{{ code }}"{% if valeurs.tranche_age == code %} selected{% endif %}>{{ libelle }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="k24-aud-champ">
+                    <label for="id_secteur">Activité ou secteur</label>
+                    <input type="text" id="id_secteur" name="secteur" maxlength="80" value="{{ valeurs.secteur }}" placeholder="Étudiant, commerce, santé, tech…">
+                </div>
+            </div>
+        </fieldset>
+
+        <fieldset class="k24-aud-groupe">
+            <legend>Langues et rubriques préférées (facultatif)</legend>
+            <p class="k24-aud-label">Langues que tu lis ou apprends :</p>
+            <div class="k24-aud-chips">
+                {% for code, libelle in langues_choix %}
+                <label class="k24-aud-chip">
+                    <input type="checkbox" name="langues" value="{{ code }}"{% if code in valeurs.langues %} checked{% endif %}>
+                    <span>{{ libelle }}</span>
+                </label>
+                {% endfor %}
+            </div>
+            {% if rubriques_dispo %}
+            <p class="k24-aud-label">Rubriques suivies :</p>
+            <div class="k24-aud-chips">
+                {% for slug, titre in rubriques_dispo %}
+                <label class="k24-aud-chip">
+                    <input type="checkbox" name="rubriques" value="{{ slug }}"{% if slug in valeurs.rubriques %} checked{% endif %}>
+                    <span>{{ titre }}</span>
+                </label>
+                {% endfor %}
+            </div>
+            {% endif %}
+        </fieldset>
+
+        <label class="k24-aud-case">
+            <input type="checkbox" name="accord_contact" required{% if valeurs.accord_contact %} checked{% endif %}>
+            <span>J'accepte que Kaloum24 enregistre ces informations pour m'envoyer ses résumés et adapter ses contenus (désinscription et suppression possibles en un clic).</span>
+        </label>
+
+        <div style="position:absolute;left:-9999px;" aria-hidden="true">
+            <label for="id_site_web">Ne pas remplir</label>
+            <input type="text" id="id_site_web" name="site_web" tabindex="-1" autocomplete="off">
+        </div>
+
+        <button type="submit" class="k24-aud-btn">Valider mon inscription</button>
+    </form>
+    {% endif %}
+</div>
+{% endblock %}
