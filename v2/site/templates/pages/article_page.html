@@ -84,6 +84,8 @@
 {% include "components/partage.html" %}
 <p class="site-padding site-container art-signaler"><a href="{% url 'signaler_erreur' %}?url={{ page.url|urlencode }}&amp;titre={{ page.title|urlencode }}">Signaler une erreur dans cet article</a></p>
 
+{% include "alertes/carte.html" %}
+
 {% if page.sources %}
 <div class="site-padding site-container">
     <section class="art-sources" aria-labelledby="sources-titre">

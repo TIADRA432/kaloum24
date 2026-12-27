@@ -1,0 +1,44 @@
+{% extends "wagtailadmin/base.html" %}
+{% block titletag %}Alertes aux lecteurs{% endblock %}
+{% block content %}
+{% include "wagtailadmin/shared/header.html" with title="Alertes aux lecteurs" icon="mail" %}
+<div class="nice-padding">
+  <p>{{ nb_abonnes }} appareil{{ nb_abonnes|pluralize }} abonné{{ nb_abonnes|pluralize }}.</p>
+  {% if not actif %}
+    <h2>Les alertes ne sont pas encore activées</h2>
+    <p>Il faut trois variables dans Render : <code>VAPID_PUBLIC_KEY</code>, <code>VAPID_PRIVATE_KEY</code> et
+       <code>VAPID_CONTACT</code> (par exemple <code>mailto:votre-adresse</code>).</p>
+    {% if not sans_cles %}
+      <p>Les clés existent : il manque seulement une des trois variables. Ne créez pas de nouvelles clés.</p>
+    {% elif cles %}
+      <p><strong>Copiez maintenant ces deux valeurs dans Render.</strong> Elles ne sont enregistrées nulle part.
+         La clé privée est secrète : ne l'envoyez à personne.</p>
+      {% for nom, valeur in cles.items %}
+        <p><label>{{ nom }}<br><input type="text" readonly value="{{ valeur }}" size="90" onfocus="this.select()"></label></p>
+      {% endfor %}
+    {% else %}
+      <form method="post">{% csrf_token %}<input type="hidden" name="action" value="cles">
+        <button type="submit" class="button">Créer les clés</button></form>
+    {% endif %}
+  {% else %}
+    <h2>Envoyer une alerte</h2>
+    <form method="post">{% csrf_token %}<input type="hidden" name="action" value="envoyer">
+      <p><label>Article<br><select name="article" required><option value="">Choisir…</option>
+        {% for a in articles %}<option value="{{ a.pk }}">{{ a.title }}</option>{% endfor %}</select></label></p>
+      <p><label>Titre de l'alerte (vide : titre de l'article)<br><input type="text" name="titre" maxlength="120"></label></p>
+      <p><label>Une phrase (facultatif)<br><input type="text" name="texte" maxlength="200"></label></p>
+      <p><label><input type="checkbox" name="urgente"> Urgence : tous les abonnés, même la nuit et au-delà du quota</label></p>
+      <p><label><input type="checkbox" name="confirme" required> L'information est vérifiée. Une alerte ne se rattrape pas.</label></p>
+      <button type="submit" class="button">Envoyer</button>
+    </form>
+  {% endif %}
+  {% if alertes %}
+    <h2>Dernières alertes</h2>
+    <table class="listing"><thead><tr><th>Date</th><th>Titre</th><th>Visés</th><th>Remis au service</th><th>Échecs</th><th></th></tr></thead>
+      <tbody>{% for a in alertes %}<tr><td>{{ a.cree_le|date:"d/m H:i" }}</td><td>{{ a.titre }}</td>
+        <td>{{ a.destinataires }}</td><td>{{ a.reussis }}</td><td>{{ a.echecs }}</td><td>{% if actif and a.a_relancer %}<form method="post">{% csrf_token %}
+          <input type="hidden" name="action" value="relancer"><input type="hidden" name="alerte" value="{{ a.pk }}">
+          <button type="submit" class="button button-small">Relancer</button></form>{% elif not a.terminee %}en cours{% endif %}</td></tr>{% endfor %}</tbody></table>
+  {% endif %}
+</div>
+{% endblock %}

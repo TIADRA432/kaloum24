@@ -1,0 +1,8 @@
+.k24-alertes { border: 1px solid #D8D2C2; border-top: 3px solid #1E2B63; padding: 16px; margin: 24px 0; max-width: 872px; }
+.k24-alertes[hidden], .k24-alertes [hidden] { display: none; }
+.k24-alertes-titre { font-weight: 700; }
+.k24-alertes-actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 12px; }
+.k24-alertes button { border: 1px solid #1E2B63; padding: 10px 16px; font-weight: 600; cursor: pointer; }
+.k24-alertes button[data-alertes-oui] { background: #1E2B63; color: #fff; }
+.k24-alertes fieldset { border: 0; padding: 0; margin: 12px 0; }
+.k24-alertes fieldset label { display: inline-block; margin: 0 16px 10px 0; }

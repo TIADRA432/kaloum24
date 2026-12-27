@@ -37,6 +37,7 @@ if "CSRF_TRUSTED_ORIGINS" in os.environ:
 # Application definition
 
 INSTALLED_APPS = [
+    "kaloum24_v2.alertes",
     "kaloum24_v2.cours",
     "kaloum24_v2.forms",
     "kaloum24_v2.galerie",
@@ -389,3 +390,11 @@ GALERIE_CENTRE = {"lat": 9.5370, "lng": -13.6773}  # Conakry
 GEO_WIDGET_DEFAULT_LOCATION = GALERIE_CENTRE
 GEO_WIDGET_ZOOM = 13
 GEO_WIDGET_EMPTY_LOCATION = True
+
+# ---- Alertes aux lecteurs (Web Push) ----------------------------------------
+# Sans les trois variables, rien n'est proposé aux lecteurs.
+VAPID_PUBLIC_KEY = os.environ.get("VAPID_PUBLIC_KEY", "").strip()
+VAPID_PRIVATE_KEY = os.environ.get("VAPID_PRIVATE_KEY", "").strip()
+VAPID_CONTACT = os.environ.get("VAPID_CONTACT", "").strip()  # « mailto:… »
+ALERTES_PAR_JOUR = 1
+ALERTES_EN_ARRIERE_PLAN = True

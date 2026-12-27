@@ -14,6 +14,7 @@
 | Vous acceptez les statistiques | Mesure d'audience par Google Analytics | Connaître la fréquentation |
 | Vous proposez un mot en pulaar | Mot et fiche ; en option nom, contact, voix, image | Relire, vous recontacter, publier après validation |
 | Vous proposez une photo | Photo, titre, lieu, position, description, crédit ; en option e-mail | Relire et afficher sur la carte |
+| Vous acceptez les alertes | Adresse technique de notification du navigateur, clés de chiffrement, rubriques choisies (ni nom ni contact) | Vous envoyer les alertes ; effacée quand vous les coupez depuis le site |
 | Vous envoyez un formulaire | Adresse IP, gardée environ une heure | Limiter les abus |
 
 Le nom d'un contributeur n'est affiché que s'il l'accepte. Le contact n'est jamais publié. Une voix n'est publiée qu'avec l'accord de la personne enregistrée. La position et l'appareil inscrits dans les fichiers photo sont retirés avant publication ; la position choisie pour la carte, elle, est publique.
@@ -22,7 +23,7 @@ Le nom d'un contributeur n'est affiché que s'il l'accepte. Le contact n'est jam
 Votre choix sur les statistiques, le thème d'affichage, votre progression dans les cours. Des cookies techniques protègent les formulaires et la connexion de l'équipe. Des pages lues peuvent être gardées pour la lecture hors ligne.
 
 ## Qui d'autre intervient
-Hébergement : Render (site), Supabase (base et fichiers). Cartes : OpenStreetMap, qui reçoit votre adresse IP quand une carte s'affiche. Statistiques : Google, avec votre accord. E-mails à l'équipe : Brevo (si activé). Certains de ces services traitent les données hors de Guinée.
+Hébergement : Render (site), Supabase (base et fichiers). Cartes : OpenStreetMap, qui reçoit votre adresse IP quand une carte s'affiche. Statistiques : Google, avec votre accord. E-mails à l'équipe : Brevo (si activé). Alertes : le service de notification de votre navigateur (Google, Mozilla, Apple ou Microsoft), message chiffré. Certains de ces services traitent les données hors de Guinée.
 
 ## Durées de conservation
 Propositions en attente : [durée]. Propositions refusées : [durée]. Contacts : [durée]. Journaux : [selon l'hébergeur, à vérifier].

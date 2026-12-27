@@ -1,5 +1,7 @@
 from django.conf import settings
 
+from ..alertes.envoi import actif
+
 
 def global_vars(request):
     return {
@@ -9,4 +11,6 @@ def global_vars(request):
         "BING_SITE_VERIFICATION": settings.BING_SITE_VERIFICATION,
         "GTM_CONTAINER_ID": settings.GTM_CONTAINER_ID,
         "GA_MEASUREMENT_ID": settings.GA_MEASUREMENT_ID,
+        # Vide tant que les alertes ne sont pas complètement configurées.
+        "VAPID_PUBLIC_KEY": settings.VAPID_PUBLIC_KEY if actif() else "",
     }

@@ -1,0 +1,15 @@
+{% load static %}{% if VAPID_PUBLIC_KEY %}
+<div class="site-padding site-container">
+  <aside class="k24-alertes" data-alertes="carte" data-cle="{{ VAPID_PUBLIC_KEY }}" hidden>
+    <p class="k24-alertes-titre">Être prévenu quand il y a du nouveau ?</p>
+    <p data-alertes-message>Des alertes rares, que vous pouvez couper à tout moment.</p>
+    <p class="k24-alertes-actions">
+      <button type="button" data-alertes-oui>Oui, me prévenir</button>
+      <button type="button" data-alertes-non>Pas maintenant</button>
+      <a href="{% url 'alertes:preferences' %}">Choisir les rubriques</a>
+    </p>
+  </aside>
+</div>
+<link rel="stylesheet" href="{% static 'alertes/alertes.css' %}">
+<script defer src="{% static 'alertes/alertes.js' %}"></script>
+{% endif %}

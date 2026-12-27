@@ -1,0 +1,22 @@
+{% extends "base_page.html" %}
+{% load static %}
+{% block title %}Mes alertes{% endblock %}
+{% block meta_tags %}<meta name="robots" content="noindex">{% endblock %}
+{% block content %}
+<div class="site-padding site-container pt-20 pb-10">
+  <h1 class="font-serif4 font-bold text-4xl">Mes alertes</h1>
+  <section class="k24-alertes" data-alertes="preferences" data-cle="{{ VAPID_PUBLIC_KEY }}">
+    <p data-alertes-message aria-live="polite">Cochez des rubriques, ou aucune pour tout recevoir.</p>
+    <fieldset data-alertes-choix><legend>Rubriques</legend>
+      {% for r in rubriques %}<label><input type="checkbox" name="rubrique" value="{{ r.slug }}"> {{ r.title }}</label>{% endfor %}
+    </fieldset>
+    <p class="k24-alertes-actions">
+      <button type="button" data-alertes-oui>Enregistrer et recevoir les alertes</button>
+      <button type="button" data-alertes-couper hidden>Couper les alertes</button>
+    </p>
+    <p>Nous gardons seulement l'adresse technique de votre navigateur et vos rubriques : ni nom, ni numéro, ni position.</p>
+  </section>
+</div>
+<link rel="stylesheet" href="{% static 'alertes/alertes.css' %}">
+<script defer src="{% static 'alertes/alertes.js' %}"></script>
+{% endblock %}
