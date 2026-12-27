@@ -34,14 +34,14 @@ class SearchViewTests(TestCase):
             with override_settings(SEO_NOINDEX=True):
                 resp = self.client.get(search_url)
                 # Should contain noindex
-                self.assertContains(resp, '<meta name="robots" content="noindex">')
+                self.assertContains(resp, '<meta name="robots" content="noindex, follow">')
                 self.assertEqual(200, resp.status_code)
 
             # Even with SEO_NOINDEX set to False, the search view should still contain noindex
             with override_settings(SEO_NOINDEX=False):
                 resp = self.client.get(search_url)
                 # Should contain noindex
-                self.assertContains(resp, '<meta name="robots" content="noindex">')
+                self.assertContains(resp, '<meta name="robots" content="noindex, follow">')
                 self.assertEqual(200, resp.status_code)
 
     def test_search_view_results(self):

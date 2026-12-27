@@ -21,7 +21,7 @@ class NoindexTests(TestCase):
             resp = self.client.get(self.home.url)
 
         self.assertEqual(200, resp.status_code)
-        self.assertNotContains(resp, '<meta name="robots" content="noindex">')
+        self.assertNotContains(resp, 'noindex')
 
     def test_page_hidden_from_search_results_renders_noindex(self):
         self.home.appear_in_search_results = False
@@ -31,11 +31,11 @@ class NoindexTests(TestCase):
             resp = self.client.get(self.home.url)
 
         self.assertEqual(200, resp.status_code)
-        self.assertContains(resp, '<meta name="robots" content="noindex">')
+        self.assertContains(resp, '<meta name="robots" content="noindex, nofollow">')
 
     def test_global_seo_noindex_renders_noindex(self):
         with override_settings(SEO_NOINDEX=True):
             resp = self.client.get(self.home.url)
 
         self.assertEqual(200, resp.status_code)
-        self.assertContains(resp, '<meta name="robots" content="noindex">')
+        self.assertContains(resp, '<meta name="robots" content="noindex, nofollow">')
