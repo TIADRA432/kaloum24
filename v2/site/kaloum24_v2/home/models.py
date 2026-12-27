@@ -57,6 +57,15 @@ class HomePage(BasePage):
         context["une"] = recents[0] if recents else None
         context["secondaires"] = recents[1:4]
         context["dernieres"] = recents[4:10]
+        context["recents_horodates"] = [
+            {
+                "titre": a.listing_title or a.title,
+                "url": a.url,
+                "iso": a.date.isoformat(),
+            }
+            for a in recents
+            if getattr(a, "date", None)
+        ]
         context["breves"] = list(Breve.objects.filter(en_ligne=True)[:6])
         par_rubrique = []
         for rubrique in ArticleTopic.objects.filter(article_pages__isnull=False).distinct().order_by("title"):

@@ -3,6 +3,13 @@ from django.conf import settings
 from ..alertes.envoi import actif
 
 
+def _whatsapp_chaine_url():
+    url = getattr(settings, "WHATSAPP_CHAINE_URL", "").strip()
+    if url.startswith(("https://whatsapp.com/channel/", "https://www.whatsapp.com/channel/")):
+        return url
+    return ""
+
+
 def global_vars(request):
     return {
         "SEO_NOINDEX": settings.SEO_NOINDEX,
@@ -13,4 +20,5 @@ def global_vars(request):
         "GA_MEASUREMENT_ID": settings.GA_MEASUREMENT_ID,
         # Vide tant que les alertes ne sont pas complètement configurées.
         "VAPID_PUBLIC_KEY": settings.VAPID_PUBLIC_KEY if actif() else "",
+        "WHATSAPP_CHAINE_URL": _whatsapp_chaine_url(),
     }

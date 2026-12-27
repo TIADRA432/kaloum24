@@ -1,0 +1,90 @@
+{% extends "wagtailadmin/base.html" %}
+{% block titletag %}Infos lecteurs & réactions{% endblock %}
+{% block content %}
+{% include "wagtailadmin/shared/header.html" with title="Infos lecteurs & réactions" icon="comment" %}
+<div class="nice-padding">
+    <p><strong>Accès restreint</strong> : ne jamais diffuser le nom ou le contact d'une source sans accord vérifié.</p>
+    <p>
+        <a class="button{% if not filtre %} button-secondary{% endif %}" href="{% url 'interaction_infos_file' %}">Toutes ({{ total_infos }})</a>
+        {% for code, libelle, n in filtres_statuts %}
+        <a class="button{% if filtre == code %} button-secondary{% endif %}" href="{% url 'interaction_infos_file' %}?statut={{ code }}">{{ libelle }} ({{ n }})</a>
+        {% endfor %}
+    </p>
+
+    {% if infos %}
+    <table class="listing">
+        <thead>
+            <tr>
+                <th>Date</th>
+                <th>Sujet / lieu</th>
+                <th>Message</th>
+                <th>Source (interne)</th>
+                <th>Suivi rédaction</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for info in infos %}
+            <tr>
+                <td>{{ info.cree_le|date:"d/m/Y H:i" }}<br><small>#{{ info.pk }}</small></td>
+                <td>
+                    <strong>{{ info.sujet }}</strong>
+                    {% if info.lieu %}<br><small>Lieu : {{ info.lieu }}</small>{% endif %}
+                    {% if info.rubrique %}<br><small>Rubrique : {{ info.rubrique }}</small>{% endif %}
+                </td>
+                <td style="max-width:26rem;white-space:pre-wrap;">{{ info.message }}</td>
+                <td>
+                    {% if info.nom %}<div>{{ info.nom }}</div>{% endif %}
+                    {% if info.contact %}<div><code>{{ info.contact }}</code></div>{% endif %}
+                    {% if info.accord_recontact %}<small>Accord recontact : oui</small>{% elif not info.nom and not info.contact %}<small>Anonyme</small>{% endif %}
+                </td>
+                <td>
+                    <form method="post">
+                        {% csrf_token %}
+                        <input type="hidden" name="info_id" value="{{ info.pk }}">
+                        <input type="hidden" name="filtre" value="{{ filtre }}">
+                        <p>
+                            <select name="statut">
+                                {% for code, libelle in statuts %}
+                                <option value="{{ code }}"{% if info.statut == code %} selected{% endif %}>{{ libelle }}</option>
+                                {% endfor %}
+                            </select>
+                        </p>
+                        <p><textarea name="note_equipe" rows="2" placeholder="Note interne…">{{ info.note_equipe }}</textarea></p>
+                        <button type="submit" class="button button-small">Enregistrer</button>
+                    </form>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <p>Aucune information dans cette file.</p>
+    {% endif %}
+
+    {% if top_reactions %}
+    <h2 style="margin-top:2rem;">Articles les plus commentés par réactions</h2>
+    <table class="listing">
+        <thead>
+            <tr>
+                <th>Article</th>
+                <th>Total</th>
+                <th>Pertinent</th>
+                <th>Utile</th>
+                <th>À débattre</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for r in top_reactions %}
+            <tr>
+                <td>{{ r.page__title }}</td>
+                <td><strong>{{ r.total }}</strong></td>
+                <td>{{ r.pertinent }}</td>
+                <td>{{ r.utile }}</td>
+                <td>{{ r.debattre }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% endif %}
+</div>
+{% endblock %}
