@@ -15,8 +15,9 @@
 </p>
 <nav class="pdl-nav" aria-label="Navigation Pandialectal">
   <a href="{% url 'pandialectal:dashboard' %}?lang={{ langue_ui }}">Parcours</a>
-  <a href="{% url 'pandialectal:comparer' %}?lang={{ langue_ui }}"{% if mode != 'tokoraaje' %} aria-current="page"{% endif %}>Comparer ({{ total_count }})</a>
+  <a href="{% url 'pandialectal:comparer' %}?lang={{ langue_ui }}"{% if mode != 'tokoraaje' and mode != 'classes' %} aria-current="page"{% endif %}>Comparer ({{ total_count }})</a>
   <a href="{% url 'pandialectal:comparer' %}?mode=tokoraaje&amp;lang={{ langue_ui }}"{% if mode == 'tokoraaje' %} aria-current="page"{% endif %}>Faux-amis Tokoraaje ({{ tokoraaje_count }})</a>
+  <a href="{% url 'pandialectal:comparer' %}?mode=classes&amp;lang={{ langue_ui }}"{% if mode == 'classes' %} aria-current="page"{% endif %}>Classes fuc/fuf ({{ fuc_classes|length }}/{{ fuf_classes|length }})</a>
   <a href="{% url 'pandialectal:culture' %}?lang={{ langue_ui }}">Arbre culturel</a>
 </nav>
 {% endblock %}
@@ -29,11 +30,56 @@
 
   <div id="pdl-net-banner" class="pdl-banner" hidden aria-live="polite"></div>
 
-  <div style="display:flex;gap:.5rem;flex-wrap:wrap;margin-bottom:1.25rem;">
+  <div style="display:flex;gap:.5rem;flex-wrap:wrap;margin-bottom:1rem;">
     <a class="pdl-btn {% if mode != 'all' %}pdl-btn--secondary{% endif %}" href="{% url 'pandialectal:comparer' %}?mode=all&amp;lang={{ langue_ui }}">Tout ({{ total_count }})</a>
     <a class="pdl-btn {% if mode != 'regular' %}pdl-btn--secondary{% endif %}" href="{% url 'pandialectal:comparer' %}?mode=regular&amp;lang={{ langue_ui }}">Correspondances fuc ↔ fuf</a>
     <a class="pdl-btn {% if mode != 'tokoraaje' %}pdl-btn--secondary{% endif %}" href="{% url 'pandialectal:comparer' %}?mode=tokoraaje&amp;lang={{ langue_ui }}">Pièges Tokoraaje ({{ tokoraaje_count }})</a>
+    <a class="pdl-btn {% if mode != 'classes' %}pdl-btn--secondary{% endif %}" href="{% url 'pandialectal:comparer' %}?mode=classes&amp;lang={{ langue_ui }}">Classes nominales ({{ fuc_classes|length }} vs {{ fuf_classes|length }})</a>
   </div>
+
+  {% if mode == 'classes' %}
+  <div class="pdl-banner">
+    <strong>Comparaison taxonomique attestée :</strong> le Pulaar du Fuuta Tooro (<code>fuc</code>, Sylla 1982 / SN-2005) documente
+    <strong>{{ fuc_classes|length }} classes</strong>, et le Pular du Fuuta Jaloo (<code>fuf</code>, Caudill &amp; Diallo 2000, Table 4) en documente
+    <strong>{{ fuf_classes|length }}</strong> (notamment les diminutifs <code>kun / koy</code> et <code>ɗan</code>).
+  </div>
+  <div class="pdl-compare-row">
+    <section class="pdl-card pdl-card--accent">
+      <h2 style="margin-top:0;">Fuuta Tooro (<code>fuc</code>) — {{ fuc_classes|length }} classes</h2>
+      <ul style="padding-left:1.1rem;margin:0;display:grid;gap:.45rem;">
+        {% for cl in fuc_classes %}
+        <li>
+          <strong lang="ff">{{ cl.marker }}</strong>
+          <span class="pdl-badge">Vague {{ cl.pedagogical_wave }}</span>
+          <span class="pdl-meta">— {{ cl.semantic_category_fr }}</span>
+        </li>
+        {% endfor %}
+      </ul>
+    </section>
+    <section class="pdl-card pdl-card--accent">
+      <h2 style="margin-top:0;">Fuuta Jaloo (<code>fuf</code>) — {{ fuf_classes|length }} classes</h2>
+      <ul style="padding-left:1.1rem;margin:0;display:grid;gap:.45rem;">
+        {% for cl in fuf_classes %}
+        <li>
+          <strong lang="ff">{{ cl.marker }}</strong>
+          <span class="pdl-badge">Vague {{ cl.pedagogical_wave }}</span>
+          <span class="pdl-meta">— {{ cl.semantic_category_fr }}</span>
+        </li>
+        {% endfor %}
+      </ul>
+    </section>
+  </div>
+  {% else %}
+  <form method="get" class="tc-recherche" style="margin-bottom:1.25rem;" role="search">
+    <input type="hidden" name="mode" value="{{ mode }}">
+    <input type="hidden" name="lang" value="{{ langue_ui }}">
+    <input type="search" name="q" value="{{ query }}" placeholder="Rechercher un mot ou sens (ex. danki, dudal, mbaalu, lit, école)…" aria-label="Rechercher dans Comparer">
+    <button type="submit">Chercher</button>
+  </form>
+  <p class="pdl-meta" style="margin:-.75rem 0 1rem;">
+    Recherche tolérante Unicode NFC (fonctionne avec ou sans crochets <code>ɓ ɗ ŋ ñ ƴ</code>) ·
+    <strong>{{ filtered_count }}</strong> résultat(s){% if page_obj %} — page {{ page_obj.number }} / {{ page_obj.paginator.num_pages }}{% endif %}.
+  </p>
 
   <div class="pdl-grid">
     {% for c in capsules %}
@@ -60,8 +106,23 @@
       <p style="margin:.25rem 0;font-size:.88rem;">{{ c.common_vs_varying_note_fr }}</p>
       <p class="pdl-meta" style="margin:0;">Source : {{ c.source.code }} — {{ c.source_locator }}</p>
     </article>
+    {% empty %}
+    <p class="pdl-banner">Aucune capsule ne correspond à « {{ query }} ». Essayez un autre terme.</p>
     {% endfor %}
   </div>
+
+  {% if page_obj and page_obj.paginator.num_pages > 1 %}
+  <nav style="display:flex;gap:.75rem;align-items:center;justify-content:center;margin-top:1.5rem;flex-wrap:wrap;" aria-label="Pagination Comparer">
+    {% if page_obj.has_previous %}
+      <a class="pdl-btn pdl-btn--secondary" href="?mode={{ mode }}&amp;q={{ query|urlencode }}&amp;lang={{ langue_ui }}&amp;page={{ page_obj.previous_page_number }}">← Précédent</a>
+    {% endif %}
+    <span class="pdl-meta">Page {{ page_obj.number }} / {{ page_obj.paginator.num_pages }}</span>
+    {% if page_obj.has_next %}
+      <a class="pdl-btn pdl-btn--secondary" href="?mode={{ mode }}&amp;q={{ query|urlencode }}&amp;lang={{ langue_ui }}&amp;page={{ page_obj.next_page_number }}">Suivant →</a>
+    {% endif %}
+  </nav>
+  {% endif %}
+  {% endif %}
 </div>
 {% endblock %}
 
