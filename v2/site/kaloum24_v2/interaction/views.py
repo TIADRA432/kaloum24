@@ -1,6 +1,6 @@
 import hashlib
 import json
-from urllib.parse import urlsplit
+from urllib.parse import urlencode, urlsplit
 
 from django.core.cache import cache
 from django.db import IntegrityError, transaction
@@ -13,6 +13,7 @@ from django.views.decorators.http import require_GET, require_POST, require_http
 from kaloum24_v2.news.models import ArticlePage
 from kaloum24_v2.utils.avis import avertir_equipe
 from kaloum24_v2.utils.models import ArticleTopic
+from kaloum24_v2.utils.suivi import nouveau_code_suivi
 
 from .models import (
     CODES_REACTION,
@@ -173,7 +174,11 @@ def j_ai_une_info(request):
                 "envoye": False,
             }, status=400)
 
-        info = InformationLecteur.objects.create(**valeurs)
+        info = InformationLecteur.objects.create(
+            **valeurs,
+            auteur=request.user if request.user.is_authenticated else None,
+            code_suivi=nouveau_code_suivi(),
+        )
         _compter(cle_ip)
         _compter("k24-info-global")
 
@@ -182,17 +187,19 @@ def j_ai_une_info(request):
             f"Sujet : {info.sujet}",
             f"Lieu : {info.lieu or '(non précisé)'}",
             f"Rubrique : {info.rubrique or '(non précisée)'}",
+            f"Code de suivi : {info.code_suivi}",
             f"Contact laissé : {'oui (dans l’admin uniquement)' if info.contact else 'non'}",
             f"File de relecture : {request.build_absolute_uri(reverse('interaction_infos_file'))}",
         ]
         avertir_equipe(f"Information lecteur : {info.sujet}", "\n".join(lignes))
-        return redirect(f"{reverse('j_ai_une_info')}?envoye=1")
+        return redirect(f"{reverse('j_ai_une_info')}?{urlencode({'envoye': '1', 'code': info.code_suivi})}")
 
     return render(request, "interaction/j_ai_une_info.html", {
         "valeurs": valeurs,
         "rubriques": rubriques,
         "erreur": "",
         "envoye": request.GET.get("envoye") == "1",
+        "code_suivi": (request.GET.get("code") or "").strip()[:20],
     })
 
 

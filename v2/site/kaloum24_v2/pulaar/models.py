@@ -711,6 +711,7 @@ class PulaarProposal(models.Model):
     show_name = models.BooleanField("le contributeur accepte que son nom soit affiché", default=False)
     proposed_by = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, blank=True,
                                     on_delete=models.SET_NULL, related_name="+", editable=False)
+    code_suivi = models.CharField("code de suivi", max_length=20, unique=True, null=True, blank=True, editable=False)
     status = models.CharField("statut", max_length=20, choices=STATUTS, default=EN_ATTENTE)
     published_term = models.ForeignKey(PulaarEntry, null=True, blank=True, editable=False,
                                        on_delete=models.SET_NULL, related_name="+")

@@ -1,0 +1,37 @@
+{% extends "base_page.html" %}
+{% load static %}
+
+{% block og_title %}Suivre ma contribution — Kaloum24{% endblock %}
+{% block title %}Suivre ma contribution{% endblock title %}
+
+{% block extra_css %}
+    <meta name="robots" content="noindex, nofollow">
+    <link rel="stylesheet" type="text/css" href="{% static 'home/accueil.css' %}">
+    <link rel="stylesheet" type="text/css" href="{% static 'compte/compte.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="site-padding site-container acc k24-cpt-wrap">
+    <h1 class="rp-titre">Suivre une contribution</h1>
+    <p class="rp-intro">Saisis le code reçu après ton envoi (photo sur la carte, proposition Pulaar ou « J'ai une information »), même sans compte.</p>
+
+    <form method="get" action="{% url 'compte:suivi' %}" class="k24-cpt-form">
+        <div class="k24-cpt-champ">
+            <label for="id_code">Code de suivi</label>
+            <input type="text" id="id_code" name="code" required maxlength="20" value="{{ code }}" placeholder="Ex. K24-A1B2C3D4">
+        </div>
+        <button type="submit" class="k24-cpt-btn">Vérifier le statut</button>
+    </form>
+
+    {% if resultat %}
+    <div class="k24-cpt-ok" style="margin-top:1.5rem;">
+        <p><span class="k24-cpt-badge">{{ resultat.type }}</span></p>
+        <p style="margin:0.5rem 0 0;"><strong>{{ resultat.titre }}</strong></p>
+        <p style="margin:0.35rem 0 0;">Statut actuel : <strong>{{ resultat.statut }}</strong> · Envoyé le {{ resultat.date|date:"d/m/Y à H:i" }}</p>
+        {% if resultat.lien_public %}<p style="margin:0.5rem 0 0;"><a class="k24-cpt-lien" href="{{ resultat.lien_public }}">Voir en ligne →</a></p>{% endif %}
+    </div>
+    {% elif introuvable %}
+    <p class="k24-cpt-erreur" role="alert" style="margin-top:1.25rem;">Aucune contribution trouvée pour le code « {{ code }} ».</p>
+    {% endif %}
+</div>
+{% endblock %}

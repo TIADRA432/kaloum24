@@ -94,24 +94,31 @@ class GalerieTests(TestCase):
         r = self.envoyer(latitude="9.6532281", longitude="-13.5768579", source_position="exif",
                          prise_le="2026-12-12T14:35:01+00:00")
         self.assertEqual(r.status_code, 200, r.content)
-        self.assertTrue(r.json()["ok"])
+        data = r.json()
+        self.assertTrue(data["ok"])
         p = PhotoGeo.objects.get()
-        self.assertEqual((p.statut, p.origine, p.source_position), (PhotoGeo.EN_ATTENTE, PhotoGeo.CONTRIBUTION, "exif"))
+        self.assertEqual((p.statut, p.origine, p.source_position), (PhotoGeo.PUBLIEE, PhotoGeo.CONTRIBUTION, "exif"))
+        self.assertTrue(p.code_suivi.startswith("K24-"))
+        self.assertEqual(data["code_suivi"], p.code_suivi)
         self.assertTrue(p.position_approx)
         self.assertEqual(str(p.latitude), "9.653000")
         self.assertEqual(sorted(p.tags.names()), ["port", "pêche"])
         self.assertEqual(len(mail.outbox), 1)
         self.assertIn("/admin/snippets/galerie/photogeo/edit/", mail.outbox[0].body)
-        # pas publiée tant que la rédaction n'a pas validé
-        self.assertEqual(self.client.get("/galerie/geojson/").json()["features"], [])
+        # U2 : publication directe sur la carte sans validation admin préalable
+        self.assertEqual(len(self.client.get("/galerie/geojson/").json()["features"]), 1)
 
     def test_contribution_sans_javascript_lit_les_metadonnees(self):
         r = self.envoyer(contenu=photo(gps=(9.61, -13.62)), ajax=False, precision="exacte")
-        self.assertRedirects(r, "/galerie/contribuer/?envoi=ok")
         p = PhotoGeo.objects.get()
+        self.assertEqual(r.status_code, 302)
+        self.assertIn("envoi=ok", r["Location"])
+        self.assertIn(p.code_suivi, r["Location"])
         self.assertEqual(p.source_position, PhotoGeo.SOURCE_EXIF)
         self.assertEqual(str(p.latitude), "9.610000")
-        self.assertContains(self.client.get("/galerie/contribuer/?envoi=ok"), "Merci")
+        r_merci = self.client.get(r["Location"])
+        self.assertContains(r_merci, "Merci")
+        self.assertContains(r_merci, p.code_suivi)
 
     def test_refus_droits_robot_et_fichier(self):
         self.assertEqual(self.envoyer(droits="").status_code, 400)

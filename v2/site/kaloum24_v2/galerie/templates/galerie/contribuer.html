@@ -12,9 +12,14 @@
 {% block content %}
 <div class="site-padding site-container gal">
     <h1 class="rp-titre">Proposer une photo</h1>
-    <p class="rp-intro">Votre photo rejoindra la <a href="{% pageurl page %}">carte et galerie</a> après relecture par la rédaction. Une photo par envoi.</p>
+    <p class="rp-intro">Votre photo est publiée directement sur la <a href="{% pageurl page %}">carte et galerie</a> (modération a posteriori en cas de signalement). Anonyme ou connecté, une photo par envoi.</p>
 
-    {% if merci %}<p class="gal-message gal-message--ok">Merci ! Votre photo est arrivée. Elle sera visible après relecture par la rédaction.</p>{% endif %}
+    {% if merci %}
+    <p class="gal-message gal-message--ok">
+        Merci ! Votre photo est publiée sur la <a href="{% pageurl page %}">carte et galerie</a>.
+        {% if code_merci %}<br>Code de suivi (sans compte) : <strong><code>{{ code_merci }}</code></strong> — <a href="{% url 'compte:suivi_code' code_merci %}">suivre ma contribution</a>.{% endif %}
+    </p>
+    {% endif %}
     <p class="gal-message" id="gal-message" hidden></p>
 
     <form id="gal-form" class="gal-form" method="post" enctype="multipart/form-data" action="{% pageurl page %}contribuer/" novalidate>

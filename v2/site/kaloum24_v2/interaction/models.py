@@ -1,3 +1,4 @@
+from django.conf import settings
 from django.db import models
 from django.db.models import Count
 
@@ -60,6 +61,15 @@ class InformationLecteur(models.Model):
     nom = models.CharField(max_length=120, blank=True)
     contact = models.CharField(max_length=160, blank=True)
     accord_recontact = models.BooleanField(default=False)
+    auteur = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name="informations_envoyees",
+        editable=False,
+    )
+    code_suivi = models.CharField("code de suivi", max_length=20, unique=True, null=True, blank=True, editable=False)
     statut = models.CharField(max_length=20, choices=STATUTS_INFO, default="nouveau")
     note_equipe = models.TextField(blank=True)
     cree_le = models.DateTimeField(auto_now_add=True)

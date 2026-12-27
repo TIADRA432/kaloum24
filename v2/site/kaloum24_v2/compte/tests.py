@@ -228,3 +228,79 @@ class ComptePublicTests(TestCase):
         r = self.client.get("/sw.js")
         self.assertContains(r, r"\/compte\/")
         self.assertEqual(chemin_valide("/compte/verifier/secret/"), "")
+
+    def test_u2_suivi_anonyme_rattachement_et_retrait_photo(self):
+        from django.core.files.uploadedfile import SimpleUploadedFile
+        from django.core.management import call_command
+        from django.test import override_settings
+
+        from kaloum24_v2.galerie.models import PhotoGeo
+        from kaloum24_v2.galerie.tests.outils import MEDIA, photo as make_photo
+        from kaloum24_v2.interaction.models import InformationLecteur
+
+        with override_settings(MEDIA_ROOT=MEDIA):
+            call_command("init_kaloum24", verbosity=0)
+            call_command("init_galerie", verbosity=0)
+
+            # 1. Envoi anonyme « J'ai une info » → code de suivi consultable sans compte
+            r_info = self.client.post(reverse("j_ai_une_info"), {
+                "sujet": "Pont endommagé à Coyah",
+                "message": "Le tablier du pont est fissuré depuis les fortes pluies.",
+                "nom": "Anonyme Privé",
+                "contact": "secret@example.org",
+                "accord_recontact": "on",
+            })
+            self.assertEqual(r_info.status_code, 302)
+            inf = InformationLecteur.objects.get()
+            self.assertTrue(inf.code_suivi.startswith("K24-"))
+
+            r_suivi_inf = self.client.get(reverse("compte:suivi_code", args=[inf.code_suivi]))
+            self.assertEqual(r_suivi_inf.status_code, 200)
+            self.assertContains(r_suivi_inf, "Pont endommagé à Coyah")
+            self.assertNotContains(r_suivi_inf, "secret@example.org")
+            self.assertEqual(self.client.get(reverse("compte:suivi_code", args=["K24-00000000"])).status_code, 404)
+
+            # 2. Membre connecté publie directement une photo → rattachée + visible dans /compte/ et profil public
+            self._inscrire(email="ousmane@example.org", nom="Ousmane Bah")
+            lien = _extraire_lien(mail.outbox[-1].body, r"/compte/verifier/[A-Za-z0-9_\-]+/")
+            self.client.get(lien)
+
+            r_get_gal = self.client.get("/galerie/contribuer/")
+            self.assertContains(r_get_gal, 'value="Ousmane Bah"')
+
+            fichier = SimpleUploadedFile("port.jpg", make_photo(gps=(9.55, -13.66)), content_type="image/jpeg")
+            r_up = self.client.post("/galerie/contribuer/", {
+                "photo": fichier,
+                "titre": "Port de Boulbinet",
+                "nom_lieu": "Kaloum",
+                "credit": "Ousmane Bah",
+                "licence": "cc-by-4.0",
+                "precision": "approx",
+                "droits": "on",
+                "site_web": "",
+            }, HTTP_X_REQUESTED_WITH="XMLHttpRequest")
+            self.assertEqual(r_up.status_code, 200)
+            ph = PhotoGeo.objects.get(titre="Port de Boulbinet")
+            self.assertEqual(ph.statut, PhotoGeo.PUBLIEE)
+            self.assertEqual(ph.auteur.email, "ousmane@example.org")
+
+            # Suivi par code + espace /compte/ + profil public
+            r_suivi_ph = self.client.get(reverse("compte:suivi_code", args=[ph.code_suivi]))
+            self.assertContains(r_suivi_ph, "Port de Boulbinet")
+            self.assertContains(r_suivi_ph, f"/galerie/#photo-{ph.pk}")
+            self.assertContains(self.client.get(self.url_tableau), "Port de Boulbinet")
+            self.assertContains(self.client.get(reverse("compte:profil_public", args=[ph.auteur.profil_membre.slug])), "Port de Boulbinet")
+
+            # 3. Signalement a posteriori : 3 IP distinctes mettent automatiquement la photo en attente
+            for ip in ("10.0.1.1", "10.0.1.2", "10.0.1.3"):
+                self.client.post(f"/galerie/signaler/{ph.pk}/", HTTP_X_FORWARDED_FOR=ip)
+            ph.refresh_from_db()
+            self.assertEqual(ph.nb_signalements, 3)
+            self.assertEqual(ph.statut, PhotoGeo.EN_ATTENTE)
+
+            # 4. Republication puis retrait autonome par l'auteur depuis /compte/
+            ph.statut = PhotoGeo.PUBLIEE
+            ph.save(update_fields=["statut"])
+            self.client.post(self.url_tableau, {"action": "retirer_photo", "photo_id": ph.pk})
+            ph.refresh_from_db()
+            self.assertEqual(ph.statut, PhotoGeo.REJETEE)
