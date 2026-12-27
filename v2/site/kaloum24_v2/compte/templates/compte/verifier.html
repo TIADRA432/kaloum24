@@ -1,0 +1,22 @@
+{% extends "base_page.html" %}
+{% load static %}
+
+{% block og_title %}Vérification du compte — Kaloum24{% endblock %}
+{% block title %}Vérification du compte{% endblock title %}
+
+{% block extra_css %}
+    <meta name="robots" content="noindex, nofollow">
+    <link rel="stylesheet" type="text/css" href="{% static 'home/accueil.css' %}">
+    <link rel="stylesheet" type="text/css" href="{% static 'compte/compte.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="site-padding site-container acc k24-cpt-wrap">
+    <h1 class="rp-titre">Lien de vérification invalide ou expiré</h1>
+    <p class="rp-intro">Ce lien d'activation n'est plus valable ou a déjà été utilisé.</p>
+    <p class="k24-cpt-liens">
+        <a class="k24-cpt-lien" href="{% url 'compte:renvoyer_verification' %}">Demander un nouveau lien</a>
+        <a class="k24-cpt-lien" href="{% url 'compte:connexion' %}">Se connecter</a>
+    </p>
+</div>
+{% endblock %}

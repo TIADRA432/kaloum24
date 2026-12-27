@@ -4,7 +4,7 @@
 (function () {
   var ENDPOINT = "/audience/mesure/";
   var chemin = window.location.pathname || "/";
-  if (/^\/(admin|django-admin|static|media|audience|interaction|alertes|healthz)/.test(chemin)) return;
+  if (/^\/(admin|django-admin|static|media|audience|compte|interaction|alertes|healthz)/.test(chemin)) return;
 
   var titre = (document.title || "").slice(0, 180);
   var rubEl = document.querySelector("[data-k24-rubrique]");

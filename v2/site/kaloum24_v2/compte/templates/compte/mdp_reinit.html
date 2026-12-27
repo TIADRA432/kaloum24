@@ -1,0 +1,35 @@
+{% extends "base_page.html" %}
+{% load static %}
+
+{% block og_title %}Nouveau mot de passe — Kaloum24{% endblock %}
+{% block title %}Nouveau mot de passe{% endblock title %}
+
+{% block extra_css %}
+    <meta name="robots" content="noindex, nofollow">
+    <link rel="stylesheet" type="text/css" href="{% static 'home/accueil.css' %}">
+    <link rel="stylesheet" type="text/css" href="{% static 'compte/compte.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="site-padding site-container acc k24-cpt-wrap">
+    <h1 class="rp-titre">Choisir un nouveau mot de passe</h1>
+    {% if invalide %}
+    <p class="k24-cpt-erreur">Ce lien est invalide ou expiré.</p>
+    <p><a class="k24-cpt-lien" href="{% url 'compte:mdp_oublie' %}">Refaire une demande</a></p>
+    {% else %}
+    {% if erreur %}<p class="k24-cpt-erreur" role="alert">{{ erreur }}</p>{% endif %}
+    <form method="post" class="k24-cpt-form">
+        {% csrf_token %}
+        <div class="k24-cpt-champ">
+            <label for="id_password1">Nouveau mot de passe (10 caractères min.)</label>
+            <input type="password" id="id_password1" name="password1" required minlength="10" autocomplete="new-password">
+        </div>
+        <div class="k24-cpt-champ">
+            <label for="id_password2">Confirmer le mot de passe</label>
+            <input type="password" id="id_password2" name="password2" required minlength="10" autocomplete="new-password">
+        </div>
+        <button type="submit" class="k24-cpt-btn">Enregistrer le mot de passe</button>
+    </form>
+    {% endif %}
+</div>
+{% endblock %}

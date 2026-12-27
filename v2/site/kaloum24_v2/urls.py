@@ -50,6 +50,7 @@ urlpatterns = [
     path("interaction/", include("kaloum24_v2.interaction.urls")),
     path("s-inscrire/", audience_views.s_inscrire, name="s_inscrire"),
     path("audience/", include("kaloum24_v2.audience.urls")),
+    path("compte/", include("kaloum24_v2.compte.urls")),
     path("meteo/", home_views.meteo_page, name="meteo"),
     path("convertisseur/", prix_views.convertisseur, name="convertisseur"),
     path("prix/", include("kaloum24_v2.prix.urls")),
