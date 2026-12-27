@@ -1,6 +1,6 @@
 # Kaloum24 — Plan d'évolution (sprints)
 
-> Rédigé le 2026-11-21, enrichi le même jour (volet Prix, backlog unifié §5 bis) et le 2026-12-27 (espace membre et contributeur hors admin §5 sexies). Complète `HANDOFF_AGENT.md` (état technique), `GUIDE_REDACTION_WAGTAIL.md` (équipe), `PLAN_OBSERVATOIRE_PRIX.md` (volet Prix), `PLAN_COMMUNAUTE.md` (commentaires, comptes, forum) et `PLAN_ESPACE_CONTRIBUTEUR.md` (espace membre hors admin).
+> Rédigé le 2026-11-21, enrichi le même jour (volet Prix, backlog unifié §5 bis) et le 2026-12-27 (plateforme participative & interface éditoriale hors admin §5 sexies). Complète `HANDOFF_AGENT.md` (état technique), `GUIDE_REDACTION_WAGTAIL.md` (équipe), `PLAN_OBSERVATOIRE_PRIX.md` (volet Prix), `PLAN_COMMUNAUTE.md` (commentaires, comptes, forum) et `PLAN_ESPACE_CONTRIBUTEUR.md` (plateforme participative hors admin).
 > Règles du projet inchangées : aucun contenu inventé, « IA ≠ autorité linguistique », provenance obligatoire, aucun secret dans le code.
 
 ## 1. Point de départ (constat)
@@ -115,9 +115,9 @@ Demande du propriétaire : définir une vraie identité visuelle (polices, coule
 
 Alertes, suivi des contributions, signalements, réactions, canaux et accords : voir `PLAN_INTERACTION.md` (phases N0 à N5). Plan seulement, « go » requis. Premier point : sur Render gratuit, l'envoi SMTP est bloqué.
 
-## 5 sexies. Espace membre et contributeur hors admin (2026-12-27)
+## 5 sexies. Plateforme participative et interface éditoriale hors admin (2026-12-27)
 
-Création de compte public hors périmètre `/admin/` et `/django-admin/` pour écrire et soumettre des articles, ajouter des photos géolocalisées sur la carte (`galerie`), proposer des mots pulaar, envoyer des informations et suivre l'état de ses contributions après modération : voir `PLAN_ESPACE_CONTRIBUTEUR.md` (paliers U1 à U4). Plan uniquement, « go » requis.
+Plateforme participative avec publication directe (sans validation administrative obligatoire), contributions anonymes ou identifiées (carte, photos, Pulaar, « J'ai une info », commentaires) et **interface éditoriale complète (CMS frontend)** indépendante de `/admin/` et `/django-admin/` : voir `PLAN_ESPACE_CONTRIBUTEUR.md` (paliers U1 à U4 : M, M, L, M). Plan uniquement, « go » requis.
 
 ## 5 bis. Backlog unifié et priorisé (mis à jour le 2026-12-27)
 
@@ -144,7 +144,7 @@ Le volet **Prix** (détails dans `PLAN_OBSERVATOIRE_PRIX.md`) et deux nouvelles 
 | 17 | P4 | Signalements sur carte (carburant, embouteillages, électricité) | M | H | L | **modération, rumeurs** | P2 |
 | 18 | M2 | Cours des matières premières minières | B | M | S | licence données | P1 |
 | 19 | C3 | Blogs d'utilisateurs (non planifié ; profil public d'abord) | B | M | L | modération | C2 |
-| hors ordre | U1–U4 | **Espace membre & contributeur hors admin** (`PLAN_ESPACE_CONTRIBUTEUR.md`) : comptes publics, articles soumis, photos carte, Pulaar | H | **très H** | M à L | modération, données perso | API e-mail |
+| hors ordre | U1–U4 | **Plateforme participative & CMS frontend hors admin** (`PLAN_ESPACE_CONTRIBUTEUR.md`) : comptes (M), carte participative directe (M), interface éditoriale complète (L), communauté/commentaires (M) | H | **très H** | L | antispam, abus, données perso | API e-mail |
 | hors ordre | E1 | **Cours de pulaar** (`PLAN_COURS_PULAAR.md`) : pilote de 3 leçons, « go » du propriétaire le 2026-12-16 | M | **très H** | L | validation et voix humaines | locuteur |
 
 **Nouveau (communauté)** : détails dans `PLAN_COMMUNAUTE.md`. Les commentaires (C1) viennent juste après les contributeurs, car ils reposent sur la même charte et la même modération ; le forum (C2) attend une audience et des modérateurs formés.

@@ -1,145 +1,128 @@
-# Kaloum24 — Espace membre et contributeur hors périmètre admin
+# Kaloum24 — Plateforme participative : comptes, carte, interface éditoriale hors admin
 
-> Conception du 2026-12-27. **Plan uniquement — rien n'est encore codé (« go » requis).**
+> Révision du 2026-12-27 (orientation participative à publication directe). **Plan uniquement — rien n'est encore codé (« go » requis).**
 > S'articule avec `PLAN_EVOLUTION.md` (§5 sexies et §5 bis), `PLAN_COMMUNAUTE.md` (C1), `PLAN_INTERACTION.md` et le module existant `galerie`.
 
 ---
 
-## 1. Objectif et principe directeur
+## 1. Vision et principe directeur
 
-Permettre à tout utilisateur de **créer un compte sur le site public** et de contribuer activement à Kaloum24 — **écrire des articles**, **publier des photos géolocalisées sur la carte**, **proposer des mots pulaar**, **envoyer une info ou un relevé de prix** — **sans jamais accéder à `/admin/` (Wagtail) ni à `/django-admin/`**.
+Faire de Kaloum24 une **plateforme participative avec publication directe, contributions anonymes ou identifiées, et une véritable interface éditoriale applicative (CMS frontend) totalement indépendante de `/admin/` (Wagtail) et `/django-admin/`**.
 
-**Trois règles non négociables :**
-1. **Isolation stricte hors admin** : un compte créé publiquement a toujours `is_staff = False`, `is_superuser = False` et aucun rôle Wagtail. Les routes `/admin/` et `/django-admin/` lui restent totalement inaccessibles.
-2. **Modération systématique avant publication** : aucun article ni aucune photo ne paraît directement en ligne sans validation humaine de la rédaction (responsabilité éditoriale HAC / loi guinéenne L/2016/037/AN).
-3. **Un seul compte pour toute la plateforme** : le même compte sert pour les articles, la carte photo, le dictionnaire pulaar, les signalements, les commentaires (C1) et les relevés de prix (P2).
+**Trois niveaux d'usage distincts :**
+1. **Contribution anonyme** : ajout de lieux/photos sur la carte, propositions Pulaar, « J'ai une info » et commentaires sous pseudonyme, sans obligation de créer un compte ni de vérifier un e-mail — avec un **identifiant de suivi** pour retrouver l'état de sa contribution.
+2. **Contribution avec compte** (`/compte/`) : profil public, rattachement des contributions (carte, Pulaar, signalements, commentaires), suivi centralisé, préférences et suppression autonome du compte.
+3. **Gestion éditoriale par les contributeurs autorisés** (`/edition/`) : véritable CMS frontend permettant de rédiger, illustrer, prévisualiser, publier directement en `ArticlePage` et gérer ses contenus **sans jamais passer par l'administration Wagtail ni par une validation administrative obligatoire**.
 
----
-
-## 2. Architecture du compte utilisateur (`/compte/`)
-
-### 2.1 Modèle de données
-Le projet dispose déjà de `kaloum24_v2.users.User` (héritant d'`AbstractUser`). On ajoute une nouvelle application Django légère `kaloum24_v2.comptes` (ou un modèle dans `users`) contenant :
-
-- **`ProfilContributeur`** (`OneToOneField` vers `User`) :
-  - `nom_affiche` : nom ou pseudonyme affiché en signature publique.
-  - `slug` : identifiant lisible pour le futur profil public (`/contributeurs/<slug>/`).
-  - `bio` : courte présentation (250 caractères max).
-  - `ville` : ville / préfecture (ex. Conakry, Labé, Kankan…).
-  - `avatar` : image optionnelle redimensionnée et nettoyée (sans EXIF).
-  - `niveau` : `membre` (par défaut) · `contributeur_verifie` · `correspondant_local`.
-  - `statut` : `actif` · `suspendu` · `banni` (avec `motif_moderation`).
-  - `charte_acceptee_le` : horodatage d'acceptation de la charte éditoriale.
-  - `email_verifie` : booléen (vérification requise avant toute soumission).
-  - `auteur_wagtail` : `ForeignKey` optionnelle vers `utils.AuthorSnippet` (créée/liée par la rédaction lors de la première publication d'un article).
-
-### 2.2 Parcours d'authentification publique
-- `/compte/inscription/` : pseudo, e-mail, mot de passe (règles Django), case obligatoire d'acceptation de la charte et de la politique de confidentialité + protection anti-bot (honeypot + limite de débit).
-- `/compte/verifier-email/<token>/` : lien signé envoyé via API e-mail transactionnelle (ex. Brevo/Resend — **note** : SMTP direct bloqué sur Render gratuit, voir `PLAN_INTERACTION.md`).
-- `/compte/connexion/` et `/compte/deconnexion/` : sessions sécurisées (`HttpOnly`, `SameSite=Lax`, HTTPS).
-- `/compte/mot-de-passe-oublie/` : réinitialisation par lien signé valable 1 heure.
-- `/compte/parametres/` : modification du profil, changement de mot de passe, **suppression du compte** (droit à l'effacement : suppression des données personnelles et anonymisation des contributions conservées).
+**Principe fondamental :** les contributeurs disposent de toutes les fonctionnalités éditoriales nécessaires sans recevoir pour autant des droits d'administration technique (`is_staff = False`, `is_superuser = False`).
 
 ---
 
-## 3. Tableau de bord personnel « Mon espace » (`/compte/`)
+## 2. Architecture des 5 espaces
 
-Page d'accueil privée du membre connecté, sobre et rapide sur mobile :
-- **Résumé** : nombre d'articles publiés / en attente, photos sur la carte, mots pulaar proposés.
-- **Accès rapides** :
-  - *Écrire un article* (`/compte/articles/nouveau/`)
-  - *Ajouter une photo sur la carte* (`/galerie/contribuer/`)
-  - *Proposer un mot pulaar* (`/pulaar/proposer/`)
-  - *Envoyer une info à la rédaction* (`/j-ai-une-info/`)
-- **Suivi de mes contributions** : liste unifiée avec badge de statut clair :
-  - `Brouillon` · `En attente de relecture` · `Modifications demandées` (avec note de la rédaction) · `Publié` (avec lien direct) · `Refusé`.
-
----
-
-## 4. Écrire et soumettre des articles hors admin (`/compte/articles/`)
-
-### 4.1 Pourquoi un modèle dédié plutôt que l'admin Wagtail
-Donner accès à Wagtail à des centaines d'utilisateurs expose l'arbre de pages, la médiathèque partagée et des permissions complexes. On utilise donc un modèle tampon **`ArticleSoumis`** :
-
-- `auteur` (`ForeignKey(User)`)
-- `titre`, `rubrique` (`ForeignKey(ArticleTopic)`), `dateline` (ville/lieu), `langue` (`fr`, `ff`, `en`)
-- `chapo` (`introduction`), `corps` (texte structuré : paragraphes, intertitres, citations, listes — sanitizé côté serveur, zéro HTML arbitraire)
-- `image_principale` (stockée dans un dossier/bucket dédié aux soumissions, taille et format vérifiés), `credit_image`, `droits_confirmes` (case obligatoire)
-- `sources` (liens / références vérifiables par la rédaction)
-- `statut` : `brouillon` · `soumis` · `a_revoir` · `publie` · `refuse`
-- `note_redaction` (retour affiché au contributeur si `a_revoir` ou `refuse`)
-- `article_wagtail` (`ForeignKey` vers `news.ArticlePage`, renseigné après validation)
-- `cree_le`, `modifie_le`, `soumis_le`
-
-### 4.2 Flux éditorial
-1. Le membre rédige et enregistre son **brouillon** (éditable autant de fois que voulu).
-2. Il clique sur **Soumettre à la rédaction** → statut `soumis`, notification à l'équipe.
-3. Dans l'admin Wagtail (menu *Contributions → Articles soumis*), un rédacteur relit :
-   - **Demander des modifications** (`a_revoir` + commentaire visible par l'auteur dans son espace).
-   - **Refuser** (`refuse` + motif court).
-   - **Valider et créer l'article** : en 1 clic, crée l'`ArticlePage` Wagtail correspondante (en brouillon ou publiée), associe la fiche `AuthorSnippet` du contributeur et appose l'étiquette *Contribution* / *Tribune*.
-
----
-
-## 5. Ajouter des photos sur la carte (Map / Galerie) (`/galerie/contribuer/` & `/compte/photos/`)
-
-Le module `kaloum24_v2.galerie` existe déjà (carte Leaflet, extraction EXIF, validation `PhotoGeo.EN_ATTENTE`, modération dans Wagtail). On l'enrichit sans casser la contribution existante :
-
-- Ajout sur `PhotoGeo` d'un champ `auteur = ForeignKey(User, null=True, blank=True, on_delete=SET_NULL)` et `motif_refus = TextField(blank=True)`.
-- **Quand l'utilisateur est connecté** sur `/galerie/contribuer/` :
-  - `credit` et `contact` sont pré-remplis depuis son profil (modifiables).
-  - La photo est automatiquement rattachée à son compte (`auteur = request.user`).
-  - L'utilisateur choisit la position exacte ou approximative sur la carte (ou via EXIF), la licence et les mots-clés.
-- **Dans `/compte/photos/`** :
-  - L'utilisateur voit toutes ses photos envoyées, leur position sur la carte et leur statut (`En attente`, `Publiée`, `Refusée`).
-  - Tant que la photo est `En attente`, il peut modifier le titre, la légende, le lieu ou la retirer.
-  - Pour une photo publiée, il peut demander son retrait en 1 clic.
-
----
-
-## 6. Autres éléments hors périmètre admin rattachés au compte
-
-| Module existant ou prévu | Ce que le compte utilisateur apporte |
+| Espace | Périmètre |
 |---|---|
-| **Dictionnaire Pulaar** (`/pulaar/proposer/`) | Champ `auteur` optionnel sur les propositions de mots, définitions, exemples et audios → suivi dans `/compte/pulaar/` + attribution de crédit si accepté. |
-| **« J'ai une info »** (`/j-ai-une-info/`) | Rattachement optionnel au compte (l'envoi anonyme reste possible pour la protection des sources) → suivi de prise en compte dans `/compte/`. |
-| **Observatoire des prix** (`prix`, palier P2) | Relevés de prix soumis par des membres vérifiés avec historique et score de fiabilité. |
-| **Commentaires & réactions** (`PLAN_COMMUNAUTE.md`, C1) | Commentaires sous pseudo vérifié, historique et notifications de réponse. |
-| **Préférences & alertes** (`audience`, `alertes`) | Gestion centralisée des rubriques suivies, de la lettre d'info et des notifications push. |
+| **1. Interface publique** | Lecture • Carte participative • Articles • Dictionnaire & cours Pulaar • Commentaires |
+| **2. Espace personnel (`/compte/`)** | Inscription • Connexion • Profil • Mes contributions • Suivi • Paramètres & suppression |
+| **3. Espace éditorial (`/edition/`)** | Tableau de bord éditorial • Rédaction & édition d'articles • Brouillons & publications • Médias & galeries • Catégories & étiquettes • Aperçu • Auteurs & contributeurs • Historique |
+| **4. Backend applicatif** | Django • Wagtail (moteur CMS en arrière-plan) • API • Permissions granulaires • Stockage médias |
+| **5. Administration technique séparée (`/admin/`, `/django-admin/`)** | Superadministration • Configuration système • Sécurité • Gestion technique |
 
 ---
 
-## 7. Sécurité, anti-abus et cadre légal
+## 3. Paliers de contribution et publication (U1 → U4)
 
-- **Quotas (rate limiting)** par compte et par IP :
-  - Inscription : 5 / heure par IP.
-  - Soumissions d'articles : 3 / jour (nouveau compte), relevable pour `contributeur_verifie`.
-  - Envois de photos sur la carte : 10 / heure (déjà en place dans `galerie/vues.py`, étendu par compte).
-- **Sécurité des contenus** :
-  - Assainissement strict du texte des articles (aucune balise `<script>`, `<iframe>`, `on*`).
-  - Validation MIME + ré-encodage Pillow des images uploadées (déjà présent dans `galerie/traitement.py`, réutilisé pour `ArticleSoumis` et les avatars).
-- **Modération & gouvernance** :
-  - Suspension ou bannissement d'un compte en 1 clic depuis Wagtail (n'efface pas les contenus déjà publiés sous contrat/licence, bloque toute nouvelle soumission).
-  - Journal des décisions de modération (qui, quand, pourquoi).
-- **Cadre légal guinéen** :
-  - Loi **L/2016/037/AN** : collecte minimale (pseudo + e-mail), politique de confidentialité claire, suppression de compte autonome.
-  - **HAC / loi sur la liberté de la presse** : relecture obligatoire avant publication, confirmation des droits photo/texte, droit de réponse et retrait rapide.
+| Palier | Périmètre fonctionnel | Taille |
+|---|---|---|
+| **U1 — Comptes et identités** | Comptes publics (`/compte/`), inscription, connexion, vérification e-mail via API transactionnelle, profil public, gestion et suppression du compte. Isolation stricte entre espace public et administration technique. | **M** |
+| **U2 — Carte participative** | Ajout de lieux et de photos sur la carte, possibilité de contribuer anonymement ou avec un compte, propositions Pulaar, fonctionnalité « J'ai une info », identifiant de suivi sans compte, suivi des contributions et de leurs statuts. **Publication des contributions sans validation administrative préalable.** | **M** |
+| **U3 — Publication d'articles (CMS frontend)** | Création, modification, sauvegarde et publication d'articles depuis une **interface éditoriale publique dédiée** (`/edition/`). Brouillons, images/galeries, catégories, tags, auteurs, aperçu, historique et **publication directe en `ArticlePage`**. Aucun passage obligatoire par une validation administrateur. | **L** |
+| **U4 — Communauté et contributeurs** | Pages publiques `/contributeurs/<slug>/`, profil et niveau « Contributeur vérifié », commentaires sur les articles avec compte, sous pseudonyme ou sous identité publique, gestion des contributions, ponts vers C1 (commentaires) et P2 (prix). | **M** |
+
+> **Dimensionnement U3 (taille L)** : U3 est conçu comme un véritable CMS frontend (et non un simple formulaire de soumission), avec tableau de bord, médiathèque, taxonomies, aperçu, permissions par rôle/contenu et historique de révisions, tout en s'appuyant sur Wagtail en arrière-plan.
 
 ---
 
-## 8. Feuille de route proposée (4 paliers)
+## 4. Règles fonctionnelles détaillées
 
-| Palier | Contenu | Taille | Dépend de | Critère de réussite |
-|---|---|---|---|---|
-| **U1** | **Comptes publics & « Mon espace »** : inscription, vérification e-mail, connexion, mot de passe oublié, profil, suppression de compte, isolation stricte hors `/admin/`. | M | API e-mail transactionnelle (Render bloque SMTP) | Un utilisateur crée son compte, vérifie son e-mail, accède à `/compte/`, reçoit 403/redirection sur `/admin/`, et peut supprimer son compte. |
-| **U2** | **Rattachement Carte Photo + Pulaar + « J'ai une info »** : liaison `auteur` sur `PhotoGeo` et propositions Pulaar/info, tableau de suivi des statuts dans `/compte/`. | S | U1 | Une photo envoyée sur `/galerie/contribuer/` par un membre apparaît dans `/compte/photos/` et passe à *Publiée* dès validation dans Wagtail. |
-| **U3** | **Rédaction d'articles hors admin** : `ArticleSoumis`, brouillons, soumission, file de relecture Wagtail, conversion en 1 clic vers `ArticlePage`. | M | U1 | Un membre rédige un brouillon, le soumet, reçoit un retour ou voit son article publié sur `/actualites/` avec sa signature. |
-| **U4** | **Profil public & niveaux de confiance** : page `/contributeurs/<slug>/`, badge *Contributeur vérifié*, pont vers C1 (commentaires) et P2 (relevés de prix). | S à M | U2, U3 | La fiche publique d'un contributeur liste ses articles publiés, ses photos carte et ses contributions pulaar. |
+### 4.1 Publication sans validation administrative
+- Les utilisateurs autorisés peuvent **publier directement** sans workflow bloquant de validation par un administrateur.
+- Les articles publiés deviennent immédiatement accessibles publiquement (`ArticlePage` live dans Wagtail).
+- Les statuts **Brouillon** et **Publié** (ainsi que *Dépublié / Archivé*) restent disponibles à tout moment.
+- Les auteurs conservent leurs droits de modification selon leurs permissions (ex. modifier ses propres articles ; droits étendus pour les éditeurs autorisés).
+- La modération s'exerce **a posteriori** (signalement par les lecteurs, outils de retrait rapide, suspension en cas d'abus) plutôt que par blocage préalable systématique.
+
+### 4.2 Contributions anonymes et identifiées sur la carte (`galerie`) & autres modules
+- L'ajout d'une **information géographique** et/ou d'une **photo** sur la carte (`/galerie/contribuer/`) est possible **sans créer de compte** (dans le respect des règles de sécurité : validation MIME, poids max, ré-encodage Pillow, limitation de fréquence).
+- Un utilisateur connecté peut rattacher automatiquement ses contributions à son profil et pré-remplir son crédit photo.
+- Les **propositions Pulaar** (`/pulaar/proposer/`) et **« J'ai une info »** (`/j-ai-une-info/`) fonctionnent avec ou sans compte.
+- **Identifiant de contribution (suivi sans compte)** : chaque envoi anonyme génère un code/lien de suivi unique permettant au contributeur de retrouver le statut de sa contribution sans posséder de compte.
+- Publication directe sans validation administrative préalable (avec mécanisme de signalement et retrait rapide en cas d'abus).
+
+### 4.3 Commentaires sur les articles (U4 / C1)
+Trois modes pris en charge :
+
+| Mode | Fonctionnement |
+|---|---|
+| **Connecté** | Commentaire associé au compte et au profil du membre. |
+| **Pseudonyme** | Commentaire publié sous un pseudonyme libre, sans obligation de créer un compte. |
+| **Identité publique** | Affichage du nom public et lien vers `/contributeurs/<slug>/` pour les contributeurs connectés. |
+
+Fonctionnalités associées :
+- Modification et suppression selon les droits (auteur connecté dans une fenêtre donnée, modérateur/éditeur autorisé).
+- Signalement d'un commentaire abusif avec mise en examen / retrait rapide.
+- Protection antispam (honeypot, filtres de liens/mots, limitation de fréquence).
+
+### 4.4 Interface éditoriale complète hors admin (`/edition/`)
+Décision structurante : l'espace éditorial est une **application frontend dédiée**, indépendante de `/admin/` et de l'interface d'administration Wagtail.
+
+Fonctionnalités incluses :
+- **Tableau de bord éditorial** : vue d'ensemble des brouillons, articles publiés, photos récentes, signalements.
+- **Création et édition d'articles** : éditeur structuré (titres, paragraphes, citations, listes, images intégrées, sources, langue `fr`/`ff`/`en`, lieu/`dateline`, SEO title & description).
+- **Gestion des brouillons et publications** : enregistrer en brouillon, publier directement en `ArticlePage`, dépublier, planifier.
+- **Gestion des médias et galeries** : upload, recadrage/compression automatique, crédits photo, réutilisation de ses médias et gestion des galeries carte.
+- **Gestion des catégories et étiquettes** : sélection/organisation des rubriques (`ArticleTopic`) et tags.
+- **Aperçu avant publication** : rendu fidèle de la page article avant mise en ligne.
+- **Gestion des auteurs et contributeurs** : attribution de la signature (`AuthorSnippet` liée au profil), co-auteurs, niveau « Contributeur vérifié ».
+- **Historique des modifications et traçabilité** : journal des créations, éditions, publications et retraits (qui, quand, diff/version).
 
 ---
 
-## 9. Décisions à valider avant le « go »
+## 5. Modèle de permissions granulaires
 
-1. **Vérification e-mail** : quel service API utiliser sur Render gratuit (ex. **Brevo** ou **Resend**, gratuits jusqu'à 100–300 e-mails/jour) ?
-2. **Contributions anonymes** : garder l'envoi de photos sur la carte et de mots pulaar possible *sans compte* (recommandé pour ne pas freiner les contributions ponctuelles), tout en offrant le suivi et les articles *avec compte* ?
-3. **Ordre de déploiement** : démarrer par **U1 + U2** (comptes + carte photo + Pulaar) puis **U3** (articles hors admin) ?
+| Rôle applicatif (hors `/admin/`) | Droits |
+|---|---|
+| **Visiteur anonyme** | Lecture, ajout lieu/photo sur la carte (avec code de suivi), proposition Pulaar, « J'ai une info », commentaire sous pseudonyme, signalement. |
+| **Membre (compte vérifié)** | Tout ce qui précède rattaché au profil + « Mon espace » (`/compte/`), édition/suppression de ses contributions selon droits, commentaires sous identité publique. |
+| **Contributeur autorisé / vérifié** | Accès à `/edition/` : création, édition et **publication directe** de ses articles (`ArticlePage`), gestion de ses médias, badge « Contributeur vérifié », page `/contributeurs/<slug>/`. |
+| **Éditeur (hors admin technique)** | Gestion éditoriale étendue dans `/edition/` : édition/retrait d'articles signalés, gestion des catégories/tags et des auteurs, traitement des signalements. |
+| **Administrateur technique** | Accès exclusif à `/admin/` et `/django-admin/` (configuration système, sécurité, sauvegardes, gestion technique). |
+
+---
+
+## 6. Conditions techniques transversales
+
+- **Antispam et limitation de fréquence** : quotas stricts par IP et par compte (surtout sur les contributions anonymes : carte, commentaires, propositions) + honeypot / détection de rafales.
+- **Validation des fichiers** : contrôle strict des formats MIME, limites de taille, ré-encodage Pillow (reprise de `galerie/traitement.py`), nettoyage des métadonnées sensibles.
+- **Traçabilité** : journal horodaté des publications, modifications, dépublications et retraits (auteur ou empreinte technique anonymisée, horodatage, action).
+- **Permissions granulaires** : vérifications côté serveur sur chaque vue/API par utilisateur et par objet (impossible de modifier ou supprimer le contenu d'un autre utilisateur sans permission explicite).
+- **Signalement et retrait *a posteriori*** : bouton « Signaler » sur articles, photos carte et commentaires + file de retrait rapide pour les éditeurs autorisés, sans bloquer la publication initiale.
+- **Vérification e-mail ciblée** : obligatoire pour activer un compte utilisateur (`/compte/`) via API transactionnelle (ex. Brevo/Resend, car SMTP est bloqué sur Render gratuit), **jamais obligatoire** pour les contributions anonymes.
+- **Conformité données personnelles** : collecte minimale (loi guinéenne L/2016/037/AN), politique de confidentialité, suppression autonome du compte.
+
+---
+
+## 7. Critères de réussite par palier
+
+- **U1** : inscription, vérification e-mail via API, connexion, profil, suppression de compte ; un compte public est bloqué sur `/admin/` et `/django-admin/`.
+- **U2** : un visiteur anonyme ajoute un lieu + photo sur la carte et obtient un code de suivi ; un membre connecté ajoute une photo rattachée à son profil ; publication directe sans validation admin ; spam bloqué par rate limiting.
+- **U3** : un contributeur autorisé rédige un article dans `/edition/`, ajoute une image, prévisualise, publie directement en `ArticlePage` visible sur `/actualites/`, puis le modifie avec historique tracé — sans jamais ouvrir `/admin/`.
+- **U4** : `/contributeurs/<slug>/` affiche le profil et les publications ; un lecteur commente en mode connecté, pseudonyme ou identité publique ; le signalement et le retrait fonctionnent.
+
+---
+
+## 8. Points à confirmer avant le « go » de U1
+
+1. **API e-mail transactionnelle** sur Render gratuit : **Brevo** ou **Resend** ?
+2. **Accès à la publication directe d'articles (U3)** : tout compte vérifié peut publier directement dès l'inscription, ou l'attribution du rôle *Contributeur autorisé* se fait sur demande / automatiquement après vérification e-mail ?
+3. **Lancement** : démarrage par **U1** (comptes & identités) puis **U2** (carte participative), **U3** (CMS frontend) et **U4** (communauté & commentaires) ?
