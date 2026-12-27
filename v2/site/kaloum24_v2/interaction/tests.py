@@ -12,7 +12,7 @@ from kaloum24_v2.home.models import HomePage
 from kaloum24_v2.news.models import ArticlePage, NewsListingPage
 from kaloum24_v2.utils.models import ArticleTopic, AuthorSnippet
 
-from .models import InformationLecteur, ReactionArticle
+from .models import InformationLecteur, OptionSondage, ReactionArticle, Sondage, VoteSondage
 from .views import INFOS_PAR_HEURE_IP, REACTIONS_PAR_HEURE_IP
 
 
@@ -273,3 +273,81 @@ class NouveauWhatsappSwTests(TestCase):
         r = self.client.get("/sw.js")
         self.assertContains(r, "j-ai-une-info")
         self.assertContains(r, "interaction")
+
+
+class SondageTests(TestCase):
+    def setUp(self):
+        cache.clear()
+        self.sondage = Sondage.objects.create(
+            question="Quel dossier voulez-vous lire cette semaine ?",
+            contexte="Question test",
+            actif=True,
+        )
+        self.opt1 = OptionSondage.objects.create(sondage=self.sondage, libelle="Énergie", ordre=1)
+        self.opt2 = OptionSondage.objects.create(sondage=self.sondage, libelle="Éducation", ordre=2)
+        self.url_voter = reverse("interaction:voter_sondage", args=[self.sondage.pk])
+
+    def _voter(self, option_id, jeton="a" * 32, origine="http://testserver"):
+        kwargs = {"content_type": "application/json"}
+        if origine is not None:
+            kwargs["HTTP_ORIGIN"] = origine
+        return self.client.post(
+            self.url_voter,
+            json.dumps({"option_id": option_id, "jeton": jeton}),
+            **kwargs,
+        )
+
+    def test_sondage_affiche_sur_accueil_avec_mention_non_representatif(self):
+        _creer_article(slug="actu-sondage")
+        r = self.client.get("/")
+        self.assertEqual(r.status_code, 200)
+        self.assertContains(r, "Quel dossier voulez-vous lire cette semaine ?")
+        self.assertContains(r, "Sondage non représentatif")
+        self.assertContains(r, "Énergie")
+
+    def test_vote_unique_puis_doublon_409_et_cloture(self):
+        r1 = self._voter(self.opt1.pk, jeton="a" * 32)
+        self.assertEqual(r1.status_code, 200)
+        self.assertEqual(r1.json()["total"], 1)
+
+        # Même appareil : refus 409 avec résultats
+        r_dup = self._voter(self.opt2.pk, jeton="a" * 32)
+        self.assertEqual(r_dup.status_code, 409)
+        self.assertTrue(r_dup.json()["deja_vote"])
+        self.assertEqual(VoteSondage.objects.count(), 1)
+
+        # Deuxième appareil : 50 % / 50 %
+        r2 = self._voter(self.opt2.pk, jeton="b" * 32)
+        self.assertEqual(r2.status_code, 200)
+        self.assertEqual(r2.json()["total"], 2)
+        self.assertEqual([o["pct"] for o in r2.json()["options"]], [50, 50])
+
+        # Origine invalide refusée
+        self.assertEqual(self._voter(self.opt1.pk, jeton="c" * 32, origine="https://evil.example").status_code, 400)
+
+        # Sondage clos : vote refusé
+        self.sondage.clos = True
+        self.sondage.save()
+        self.assertEqual(self._voter(self.opt1.pk, jeton="c" * 32).status_code, 400)
+
+    def test_admin_sondages_creation_et_cloture(self):
+        User = get_user_model()
+        perm = Permission.objects.get(codename="access_admin")
+        relecteur = User.objects.create_user(username="relec_s", password="x" * 12, is_staff=True)
+        relecteur.user_permissions.add(perm)
+        grp, _ = Group.objects.get_or_create(name="Relecteurs")
+        relecteur.groups.add(grp)
+        self.client.force_login(relecteur)
+
+        url = reverse("interaction_sondages")
+        self.assertEqual(self.client.get(url).status_code, 200)
+        r = self.client.post(url, {
+            "action": "creer",
+            "question": "Nouvelle question hebdomadaire test ?",
+            "option_1": "Oui",
+            "option_2": "Non",
+        })
+        self.assertEqual(r.status_code, 302)
+        self.assertEqual(Sondage.objects.filter(question__startswith="Nouvelle question").count(), 1)
+        self.sondage.refresh_from_db()
+        self.assertFalse(self.sondage.actif)

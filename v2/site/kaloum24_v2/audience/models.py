@@ -1,5 +1,6 @@
 import secrets
 
+from django.conf import settings
 from django.db import models
 from django.utils import timezone
 
@@ -118,3 +119,30 @@ class AbonneLecteur(models.Model):
 
     def __str__(self):
         return self.email or self.whatsapp or f"Abonné #{self.pk}"
+
+
+class EnvoiResume(models.Model):
+    """Journal d'un résumé e-mail (lettre d'information) envoyé aux abonnés actifs."""
+
+    sujet = models.CharField(max_length=160)
+    intro = models.TextField(max_length=1500, blank=True)
+    rubrique = models.CharField(max_length=80, blank=True)
+    articles = models.JSONField(default=list, blank=True)
+    auteur = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        null=True,
+        on_delete=models.SET_NULL,
+        related_name="+",
+    )
+    destinataires = models.PositiveIntegerField(default=0)
+    reussis = models.PositiveIntegerField(default=0)
+    echecs = models.PositiveIntegerField(default=0)
+    cree_le = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-cree_le"]
+        verbose_name = "Envoi de résumé"
+        verbose_name_plural = "Envois de résumés"
+
+    def __str__(self):
+        return f"{self.sujet} ({self.reussis}/{self.destinataires})"

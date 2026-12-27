@@ -1,6 +1,6 @@
 from django import template
 
-from ..models import TYPES_REACTION, ReactionArticle
+from ..models import TYPES_REACTION, ReactionArticle, Sondage
 
 register = template.Library()
 
@@ -13,3 +13,11 @@ def reactions_article(page):
         for code, libelle in TYPES_REACTION
     ]
     return {"page": page, "boutons": boutons}
+
+
+@register.inclusion_tag("interaction/sondage.html")
+def sondage_semaine():
+    sondage = Sondage.objects.filter(actif=True).prefetch_related("options").first()
+    if not sondage:
+        return {"sondage": None, "resultats": None}
+    return {"sondage": sondage, "resultats": sondage.resultats()}

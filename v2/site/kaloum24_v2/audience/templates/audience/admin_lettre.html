@@ -1,0 +1,74 @@
+{% extends "wagtailadmin/base.html" %}
+{% block titletag %}Lettre d'information — Résumé e-mail{% endblock %}
+{% block content %}
+{% include "wagtailadmin/shared/header.html" with title="Lettre d'information (résumé e-mail)" icon="mail" %}
+<div class="nice-padding">
+    <p><a class="button button-secondary" href="{% url 'audience_tableau' %}">← Retour Audience &amp; Abonnés</a></p>
+    <p><strong>{{ nb_cibles_total }}</strong> abonné{{ nb_cibles_total|pluralize }} actif{{ nb_cibles_total|pluralize }} avec e-mail (plafond de sécurité : <strong>{{ max_par_lot }}</strong> envois par lot pour préserver le quota gratuit Brevo de 300/jour). Chaque message inclut un lien personnel de désinscription en un clic.</p>
+
+    <h2>Composer un résumé</h2>
+    <form method="post">
+        {% csrf_token %}
+        <p><label>Sujet de l'e-mail *<br><input type="text" name="sujet" required maxlength="160" size="70" placeholder="Ex. L'essentiel de la semaine sur Kaloum24"></label></p>
+        <p><label>Introduction (facultatif)<br><textarea name="intro" rows="4" cols="70" maxlength="1500" placeholder="Quelques lignes pour introduire les articles choisis…"></textarea></label></p>
+        <p>
+            <label>Filtrer par rubrique suivie (facultatif)<br>
+                <select name="rubrique">
+                    <option value="">Tous les abonnés actifs</option>
+                    {% for slug, titre in rubriques %}
+                    <option value="{{ slug }}">{{ titre }}</option>
+                    {% endfor %}
+                </select>
+            </label>
+        </p>
+        {% if articles_recents %}
+        <fieldset style="margin:1rem 0;padding:1rem;border:1px solid #d8d2c2;">
+            <legend><strong>Articles à inclure (8 maximum)</strong></legend>
+            {% for a in articles_recents %}
+            <p style="margin:0.35rem 0;">
+                <label><input type="checkbox" name="articles" value="{{ a.pk }}"> {{ a.title }} <small>({{ a.topic }})</small></label>
+            </p>
+            {% endfor %}
+        </fieldset>
+        {% endif %}
+
+        <h3>1. Envoyer un test d'abord</h3>
+        <p>
+            <label>E-mail de test : <input type="email" name="email_test" value="{{ email_defaut }}" size="35"></label>
+            <button type="submit" name="action" value="tester" class="button button-secondary">M'envoyer un test</button>
+        </p>
+
+        <h3>2. Envoyer aux abonnés</h3>
+        <p><label><input type="checkbox" name="confirme" value="1"> J'ai relu le sujet, les liens et vérifié le contenu avant envoi aux abonnés.</label></p>
+        <p><button type="submit" name="action" value="envoyer" class="button">Envoyer le résumé aux abonnés</button></p>
+    </form>
+
+    {% if historique %}
+    <h2 style="margin-top:2rem;">Derniers résumés envoyés</h2>
+    <table class="listing">
+        <thead>
+            <tr>
+                <th>Date</th>
+                <th>Sujet</th>
+                <th>Rubrique</th>
+                <th>Destinataires</th>
+                <th>Réussis</th>
+                <th>Échecs</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for h in historique %}
+            <tr>
+                <td>{{ h.cree_le|date:"d/m/Y H:i" }}</td>
+                <td><strong>{{ h.sujet }}</strong></td>
+                <td>{{ h.rubrique|default:"Toutes" }}</td>
+                <td>{{ h.destinataires }}</td>
+                <td>{{ h.reussis }}</td>
+                <td>{{ h.echecs }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% endif %}
+</div>
+{% endblock %}

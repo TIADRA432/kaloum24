@@ -11,6 +11,7 @@
         &nbsp;·&nbsp;
         <a class="button" href="{% url 'audience_export_abonnes' %}">Exporter abonnés (CSV)</a>
         <a class="button" href="{% url 'audience_export_recherches' %}">Exporter recherches (CSV)</a>
+        {% if request.user.is_superuser %}<a class="button" href="{% url 'audience_lettre' %}">Envoyer un résumé e-mail</a>{% endif %}
     </p>
 
     <h2>Chiffres clés ({{ jours }} derniers jours)</h2>

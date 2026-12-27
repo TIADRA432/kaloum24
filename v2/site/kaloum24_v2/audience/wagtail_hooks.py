@@ -14,6 +14,7 @@ class AudienceMenuItem(MenuItem):
 def urls_audience():
     return [
         path("audience/", admin_views.tableau, name="audience_tableau"),
+        path("audience/lettre/", admin_views.lettre_admin, name="audience_lettre"),
         path("audience/export-abonnes.csv", admin_views.export_abonnes_csv, name="audience_export_abonnes"),
         path("audience/export-recherches.csv", admin_views.export_recherches_csv, name="audience_export_recherches"),
     ]

@@ -3,8 +3,9 @@ import json
 from urllib.parse import urlsplit
 
 from django.core.cache import cache
+from django.db import IntegrityError, transaction
 from django.http import Http404, JsonResponse
-from django.shortcuts import redirect, render
+from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.http import require_GET, require_POST, require_http_methods
@@ -13,12 +14,21 @@ from kaloum24_v2.news.models import ArticlePage
 from kaloum24_v2.utils.avis import avertir_equipe
 from kaloum24_v2.utils.models import ArticleTopic
 
-from .models import CODES_REACTION, InformationLecteur, ReactionArticle
+from .models import (
+    CODES_REACTION,
+    InformationLecteur,
+    OptionSondage,
+    ReactionArticle,
+    Sondage,
+    VoteSondage,
+)
 
 INFOS_PAR_HEURE_IP = 5
 INFOS_PAR_HEURE_GLOBAL = 100
 REACTIONS_PAR_HEURE_IP = 60
 REACTIONS_PAR_HEURE_GLOBAL = 1000
+VOTES_PAR_HEURE_IP = 30
+VOTES_PAR_HEURE_GLOBAL = 1000
 
 
 def _ip_hash(request):
@@ -184,3 +194,49 @@ def j_ai_une_info(request):
         "erreur": "",
         "envoye": request.GET.get("envoye") == "1",
     })
+
+
+# csrf_exempt : appel JSON sans authentification ; Origin est vérifié par _lire_json_meme_origine.
+@csrf_exempt
+@require_POST
+def voter_sondage(request, sondage_id):
+    sondage = get_object_or_404(Sondage, pk=sondage_id, actif=True)
+    if sondage.clos:
+        return JsonResponse({"ok": False, "erreur": "Ce sondage est clos.", **sondage.resultats()}, status=400)
+
+    donnees = _lire_json_meme_origine(request)
+    if donnees is None:
+        return JsonResponse({"ok": False}, status=400)
+
+    option_id = donnees.get("option_id")
+    jeton = donnees.get("jeton")
+    if (
+        not isinstance(option_id, int)
+        or not isinstance(jeton, str)
+        or not (16 <= len(jeton) <= 64)
+        or not (jeton.isascii() and jeton.isprintable())
+    ):
+        return JsonResponse({"ok": False}, status=400)
+
+    option = OptionSondage.objects.filter(pk=option_id, sondage=sondage).first()
+    if option is None:
+        return JsonResponse({"ok": False}, status=400)
+
+    cle_ip = f"k24-sond-ip:{_ip_hash(request)}"
+    if (
+        _compter(cle_ip) > VOTES_PAR_HEURE_IP
+        or _compter("k24-sond-global") > VOTES_PAR_HEURE_GLOBAL
+    ):
+        return JsonResponse({"ok": False, "erreur": "Trop de votes en peu de temps."}, status=429)
+
+    jeton_hash = hashlib.sha256(jeton.encode("utf-8")).hexdigest()
+    try:
+        with transaction.atomic():
+            VoteSondage.objects.create(sondage=sondage, option=option, jeton_hash=jeton_hash)
+    except IntegrityError:
+        return JsonResponse(
+            {"ok": False, "deja_vote": True, "erreur": "Vous avez déjà voté à ce sondage.", **sondage.resultats()},
+            status=409,
+        )
+
+    return JsonResponse({"ok": True, **sondage.resultats()})

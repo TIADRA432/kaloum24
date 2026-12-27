@@ -1,0 +1,68 @@
+{% extends "wagtailadmin/base.html" %}
+{% block titletag %}Sondages — Question de la semaine{% endblock %}
+{% block content %}
+{% include "wagtailadmin/shared/header.html" with title="Sondages (Question de la semaine)" icon="help" %}
+<div class="nice-padding">
+    <p>Affiché automatiquement sur l'accueil avec la mention obligatoire <strong>« Sondage non représentatif »</strong>. Prudence en période électorale.</p>
+
+    <h2>Publier une nouvelle question</h2>
+    <form method="post">
+        {% csrf_token %}
+        <input type="hidden" name="action" value="creer">
+        <p><label>Question *<br><input type="text" name="question" required maxlength="200" size="70" placeholder="Ex. Quel sujet local aimeriez-vous voir approfondi cette semaine ?"></label></p>
+        <p><label>Contexte court (facultatif)<br><input type="text" name="contexte" maxlength="300" size="70"></label></p>
+        <p><label>Choix 1 * : <input type="text" name="option_1" required maxlength="120" size="45"></label></p>
+        <p><label>Choix 2 * : <input type="text" name="option_2" required maxlength="120" size="45"></label></p>
+        <p><label>Choix 3 : <input type="text" name="option_3" maxlength="120" size="45"></label></p>
+        <p><label>Choix 4 : <input type="text" name="option_4" maxlength="120" size="45"></label></p>
+        <p><label>Choix 5 : <input type="text" name="option_5" maxlength="120" size="45"></label></p>
+        <p><button type="submit" class="button">Publier le sondage</button></p>
+    </form>
+
+    {% if sondages %}
+    <h2 style="margin-top:2rem;">Sondages existants</h2>
+    <table class="listing">
+        <thead>
+            <tr>
+                <th>Date</th>
+                <th>Question</th>
+                <th>État</th>
+                <th>Résultats</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for item in sondages %}
+            <tr>
+                <td>{{ item.obj.cree_le|date:"d/m/Y" }}</td>
+                <td><strong>{{ item.obj.question }}</strong></td>
+                <td>
+                    {% if not item.obj.actif %}Masqué
+                    {% elif item.obj.clos %}Clos (résultats visibles)
+                    {% else %}<strong>En cours</strong>{% endif %}
+                </td>
+                <td>
+                    <strong>{{ item.res.total }} vote{{ item.res.total|pluralize }}</strong>
+                    <ul style="margin:0.35rem 0 0;padding-left:1rem;">
+                        {% for o in item.res.options %}
+                        <li>{{ o.libelle }} : {{ o.votes }} ({{ o.pct }} %)</li>
+                        {% endfor %}
+                    </ul>
+                </td>
+                <td>
+                    {% if item.obj.actif and not item.obj.clos %}
+                    <form method="post" style="display:inline;">{% csrf_token %}<input type="hidden" name="sondage_id" value="{{ item.obj.pk }}"><button type="submit" name="action" value="clore" class="button button-small">Clore</button></form>
+                    {% else %}
+                    <form method="post" style="display:inline;">{% csrf_token %}<input type="hidden" name="sondage_id" value="{{ item.obj.pk }}"><button type="submit" name="action" value="rouvrir" class="button button-small">Réouvrir</button></form>
+                    {% endif %}
+                    {% if item.obj.actif %}
+                    <form method="post" style="display:inline;">{% csrf_token %}<input type="hidden" name="sondage_id" value="{{ item.obj.pk }}"><button type="submit" name="action" value="masquer" class="button button-small button-secondary">Masquer</button></form>
+                    {% endif %}
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% endif %}
+</div>
+{% endblock %}

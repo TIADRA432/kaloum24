@@ -1,4 +1,4 @@
-{% load wagtailcore_tags wagtailimages_tags vie_site %}
+{% load wagtailcore_tags wagtailimages_tags vie_site interaction_tags %}
 {% meteo_villes as villes %}
 {% chiffres_du_jour as chiffres %}
 {% if une or breves or par_rubrique or mot_du_jour or villes or revue or chiffres %}
@@ -145,6 +145,8 @@
         <p class="acc-mot-meta">Source : {{ mot_du_jour.terme.source.name }} · {{ mot_du_jour.terme.get_status_display }} · <a href="{% url 'pulaar:accueil' %}">Dictionnaire Pulaar</a></p>
     </section>
     {% endif %}
+
+    {% sondage_semaine %}
 
     {% include "audience/carte_inscription.html" with origine="accueil" %}
 </div>
