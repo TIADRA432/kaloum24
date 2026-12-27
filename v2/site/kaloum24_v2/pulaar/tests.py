@@ -35,12 +35,38 @@ class SlugTests(TestCase):
 
 
 class I18nTests(TestCase):
-    def test_aucune_traduction_inventee(self):
-        self.assertEqual(i18n.couverture(), (7, 15))
+    def test_aucune_traduction_sans_provenance(self):
+        self.assertEqual(i18n.couverture(), (18, 18))
+        for cle, (fr, ff, provenance) in i18n.TRADUCTIONS.items():
+            self.assertTrue(fr, cle)
+            if ff is not None:
+                self.assertTrue(provenance, f"Provenance manquante pour {cle}")
         self.assertEqual(i18n.traduire("chercher", "ff"), "Yiylo")
-        # Sans équivalent attesté : repli sur le français, jamais une invention.
-        self.assertEqual(i18n.traduire("dictionnaire", "ff"), "Dictionnaire")
+        self.assertEqual(i18n.traduire("dictionnaire", "ff"), "Saggitorde")
+        self.assertEqual(i18n.traduire("definition", "ff"), "Siftinol")
+        self.assertEqual(i18n.traduire("domaine", "ff"), "Fannu")
+        self.assertEqual(i18n.traduire("domaines", "ff"), "Fannuuji")
+        self.assertEqual(i18n.traduire("proposer_un_mot", "ff"), "Hollude helmere")
+        self.assertEqual(i18n.traduire("tous_les_termes", "ff"), "Gowlaali fof")
+        self.assertEqual(i18n.traduire("documente", "ff"), "Winndaande")
+        self.assertEqual(i18n.traduire("documentes", "ff"), "Binndaaɗe")
+        self.assertEqual(i18n.traduire("valide", "ff"), "Tabitinaande")
+        self.assertEqual(i18n.traduire("valides", "ff"), "Tabitinaaɗe")
+        self.assertEqual(i18n.traduire("source", "ff"), "Tuugnorde")
         self.assertEqual(i18n.traduire("inconnue", "ff"), "inconnue")
+
+    def test_interface_ff_sans_faux_pluriel_francais(self):
+        from django.core.cache import cache
+
+        call_command("seed_pulaar", verbosity=0)
+        PulaarDomain.objects.get_or_create(slug="demal", defaults={"name": "Demal"})
+        cache.clear()
+        r = self.client.get("/pulaar/?lang=ff")
+        self.assertEqual(r.status_code, 200)
+        self.assertContains(r, "Fannuuji")
+        self.assertNotContains(r, "Fannus")
+        self.assertContains(r, "Gowlaali fof")
+        self.assertContains(r, "Hollude helmere")
 
 
 class DictionnaireBase(TestCase):
@@ -120,8 +146,8 @@ class SeedEtVuesTests(DictionnaireBase):
     def test_interface_pulaar_partielle_affichee(self):
         r = self.client.get(reverse("pulaar:accueil"), {"lang": "ff"})
         self.assertContains(r, "Yiylo")
-        self.assertContains(r, "7/15")
-        self.assertNotContains(self.client.get(reverse("pulaar:accueil")), "7/15")
+        self.assertContains(r, "18/18")
+        self.assertNotContains(self.client.get(reverse("pulaar:accueil")), "18/18")
 
     def test_domaine(self):
         d = PulaarDomain.objects.create(name="Agriculture")

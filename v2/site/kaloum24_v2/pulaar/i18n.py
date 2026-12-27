@@ -1,17 +1,17 @@
 """Traductions pulaar de l'interface du dictionnaire.
 
 RÈGLE ABSOLUE : aucune traduction inventée. Chaque terme pulaar ci-dessous
-provient de la localisation fulah officielle de Firefox
-(https://github.com/mozilla-l10n/firefox-l10n, locale `ff`, licence MPL 2.0),
-réalisée par Ibrahima Sarr, qui travaille avec la Commission Fulfulde (FULCOM)
-de l'ACALAN. La provenance de chaque entrée est indiquée pour vérification.
+provient soit de la localisation fulah officielle de Firefox
+(https://github.com/mozilla-l10n/firefox-l10n, locale `ff`, licence MPL 2.0,
+réalisée par Ibrahima Sarr / FULCOM-ACALAN), soit d'une validation explicite
+d'un locuteur pulaar (ici Samba Barry, propriétaire de Kaloum24).
+La provenance de chaque entrée est indiquée pour vérification.
 
-Les chaînes sans équivalent attesté restent EN FRANÇAIS plutôt que d'être
-approximées : une interface partiellement traduite est honnête, une interface
-au pulaar inventé ne l'est pas — surtout sur un dictionnaire. L'IA n'est pas
-une autorité linguistique. Pour compléter : un locuteur pulaar doit fournir
-et relire les chaînes manquantes.
+Les chaînes sans équivalent attesté ou validé restent EN FRANÇAIS plutôt que
+d'être approximées : l'IA n'est pas une autorité linguistique.
 """
+
+PROVENANCE_LOCUTEUR = "Validé par Samba Barry (locuteur pulaar, 2026-12-27)"
 
 # clé : (français, pulaar ou None si non attesté, provenance)
 TRADUCTIONS = {
@@ -22,15 +22,18 @@ TRADUCTIONS = {
     "ajouter": ("Ajouter", "Ɓeydu", "newtab.ftl (newtab-topsites-add-button)"),
     "envoyer": ("Envoyer", "Neldu", "browser.ftl (.label = Neldu Jokkol e Iimeel)"),
     "ou": ("ou", "walla", "browser.ftl (.placeholder = Yiylo walla naatnu ñiiɓirde)"),
-    # Aucun équivalent attesté : restent en français en attendant un locuteur.
-    "dictionnaire": ("Dictionnaire", None, None),
-    "definition": ("Définition", None, None),
-    "domaine": ("Domaine", None, None),
-    "proposer_un_mot": ("Proposer un mot", None, None),
-    "tous_les_termes": ("Tous les termes", None, None),
-    "documente": ("Documenté", None, None),
-    "valide": ("Validé", None, None),
-    "source": ("Source", None, None),
+    # Validées par le propriétaire locuteur pulaar (2026-12-27) :
+    "dictionnaire": ("Dictionnaire", "Saggitorde", PROVENANCE_LOCUTEUR),
+    "definition": ("Définition", "Siftinol", PROVENANCE_LOCUTEUR),
+    "domaine": ("Domaine", "Fannu", PROVENANCE_LOCUTEUR),
+    "domaines": ("Domaines", "Fannuuji", PROVENANCE_LOCUTEUR),
+    "proposer_un_mot": ("Proposer un mot", "Hollude helmere", PROVENANCE_LOCUTEUR),
+    "tous_les_termes": ("Tous les termes", "Gowlaali fof", PROVENANCE_LOCUTEUR),
+    "documente": ("Documenté", "Winndaande", f"{PROVENANCE_LOCUTEUR} (cl. nde, un mot)"),
+    "documentes": ("Documentés", "Binndaaɗe", f"{PROVENANCE_LOCUTEUR} (cl. ɗe, pluriel kelme)"),
+    "valide": ("Validé", "Tabitinaande", f"{PROVENANCE_LOCUTEUR} (cl. nde, un mot)"),
+    "valides": ("Validés", "Tabitinaaɗe", f"{PROVENANCE_LOCUTEUR} (cl. ɗe, pluriel kelme)"),
+    "source": ("Source", "Tuugnorde", f"{PROVENANCE_LOCUTEUR} (référence bibliographique)"),
 }
 
 LANGUES = ("fr", "ff")
