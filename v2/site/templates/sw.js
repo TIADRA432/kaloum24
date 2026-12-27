@@ -23,6 +23,8 @@ const EXCLUS = [
   /^\/signaler-erreur\//,
   /^\/j-ai-une-info\//,
   /^\/interaction\//,
+  /^\/s-inscrire\//,
+  /^\/audience\//,
   /^\/pulaar\/cours\/studio\//,
   /^\/pulaar\/proposer\//,
   /^\/pulaar\/api\//,

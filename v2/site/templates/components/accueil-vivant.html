@@ -145,5 +145,7 @@
         <p class="acc-mot-meta">Source : {{ mot_du_jour.terme.source.name }} · {{ mot_du_jour.terme.get_status_display }} · <a href="{% url 'pulaar:accueil' %}">Dictionnaire Pulaar</a></p>
     </section>
     {% endif %}
+
+    {% include "audience/carte_inscription.html" with origine="accueil" %}
 </div>
 {% endif %}

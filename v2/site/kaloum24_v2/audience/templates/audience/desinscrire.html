@@ -1,0 +1,42 @@
+{% extends "base_page.html" %}
+{% load static %}
+
+{% block og_title %}Se désinscrire — Kaloum24{% endblock %}
+{% block title %}Se désinscrire{% endblock title %}
+
+{% block extra_css %}
+    <meta name="robots" content="noindex, nofollow">
+    <link rel="stylesheet" type="text/css" href="{% static 'home/accueil.css' %}">
+    <link rel="stylesheet" type="text/css" href="{% static 'audience/audience.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="site-padding site-container acc">
+    <h1 class="rp-titre">Gérer mon inscription</h1>
+    {% if etat == "supprime" %}
+    <p class="rp-intro">Tes données d'inscription ont été définitivement supprimées de notre base.</p>
+    <p><a class="k24-aud-lien" href="/">← Retour à l'accueil</a></p>
+    {% elif etat == "desinscrit" %}
+    <p class="rp-intro">Tu ne recevras plus d'envois de Kaloum24.</p>
+    <form method="post" style="margin-top:1rem;">
+        {% csrf_token %}
+        <input type="hidden" name="supprimer" value="1">
+        <button type="submit" class="k24-aud-btn-sec">Supprimer définitivement mes données</button>
+    </form>
+    <p style="margin-top:1rem;"><a class="k24-aud-lien" href="/">← Retour à l'accueil</a></p>
+    {% else %}
+    <p class="rp-intro">Choisis l'action souhaitée pour ton inscription{% if abonne.email %} ({{ abonne.email }}){% endif %} :</p>
+    <div style="display:flex;flex-wrap:wrap;gap:0.75rem;margin-top:1rem;">
+        <form method="post">
+            {% csrf_token %}
+            <button type="submit" class="k24-aud-btn">Me désinscrire des envois</button>
+        </form>
+        <form method="post">
+            {% csrf_token %}
+            <input type="hidden" name="supprimer" value="1">
+            <button type="submit" class="k24-aud-btn-sec">Supprimer toutes mes données</button>
+        </form>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

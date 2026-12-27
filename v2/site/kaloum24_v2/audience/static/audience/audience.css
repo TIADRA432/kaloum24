@@ -1,0 +1,24 @@
+/* Audience & inscription volontaire first-party (N1 bis) */
+.k24-aud-carte { max-width: 44rem; margin: 2rem auto; padding: 1.25rem 1.5rem; border: 1px solid color-mix(in srgb, var(--k24-indigo, #1e2b63) 32%, transparent); border-top: 4px solid var(--k24-indigo, #1e2b63); background: color-mix(in srgb, var(--k24-ocre, #d19f5e) 8%, transparent); }
+.k24-aud-carte-titre { margin: 0 0 0.35rem; font-size: 1.15rem; font-weight: 700; }
+.k24-aud-carte-desc { margin: 0 0 1rem; font-size: 0.92rem; opacity: 0.9; }
+.k24-aud-carte-form { display: grid; gap: 0.85rem; }
+.k24-aud-carte-champs { display: grid; grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr)); gap: 0.65rem; }
+.k24-aud-carte-champs input, .k24-aud-champ input, .k24-aud-champ select { width: 100%; box-sizing: border-box; padding: 0.6rem 0.75rem; border: 1px solid color-mix(in srgb, currentColor 35%, transparent); background: transparent; color: inherit; font: inherit; }
+.k24-aud-carte-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem; }
+
+.k24-aud-form { max-width: 44rem; margin-top: 1.25rem; display: grid; gap: 1.25rem; }
+.k24-aud-groupe { border: 1px solid color-mix(in srgb, currentColor 22%, transparent); padding: 1rem 1.15rem; margin: 0; display: grid; gap: 0.85rem; }
+.k24-aud-groupe legend { font-weight: 700; padding: 0 0.4rem; }
+.k24-aud-grille { display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: 0.9rem; }
+.k24-aud-champ { display: grid; gap: 0.3rem; }
+.k24-aud-champ label, .k24-aud-label { font-weight: 600; font-size: 0.92rem; margin: 0; }
+.k24-aud-chips { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.k24-aud-chip { display: inline-flex; align-items: center; gap: 0.4rem; padding: 0.35rem 0.7rem; border: 1px solid color-mix(in srgb, currentColor 28%, transparent); font-size: 0.9rem; cursor: pointer; }
+.k24-aud-case { display: flex; align-items: flex-start; gap: 0.55rem; font-size: 0.9rem; cursor: pointer; }
+.k24-aud-case input { margin-top: 0.2rem; }
+.k24-aud-btn { justify-self: start; padding: 0.65rem 1.25rem; background: var(--k24-ocre, #d19f5e); color: #1b1b2f; border: 2px solid var(--k24-indigo, #1e2b63); font-weight: 700; cursor: pointer; }
+.k24-aud-btn-sec { padding: 0.6rem 1rem; background: transparent; color: inherit; border: 1px solid currentColor; font-weight: 600; cursor: pointer; }
+.k24-aud-erreur { color: #b91c1c; font-weight: 600; }
+.k24-aud-lien { text-decoration: underline; }
+.k24-aud-ok { max-width: 40rem; }

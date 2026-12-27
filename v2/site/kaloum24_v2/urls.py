@@ -3,6 +3,7 @@ from django.conf import settings
 from django.contrib import admin
 from django.urls import include, path
 
+from kaloum24_v2.audience import views as audience_views
 from kaloum24_v2.cours.sitemaps import CoursSitemap
 from kaloum24_v2.home import views as home_views
 from kaloum24_v2.interaction import views as interaction_views
@@ -38,6 +39,8 @@ urlpatterns = [
     path("signaler-erreur/", home_views.signaler_erreur, name="signaler_erreur"),
     path("j-ai-une-info/", interaction_views.j_ai_une_info, name="j_ai_une_info"),
     path("interaction/", include("kaloum24_v2.interaction.urls")),
+    path("s-inscrire/", audience_views.s_inscrire, name="s_inscrire"),
+    path("audience/", include("kaloum24_v2.audience.urls")),
     path("meteo/", home_views.meteo_page, name="meteo"),
     path("convertisseur/", prix_views.convertisseur, name="convertisseur"),
     path("prix/", include("kaloum24_v2.prix.urls")),

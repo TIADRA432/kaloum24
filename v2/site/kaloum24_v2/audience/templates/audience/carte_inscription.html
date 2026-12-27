@@ -1,0 +1,28 @@
+{% load static %}
+<section class="k24-aud-carte" aria-label="Recevoir l'essentiel de Kaloum24">
+    <div class="k24-aud-carte-tete">
+        <h2 class="k24-aud-carte-titre">Recevoir l'essentiel de Kaloum24</h2>
+        <p class="k24-aud-carte-desc">Résumés d'actualités guinéennes et nouveautés pulaar — par e-mail ou WhatsApp, désinscription en un clic.</p>
+    </div>
+    <form method="post" action="{% url 's_inscrire' %}" class="k24-aud-carte-form">
+        {% csrf_token %}
+        <input type="hidden" name="origine_inscription" value="{{ origine|default:'site' }}">
+        <div class="k24-aud-carte-champs">
+            <input type="email" name="email" maxlength="254" placeholder="Votre e-mail (ou laissez vide pour WhatsApp)" aria-label="Adresse e-mail">
+            <input type="tel" name="whatsapp" maxlength="40" placeholder="WhatsApp (facultatif, ex. +224…)" aria-label="Numéro WhatsApp">
+            <input type="text" name="ville" maxlength="100" placeholder="Ville / préfecture (facultatif)" aria-label="Ville ou préfecture">
+        </div>
+        <label class="k24-aud-case">
+            <input type="checkbox" name="accord_contact" required>
+            <span>J'accepte de recevoir les résumés de Kaloum24 (désinscription en un clic).</span>
+        </label>
+        <div style="position:absolute;left:-9999px;" aria-hidden="true">
+            <input type="text" name="site_web" tabindex="-1" autocomplete="off">
+        </div>
+        <div class="k24-aud-carte-actions">
+            <button type="submit" class="k24-aud-btn">S'inscrire</button>
+            <a class="k24-aud-lien" href="{% url 's_inscrire' %}?origine={{ origine|default:'site'|urlencode }}">Choisir mes rubriques et langues →</a>
+        </div>
+    </form>
+</section>
+<link rel="stylesheet" href="{% static 'audience/audience.css' %}">

@@ -26,6 +26,7 @@
                 <li><a href="{% url 'search' %}">Rechercher</a></li>
                 <li><a href="{% url 'flux_rss' %}">Flux RSS</a></li>
                 <li><a href="{% url 'j_ai_une_info' %}">J'ai une information</a></li>
+                <li><a href="{% url 's_inscrire' %}?origine=pied">S'inscrire (lettre / WhatsApp)</a></li>
                 {% if VAPID_PUBLIC_KEY %}<li><a href="{% url 'alertes:preferences' %}">Mes alertes</a></li>{% endif %}
                 {% if WHATSAPP_CHAINE_URL %}<li><a href="{{ WHATSAPP_CHAINE_URL }}" rel="noopener nofollow" target="_blank">Chaîne WhatsApp</a></li>{% endif %}
             </ul>

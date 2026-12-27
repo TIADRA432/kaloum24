@@ -79,13 +79,14 @@
 </div>
 {% endif %}
 
-<div id="art-corps">{% include_block page.body %}</div>
+<div id="art-corps" data-k24-rubrique="{{ page.topic.slug }}">{% include_block page.body %}</div>
 
 {% reactions_article page %}
 {% include "components/partage.html" %}
 <p class="site-padding site-container art-signaler"><a href="{% url 'signaler_erreur' %}?url={{ page.url|urlencode }}&amp;titre={{ page.title|urlencode }}">Signaler une erreur dans cet article</a> · <a href="{% url 'j_ai_une_info' %}">J'ai une information</a>{% if WHATSAPP_CHAINE_URL %} · <a href="{{ WHATSAPP_CHAINE_URL }}" rel="noopener nofollow" target="_blank">Suivre sur WhatsApp</a>{% endif %}</p>
 
 {% include "alertes/carte.html" %}
+<div class="site-padding site-container">{% include "audience/carte_inscription.html" with origine="article" %}</div>
 
 {% if page.sources %}
 <div class="site-padding site-container">

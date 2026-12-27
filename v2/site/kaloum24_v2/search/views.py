@@ -3,6 +3,7 @@ from django.template.response import TemplateResponse
 
 from wagtail.models import Page
 
+from kaloum24_v2.audience.collecte import enregistrer_recherche
 from kaloum24_v2.news.models import ArticlePresse
 from kaloum24_v2.pulaar.models import PulaarEntry
 from kaloum24_v2.pulaar.recherche import RAISONS, chercher
@@ -77,6 +78,8 @@ def search(request):
         search_results = paginator.page(paginator.num_pages)
 
     total = paginator.count + nb_entrees + nb_presse
+    if search_query and str(page) in ("", "1"):
+        enregistrer_recherche("site", search_query, total, request=request)
 
     return TemplateResponse(
         request,
