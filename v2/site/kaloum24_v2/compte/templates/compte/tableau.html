@@ -1,0 +1,105 @@
+{% extends "base_page.html" %}
+{% load static %}
+
+{% block og_title %}Mon espace — Kaloum24{% endblock %}
+{% block title %}Mon espace{% endblock title %}
+
+{% block extra_css %}
+    <meta name="robots" content="noindex, nofollow">
+    <link rel="stylesheet" type="text/css" href="{% static 'home/accueil.css' %}">
+    <link rel="stylesheet" type="text/css" href="{% static 'compte/compte.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="site-padding site-container acc k24-cpt-wrap">
+    <div class="k24-cpt-entete">
+        <div>
+            <h1 class="rp-titre" style="margin-bottom:0.25rem;">{{ profil.nom_public }}</h1>
+            <p><span class="k24-cpt-badge">{{ profil.get_role_display }}</span> · {{ request.user.email }}</p>
+        </div>
+        <form method="post" action="{% url 'compte:deconnexion' %}">
+            {% csrf_token %}
+            <button type="submit" class="k24-cpt-btn-sec">Se déconnecter</button>
+        </form>
+    </div>
+
+    {% if messages %}
+    {% for m in messages %}<div class="k24-cpt-ok">{{ m }}</div>{% endfor %}
+    {% endif %}
+    {% if erreur %}<p class="k24-cpt-erreur" role="alert">{{ erreur }}</p>{% endif %}
+
+    <p class="k24-cpt-liens">
+        {% if profil.profil_public and profil.email_verifie %}<a class="k24-cpt-lien" href="{% url 'compte:profil_public' profil.slug %}">Voir mon profil public</a>{% endif %}
+        <a class="k24-cpt-lien" href="/galerie/contribuer/">Ajouter une photo sur la carte</a>
+        <a class="k24-cpt-lien" href="{% url 'pulaar:proposer' %}">Proposer un mot pulaar</a>
+        <a class="k24-cpt-lien" href="{% url 'j_ai_une_info' %}">J'ai une information</a>
+    </p>
+
+    <section class="k24-cpt-bloc">
+        <h2>Mon profil</h2>
+        <form method="post" class="k24-cpt-form">
+            {% csrf_token %}
+            <input type="hidden" name="action" value="profil">
+            <div class="k24-cpt-champ">
+                <label for="id_nom_public">Nom public</label>
+                <input type="text" id="id_nom_public" name="nom_public" required maxlength="80" value="{{ profil.nom_public }}">
+            </div>
+            <div class="k24-cpt-champ">
+                <label for="id_bio">Présentation courte (facultatif)</label>
+                <textarea id="id_bio" name="bio" rows="3" maxlength="500">{{ profil.bio }}</textarea>
+            </div>
+            <div class="k24-cpt-grille">
+                <div class="k24-cpt-champ">
+                    <label for="id_ville">Ville ou préfecture</label>
+                    <input type="text" id="id_ville" name="ville" maxlength="100" value="{{ profil.ville }}">
+                </div>
+                <div class="k24-cpt-champ">
+                    <label for="id_pays">Pays</label>
+                    <input type="text" id="id_pays" name="pays" maxlength="80" value="{{ profil.pays }}">
+                </div>
+            </div>
+            <div>
+                <p style="font-weight:600;margin:0 0 0.4rem;">Langues pratiquées</p>
+                <div class="k24-cpt-chips">
+                    {% for code, libelle in langues_choix %}
+                    <label class="k24-cpt-chip">
+                        <input type="checkbox" name="langues" value="{{ code }}"{% if code in profil.langues %} checked{% endif %}>
+                        <span>{{ libelle }}</span>
+                    </label>
+                    {% endfor %}
+                </div>
+            </div>
+            <label class="k24-cpt-case">
+                <input type="checkbox" name="profil_public"{% if profil.profil_public %} checked{% endif %}>
+                <span>Afficher ma page de profil public (sans jamais publier mon adresse e-mail).</span>
+            </label>
+            <button type="submit" class="k24-cpt-btn">Enregistrer le profil</button>
+        </form>
+    </section>
+
+    <section class="k24-cpt-bloc">
+        <h2>Devenir Contributeur autorisé</h2>
+        {% if profil.est_contributeur %}
+        <p>Ton compte dispose déjà du statut <strong>{{ profil.get_role_display }}</strong>.</p>
+        {% elif profil.demande_contributeur %}
+        <p class="k24-cpt-ok">Ta demande d'accès Contributeur autorisé est en cours d'examen par l'équipe.</p>
+        {% else %}
+        <p>Le statut <strong>Contributeur autorisé</strong> est activé sur demande pour publier des articles directement dans le futur espace éditorial hors administration.</p>
+        <form method="post" class="k24-cpt-form">
+            {% csrf_token %}
+            <input type="hidden" name="action" value="demander_contributeur">
+            <div class="k24-cpt-champ">
+                <label for="id_motivation">Quels sujets ou régions souhaites-tu couvrir ?</label>
+                <textarea id="id_motivation" name="motivation" rows="3" required maxlength="800"></textarea>
+            </div>
+            <button type="submit" class="k24-cpt-btn">Demander le statut Contributeur</button>
+        </form>
+        {% endif %}
+    </section>
+
+    <section class="k24-cpt-bloc">
+        <h2>Suppression du compte</h2>
+        <p>Tu peux supprimer définitivement ton compte et ton profil à tout moment : <a class="k24-cpt-lien" href="{% url 'compte:supprimer' %}">supprimer mon compte</a>.</p>
+    </section>
+</div>
+{% endblock %}

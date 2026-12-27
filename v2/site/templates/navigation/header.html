@@ -56,6 +56,13 @@
                 <li>
                     <a class="flex text-base items-center font-semibold font-codepro underline underline-offset-8 decoration-[1.5px] decoration-mackerel-200 hover:decoration-mackerel-300" href="/pulaar/">Dictionnaire pulaar</a>
                 </li>
+                <li>
+                    {% if request.user.is_authenticated %}
+                    <a class="flex text-base items-center font-semibold font-codepro underline underline-offset-8 decoration-[1.5px] decoration-mackerel-200 hover:decoration-mackerel-300" href="{% url 'compte:tableau' %}">Mon compte</a>
+                    {% else %}
+                    <a class="flex text-base items-center font-semibold font-codepro underline underline-offset-8 decoration-[1.5px] decoration-mackerel-200 hover:decoration-mackerel-300" href="{% url 'compte:connexion' %}">Connexion</a>
+                    {% endif %}
+                </li>
                 <li class="flex items-center">
                     <button
                         data-toggle-search-panel
@@ -130,8 +137,15 @@
                     {% endif %}
                 </li>
             {% endfor %}
-            <li class="border-t-[1px] border-dashed border-mackerel-200 border-b-[1px]">
+            <li class="border-t-[1px] border-dashed border-mackerel-200">
                 <a class="flex py-6 text-lg items-center font-semibold font-codepro underline underline-offset-8 text-white decoration-transparent hover:decoration-white decoration-[1.5px]" href="/pulaar/">Dictionnaire pulaar</a>
+            </li>
+            <li class="border-t-[1px] border-dashed border-mackerel-200 border-b-[1px]">
+                {% if request.user.is_authenticated %}
+                <a class="flex py-6 text-lg items-center font-semibold font-codepro underline underline-offset-8 text-white decoration-transparent hover:decoration-white decoration-[1.5px]" href="{% url 'compte:tableau' %}">Mon compte</a>
+                {% else %}
+                <a class="flex py-6 text-lg items-center font-semibold font-codepro underline underline-offset-8 text-white decoration-transparent hover:decoration-white decoration-[1.5px]" href="{% url 'compte:connexion' %}">Connexion / S'inscrire</a>
+                {% endif %}
             </li>
         </ul>
         {% include "components/search.html" with variant="mobile-menu" %}

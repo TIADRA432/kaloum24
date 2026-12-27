@@ -1,0 +1,25 @@
+{% extends "base_page.html" %}
+{% load static %}
+
+{% block og_title %}{{ profil.nom_public }} — Kaloum24{% endblock %}
+{% block title %}{{ profil.nom_public }}{% endblock title %}
+
+{% block extra_css %}
+    <link rel="stylesheet" type="text/css" href="{% static 'home/accueil.css' %}">
+    <link rel="stylesheet" type="text/css" href="{% static 'compte/compte.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="site-padding site-container acc k24-cpt-wrap">
+    <h1 class="rp-titre">{{ profil.nom_public }}</h1>
+    <p>
+        <span class="k24-cpt-badge">{{ profil.get_role_display }}</span>
+        {% if profil.ville or profil.pays %} · {{ profil.ville }}{% if profil.ville and profil.pays %}, {% endif %}{{ profil.pays }}{% endif %}
+        · Membre depuis {{ profil.cree_le|date:"F Y" }}
+    </p>
+    {% if profil.bio %}<p class="rp-intro">{{ profil.bio }}</p>{% endif %}
+    {% if langues_affichees %}
+    <p><strong>Langues :</strong> {{ langues_affichees|join:", " }}</p>
+    {% endif %}
+</div>
+{% endblock %}

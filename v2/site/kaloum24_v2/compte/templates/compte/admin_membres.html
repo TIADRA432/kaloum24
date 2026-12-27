@@ -1,0 +1,60 @@
+{% extends "wagtailadmin/base.html" %}
+{% block titletag %}Membres &amp; Demandes contributeurs{% endblock %}
+{% block content %}
+{% include "wagtailadmin/shared/header.html" with title="Membres &amp; Demandes (espace public)" icon="user" %}
+<div class="nice-padding">
+    <p><strong>Isolation stricte :</strong> approuver un <em>Contributeur autorisé</em> ne donne <strong>aucun accès</strong> à <code>/admin/</code> ni à <code>/django-admin/</code> (<code>is_staff = False</code>).</p>
+    <p>
+        <a class="button{% if not filtre %} button-secondary{% endif %}" href="{% url 'compte_admin_membres' %}">Tous ({{ nb_total }})</a>
+        <a class="button{% if filtre == 'demandes' %} button-secondary{% endif %}" href="?filtre=demandes">Demandes en attente ({{ nb_demandes }})</a>
+        <a class="button{% if filtre == 'contributeurs' %} button-secondary{% endif %}" href="?filtre=contributeurs">Contributeurs / Éditeurs ({{ nb_contributeurs }})</a>
+    </p>
+
+    {% if profils %}
+    <table class="listing">
+        <thead>
+            <tr>
+                <th>Membre</th>
+                <th>E-mail / vérifié</th>
+                <th>Rôle applicatif</th>
+                <th>Demande contributeur</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for p in profils %}
+            <tr>
+                <td>
+                    <strong>{{ p.nom_public }}</strong>
+                    {% if p.ville or p.pays %}<br><small>{{ p.ville }}{% if p.ville and p.pays %}, {% endif %}{{ p.pays }}</small>{% endif %}
+                    {% if p.profil_public and p.email_verifie %}<br><a href="{% url 'compte:profil_public' p.slug %}" target="_blank">profil public</a>{% endif %}
+                </td>
+                <td><code>{{ p.user.email }}</code><br><small>{% if p.email_verifie %}vérifié{% else %}non vérifié{% endif %}</small></td>
+                <td><strong>{{ p.get_role_display }}</strong></td>
+                <td style="max-width:22rem;white-space:pre-wrap;">{% if p.demande_contributeur %}{{ p.motivation_contributeur }}{% else %}—{% endif %}</td>
+                <td>
+                    {% if p.demande_contributeur %}
+                    <form method="post" style="display:inline;">{% csrf_token %}<input type="hidden" name="profil_id" value="{{ p.pk }}"><button type="submit" name="action" value="approuver" class="button button-small">Approuver</button></form>
+                    <form method="post" style="display:inline;">{% csrf_token %}<input type="hidden" name="profil_id" value="{{ p.pk }}"><button type="submit" name="action" value="refuser" class="button button-small button-secondary">Classer</button></form>
+                    {% else %}
+                    <form method="post" style="display:inline-flex;gap:0.4rem;align-items:center;">
+                        {% csrf_token %}
+                        <input type="hidden" name="profil_id" value="{{ p.pk }}">
+                        <select name="role">
+                            {% for code, libelle in roles %}
+                            <option value="{{ code }}"{% if p.role == code %} selected{% endif %}>{{ libelle }}</option>
+                            {% endfor %}
+                        </select>
+                        <button type="submit" name="action" value="changer_role" class="button button-small">Appliquer</button>
+                    </form>
+                    {% endif %}
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <p>Aucun membre dans cette vue.</p>
+    {% endif %}
+</div>
+{% endblock %}

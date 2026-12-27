@@ -1,0 +1,66 @@
+{% extends "base_page.html" %}
+{% load static %}
+
+{% block og_title %}Créer un compte — Kaloum24{% endblock %}
+{% block title %}Créer un compte{% endblock title %}
+
+{% block extra_css %}
+    <meta name="robots" content="noindex, nofollow">
+    <link rel="stylesheet" type="text/css" href="{% static 'home/accueil.css' %}">
+    <link rel="stylesheet" type="text/css" href="{% static 'compte/compte.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="site-padding site-container acc k24-cpt-wrap">
+    <h1 class="rp-titre">Créer un compte</h1>
+    {% if envoye %}
+    <div class="k24-cpt-ok">
+        <p><strong>Vérifie ta boîte e-mail.</strong> Si cette adresse peut être enregistrée, un lien d'activation valable 24 heures vient de t'être envoyé.</p>
+        <p><a class="k24-cpt-lien" href="{% url 'compte:connexion' %}">Aller à la page de connexion</a> · <a class="k24-cpt-lien" href="{% url 'compte:renvoyer_verification' %}">Renvoyer le lien</a></p>
+    </div>
+    {% else %}
+    <p class="rp-intro">Un compte te permet de gérer ton profil public, suivre tes contributions et demander l'accès Contributeur. Les contributions anonymes restent toujours possibles sans compte.</p>
+    {% if erreur %}<p class="k24-cpt-erreur" role="alert">{{ erreur }}</p>{% endif %}
+    <form method="post" class="k24-cpt-form">
+        {% csrf_token %}
+        <div class="k24-cpt-champ">
+            <label for="id_nom_public">Nom public ou pseudonyme *</label>
+            <input type="text" id="id_nom_public" name="nom_public" required maxlength="80" value="{{ valeurs.nom_public }}">
+        </div>
+        <div class="k24-cpt-champ">
+            <label for="id_email">Adresse e-mail *</label>
+            <input type="email" id="id_email" name="email" required maxlength="254" value="{{ valeurs.email }}" autocomplete="email">
+        </div>
+        <div class="k24-cpt-grille">
+            <div class="k24-cpt-champ">
+                <label for="id_password1">Mot de passe (10 caractères min.) *</label>
+                <input type="password" id="id_password1" name="password1" required minlength="10" autocomplete="new-password">
+            </div>
+            <div class="k24-cpt-champ">
+                <label for="id_password2">Confirmer le mot de passe *</label>
+                <input type="password" id="id_password2" name="password2" required minlength="10" autocomplete="new-password">
+            </div>
+        </div>
+        <div class="k24-cpt-grille">
+            <div class="k24-cpt-champ">
+                <label for="id_ville">Ville ou préfecture (facultatif)</label>
+                <input type="text" id="id_ville" name="ville" maxlength="100" value="{{ valeurs.ville }}">
+            </div>
+            <div class="k24-cpt-champ">
+                <label for="id_pays">Pays (facultatif)</label>
+                <input type="text" id="id_pays" name="pays" maxlength="80" value="{{ valeurs.pays }}">
+            </div>
+        </div>
+        <label class="k24-cpt-case">
+            <input type="checkbox" name="accord_cgu" required{% if valeurs.accord_cgu %} checked{% endif %}>
+            <span>J'accepte que Kaloum24 enregistre mon compte et m'envoie un e-mail de confirmation (suppression autonome possible à tout moment).</span>
+        </label>
+        <div style="position:absolute;left:-9999px;" aria-hidden="true">
+            <input type="text" name="site_web" tabindex="-1" autocomplete="off">
+        </div>
+        <button type="submit" class="k24-cpt-btn">Créer mon compte</button>
+    </form>
+    <p class="k24-cpt-liens">Déjà inscrit ? <a class="k24-cpt-lien" href="{% url 'compte:connexion' %}">Se connecter</a></p>
+    {% endif %}
+</div>
+{% endblock %}

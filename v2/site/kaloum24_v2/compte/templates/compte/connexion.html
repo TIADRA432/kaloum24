@@ -1,0 +1,41 @@
+{% extends "base_page.html" %}
+{% load static %}
+
+{% block og_title %}Connexion — Kaloum24{% endblock %}
+{% block title %}Connexion{% endblock title %}
+
+{% block extra_css %}
+    <meta name="robots" content="noindex, nofollow">
+    <link rel="stylesheet" type="text/css" href="{% static 'home/accueil.css' %}">
+    <link rel="stylesheet" type="text/css" href="{% static 'compte/compte.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="site-padding site-container acc k24-cpt-wrap">
+    <h1 class="rp-titre">Connexion</h1>
+    {% if messages %}
+    {% for m in messages %}<div class="k24-cpt-ok">{{ m }}</div>{% endfor %}
+    {% endif %}
+    {% if erreur %}
+    <p class="k24-cpt-erreur" role="alert">{{ erreur }}</p>
+    {% if non_verifie %}<p><a class="k24-cpt-lien" href="{% url 'compte:renvoyer_verification' %}">Renvoyer le lien d'activation par e-mail</a></p>{% endif %}
+    {% endif %}
+    <form method="post" class="k24-cpt-form">
+        {% csrf_token %}
+        {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
+        <div class="k24-cpt-champ">
+            <label for="id_email">Adresse e-mail</label>
+            <input type="email" id="id_email" name="email" required maxlength="254" value="{{ email }}" autocomplete="email">
+        </div>
+        <div class="k24-cpt-champ">
+            <label for="id_password">Mot de passe</label>
+            <input type="password" id="id_password" name="password" required autocomplete="current-password">
+        </div>
+        <button type="submit" class="k24-cpt-btn">Se connecter</button>
+    </form>
+    <p class="k24-cpt-liens">
+        <a class="k24-cpt-lien" href="{% url 'compte:inscription' %}">Créer un compte</a>
+        <a class="k24-cpt-lien" href="{% url 'compte:mdp_oublie' %}">Mot de passe oublié ?</a>
+    </p>
+</div>
+{% endblock %}
