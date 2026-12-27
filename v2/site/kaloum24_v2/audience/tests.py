@@ -9,7 +9,7 @@ from django.urls import reverse
 
 from kaloum24_v2.utils.models import ArticleTopic
 
-from .models import AbonneLecteur, JournalRecherche, MesurePageJour
+from .models import AbonneLecteur, EnvoiResume, JournalRecherche, MesurePageJour
 from .views import INSCRIPTIONS_PAR_HEURE_IP, MESURES_PAR_HEURE_IP
 
 
@@ -215,3 +215,89 @@ class AdminAudienceTests(TestCase):
         r = self.client.get("/sw.js")
         self.assertContains(r, "s-inscrire")
         self.assertContains(r, "audience")
+
+
+class LettreResumeTests(TestCase):
+    def setUp(self):
+        from django.core import mail
+
+        mail.outbox.clear()
+        User = get_user_model()
+        perm = Permission.objects.get(codename="access_admin")
+        self.relecteur = User.objects.create_user(username="relec_l", password="x" * 12, is_staff=True)
+        self.relecteur.user_permissions.add(perm)
+        grp, _ = Group.objects.get_or_create(name="Relecteurs")
+        self.relecteur.groups.add(grp)
+        self.admin = User.objects.create_superuser(username="boss_l", password="x" * 12, email="boss@example.org")
+
+        self.ab_eco = AbonneLecteur.objects.create(
+            email="eco@example.org", rubriques=["economie"], accord_contact=True, actif=True,
+        )
+        self.ab_tous = AbonneLecteur.objects.create(
+            email="tous@example.org", rubriques=[], accord_contact=True, actif=True,
+        )
+        self.ab_sport = AbonneLecteur.objects.create(
+            email="sport@example.org", rubriques=["sport"], accord_contact=True, actif=True,
+        )
+        self.ab_inactif = AbonneLecteur.objects.create(
+            email="off@example.org", rubriques=[], accord_contact=True, actif=False,
+        )
+        self.ab_wa_seul = AbonneLecteur.objects.create(
+            whatsapp="+224620000001", accord_contact=True, actif=True,
+        )
+
+    def test_lettre_reservee_au_superuser_et_envoi_individuel(self):
+        from django.core import mail
+
+        url = reverse("audience_lettre")
+
+        # Relecteur (non superuser) : bloqué
+        self.client.force_login(self.relecteur)
+        self.assertIn(self.client.get(url).status_code, (302, 403))
+
+        # Superuser : accès OK
+        self.client.force_login(self.admin)
+        self.assertEqual(self.client.get(url).status_code, 200)
+
+        # Envoi test : 1 seul e-mail, aucun EnvoiResume créé
+        r_test = self.client.post(url, {
+            "action": "tester",
+            "sujet": "Résumé de la semaine",
+            "intro": "Voici les 3 sujets majeurs.",
+            "email_test": "boss@example.org",
+        })
+        self.assertEqual(r_test.status_code, 302)
+        self.assertEqual(len(mail.outbox), 1)
+        self.assertIn("[TEST]", mail.outbox[0].subject)
+        self.assertEqual(EnvoiResume.objects.count(), 0)
+
+        # Sans case confirme : rien envoyé
+        mail.outbox.clear()
+        self.client.post(url, {
+            "action": "envoyer",
+            "sujet": "Résumé Économie",
+            "intro": "Sélection économique.",
+            "rubrique": "economie",
+        })
+        self.assertEqual(len(mail.outbox), 0)
+
+        # Avec confirme et filtre rubrique=economie : touche eco@ et tous@ (jamais sport@, off@ ni WA seul)
+        r_send = self.client.post(url, {
+            "action": "envoyer",
+            "sujet": "Résumé Économie",
+            "intro": "Sélection économique.",
+            "rubrique": "economie",
+            "confirme": "1",
+        })
+        self.assertEqual(r_send.status_code, 302)
+        self.assertEqual(len(mail.outbox), 2)
+        dests = {m.to[0] for m in mail.outbox}
+        self.assertEqual(dests, {"eco@example.org", "tous@example.org"})
+        for m in mail.outbox:
+            # 1 seul destinataire par e-mail (aucune fuite d'adresse) + lien de désinscription personnel
+            self.assertEqual(len(m.to), 1)
+            self.assertIn("/audience/quitter/", m.body)
+            self.assertTrue(m.alternatives)
+
+        lot = EnvoiResume.objects.get()
+        self.assertEqual((lot.destinataires, lot.reussis, lot.echecs), (2, 2, 0))

@@ -72,3 +72,68 @@ class InformationLecteur(models.Model):
 
     def __str__(self):
         return f"{self.sujet} ({self.get_statut_display()})"
+
+
+class Sondage(models.Model):
+    """Question de la semaine / sondage éditorial (toujours affiché « non représentatif »)."""
+
+    question = models.CharField(max_length=200)
+    contexte = models.CharField(max_length=300, blank=True)
+    actif = models.BooleanField(default=True)
+    clos = models.BooleanField(default=False)
+    cree_le = models.DateTimeField(auto_now_add=True)
+    ferme_le = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        ordering = ["-cree_le"]
+        verbose_name = "Sondage"
+        verbose_name_plural = "Sondages"
+
+    def __str__(self):
+        return self.question
+
+    def resultats(self):
+        options = list(self.options.annotate(nb_votes=Count("votes")).order_by("ordre", "id"))
+        total = sum(o.nb_votes for o in options)
+        return {
+            "total": total,
+            "clos": self.clos,
+            "options": [
+                {
+                    "id": o.pk,
+                    "libelle": o.libelle,
+                    "votes": o.nb_votes,
+                    "pct": round((o.nb_votes / total) * 100) if total else 0,
+                }
+                for o in options
+            ],
+        }
+
+
+class OptionSondage(models.Model):
+    sondage = models.ForeignKey(Sondage, on_delete=models.CASCADE, related_name="options")
+    libelle = models.CharField(max_length=120)
+    ordre = models.PositiveSmallIntegerField(default=0)
+
+    class Meta:
+        ordering = ["ordre", "id"]
+
+    def __str__(self):
+        return self.libelle
+
+
+class VoteSondage(models.Model):
+    """Un vote par appareil (jeton local haché en SHA-256) et par sondage."""
+
+    sondage = models.ForeignKey(Sondage, on_delete=models.CASCADE, related_name="votes")
+    option = models.ForeignKey(OptionSondage, on_delete=models.CASCADE, related_name="votes")
+    jeton_hash = models.CharField(max_length=64)
+    cree_le = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=["sondage", "jeton_hash"],
+                name="interaction_vote_sondage_unique",
+            ),
+        ]

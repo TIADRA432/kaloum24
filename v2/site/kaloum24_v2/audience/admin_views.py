@@ -2,14 +2,20 @@ import csv
 from collections import Counter
 from datetime import timedelta
 
+from django.contrib import messages
 from django.core.exceptions import PermissionDenied
 from django.db.models import Count, Sum
 from django.http import HttpResponse
-from django.shortcuts import render
+from django.shortcuts import redirect, render
+from django.urls import reverse
 from django.utils import timezone
 from django.views.decorators.cache import never_cache
 
-from .models import AbonneLecteur, JournalRecherche, MesurePageJour
+from kaloum24_v2.news.models import ArticlePage
+from kaloum24_v2.utils.models import ArticleTopic
+
+from . import lettre
+from .models import AbonneLecteur, EnvoiResume, JournalRecherche, MesurePageJour
 
 PREFIXES_FORMULE_CSV = ("=", "+", "-", "@", "\t", "\r")
 
@@ -185,3 +191,77 @@ def export_recherches_csv(request):
             r.derniere_le.isoformat(),
         ])
     return reponse
+
+
+@never_cache
+def lettre_admin(request):
+    """Préparation, test et envoi d'un résumé e-mail aux abonnés (super-utilisateur seul)."""
+    if not getattr(request.user, "is_authenticated", False) or not request.user.is_superuser:
+        raise PermissionDenied
+
+    articles_recents = list(
+        ArticlePage.objects.live().public()
+        .select_related("topic")
+        .order_by("-first_published_at")[:15]
+    )
+    rubriques = list(ArticleTopic.objects.order_by("title").values_list("slug", "title"))
+    nb_cibles_total = len(lettre.abonnes_cibles())
+
+    if request.method == "POST":
+        action = request.POST.get("action") or ""
+        sujet = " ".join((request.POST.get("sujet") or "").split())[:160]
+        intro = (request.POST.get("intro") or "").strip()[:1500]
+        rubrique = (request.POST.get("rubrique") or "").strip()[:80]
+        ids_bruts = request.POST.getlist("articles")[:8]
+        ids = [int(i) for i in ids_bruts if str(i).isdigit()]
+        choisis = list(ArticlePage.objects.live().public().filter(pk__in=ids))
+        par_id = {a.pk: a for a in choisis}
+        articles_json = [
+            {
+                "titre": par_id[i].listing_title or par_id[i].title,
+                "url": par_id[i].url,
+                "chapeau": (par_id[i].listing_summary or par_id[i].plain_introduction or "")[:240],
+            }
+            for i in ids
+            if i in par_id
+        ]
+        base_url = request.build_absolute_uri("/").rstrip("/")
+
+        if len(sujet) < 5:
+            messages.error(request, "Indique un sujet de résumé (5 caractères au moins).")
+        elif not intro and not articles_json:
+            messages.error(request, "Ajoute une introduction ou sélectionne au moins un article.")
+        elif action == "tester":
+            cible_test = (request.POST.get("email_test") or request.user.email or "").strip()
+            if not cible_test:
+                messages.error(request, "Indique une adresse e-mail pour l'envoi de test.")
+            elif lettre.envoyer_test(sujet, intro, articles_json, base_url, cible_test):
+                messages.success(request, f"Résumé test envoyé à {cible_test}.")
+            else:
+                messages.error(request, "L'envoi test a échoué (vérifie la configuration Brevo).")
+        elif action == "envoyer":
+            if not request.POST.get("confirme"):
+                messages.error(request, "Coche la case de confirmation avant d'envoyer aux abonnés.")
+            else:
+                lot = lettre.envoyer_resume(
+                    sujet=sujet,
+                    intro=intro,
+                    articles=articles_json,
+                    base_url=base_url,
+                    auteur=request.user,
+                    rubrique=rubrique,
+                )
+                messages.success(
+                    request,
+                    f"Résumé envoyé : {lot.reussis} réussi(s), {lot.echecs} échec(s) sur {lot.destinataires} abonné(s).",
+                )
+        return redirect(reverse("audience_lettre"))
+
+    return render(request, "audience/admin_lettre.html", {
+        "articles_recents": articles_recents,
+        "rubriques": rubriques,
+        "nb_cibles_total": nb_cibles_total,
+        "max_par_lot": lettre.MAX_ENVOIS_PAR_LOT,
+        "historique": list(EnvoiResume.objects.all()[:20]),
+        "email_defaut": request.user.email or "",
+    })

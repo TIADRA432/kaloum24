@@ -30,3 +30,20 @@
 .k24-case input { margin-top: 0.25rem; }
 .k24-btn-principal { justify-self: start; padding: 0.7rem 1.25rem; background: var(--k24-ocre, #d19f5e); color: #1b1b2f; border: 2px solid var(--k24-indigo, #1e2b63); font-weight: 700; cursor: pointer; }
 .k24-lien-souligne { text-decoration: underline; }
+
+/* Sondage (Question de la semaine) */
+.k24-sondage { max-width: 44rem; margin: 2rem auto; padding: 1.25rem 1.5rem; border: 1px solid color-mix(in srgb, var(--k24-indigo, #1e2b63) 30%, transparent); border-left: 4px solid var(--k24-indigo, #1e2b63); }
+.k24-sondage-sur { margin: 0 0 0.25rem; font-size: 0.8rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--k24-indigo, #1e2b63); }
+.k24-sondage-q { margin: 0 0 0.5rem; font-size: 1.2rem; font-weight: 700; }
+.k24-sondage-ctx { margin: 0 0 1rem; font-size: 0.92rem; opacity: 0.85; }
+.k24-sondage-choix { display: grid; gap: 0.55rem; margin-top: 0.75rem; }
+.k24-sondage-btn { text-align: left; padding: 0.65rem 0.9rem; border: 1px solid color-mix(in srgb, currentColor 32%, transparent); background: transparent; color: inherit; font: inherit; font-weight: 600; cursor: pointer; }
+.k24-sondage-btn:hover { border-color: var(--k24-indigo, #1e2b63); background: color-mix(in srgb, var(--k24-ocre, #d19f5e) 14%, transparent); }
+.k24-sondage-res { display: grid; gap: 0.65rem; margin-top: 0.75rem; }
+.k24-sondage-res[hidden], .k24-sondage-choix[hidden] { display: none; }
+.k24-sondage-ligne-tete { display: flex; justify-content: space-between; gap: 1rem; font-size: 0.92rem; margin-bottom: 0.25rem; }
+.k24-sondage-barre { height: 0.55rem; background: color-mix(in srgb, currentColor 12%, transparent); overflow: hidden; }
+.k24-sondage-barre span { display: block; height: 100%; background: var(--k24-indigo, #1e2b63); }
+.k24-sondage-total { margin: 0.25rem 0 0; font-size: 0.85rem; opacity: 0.8; }
+.k24-sondage-msg { margin: 0.5rem 0 0; font-size: 0.88rem; font-weight: 600; }
+.k24-sondage-note { margin: 0.6rem 0 0; font-size: 0.8rem; opacity: 0.75; }

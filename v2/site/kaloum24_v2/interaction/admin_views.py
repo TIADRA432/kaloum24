@@ -6,7 +6,14 @@ from django.urls import reverse
 from django.utils import timezone
 from django.views.decorators.cache import never_cache
 
-from .models import CODES_STATUT_INFO, STATUTS_INFO, InformationLecteur, ReactionArticle
+from .models import (
+    CODES_STATUT_INFO,
+    STATUTS_INFO,
+    InformationLecteur,
+    OptionSondage,
+    ReactionArticle,
+    Sondage,
+)
 
 
 def acces_infos(user):
@@ -67,3 +74,55 @@ def file_infos(request):
         "total_infos": sum(comptes.values()),
         "top_reactions": top_reactions,
     })
+
+
+@never_cache
+def sondages_admin(request):
+    """Création et suivi des sondages (« Question de la semaine »)."""
+    if not acces_infos(request.user):
+        raise PermissionDenied
+
+    if request.method == "POST":
+        action = request.POST.get("action") or ""
+        if action == "creer":
+            question = " ".join((request.POST.get("question") or "").split())[:200]
+            contexte = " ".join((request.POST.get("contexte") or "").split())[:300]
+            brutes = [
+                " ".join((request.POST.get(f"option_{i}") or "").split())[:120]
+                for i in range(1, 6)
+            ]
+            options = [o for o in brutes if o]
+            if len(question) < 8 or len(options) < 2:
+                messages.error(request, "Indique une question (8 caractères min.) et au moins 2 choix.")
+            else:
+                # Désactive les anciens sondages ouverts pour n'afficher que la nouvelle question.
+                Sondage.objects.filter(actif=True, clos=False).update(actif=False)
+                sondage = Sondage.objects.create(question=question, contexte=contexte, actif=True, clos=False)
+                for idx, lib in enumerate(options, start=1):
+                    OptionSondage.objects.create(sondage=sondage, libelle=lib, ordre=idx)
+                messages.success(request, f"Sondage « {sondage.question} » publié sur l'accueil.")
+        elif action in ("clore", "rouvrir", "masquer"):
+            sondage = get_object_or_404(Sondage, pk=request.POST.get("sondage_id"))
+            if action == "clore":
+                sondage.clos = True
+                sondage.ferme_le = timezone.now()
+                sondage.save(update_fields=["clos", "ferme_le"])
+                messages.success(request, "Sondage clos (résultats finaux visibles).")
+            elif action == "rouvrir":
+                Sondage.objects.filter(actif=True).exclude(pk=sondage.pk).update(actif=False)
+                sondage.actif = True
+                sondage.clos = False
+                sondage.ferme_le = None
+                sondage.save(update_fields=["actif", "clos", "ferme_le"])
+                messages.success(request, "Sondage réouvert sur l'accueil.")
+            elif action == "masquer":
+                sondage.actif = False
+                sondage.save(update_fields=["actif"])
+                messages.success(request, "Sondage masqué de l'accueil.")
+        return redirect(reverse("interaction_sondages"))
+
+    sondages = [
+        {"obj": s, "res": s.resultats()}
+        for s in Sondage.objects.prefetch_related("options").all()[:20]
+    ]
+    return render(request, "interaction/admin_sondages.html", {"sondages": sondages})

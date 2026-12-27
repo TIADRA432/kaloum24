@@ -1,0 +1,37 @@
+{% load static %}
+{% if sondage %}
+<section class="k24-sondage" aria-labelledby="sondage-titre-{{ sondage.pk }}"
+         data-k24-sondage data-sondage-id="{{ sondage.pk }}"
+         data-url="{% url 'interaction:voter_sondage' sondage.pk %}"
+         data-clos="{% if sondage.clos %}1{% else %}0{% endif %}">
+    <p class="k24-sondage-sur">Question de la semaine</p>
+    <h2 class="k24-sondage-q" id="sondage-titre-{{ sondage.pk }}">{{ sondage.question }}</h2>
+    {% if sondage.contexte %}<p class="k24-sondage-ctx">{{ sondage.contexte }}</p>{% endif %}
+
+    {% if not sondage.clos %}
+    <div class="k24-sondage-choix" data-sondage-choix>
+        {% for opt in resultats.options %}
+        <button type="button" class="k24-sondage-btn" data-option-id="{{ opt.id }}">{{ opt.libelle }}</button>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    <div class="k24-sondage-res" data-sondage-res{% if not sondage.clos %} hidden{% endif %}>
+        {% for opt in resultats.options %}
+        <div class="k24-sondage-ligne" data-res-option="{{ opt.id }}">
+            <div class="k24-sondage-ligne-tete">
+                <span>{{ opt.libelle }}</span>
+                <strong data-res-pct>{{ opt.pct }} % ({{ opt.votes }})</strong>
+            </div>
+            <div class="k24-sondage-barre"><span data-res-barre style="width:{{ opt.pct }}%"></span></div>
+        </div>
+        {% endfor %}
+        <p class="k24-sondage-total" data-sondage-total>{{ resultats.total }} participation{{ resultats.total|pluralize }}.</p>
+    </div>
+
+    <p class="k24-sondage-msg" data-sondage-msg aria-live="polite"></p>
+    <p class="k24-sondage-note">Sondage non représentatif — reflet des seuls lecteurs ayant répondu.</p>
+</section>
+<link rel="stylesheet" href="{% static 'interaction/interaction.css' %}">
+<script defer src="{% static 'interaction/sondage.js' %}"></script>
+{% endif %}
