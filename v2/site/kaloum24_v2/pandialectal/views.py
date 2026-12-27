@@ -13,6 +13,7 @@ import json
 import uuid
 from datetime import datetime, timezone as dt_tz
 
+from django.core.paginator import Paginator
 from django.db import transaction
 from django.http import HttpRequest, HttpResponse, JsonResponse
 from django.shortcuts import get_object_or_404, render
@@ -20,7 +21,7 @@ from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.http import require_GET, require_POST
 
 from .core.fsrs import ALGORITHM_VERSION, ReviewEventRecord, replay_review_events, retrievability
-from .core.orthography import evaluer_saisie_pulaar
+from .core.orthography import cle_recherche_tolerante, evaluer_saisie_pulaar
 from .core.telemetry import TelemetryValidationError
 from .models import (
     PdlAnonymousTelemetryEvent,
@@ -32,6 +33,7 @@ from .models import (
     PdlLearnerProfile,
     PdlLesson,
     PdlLevel,
+    PdlNounClass,
     PdlOfflinePack,
     PdlPedagogicalConcept,
     PdlSyncReviewLog,
@@ -520,28 +522,42 @@ def lesson_detail_view(request: HttpRequest, slug: str) -> HttpResponse:
 
 @require_GET
 def compare_view(request: HttpRequest) -> HttpResponse:
-    """Écran C — Module Comparer (Fuuta Tooro ↔ Fuuta Jaloo) et Pièges Tokoraaje."""
+    """Écran C — Module Comparer (Fuuta Tooro ↔ Fuuta Jaloo), Pièges Tokoraaje et Classes fuc/fuf."""
     mode = (request.GET.get("mode") or "all").strip().lower()
-    qs = PdlCrossVarietyAlignment.objects.select_related("anchor_variety", "variety", "source").order_by("capsule_code")
-    all_capsules = list(qs)
-    if mode == "tokoraaje":
-        capsules = [c for c in all_capsules if c.capsule_code.startswith("tokoraaje-")]
-    elif mode == "regular":
-        capsules = [c for c in all_capsules if not c.capsule_code.startswith("tokoraaje-")]
-    else:
-        capsules = all_capsules
+    query = (request.GET.get("q") or "").strip()
+    page_num = request.GET.get("page") or 1
 
-    quiz_items = [
-        {
-            "capsule_code": c.capsule_code,
-            "anchor_text": c.anchor_text,
-            "target_text": c.target_text,
-            "meaning_fr": c.meaning_fr,
-            "is_tokoraaje": c.capsule_code.startswith("tokoraaje-"),
-            "note": c.common_vs_varying_note_fr,
-        }
-        for c in all_capsules[:12]
-    ]
+    all_capsules = list(
+        PdlCrossVarietyAlignment.objects.select_related("anchor_variety", "variety", "source").order_by("capsule_code")
+    )
+    total_count = len(all_capsules)
+    tokoraaje_count = sum(1 for c in all_capsules if c.capsule_code.startswith("tokoraaje-"))
+    fuc_classes = list(PdlNounClass.objects.filter(variety__code="fuc").order_by("class_number", "marker"))
+    fuf_classes = list(PdlNounClass.objects.filter(variety__code="fuf").order_by("class_number", "marker"))
+
+    if mode == "classes":
+        page_obj = None
+        filtered_count = len(fuc_classes) + len(fuf_classes)
+    else:
+        if mode == "tokoraaje":
+            capsules = [c for c in all_capsules if c.capsule_code.startswith("tokoraaje-")]
+        elif mode == "regular":
+            capsules = [c for c in all_capsules if not c.capsule_code.startswith("tokoraaje-")]
+        else:
+            capsules = all_capsules
+
+        if query:
+            q_tol = cle_recherche_tolerante(query)
+            q_low = query.lower()
+            capsules = [
+                c for c in capsules
+                if q_tol in cle_recherche_tolerante(c.anchor_text)
+                or q_tol in cle_recherche_tolerante(c.target_text)
+                or q_low in c.meaning_fr.lower()
+                or q_low in c.common_vs_varying_note_fr.lower()
+            ]
+        filtered_count = len(capsules)
+        page_obj = Paginator(capsules, 24).get_page(page_num)
 
     return render(
         request,
@@ -550,10 +566,14 @@ def compare_view(request: HttpRequest) -> HttpResponse:
             "langue_ui": _ui_lang(request),
             "section": "pandialectal",
             "mode": mode,
-            "capsules": capsules,
-            "total_count": len(all_capsules),
-            "tokoraaje_count": sum(1 for c in all_capsules if c.capsule_code.startswith("tokoraaje-")),
-            "quiz_json": json.dumps(quiz_items, ensure_ascii=False),
+            "query": query,
+            "page_obj": page_obj,
+            "capsules": page_obj.object_list if page_obj is not None else [],
+            "filtered_count": filtered_count,
+            "total_count": total_count,
+            "tokoraaje_count": tokoraaje_count,
+            "fuc_classes": fuc_classes,
+            "fuf_classes": fuf_classes,
         },
     )
 

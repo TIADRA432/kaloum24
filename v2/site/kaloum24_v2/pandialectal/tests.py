@@ -565,3 +565,41 @@ class Lot2SeederAndViewsTests(TestCase):
             resp = self.client.get(url)
             self.assertEqual(resp.status_code, 200, f"Échec route {url}")
 
+
+class Lot3EnrichmentTests(TestCase):
+    @classmethod
+    def setUpTestData(cls):
+        call_command("init_pandialectal")
+        call_command("seed_pandialectal_lot2")
+        call_command("seed_pandialectal_lot3")
+
+    def test_lot3_idempotent_classes_fuf_and_corpus_counts(self):
+        from .models import PdlCrossVarietyAlignment, PdlLesson, PdlUnit
+
+        call_command("seed_pandialectal_lot3")
+        self.assertEqual(PdlNounClass.objects.filter(variety__code="fuc").count(), 22)
+        self.assertEqual(PdlNounClass.objects.filter(variety__code="fuf").count(), 24)
+        self.assertGreaterEqual(PdlCrossVarietyAlignment.objects.count(), 580)
+        self.assertTrue(PdlUnit.objects.filter(slug="a2-u5-phonologie-extensions-comparatifs").exists())
+        self.assertTrue(PdlLesson.objects.filter(slug="a2-l9-paires-minimales-crochets").exists())
+        self.assertEqual(PdlCulturalNode.objects.count(), 5)
+        self.assertFalse(
+            PdlCrossVarietyAlignment.objects.filter(linguistic_validation_status=ValidationStatus.PUBLISHED).exists()
+        )
+
+    def test_comparer_nfc_tolerant_search_pagination_and_classes_mode(self):
+        r_search = self.client.get(f"{reverse('pandialectal:comparer')}?mode=tokoraaje&q=dudal")
+        self.assertEqual(r_search.status_code, 200)
+        self.assertContains(r_search, "Duɗal")
+
+        r_classes = self.client.get(f"{reverse('pandialectal:comparer')}?mode=classes")
+        self.assertEqual(r_classes.status_code, 200)
+        self.assertContains(r_classes, "22 classes")
+        self.assertContains(r_classes, "24 classes")
+
+        r_a2 = self.client.get(
+            reverse("pandialectal:lesson_detail", kwargs={"slug": "a2-l9-paires-minimales-crochets"})
+        )
+        self.assertEqual(r_a2.status_code, 200)
+
+
