@@ -93,7 +93,7 @@
   <h2 class="tc-liste-titre">Termes filtrés <span class="tc-compteur">({{ nb_resultats }})</span></h2>
 {% else %}
   {% if domaines %}
-  <h2>{% t 'domaine' %}s</h2>
+  <h2>{% t 'domaines' %}</h2>
   <div class="tc-domaines">
     {% for d in domaines %}<a href="{% url 'pulaar:domaine' d.slug %}">{{ d.name }}</a>{% endfor %}
   </div>
