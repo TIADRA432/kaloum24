@@ -1,0 +1,133 @@
+{% extends "pulaar/base.html" %}
+{% load static %}
+
+{% block titre %}Pulaar Pandialectal{% endblock %}
+
+{% block tete %}
+<link rel="stylesheet" href="{% static 'pandialectal/css/pandialectal.css' %}">
+{% endblock %}
+
+{% block entete %}
+<h1>Pulaar Pandialectal</h1>
+<p class="tc-chapeau">
+  Apprendre le <strong>Pulaar du Fuuta Tooro</strong> pas à pas, comprendre les correspondances avec le
+  <strong>Pular du Fuuta Jaloo</strong>, pratiquer avec clavier spécial <code>ɓ ɗ ŋ ñ ƴ</code> et réviser hors-ligne.
+</p>
+<nav class="pdl-nav" aria-label="Navigation Pandialectal">
+  <a href="{% url 'pandialectal:dashboard' %}?lang={{ langue_ui }}" aria-current="page">Parcours</a>
+  <a href="{% url 'pandialectal:comparer' %}?lang={{ langue_ui }}">Comparer ({{ comparison_count }})</a>
+  <a href="{% url 'pandialectal:comparer' %}?mode=tokoraaje&amp;lang={{ langue_ui }}">Faux-amis Tokoraaje ({{ tokoraaje_count }})</a>
+  <a href="{% url 'pandialectal:culture' %}?lang={{ langue_ui }}">Arbre culturel ({{ culture_count }})</a>
+</nav>
+{% endblock %}
+
+{% block contenu %}
+<div id="pdl-app-root"
+     data-page="dashboard"
+     data-core-url="{% static 'pandialectal/core/pulaar-core.mjs' %}"
+     data-curriculum-url="{% url 'pandialectal:curriculum' %}"
+     data-sync-push-url="{% url 'pandialectal:sync_push' %}"
+     data-comparer-url="{% url 'pandialectal:comparer' %}"
+     data-culture-url="{% url 'pandialectal:culture' %}">
+
+  <div id="pdl-net-banner" class="pdl-banner" hidden aria-live="polite"></div>
+
+  <div class="pdl-banner">
+    <strong>Transparence linguistique :</strong> les contenus de ce lot sont sourcés dans des manuels et dictionnaires attestés
+    (Peace Corps Mauritanie, Caudill &amp; Diallo, Oumar Bah, Abuu Sih, Tokoraaje) et portent le statut
+    <span class="pdl-badge pdl-badge--review">En cours de relecture native</span> tant que la double validation humaine n'est pas finalisée.
+  </div>
+
+  <section class="pdl-stats" aria-label="Votre progression locale">
+    <div class="pdl-stat">
+      <span class="pdl-stat__val" id="pdl-stat-mastered">0</span>
+      <span class="pdl-stat__lbl">Concepts consolidés (FSRS)</span>
+    </div>
+    <div class="pdl-stat">
+      <span class="pdl-stat__val" id="pdl-stat-due">0</span>
+      <span class="pdl-stat__lbl">Révisions à faire</span>
+    </div>
+    <div class="pdl-stat">
+      <span class="pdl-stat__val">{{ lesson_count }}</span>
+      <span class="pdl-stat__lbl">Leçons Pré-A1 &amp; A1 disponibles</span>
+    </div>
+    <div class="pdl-stat">
+      <span class="pdl-stat__val" id="pdl-stat-offline">Non téléchargé</span>
+      <span class="pdl-stat__lbl">Mode hors-ligne</span>
+    </div>
+  </section>
+
+  <section class="pdl-card pdl-card--accent" style="margin-bottom:1.5rem;">
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:.75rem;">
+      <div>
+        <h2 style="margin:0;">Mode hors-ligne (faible connectivité)</h2>
+        <p class="pdl-meta" style="margin:.25rem 0 0;">Téléchargez les leçons Pré-A1/A1, les capsules Comparer et l'Arbre culturel pour réviser sans réseau.</p>
+      </div>
+      <button type="button" id="pdl-offline-download" class="pdl-btn">Télécharger le parcours hors-ligne</button>
+    </div>
+    <p id="pdl-offline-status" class="pdl-meta" aria-live="polite" style="margin:0;"></p>
+  </section>
+
+  <section aria-label="Variétés peules">
+    <h2>Variétés peules configurées</h2>
+    <div class="pdl-grid">
+      {% for v in varieties %}
+      <article class="pdl-card">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:.5rem;">
+          <strong>{{ v.name_fr }}</strong>
+          {% if v.is_reference_track %}
+            <span class="pdl-badge pdl-badge--ok">Parcours principal</span>
+          {% elif v.is_comparison_enabled %}
+            <span class="pdl-badge pdl-badge--platform">Module Comparer</span>
+          {% else %}
+            <span class="pdl-badge">Phase ultérieure</span>
+          {% endif %}
+        </div>
+        <span class="pdl-meta">Code ISO : <code>{{ v.code }}</code> · Norme : {{ v.orthography_standard_code }} · {{ v.geographic_area_fr }}</span>
+      </article>
+      {% endfor %}
+    </div>
+  </section>
+
+  <section aria-label="Parcours par niveaux">
+    <h2>Parcours progressif — Fuuta Tooro (<code>fuc</code>)</h2>
+    {% for lvl in levels %}
+    <div style="margin:1.25rem 0;">
+      <h3 style="display:flex;align-items:center;gap:.6rem;flex-wrap:wrap;">
+        <span>{{ lvl.title_fr }}</span>
+        {% if not lvl.is_cefr_official_level %}
+          <span class="pdl-badge pdl-badge--platform">Palier opérationnel plateforme</span>
+        {% else %}
+          <span class="pdl-badge">CECRL</span>
+        {% endif %}
+      </h3>
+      {% if lvl.units.all %}
+        {% for unit in lvl.units.all %}
+        <p class="pdl-meta" style="margin:.6rem 0 .4rem;"><strong>{{ unit.title_fr }}</strong> — {{ unit.theme_summary_fr }}</p>
+        <div class="pdl-grid">
+          {% for lesson in unit.lessons.all %}
+          <article class="pdl-card pdl-card--accent">
+            <div style="display:flex;justify-content:space-between;gap:.4rem;flex-wrap:wrap;">
+              <span class="pdl-badge pdl-badge--review">Relecture native</span>
+              <span class="pdl-meta">~{{ lesson.estimated_minutes }} min · {{ lesson.exercises.count }} ex.</span>
+            </div>
+            <h4 style="margin:.2rem 0;font-size:1rem;">{{ lesson.title_fr }}</h4>
+            {% if lesson.title_fuc %}<div lang="ff" class="pdl-meta">{{ lesson.title_fuc }}</div>{% endif %}
+            <p style="margin:.25rem 0 .6rem;font-size:.88rem;">{{ lesson.objective_fr }}</p>
+            <a class="pdl-btn" href="{% url 'pandialectal:lesson_detail' lesson.slug %}?lang={{ langue_ui }}">Commencer la leçon</a>
+          </article>
+          {% endfor %}
+        </div>
+        {% endfor %}
+      {% else %}
+        <p class="pdl-meta">Unités de ce niveau planifiées dans les lots suivants (A2 / B1 / B1+).</p>
+      {% endif %}
+    </div>
+    {% endfor %}
+  </section>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script type="module" src="{% static 'pandialectal/js/pandialectal-app.mjs' %}"></script>
+{% endblock %}

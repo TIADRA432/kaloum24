@@ -1,0 +1,70 @@
+{% extends "pulaar/base.html" %}
+{% load static %}
+
+{% block titre %}Comparer Fuuta Tooro ↔ Fuuta Jaloo — Pulaar Pandialectal{% endblock %}
+
+{% block tete %}
+<link rel="stylesheet" href="{% static 'pandialectal/css/pandialectal.css' %}">
+{% endblock %}
+
+{% block entete %}
+<h1>Module « Comparer » &amp; Faux-amis <em>Tokoraaje</em></h1>
+<p class="tc-chapeau">
+  Observer ce qui unit et ce qui distingue le <strong>Pulaar du Fuuta Tooro</strong> (<code>fuc</code>) et le
+  <strong>Pular du Fuuta Jaloo</strong> (<code>fuf</code>), sans jamais hiérarchiser les variétés.
+</p>
+<nav class="pdl-nav" aria-label="Navigation Pandialectal">
+  <a href="{% url 'pandialectal:dashboard' %}?lang={{ langue_ui }}">Parcours</a>
+  <a href="{% url 'pandialectal:comparer' %}?lang={{ langue_ui }}"{% if mode != 'tokoraaje' %} aria-current="page"{% endif %}>Comparer ({{ total_count }})</a>
+  <a href="{% url 'pandialectal:comparer' %}?mode=tokoraaje&amp;lang={{ langue_ui }}"{% if mode == 'tokoraaje' %} aria-current="page"{% endif %}>Faux-amis Tokoraaje ({{ tokoraaje_count }})</a>
+  <a href="{% url 'pandialectal:culture' %}?lang={{ langue_ui }}">Arbre culturel</a>
+</nav>
+{% endblock %}
+
+{% block contenu %}
+<div id="pdl-app-root"
+     data-page="comparer"
+     data-core-url="{% static 'pandialectal/core/pulaar-core.mjs' %}"
+     data-sync-push-url="{% url 'pandialectal:sync_push' %}">
+
+  <div id="pdl-net-banner" class="pdl-banner" hidden aria-live="polite"></div>
+
+  <div style="display:flex;gap:.5rem;flex-wrap:wrap;margin-bottom:1.25rem;">
+    <a class="pdl-btn {% if mode != 'all' %}pdl-btn--secondary{% endif %}" href="{% url 'pandialectal:comparer' %}?mode=all&amp;lang={{ langue_ui }}">Tout ({{ total_count }})</a>
+    <a class="pdl-btn {% if mode != 'regular' %}pdl-btn--secondary{% endif %}" href="{% url 'pandialectal:comparer' %}?mode=regular&amp;lang={{ langue_ui }}">Correspondances fuc ↔ fuf</a>
+    <a class="pdl-btn {% if mode != 'tokoraaje' %}pdl-btn--secondary{% endif %}" href="{% url 'pandialectal:comparer' %}?mode=tokoraaje&amp;lang={{ langue_ui }}">Pièges Tokoraaje ({{ tokoraaje_count }})</a>
+  </div>
+
+  <div class="pdl-grid">
+    {% for c in capsules %}
+    <article class="pdl-card {% if c.capsule_code|slice:':10' == 'tokoraaje-' %}pdl-card--tokoraaje{% else %}pdl-card--accent{% endif %}">
+      <div style="display:flex;justify-content:space-between;gap:.4rem;flex-wrap:wrap;">
+        {% if c.capsule_code|slice:':10' == 'tokoraaje-' %}
+          <span class="pdl-badge pdl-badge--tokoraaje">Faux-ami Tokoraaje</span>
+        {% else %}
+          <span class="pdl-badge">{{ c.get_relation_type_display }}</span>
+        {% endif %}
+        <span class="pdl-badge pdl-badge--review">Relecture native</span>
+      </div>
+      <p style="margin:.25rem 0;font-weight:600;">{{ c.meaning_fr }}</p>
+      <div class="pdl-compare-row">
+        <div class="pdl-compare-cell">
+          <strong>Fuuta Tooro / Pivot (<code>{{ c.anchor_variety.code }}</code>)</strong>
+          <span lang="ff" class="pdl-pulaar-lg">{{ c.anchor_text }}</span>
+        </div>
+        <div class="pdl-compare-cell">
+          <strong>Fuuta Jaloo (<code>{{ c.variety.code }}</code>)</strong>
+          <span lang="ff" class="pdl-pulaar-lg">{{ c.target_text }}</span>
+        </div>
+      </div>
+      <p style="margin:.25rem 0;font-size:.88rem;">{{ c.common_vs_varying_note_fr }}</p>
+      <p class="pdl-meta" style="margin:0;">Source : {{ c.source.code }} — {{ c.source_locator }}</p>
+    </article>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script type="module" src="{% static 'pandialectal/js/pandialectal-app.mjs' %}"></script>
+{% endblock %}

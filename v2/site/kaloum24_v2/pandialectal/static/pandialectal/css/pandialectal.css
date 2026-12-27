@@ -1,0 +1,125 @@
+/* ==========================================================================
+   Pulaar Pandialectal — UI mobile-first harmonisée avec la charte Tiadra.
+   ========================================================================== */
+.pdl-nav {
+  display: flex; flex-wrap: wrap; gap: .5rem; margin: 1rem 0 1.5rem;
+  border-bottom: 1px solid var(--tc-trait); padding-bottom: .75rem;
+}
+.pdl-nav a {
+  text-decoration: none; padding: .45rem .9rem; border: 1px solid var(--tc-trait);
+  font-weight: 600; font-size: .9rem; color: var(--tc-bordeaux); background: var(--tc-blanc);
+}
+.pdl-nav a[aria-current="page"] {
+  background: var(--tc-bordeaux); color: var(--tc-blanc); border-color: var(--tc-bordeaux);
+}
+
+.pdl-banner {
+  background: var(--tc-ivoire); border-left: 4px solid var(--tc-or);
+  padding: .75rem 1rem; margin: 0 0 1.25rem; font-size: .88rem;
+}
+.pdl-banner--offline { border-left-color: #9A3412; background: #FFF7ED; }
+.pdl-banner--ok { border-left-color: #166534; background: #F0FDF4; }
+
+.pdl-grid {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 1rem; margin: 1rem 0 1.75rem;
+}
+.pdl-card {
+  border: 1px solid var(--tc-trait); background: var(--tc-blanc);
+  padding: 1rem 1.15rem; display: flex; flex-direction: column; gap: .5rem;
+}
+.pdl-card--accent { border-top: 4px solid var(--tc-bordeaux); }
+.pdl-card--tokoraaje { border-top: 4px solid #B45309; background: #FFFBEB; }
+.pdl-card--locked { opacity: .82; background: var(--tc-ivoire); }
+
+.pdl-badge {
+  display: inline-block; font-size: .74rem; font-weight: 600; padding: .15rem .5rem;
+  border: 1px solid var(--tc-trait); background: var(--tc-ivoire); color: var(--tc-gris-encre);
+}
+.pdl-badge--review { background: #FEF3C7; border-color: #D97706; color: #78350F; }
+.pdl-badge--ok { background: #DCFCE7; border-color: #16A34A; color: #14532D; }
+.pdl-badge--platform { background: #EDE9FE; border-color: #7C3AED; color: #4C1D95; }
+.pdl-badge--tokoraaje { background: #FFEDD5; border-color: #EA580C; color: #7C2D12; }
+
+.pdl-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: .4rem;
+  background: var(--tc-bordeaux); color: var(--tc-blanc) !important; border: 1px solid var(--tc-bordeaux);
+  padding: .6rem 1.1rem; font-family: var(--tc-corps); font-weight: 600; font-size: .92rem;
+  cursor: pointer; text-decoration: none; min-height: 2.75rem;
+}
+.pdl-btn:hover { background: var(--tc-mauve); border-color: var(--tc-mauve); }
+.pdl-btn--secondary {
+  background: var(--tc-blanc); color: var(--tc-bordeaux) !important; border: 1px solid var(--tc-bordeaux);
+}
+.pdl-btn--secondary:hover { background: var(--tc-ivoire); }
+
+.pdl-stats {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: .75rem; margin: 1rem 0 1.5rem;
+}
+.pdl-stat {
+  border: 1px solid var(--tc-trait); background: var(--tc-ivoire); padding: .75rem 1rem;
+}
+.pdl-stat__val { font-family: var(--tc-titre); font-size: 1.5rem; color: var(--tc-bordeaux); display: block; }
+.pdl-stat__lbl { font-size: .78rem; color: var(--tc-gris-doux); }
+
+/* Onglets grammaire Apprenant / Linguiste */
+.pdl-tabs { display: flex; gap: .4rem; margin-bottom: .75rem; }
+.pdl-tabs button {
+  padding: .45rem .85rem; border: 1px solid var(--tc-trait); background: var(--tc-blanc);
+  font-weight: 600; cursor: pointer; font-size: .85rem;
+}
+.pdl-tabs button[aria-selected="true"] {
+  background: var(--tc-bordeaux); color: var(--tc-blanc); border-color: var(--tc-bordeaux);
+}
+.pdl-grammar-box {
+  border: 1px solid var(--tc-trait); background: var(--tc-ivoire); padding: 1rem 1.15rem; margin-bottom: 1.5rem;
+}
+
+/* Zone d'exercice interactive & ruban clavier Pulaar */
+.pdl-exercise {
+  border: 2px solid var(--tc-bordeaux); padding: 1.25rem; background: var(--tc-blanc); margin: 1rem 0;
+}
+.pdl-progress { height: 8px; background: var(--tc-ivoire); margin-bottom: 1rem; overflow: hidden; }
+.pdl-progress__bar { height: 100%; background: var(--tc-or); width: 0%; transition: width .25s ease; }
+
+.pdl-choices { display: grid; grid-template-columns: 1fr; gap: .6rem; margin: 1rem 0; }
+@media (min-width: 640px) { .pdl-choices { grid-template-columns: 1fr 1fr; } }
+.pdl-choice {
+  text-align: left; padding: .85rem 1rem; border: 1px solid var(--tc-trait); background: var(--tc-blanc);
+  font-family: var(--tc-pulaar); font-size: 1.08rem; cursor: pointer; min-height: 3rem;
+}
+.pdl-choice:hover { border-color: var(--tc-bordeaux); background: var(--tc-ivoire); }
+.pdl-choice.is-selected { border: 2px solid var(--tc-bordeaux); background: var(--tc-ivoire); font-weight: 700; }
+
+.pdl-input {
+  width: 100%; box-sizing: border-box; padding: .85rem 1rem; font-size: 1.2rem;
+  font-family: var(--tc-pulaar); border: 2px solid var(--tc-bordeaux); margin: .5rem 0;
+}
+.pdl-kbd {
+  display: flex; flex-wrap: wrap; gap: .4rem; margin: .5rem 0 1rem; align-items: center;
+}
+.pdl-kbd button {
+  font-family: var(--tc-pulaar); font-size: 1.15rem; font-weight: 700;
+  min-width: 2.75rem; min-height: 2.75rem; border: 1px solid var(--tc-bordeaux);
+  background: var(--tc-ivoire); color: var(--tc-bordeaux); cursor: pointer;
+}
+.pdl-kbd button:hover { background: var(--tc-bordeaux); color: var(--tc-blanc); }
+
+.pdl-feedback {
+  padding: .9rem 1rem; margin-top: 1rem; border-left: 4px solid var(--tc-trait); background: var(--tc-ivoire);
+}
+.pdl-feedback--ok { border-left-color: #15803D; background: #F0FDF4; }
+.pdl-feedback--warn { border-left-color: #D97706; background: #FFFBEB; }
+.pdl-feedback--err { border-left-color: #B91C1C; background: #FEF2F2; }
+
+.pdl-compare-row {
+  display: grid; grid-template-columns: 1fr; gap: .75rem; margin: .6rem 0;
+}
+@media (min-width: 640px) { .pdl-compare-row { grid-template-columns: 1fr 1fr; } }
+.pdl-compare-cell {
+  background: var(--tc-ivoire); padding: .75rem; border: 1px solid var(--tc-trait);
+}
+.pdl-compare-cell strong { display: block; font-size: .78rem; color: var(--tc-gris-doux); margin-bottom: .25rem; }
+.pdl-pulaar-lg { font-family: var(--tc-pulaar); font-size: 1.3rem; font-weight: 700; color: var(--tc-bordeaux); }
+.pdl-meta { font-size: .78rem; color: var(--tc-gris-doux); }

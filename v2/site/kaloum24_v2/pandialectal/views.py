@@ -14,7 +14,8 @@ import uuid
 from datetime import datetime, timezone as dt_tz
 
 from django.db import transaction
-from django.http import HttpRequest, JsonResponse
+from django.http import HttpRequest, HttpResponse, JsonResponse
+from django.shortcuts import get_object_or_404, render
 from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.http import require_GET, require_POST
 
@@ -23,12 +24,18 @@ from .core.orthography import evaluer_saisie_pulaar
 from .core.telemetry import TelemetryValidationError
 from .models import (
     PdlAnonymousTelemetryEvent,
+    PdlCourse,
+    PdlCrossVarietyAlignment,
     PdlCulturalNode,
+    PdlExercise,
     PdlFsrsCard,
     PdlLearnerProfile,
+    PdlLesson,
+    PdlLevel,
     PdlOfflinePack,
     PdlPedagogicalConcept,
     PdlSyncReviewLog,
+    PdlUnit,
     PdlVariety,
     PdlWithdrawalTombstone,
 )
@@ -308,3 +315,271 @@ def telemetry_ingest_view(request: HttpRequest) -> JsonResponse:
     except TelemetryValidationError as exc:
         return JsonResponse({"error": str(exc)}, status=400)
     return JsonResponse({"event_id": str(ev.event_id), "created": created}, status=201 if created else 200)
+
+
+# ==============================================================================
+# LOT 2 — API CURRICULUM HORS LIGNE & VUES INTERACTIVES MOBILE-FIRST
+# ==============================================================================
+
+def _ui_lang(request: HttpRequest) -> str:
+    lang = (request.GET.get("lang") or "fr").strip().lower()
+    return lang if lang in ("fr", "ff") else "fr"
+
+
+def _serialize_exercise(ex: PdlExercise) -> dict:
+    payload = ex.distractors_or_payload_json or {}
+    return {
+        "code": ex.code,
+        "order": ex.order,
+        "concept_code": ex.primary_concept.code,
+        "concept_title": ex.primary_concept.title_fr,
+        "modality": ex.modality,
+        "phonological_focus": ex.phonological_focus or None,
+        "prompt_fr": ex.prompt_fr,
+        "expected_canonical": ex.expected_canonical,
+        "choices": payload.get("choices", []),
+        "variants": payload.get("variants", []),
+        "hint": payload.get("hint", ""),
+        "explanation_fr": ex.explanation_fr,
+        "validation_status": ex.linguistic_validation_status,
+        "source_code": ex.source.code,
+        "source_locator": ex.source_locator,
+    }
+
+
+@require_GET
+def curriculum_api_view(request: HttpRequest) -> JsonResponse:
+    """Export JSON léger du parcours Pré-A1/A1, Comparer et Culture pour mise en cache hors-ligne."""
+    course = PdlCourse.objects.filter(is_active=True).select_related("reference_variety").first()
+    levels_out = []
+    if course:
+        levels = (
+            PdlLevel.objects.filter(course=course)
+            .prefetch_related("units__lessons__exercises__primary_concept", "units__lessons__source", "units__lessons__exercises__source")
+            .order_by("order")
+        )
+        for lvl in levels:
+            units_out = []
+            for unit in lvl.units.all():
+                lessons_out = []
+                for lesson in unit.lessons.all():
+                    lessons_out.append(
+                        {
+                            "slug": lesson.slug,
+                            "order": lesson.order,
+                            "title_fr": lesson.title_fr,
+                            "title_fuc": lesson.title_fuc,
+                            "objective_fr": lesson.objective_fr,
+                            "estimated_minutes": lesson.estimated_minutes,
+                            "validation_status": lesson.linguistic_validation_status,
+                            "source_title": lesson.source.title,
+                            "source_locator": lesson.source_locator,
+                            "learner_grammar_card_fr": lesson.learner_grammar_card_fr,
+                            "linguist_grammar_card_fr": lesson.linguist_grammar_card_fr,
+                            "exercises": [_serialize_exercise(ex) for ex in lesson.exercises.all()],
+                        }
+                    )
+                units_out.append(
+                    {
+                        "slug": unit.slug,
+                        "order": unit.order,
+                        "title_fr": unit.title_fr,
+                        "theme_summary_fr": unit.theme_summary_fr,
+                        "lessons": lessons_out,
+                    }
+                )
+            levels_out.append(
+                {
+                    "code": lvl.code,
+                    "title_fr": lvl.title_fr,
+                    "is_cefr_official_level": lvl.is_cefr_official_level,
+                    "units": units_out,
+                }
+            )
+
+    comparisons = [
+        {
+            "capsule_code": c.capsule_code,
+            "anchor_variety": c.anchor_variety.code,
+            "target_variety": c.variety.code,
+            "anchor_text": c.anchor_text,
+            "target_text": c.target_text,
+            "meaning_fr": c.meaning_fr,
+            "relation_type": c.relation_type,
+            "is_tokoraaje": c.capsule_code.startswith("tokoraaje-"),
+            "common_vs_varying_note_fr": c.common_vs_varying_note_fr,
+            "transfer_tau": c.transfer_tau,
+            "validation_status": c.linguistic_validation_status,
+            "source_code": c.source.code,
+            "source_locator": c.source_locator,
+        }
+        for c in PdlCrossVarietyAlignment.objects.select_related("anchor_variety", "variety", "source").order_by("capsule_code")
+    ]
+
+    cultural_nodes = [
+        {
+            "slug": n.slug,
+            "genre": n.genre,
+            "level": n.pedagogical_level_code,
+            "title_fr": n.title_fr,
+            "title_fuc": n.title_fuc,
+            "required_concepts": n.required_concept_codes_json,
+            "min_retrievability_required": n.min_retrievability_required,
+            "min_stability_days_required": n.min_stability_days_required,
+            "contextual_note_fr": n.contextual_note_fr,
+            "validation_status": n.linguistic_validation_status,
+            "cultural_validation_status": n.cultural_validation_status,
+            "source_code": n.source.code,
+            "source_locator": n.source_locator,
+        }
+        for n in PdlCulturalNode.objects.select_related("source").order_by("pedagogical_level_code", "slug")
+    ]
+
+    return JsonResponse(
+        {
+            "schema_version": "pandialectal-curriculum-v1",
+            "algorithm_version": ALGORITHM_VERSION,
+            "generated_at_utc": datetime.now(dt_tz.utc).isoformat(),
+            "course_slug": course.slug if course else None,
+            "levels": levels_out,
+            "comparisons": comparisons,
+            "cultural_nodes": cultural_nodes,
+        }
+    )
+
+
+@require_GET
+def dashboard_view(request: HttpRequest) -> HttpResponse:
+    """Écran A — Tableau de bord Pulaar Pandialectal (mobile-first, hors-ligne prêt)."""
+    course = PdlCourse.objects.filter(is_active=True).select_related("reference_variety").first()
+    varieties = list(PdlVariety.objects.all())
+    levels = []
+    lesson_count = 0
+    if course:
+        levels = list(
+            PdlLevel.objects.filter(course=course)
+            .prefetch_related("units__lessons__exercises")
+            .order_by("order")
+        )
+        for lvl in levels:
+            for u in lvl.units.all():
+                lesson_count += u.lessons.count()
+
+    comparison_count = PdlCrossVarietyAlignment.objects.count()
+    tokoraaje_count = PdlCrossVarietyAlignment.objects.filter(capsule_code__startswith="tokoraaje-").count()
+    culture_count = PdlCulturalNode.objects.count()
+
+    return render(
+        request,
+        "pandialectal/dashboard.html",
+        {
+            "langue_ui": _ui_lang(request),
+            "section": "pandialectal",
+            "course": course,
+            "varieties": varieties,
+            "levels": levels,
+            "lesson_count": lesson_count,
+            "comparison_count": comparison_count,
+            "tokoraaje_count": tokoraaje_count,
+            "culture_count": culture_count,
+        },
+    )
+
+
+@require_GET
+def lesson_detail_view(request: HttpRequest, slug: str) -> HttpResponse:
+    """Écran B — Leçon interactive, carte grammaticale Apprenant/Linguiste, clavier Pulaar & FSRS."""
+    lesson = get_object_or_404(
+        PdlLesson.objects.select_related("unit__level", "variety", "source", "license"),
+        slug=slug,
+    )
+    exercises = list(
+        lesson.exercises.select_related("primary_concept", "source").order_by("order")
+    )
+    exercises_payload = [_serialize_exercise(ex) for ex in exercises]
+    sibling_lessons = list(PdlLesson.objects.filter(unit=lesson.unit).order_by("order"))
+    next_lesson = None
+    for idx, item in enumerate(sibling_lessons):
+        if item.pk == lesson.pk and idx + 1 < len(sibling_lessons):
+            next_lesson = sibling_lessons[idx + 1]
+            break
+
+    return render(
+        request,
+        "pandialectal/lesson.html",
+        {
+            "langue_ui": _ui_lang(request),
+            "section": "pandialectal",
+            "lesson": lesson,
+            "exercises": exercises,
+            "exercises_json": json.dumps(exercises_payload, ensure_ascii=False),
+            "next_lesson": next_lesson,
+        },
+    )
+
+
+@require_GET
+def compare_view(request: HttpRequest) -> HttpResponse:
+    """Écran C — Module Comparer (Fuuta Tooro ↔ Fuuta Jaloo) et Pièges Tokoraaje."""
+    mode = (request.GET.get("mode") or "all").strip().lower()
+    qs = PdlCrossVarietyAlignment.objects.select_related("anchor_variety", "variety", "source").order_by("capsule_code")
+    all_capsules = list(qs)
+    if mode == "tokoraaje":
+        capsules = [c for c in all_capsules if c.capsule_code.startswith("tokoraaje-")]
+    elif mode == "regular":
+        capsules = [c for c in all_capsules if not c.capsule_code.startswith("tokoraaje-")]
+    else:
+        capsules = all_capsules
+
+    quiz_items = [
+        {
+            "capsule_code": c.capsule_code,
+            "anchor_text": c.anchor_text,
+            "target_text": c.target_text,
+            "meaning_fr": c.meaning_fr,
+            "is_tokoraaje": c.capsule_code.startswith("tokoraaje-"),
+            "note": c.common_vs_varying_note_fr,
+        }
+        for c in all_capsules[:12]
+    ]
+
+    return render(
+        request,
+        "pandialectal/comparer.html",
+        {
+            "langue_ui": _ui_lang(request),
+            "section": "pandialectal",
+            "mode": mode,
+            "capsules": capsules,
+            "total_count": len(all_capsules),
+            "tokoraaje_count": sum(1 for c in all_capsules if c.capsule_code.startswith("tokoraaje-")),
+            "quiz_json": json.dumps(quiz_items, ensure_ascii=False),
+        },
+    )
+
+
+@require_GET
+def culture_view(request: HttpRequest) -> HttpResponse:
+    """Écran D — Arbre culturel débloqué exclusivement par maîtrise linguistique réelle (FSRS)."""
+    nodes = list(
+        PdlCulturalNode.objects.select_related("variety", "source", "license").order_by("pedagogical_level_code", "slug")
+    )
+    nodes_payload = [
+        {
+            "slug": n.slug,
+            "required_concepts": n.required_concept_codes_json,
+            "min_r": n.min_retrievability_required,
+            "min_s": n.min_stability_days_required,
+        }
+        for n in nodes
+    ]
+    return render(
+        request,
+        "pandialectal/culture.html",
+        {
+            "langue_ui": _ui_lang(request),
+            "section": "pandialectal",
+            "nodes": nodes,
+            "nodes_json": json.dumps(nodes_payload, ensure_ascii=False),
+        },
+    )
