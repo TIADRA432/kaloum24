@@ -1,0 +1,100 @@
+{% extends "pulaar/base.html" %}
+{% load static %}
+
+{% block titre %}Consentements éthiques FPIC — Pulaar Pandialectal{% endblock %}
+
+{% block tete %}
+<link rel="stylesheet" href="{% static 'pandialectal/css/pandialectal.css' %}">
+{% endblock %}
+
+{% block entete %}
+<h1>Collecte éthique &amp; Consentements FPIC</h1>
+<p class="tc-chapeau">
+  Aucun enregistrement vocal natif ne peut être publié sans consentement libre, éclairé et préalable (FPIC) stocké en coffre privé.
+  La révocation retire immédiatement les pistes et émet des jetons de purge hors-ligne (<em>tombstones</em>).
+</p>
+<nav class="pdl-nav" aria-label="Navigation Pandialectal">
+  <a href="{% url 'pandialectal:dashboard' %}?lang={{ langue_ui }}">Parcours</a>
+  <a href="{% url 'pandialectal:relecture' %}?lang={{ langue_ui }}">Relecture native</a>
+  <a href="{% url 'pandialectal:fpic_studio' %}?lang={{ langue_ui }}" aria-current="page">Consentements FPIC</a>
+</nav>
+{% endblock %}
+
+{% block contenu %}
+<section class="pdl-card pdl-card--accent" style="margin-bottom:1.5rem;">
+  <h2 style="margin-top:0;">Enregistrer un nouveau dossier FPIC</h2>
+  <form method="post" action="{% url 'pandialectal:fpic_create' %}" style="display:grid;gap:.75rem;max-width:720px;">
+    {% csrf_token %}
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:.75rem;">
+      <label>Référence dossier FPIC *<br><input type="text" name="reference_code" required placeholder="FPIC-FUC-2026-001" style="width:100%;padding:.5rem;border:1px solid var(--tc-trait);"></label>
+      <label>Contributeur / Locuteur *<br>
+        <select name="contributor_id" required style="width:100%;padding:.5rem;border:1px solid var(--tc-trait);">
+          {% for c in contributors %}<option value="{{ c.pk }}">{{ c.display_name }} ({{ c.get_role_display }})</option>{% endfor %}
+        </select>
+      </label>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:.75rem;">
+      <label>Variété collectée<br>
+        <select name="variety_code" style="width:100%;padding:.5rem;border:1px solid var(--tc-trait);">
+          {% for v in varieties %}<option value="{{ v.code }}">{{ v.name_fr }} ({{ v.code }})</option>{% endfor %}
+        </select>
+      </label>
+      <label>Langue d'explication du consentement<br><input type="text" name="informed_language_code" value="fuc" style="width:100%;padding:.5rem;border:1px solid var(--tc-trait);"></label>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:.75rem;">
+      <label>Clé coffre privé (preuve audio orale)<br><input type="text" name="oral_consent_vault_key" placeholder="vault/fpic/2026/001-consent.wav" style="width:100%;padding:.5rem;border:1px solid var(--tc-trait);"></label>
+      <label>Clé coffre privé (contrat écrit signé)<br><input type="text" name="written_contract_vault_key" placeholder="vault/fpic/2026/001-contrat.pdf" style="width:100%;padding:.5rem;border:1px solid var(--tc-trait);"></label>
+    </div>
+    <div style="display:flex;flex-wrap:wrap;gap:1rem;font-size:.9rem;">
+      <label><input type="checkbox" name="compensation_agreed_beforehand"> Rémunération/compensation convenue à l'avance</label>
+      <label><input type="checkbox" name="app_distribution_granted"> Diffusion app &amp; hors-ligne</label>
+      <label><input type="checkbox" name="open_corpus_granted"> Corpus ouvert recherche</label>
+      <label><input type="checkbox" name="asr_training_granted"> Entraînement ASR</label>
+      <label><input type="checkbox" name="tts_cloning_granted"> Synthèse TTS</label>
+    </div>
+    <div><button type="submit" class="pdl-btn">Enregistrer le dossier FPIC</button></div>
+  </form>
+</section>
+
+<h2>Dossiers FPIC enregistrés ({{ consents|length }})</h2>
+<div class="pdl-grid">
+  {% for c in consents %}
+  <article class="pdl-card {% if c.revoked_at_utc %}pdl-card--locked{% else %}pdl-card--accent{% endif %}">
+    <div style="display:flex;justify-content:space-between;gap:.4rem;flex-wrap:wrap;">
+      <strong>{{ c.reference_code }}</strong>
+      {% if c.revoked_at_utc %}
+        <span class="pdl-badge pdl-badge--tokoraaje">RÉVOQUÉ</span>
+      {% elif c.is_valid_for_app_publication %}
+        <span class="pdl-badge pdl-badge--ok">Actif (app OK)</span>
+      {% else %}
+        <span class="pdl-badge pdl-badge--review">Incomplet / restreint</span>
+      {% endif %}
+    </div>
+    <p class="pdl-meta" style="margin:0;">{{ c.contributor.display_name }} · Variété <code>{{ c.variety_code }}</code> · Signé le {{ c.signed_at_utc|date:"Y-m-d" }}</p>
+    <p class="pdl-meta" style="margin:0;">
+      App: {{ c.app_distribution_granted|yesno:"Oui,Non" }} · Corpus ouvert: {{ c.open_corpus_granted|yesno:"Oui,Non" }} · ASR: {{ c.asr_training_granted|yesno:"Oui,Non" }} · TTS: {{ c.tts_cloning_granted|yesno:"Oui,Non" }}
+    </p>
+    {% if not c.revoked_at_utc %}
+    <form method="post" action="{% url 'pandialectal:fpic_revoke' c.pk %}" style="display:flex;gap:.4rem;flex-wrap:wrap;margin-top:.35rem;">
+      {% csrf_token %}
+      <input type="text" name="reason" placeholder="Motif du retrait…" style="flex:1;padding:.35rem .5rem;border:1px solid var(--tc-trait);">
+      <button type="submit" class="pdl-btn pdl-btn--secondary" style="border-color:#B91C1C;color:#B91C1C !important;">Révoquer &amp; purger</button>
+    </form>
+    {% else %}
+    <p class="pdl-meta" style="margin:0;color:#991B1B;">Révoqué le {{ c.revoked_at_utc|date:"Y-m-d H:i" }} — {{ c.revocation_reason }}</p>
+    {% endif %}
+  </article>
+  {% empty %}
+  <p class="pdl-banner">Aucun dossier FPIC enregistré pour le moment.</p>
+  {% endfor %}
+</div>
+
+{% if tombstones %}
+<h2>Jetons de retrait hors-ligne récents (Tombstones)</h2>
+<ul>
+  {% for t in tombstones %}
+  <li class="pdl-meta"><code>#{{ t.server_seq }}</code> · {{ t.target_type }} <code>{{ t.target_uuid }}</code> — {{ t.reason }} ({{ t.created_at_utc|date:"Y-m-d H:i" }})</li>
+  {% endfor %}
+</ul>
+{% endif %}
+{% endblock %}

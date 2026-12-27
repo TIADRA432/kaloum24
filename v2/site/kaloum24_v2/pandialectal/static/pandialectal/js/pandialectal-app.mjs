@@ -231,6 +231,12 @@ function initLessonRunner(root, core) {
     box.innerHTML = `
       <p class="pdl-meta">Concept : <strong>${ex.concept_title}</strong> · Source : ${ex.source_code} (${ex.source_locator})</p>
       <p style="font-size:1.05rem;font-weight:600;margin:.5rem 0 1rem;">${ex.prompt_fr}</p>
+      ${ex.audio_url ? `
+        <div style="margin:0 0 1rem;display:flex;align-items:center;gap:.6rem;flex-wrap:wrap;">
+          <audio id="pdl-ex-audio" controls preload="none" src="${ex.audio_url}"></audio>
+          <button type="button" class="pdl-btn pdl-btn--secondary" onclick="const a=document.getElementById('pdl-ex-audio');if(a){a.currentTime=0;a.play();}">Réécouter</button>
+        </div>
+      ` : ""}
       ${isFree ? `
         <label for="pdl-answer-input" class="pdl-meta">Votre réponse en Pulaar (Unicode NFC) :</label>
         <input id="pdl-answer-input" class="pdl-input" type="text" lang="ff" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="${ex.hint || "Tapez ici ou utilisez les lettres spéciales ci-dessous"}">
