@@ -1,0 +1,19 @@
+{% extends "pages/article_page.html" %}
+{% load static %}
+
+{% block extra_css %}
+    <meta name="robots" content="noindex, nofollow">
+    <link rel="stylesheet" type="text/css" href="{% static 'edition/edition.css' %}">
+    {{ block.super }}
+{% endblock %}
+
+{% block content %}
+<div class="k24-ed-bandeau-apercu" role="status">
+    <span><strong>Aperçu éditorial</strong> — rendu fidèle avant publication{% if page.live %} (article actuellement en ligne){% else %} (brouillon non public){% endif %}.</span>
+    <span>
+        <a href="{% url 'edition:editer_article' article_id_edition %}">Revenir à l'éditeur</a>
+        · <a href="{% url 'edition:tableau_bord' %}">Tableau de bord</a>
+    </span>
+</div>
+{{ block.super }}
+{% endblock %}

@@ -1,0 +1,57 @@
+{% extends "edition/base_edition.html" %}
+
+{% block og_title %}Signalements — Espace éditorial Kaloum24{% endblock %}
+{% block title %}Signalements d'articles{% endblock title %}
+
+{% block edition_content %}
+<h1 class="rp-titre">Signalements d'articles</h1>
+<p class="rp-intro">Modération a posteriori : examine les signalements des lecteurs et retire ou maintiens l'article.</p>
+
+<h2>À examiner ({{ ouverts|length }})</h2>
+{% if ouverts %}
+<table class="k24-ed-table">
+    <thead>
+        <tr>
+            <th>Article</th>
+            <th>Motif et détails</th>
+            <th>Reçu le</th>
+            <th>Décision</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for s in ouverts %}
+        <tr>
+            <td>
+                <strong>{{ s.article.title }}</strong><br>
+                <a class="k24-cpt-lien" href="{% url 'edition:editer_article' s.article.pk %}">Ouvrir</a>
+                {% if s.article.live %} · <a class="k24-cpt-lien" href="{{ s.article.url }}">En ligne</a>{% endif %}
+            </td>
+            <td><strong>{{ s.get_motif_display }}</strong>{% if s.details %}<br>{{ s.details }}{% endif %}</td>
+            <td>{{ s.cree_le|date:"d/m/Y H:i" }}</td>
+            <td>
+                <form method="post" class="k24-ed-actions">
+                    {% csrf_token %}
+                    <input type="hidden" name="signalement_id" value="{{ s.pk }}">
+                    <button type="submit" name="decision" value="retirer" class="k24-cpt-btn-danger">Dépublier</button>
+                    <button type="submit" name="decision" value="ecarter" class="k24-cpt-btn-sec">Écarter</button>
+                </form>
+            </td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% else %}
+<p>Aucun signalement en attente.</p>
+{% endif %}
+
+{% if traites %}
+<section class="k24-cpt-bloc">
+    <h2>Récemment traités</h2>
+    <ul style="padding-left:1.1rem;display:grid;gap:0.35rem;">
+        {% for s in traites %}
+        <li><strong>{{ s.article.title }}</strong> — {{ s.get_statut_display }} ({{ s.get_motif_display }}, {{ s.traite_le|date:"d/m/Y H:i" }})</li>
+        {% endfor %}
+    </ul>
+</section>
+{% endif %}
+{% endblock %}

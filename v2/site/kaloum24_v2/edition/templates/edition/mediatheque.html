@@ -1,0 +1,40 @@
+{% extends "edition/base_edition.html" %}
+{% load wagtailimages_tags %}
+
+{% block og_title %}Médiathèque — Espace éditorial Kaloum24{% endblock %}
+{% block title %}Médiathèque{% endblock title %}
+
+{% block edition_content %}
+<h1 class="rp-titre">Médiathèque éditoriale</h1>
+<p class="rp-intro">Les photos sont vérifiées, converties en WebP (≤ 2048 px) et nettoyées de leurs métadonnées (EXIF/GPS) avant enregistrement.</p>
+
+{% if erreur %}<p class="k24-cpt-erreur" role="alert">{{ erreur }}</p>{% endif %}
+
+<form method="post" enctype="multipart/form-data" class="k24-cpt-form">
+    {% csrf_token %}
+    <div class="k24-cpt-champ">
+        <label for="id_titre">Titre ou description de l'image</label>
+        <input type="text" id="id_titre" name="titre" maxlength="200" placeholder="ex. Marché Madina à Conakry">
+    </div>
+    <div class="k24-cpt-champ">
+        <label for="id_image">Fichier image (JPEG, PNG, WebP ou HEIC, 10 Mo maximum)</label>
+        <input type="file" id="id_image" name="image" required accept="image/jpeg,image/png,image/webp,image/heic">
+    </div>
+    <button type="submit" class="k24-cpt-btn">Ajouter à la médiathèque</button>
+</form>
+
+{% if medias %}
+<div class="k24-ed-medias">
+    {% for m in medias %}
+    <div class="k24-ed-media-carte">
+        {% image m fill-320x200 as vig %}
+        <img src="{{ vig.url }}" width="{{ vig.width }}" height="{{ vig.height }}" alt="{{ m.title }}" loading="lazy">
+        <strong>{{ m.title }}</strong>
+        <span>ID #{{ m.pk }} · {{ m.width }}×{{ m.height }}</span>
+    </div>
+    {% endfor %}
+</div>
+{% else %}
+<p style="margin-top:1.5rem;">Aucune image dans ta médiathèque pour l'instant.</p>
+{% endif %}
+{% endblock %}

@@ -17,6 +17,7 @@ from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_GET, require_POST, require_http_methods
 
+from kaloum24_v2.edition.models import ArticleEditorial
 from kaloum24_v2.galerie.models import PhotoGeo
 from kaloum24_v2.interaction.models import InformationLecteur
 from kaloum24_v2.pulaar.models import PulaarProposal
@@ -395,6 +396,11 @@ def tableau(request):
                 messages.success(request, f"La photo « {photo.titre} » a été retirée de la carte.")
             return redirect("compte:tableau")
 
+    mes_articles = list(
+        ArticleEditorial.objects.filter(auteur_compte=request.user)
+        .select_related("article", "article__topic")
+        .order_by("-modifie_le")[:25]
+    )
     mes_photos = list(PhotoGeo.objects.filter(auteur=request.user).order_by("-cree_le")[:25])
     mes_propositions = list(
         PulaarProposal.objects.filter(proposed_by=request.user)
@@ -407,6 +413,7 @@ def tableau(request):
         "profil": profil,
         "langues_choix": LANGUES_MEMBRE,
         "erreur": erreur,
+        "mes_articles": mes_articles,
         "mes_photos": mes_photos,
         "mes_propositions": mes_propositions,
         "mes_infos": mes_infos,
@@ -450,12 +457,18 @@ def profil_public(request, slug):
         raise Http404
     etiquettes_langues = dict(LANGUES_MEMBRE)
     langues_affichees = [etiquettes_langues[c] for c in (profil.langues or []) if c in etiquettes_langues]
+    articles_publies = list(
+        ArticleEditorial.objects.filter(auteur_compte=profil.user, article__live=True)
+        .select_related("article", "article__topic")
+        .order_by("-article__first_published_at")[:15]
+    )
     photos_publiees = list(
         PhotoGeo.objects.filter(auteur=profil.user, statut=PhotoGeo.PUBLIEE).order_by("-cree_le")[:12]
     )
     return render(request, "compte/profil_public.html", {
         "profil": profil,
         "langues_affichees": langues_affichees,
+        "articles_publies": articles_publies,
         "photos_publiees": photos_publiees,
     })
 

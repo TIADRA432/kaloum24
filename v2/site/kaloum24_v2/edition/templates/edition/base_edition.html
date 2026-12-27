@@ -1,0 +1,35 @@
+{% extends "base_page.html" %}
+{% load static %}
+
+{% block extra_css %}
+    <meta name="robots" content="noindex, nofollow">
+    <link rel="stylesheet" type="text/css" href="{% static 'home/accueil.css' %}">
+    <link rel="stylesheet" type="text/css" href="{% static 'compte/compte.css' %}">
+    <link rel="stylesheet" type="text/css" href="{% static 'edition/edition.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="site-padding site-container acc k24-ed-wrap">
+    <nav class="k24-ed-nav" aria-label="Navigation éditoriale">
+        <div class="k24-ed-nav-liens">
+            <a href="{% url 'edition:tableau_bord' %}">Tableau de bord</a>
+            <a href="{% url 'edition:nouvel_article' %}">Nouvel article</a>
+            <a href="{% url 'edition:mediatheque' %}">Médiathèque</a>
+            {% if est_editeur %}
+            <a href="{% url 'edition:rubriques' %}">Rubriques</a>
+            <a href="{% url 'edition:signalements' %}">Signalements</a>
+            {% endif %}
+        </div>
+        <div class="k24-ed-nav-liens">
+            <a href="{% url 'compte:tableau' %}">Mon espace</a>
+            <a href="/actualites/">Actualités publiques</a>
+        </div>
+    </nav>
+
+    {% if messages %}
+    {% for m in messages %}<div class="k24-cpt-ok">{{ m }}</div>{% endfor %}
+    {% endif %}
+
+    {% block edition_content %}{% endblock %}
+</div>
+{% endblock %}

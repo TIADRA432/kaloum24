@@ -84,6 +84,24 @@
 {% reactions_article page %}
 {% include "components/partage.html" %}
 <p class="site-padding site-container art-signaler"><a href="{% url 'signaler_erreur' %}?url={{ page.url|urlencode }}&amp;titre={{ page.title|urlencode }}">Signaler une erreur dans cet article</a> · <a href="{% url 'j_ai_une_info' %}">J'ai une information</a>{% if WHATSAPP_CHAINE_URL %} · <a href="{{ WHATSAPP_CHAINE_URL }}" rel="noopener nofollow" target="_blank">Suivre sur WhatsApp</a>{% endif %}</p>
+{% if page.pk and page.live and not mode_apercu_edition %}
+<details class="site-padding site-container" style="margin-top:0.5rem;font-size:0.9rem;">
+    <summary style="cursor:pointer;text-decoration:underline;opacity:0.85;">Signaler un contenu abusif</summary>
+    <form method="post" action="{% url 'edition:signaler_article' page.pk %}" style="margin-top:0.6rem;display:grid;gap:0.5rem;max-width:28rem;">
+        {% csrf_token %}
+        <div hidden aria-hidden="true"><input type="text" name="site_web" tabindex="-1" autocomplete="off"></div>
+        <select name="motif" style="padding:0.45rem;border:1px solid currentColor;background:transparent;color:inherit;">
+            <option value="erreur">Erreur factuelle</option>
+            <option value="diffamation">Atteinte ou diffamation</option>
+            <option value="spam">Spam ou hors-sujet</option>
+            <option value="droits">Droits d'auteur</option>
+            <option value="autre">Autre</option>
+        </select>
+        <textarea name="details" rows="2" maxlength="600" placeholder="Précise brièvement le problème (facultatif)…" style="padding:0.45rem;border:1px solid currentColor;background:transparent;color:inherit;"></textarea>
+        <button type="submit" style="justify-self:start;padding:0.45rem 0.9rem;border:1px solid currentColor;background:transparent;color:inherit;font-weight:600;cursor:pointer;">Envoyer le signalement</button>
+    </form>
+</details>
+{% endif %}
 
 {% include "alertes/carte.html" %}
 <div class="site-padding site-container">{% include "audience/carte_inscription.html" with origine="article" %}</div>

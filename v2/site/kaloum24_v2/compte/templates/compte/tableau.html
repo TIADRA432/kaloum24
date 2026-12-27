@@ -29,6 +29,7 @@
     {% if erreur %}<p class="k24-cpt-erreur" role="alert">{{ erreur }}</p>{% endif %}
 
     <p class="k24-cpt-liens">
+        {% if profil.est_contributeur or request.user.is_superuser %}<a class="k24-cpt-btn" href="{% url 'edition:tableau_bord' %}">Ouvrir l'espace éditorial</a>{% endif %}
         {% if profil.profil_public and profil.email_verifie %}<a class="k24-cpt-lien" href="{% url 'compte:profil_public' profil.slug %}">Voir mon profil public</a>{% endif %}
         <a class="k24-cpt-lien" href="/galerie/contribuer/">Ajouter une photo sur la carte</a>
         <a class="k24-cpt-lien" href="{% url 'pulaar:proposer' %}">Proposer un mot pulaar</a>
@@ -79,7 +80,19 @@
 
     <section class="k24-cpt-bloc">
         <h2>Mes contributions</h2>
-        {% if mes_photos or mes_propositions or mes_infos %}
+        {% if mes_articles or mes_photos or mes_propositions or mes_infos %}
+            {% if mes_articles %}
+            <h3>Articles ({{ mes_articles|length }})</h3>
+            <ul style="padding-left:1.1rem;display:grid;gap:0.45rem;">
+                {% for ed in mes_articles %}
+                <li>
+                    <strong>{{ ed.article.title }}</strong> — {% if ed.article.live %}Publié{% else %}Brouillon{% endif %}
+                    · <a class="k24-cpt-lien" href="{% url 'edition:editer_article' ed.article.pk %}">Modifier</a>
+                    {% if ed.article.live %} · <a class="k24-cpt-lien" href="{{ ed.article.url }}">Voir en ligne</a>{% endif %}
+                </li>
+                {% endfor %}
+            </ul>
+            {% endif %}
             {% if mes_photos %}
             <h3>Photos sur la carte ({{ mes_photos|length }})</h3>
             <ul style="padding-left:1.1rem;display:grid;gap:0.45rem;">
@@ -126,11 +139,11 @@
     <section class="k24-cpt-bloc">
         <h2>Devenir Contributeur autorisé</h2>
         {% if profil.est_contributeur %}
-        <p>Ton compte dispose déjà du statut <strong>{{ profil.get_role_display }}</strong>.</p>
+        <p>Ton compte dispose déjà du statut <strong>{{ profil.get_role_display }}</strong>. <a class="k24-cpt-lien" href="{% url 'edition:tableau_bord' %}">Accéder à l'espace éditorial (/edition/)</a>.</p>
         {% elif profil.demande_contributeur %}
         <p class="k24-cpt-ok">Ta demande d'accès Contributeur autorisé est en cours d'examen par l'équipe.</p>
         {% else %}
-        <p>Le statut <strong>Contributeur autorisé</strong> est activé sur demande pour publier des articles directement dans le futur espace éditorial hors administration.</p>
+        <p>Le statut <strong>Contributeur autorisé</strong> est activé sur demande pour rédiger et publier des articles directement dans l'espace éditorial <code>/edition/</code> hors administration.</p>
         <form method="post" class="k24-cpt-form">
             {% csrf_token %}
             <input type="hidden" name="action" value="demander_contributeur">

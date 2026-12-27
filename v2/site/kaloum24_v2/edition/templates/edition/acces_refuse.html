@@ -1,0 +1,28 @@
+{% extends "base_page.html" %}
+{% load static %}
+
+{% block og_title %}Accès réservé — Espace éditorial Kaloum24{% endblock %}
+{% block title %}Accès réservé{% endblock title %}
+
+{% block extra_css %}
+    <meta name="robots" content="noindex, nofollow">
+    <link rel="stylesheet" type="text/css" href="{% static 'home/accueil.css' %}">
+    <link rel="stylesheet" type="text/css" href="{% static 'compte/compte.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="site-padding site-container acc k24-cpt-wrap">
+    <h1 class="rp-titre">Accès réservé</h1>
+    {% if objet_interdit %}
+    <p class="k24-cpt-erreur">Tu ne disposes pas des droits nécessaires pour modifier ou gérer cet article.</p>
+    <p><a class="k24-cpt-btn-sec" href="{% url 'edition:tableau_bord' %}">Retour à mon tableau de bord éditorial</a></p>
+    {% elif editeur_requis %}
+    <p class="k24-cpt-erreur">Cette section est réservée aux éditeurs autorisés.</p>
+    <p><a class="k24-cpt-btn-sec" href="{% url 'edition:tableau_bord' %}">Retour au tableau de bord éditorial</a></p>
+    {% else %}
+    <p>L'espace éditorial <code>/edition/</code> est ouvert aux comptes disposant du statut <strong>Contributeur autorisé</strong> ou <strong>Éditeur</strong>.</p>
+    <p>Tu peux demander ce statut gratuitement depuis ton espace personnel.</p>
+    <p><a class="k24-cpt-btn" href="{% url 'compte:tableau' %}">Aller dans mon espace (/compte/)</a></p>
+    {% endif %}
+</div>
+{% endblock %}
