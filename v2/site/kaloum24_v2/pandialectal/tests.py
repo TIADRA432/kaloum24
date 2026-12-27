@@ -603,3 +603,122 @@ class Lot3EnrichmentTests(TestCase):
         self.assertEqual(r_a2.status_code, 200)
 
 
+class Lot4GovernanceAndFpicTests(TestCase):
+    @classmethod
+    def setUpTestData(cls):
+        call_command("init_pandialectal")
+        call_command("seed_pandialectal_lot2")
+
+    def test_review_queue_access_and_two_human_publication_workflow(self):
+        from django.contrib.auth import get_user_model
+        from .models import PdlLesson
+
+        User = get_user_model()
+        plain = User.objects.create_user(username="reader_plain", password="pw")
+        u_nat = User.objects.create_user(username="rev_nat", password="pw")
+        u_ling = User.objects.create_user(username="rev_ling", password="pw")
+
+        PdlContributor.objects.create(
+            user=u_nat, code="nat-lot4", display_name="Natif 1", role="native_reviewer", qualified_varieties_json=["fuc"]
+        )
+        PdlContributor.objects.create(
+            user=u_ling, code="ling-lot4", display_name="Linguiste 1", role="linguist", qualified_varieties_json=["fuc"]
+        )
+
+        # Non connecté -> redirection login ; connecté sans habilitation -> 403
+        self.assertEqual(self.client.get(reverse("pandialectal:relecture")).status_code, 302)
+        self.client.force_login(plain)
+        self.assertEqual(self.client.get(reverse("pandialectal:relecture")).status_code, 403)
+
+        lesson = PdlLesson.objects.get(slug="pre-a1-l1-alphabet-crochets")
+
+        # 1. Relecteur natif signe native_reviewed, puis tente de publier seul -> bloqué
+        self.client.force_login(u_nat)
+        self.assertEqual(self.client.get(reverse("pandialectal:relecture")).status_code, 200)
+        self.client.post(
+            reverse("pandialectal:submit_review"),
+            {"target_type": "lesson", "target_uuid": str(lesson.uuid), "action": "native_reviewed", "notes": "OK fuc"},
+        )
+        lesson.refresh_from_db()
+        self.assertEqual(lesson.linguistic_validation_status, ValidationStatus.NATIVE_REVIEWED)
+
+        self.client.post(
+            reverse("pandialectal:submit_review"),
+            {"target_type": "lesson", "target_uuid": str(lesson.uuid), "action": "publish"},
+        )
+        lesson.refresh_from_db()
+        self.assertNotEqual(lesson.linguistic_validation_status, ValidationStatus.PUBLISHED)
+
+        # 2. Second humain distinct (linguiste) valide comité -> publication réussit
+        self.client.force_login(u_ling)
+        self.client.post(
+            reverse("pandialectal:submit_review"),
+            {"target_type": "lesson", "target_uuid": str(lesson.uuid), "action": "committee_validated", "notes": "SN-2005 OK"},
+        )
+        self.client.post(
+            reverse("pandialectal:submit_review"),
+            {"target_type": "lesson", "target_uuid": str(lesson.uuid), "action": "publish"},
+        )
+        lesson.refresh_from_db()
+        self.assertEqual(lesson.linguistic_validation_status, ValidationStatus.PUBLISHED)
+
+    def test_fpic_studio_create_and_revoke_emits_tombstone(self):
+        from django.contrib.auth import get_user_model
+        from .models import PdlAudioRecording, PdlFpicConsent, PdlSpeaker, PdlWithdrawalTombstone
+
+        User = get_user_model()
+        staff = User.objects.create_user(username="staff_fpic", password="pw", is_staff=True)
+        self.client.force_login(staff)
+
+        self.assertEqual(self.client.get(reverse("pandialectal:fpic_studio")).status_code, 200)
+        contrib = PdlContributor.objects.get(code="equipe-editorial-kaloum24")
+
+        # Création sans preuve coffre privé avec app_distribution_granted=on -> refusée
+        self.client.post(
+            reverse("pandialectal:fpic_create"),
+            {
+                "reference_code": "FPIC-BAD-001",
+                "contributor_id": contrib.pk,
+                "variety_code": "fuc",
+                "app_distribution_granted": "on",
+            },
+        )
+        self.assertFalse(PdlFpicConsent.objects.filter(reference_code="FPIC-BAD-001").exists())
+
+        # Création valide avec preuve coffre privé -> acceptée
+        self.client.post(
+            reverse("pandialectal:fpic_create"),
+            {
+                "reference_code": "FPIC-OK-001",
+                "contributor_id": contrib.pk,
+                "variety_code": "fuc",
+                "oral_consent_vault_key": "vault/fpic/001.wav",
+                "compensation_agreed_beforehand": "on",
+                "app_distribution_granted": "on",
+            },
+        )
+        consent = PdlFpicConsent.objects.get(reference_code="FPIC-OK-001")
+        self.assertTrue(consent.is_valid_for_app_publication)
+
+        # Lier un audio et révoquer -> retrait + tombstone
+        fuc = PdlVariety.objects.get(code="fuc")
+        spk = PdlSpeaker.objects.create(
+            code="spk-test-1", contributor=contrib, native_variety=fuc, gender_group="female", age_bracket="35_50"
+        )
+        src = PdlDocumentarySource.objects.get(code="pc-mr-pulaar")
+        rec = PdlAudioRecording.objects.create(
+            variety=fuc,
+            source=src,
+            contributor=contrib,
+            license=src.license,
+            speaker=spk,
+            fpic_consent=consent,
+            duration_ms=2400,
+        )
+        self.client.post(reverse("pandialectal:fpic_revoke", kwargs={"pk": consent.pk}), {"reason": "Retrait test"})
+        rec.refresh_from_db()
+        self.assertEqual(rec.linguistic_validation_status, ValidationStatus.ARCHIVED_OR_WITHDRAWN)
+        self.assertTrue(PdlWithdrawalTombstone.objects.filter(target_uuid=rec.uuid).exists())
+
+
+

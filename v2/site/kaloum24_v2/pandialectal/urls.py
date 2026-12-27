@@ -1,6 +1,6 @@
 from django.urls import path
 
-from . import views
+from . import views, views_governance
 
 app_name = "pandialectal"
 
@@ -9,6 +9,11 @@ urlpatterns = [
     path("lecon/<slug:slug>/", views.lesson_detail_view, name="lesson_detail"),
     path("comparer/", views.compare_view, name="comparer"),
     path("culture/", views.culture_view, name="culture"),
+    path("relecture/", views_governance.review_queue_view, name="relecture"),
+    path("relecture/signer/", views_governance.submit_review_view, name="submit_review"),
+    path("fpic/", views_governance.fpic_studio_view, name="fpic_studio"),
+    path("fpic/enregistrer/", views_governance.fpic_create_view, name="fpic_create"),
+    path("fpic/revoquer/<int:pk>/", views_governance.fpic_revoke_view, name="fpic_revoke"),
     path("api/v1/manifest/", views.manifest_view, name="manifest"),
     path("api/v1/curriculum/", views.curriculum_api_view, name="curriculum"),
     path("api/v1/evaluate/", views.evaluate_orthography_view, name="evaluate_orthography"),

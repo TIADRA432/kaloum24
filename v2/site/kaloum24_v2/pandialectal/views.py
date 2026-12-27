@@ -330,6 +330,9 @@ def _ui_lang(request: HttpRequest) -> str:
 
 def _serialize_exercise(ex: PdlExercise) -> dict:
     payload = ex.distractors_or_payload_json or {}
+    audio_url = ""
+    if ex.audio_id and ex.audio and ex.audio.linguistic_validation_status != "archived_or_withdrawn":
+        audio_url = ex.audio.opus_public_url or ex.audio.m4a_public_url or ""
     return {
         "code": ex.code,
         "order": ex.order,
@@ -343,6 +346,7 @@ def _serialize_exercise(ex: PdlExercise) -> dict:
         "variants": payload.get("variants", []),
         "hint": payload.get("hint", ""),
         "explanation_fr": ex.explanation_fr,
+        "audio_url": audio_url,
         "validation_status": ex.linguistic_validation_status,
         "source_code": ex.source.code,
         "source_locator": ex.source_locator,
@@ -496,7 +500,7 @@ def lesson_detail_view(request: HttpRequest, slug: str) -> HttpResponse:
         slug=slug,
     )
     exercises = list(
-        lesson.exercises.select_related("primary_concept", "source").order_by("order")
+        lesson.exercises.select_related("primary_concept", "source", "audio").order_by("order")
     )
     exercises_payload = [_serialize_exercise(ex) for ex in exercises]
     sibling_lessons = list(PdlLesson.objects.filter(unit=lesson.unit).order_by("order"))

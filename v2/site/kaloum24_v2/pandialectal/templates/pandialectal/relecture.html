@@ -1,0 +1,135 @@
+{% extends "pulaar/base.html" %}
+{% load static %}
+
+{% block titre %}Relecture &amp; Validation native — Pulaar Pandialectal{% endblock %}
+
+{% block tete %}
+<link rel="stylesheet" href="{% static 'pandialectal/css/pandialectal.css' %}">
+{% endblock %}
+
+{% block entete %}
+<h1>Espace Relecture &amp; Validation native</h1>
+<p class="tc-chapeau">
+  Connecté en tant que <strong>{{ reviewer.display_name }}</strong>
+  (<span class="pdl-badge">{{ reviewer.get_role_display }}</span>).
+  Règle de publication : <strong>deux signatures humaines distinctes</strong> (locuteur natif + comité linguistique) + licence publiable.
+</p>
+<nav class="pdl-nav" aria-label="Navigation Pandialectal">
+  <a href="{% url 'pandialectal:dashboard' %}?lang={{ langue_ui }}">Parcours</a>
+  <a href="{% url 'pandialectal:comparer' %}?lang={{ langue_ui }}">Comparer</a>
+  <a href="{% url 'pandialectal:relecture' %}?lang={{ langue_ui }}" aria-current="page">Relecture native</a>
+  <a href="{% url 'pandialectal:fpic_studio' %}?lang={{ langue_ui }}">Consentements FPIC</a>
+</nav>
+{% endblock %}
+
+{% block contenu %}
+<section class="pdl-stats" aria-label="Compteurs de gouvernance">
+  <div class="pdl-stat"><span class="pdl-stat__val">{{ counts.lesson }}</span><span class="pdl-stat__lbl">Leçons</span></div>
+  <div class="pdl-stat"><span class="pdl-stat__val">{{ counts.cross_variety_alignment }}</span><span class="pdl-stat__lbl">Capsules Comparer / Tokoraaje</span></div>
+  <div class="pdl-stat"><span class="pdl-stat__val">{{ counts.cultural_node }}</span><span class="pdl-stat__lbl">Nœuds culturels</span></div>
+  <div class="pdl-stat"><span class="pdl-stat__val">{{ counts.published_total }}</span><span class="pdl-stat__lbl">Publiés (double signature)</span></div>
+</section>
+
+<div style="display:flex;gap:.5rem;flex-wrap:wrap;margin-bottom:1rem;">
+  <a class="pdl-btn {% if kind != 'lesson' %}pdl-btn--secondary{% endif %}" href="?kind=lesson&amp;status={{ status_filter }}&amp;lang={{ langue_ui }}">Leçons ({{ counts.lesson }})</a>
+  <a class="pdl-btn {% if kind != 'cross_variety_alignment' %}pdl-btn--secondary{% endif %}" href="?kind=cross_variety_alignment&amp;status={{ status_filter }}&amp;lang={{ langue_ui }}">Comparer / Tokoraaje ({{ counts.cross_variety_alignment }})</a>
+  <a class="pdl-btn {% if kind != 'cultural_node' %}pdl-btn--secondary{% endif %}" href="?kind=cultural_node&amp;status={{ status_filter }}&amp;lang={{ langue_ui }}">Culture ({{ counts.cultural_node }})</a>
+</div>
+
+<form method="get" class="tc-recherche" style="margin-bottom:1.25rem;" role="search">
+  <input type="hidden" name="kind" value="{{ kind }}">
+  <input type="hidden" name="lang" value="{{ langue_ui }}">
+  <input type="search" name="q" value="{{ query }}" placeholder="Filtrer par mot, titre ou code…">
+  <select name="status" aria-label="Statut" style="border:0;border-left:1px solid var(--tc-trait);padding:0 .75rem;background:var(--tc-ivoire);">
+    <option value="all"{% if status_filter == 'all' %} selected{% endif %}>Tous statuts</option>
+    {% for code, label in statuses %}
+    <option value="{{ code }}"{% if status_filter == code %} selected{% endif %}>{{ label }}</option>
+    {% endfor %}
+  </select>
+  <button type="submit">Filtrer</button>
+</form>
+
+<div style="display:grid;gap:1rem;">
+  {% for row in rows %}
+  {% with obj=row.obj %}
+  <article class="pdl-card pdl-card--accent">
+    <div style="display:flex;justify-content:space-between;gap:.5rem;flex-wrap:wrap;align-items:center;">
+      <div>
+        <strong>
+          {% if kind == 'cross_variety_alignment' %}
+            <span lang="ff">{{ obj.anchor_text }}</span> ↔ <span lang="ff">{{ obj.target_text }}</span>
+          {% else %}
+            {{ obj.title_fr }}
+          {% endif %}
+        </strong>
+      </div>
+      <div style="display:flex;gap:.4rem;flex-wrap:wrap;">
+        <span class="pdl-badge">{{ obj.variety.code }}</span>
+        <span class="pdl-badge {% if obj.linguistic_validation_status == 'published' %}pdl-badge--ok{% else %}pdl-badge--review{% endif %}">
+          {{ obj.get_linguistic_validation_status_display }}
+        </span>
+        {% if kind == 'cultural_node' %}
+        <span class="pdl-badge">Culture : {{ obj.get_cultural_validation_status_display }}</span>
+        {% endif %}
+      </div>
+    </div>
+
+    {% if kind == 'cross_variety_alignment' %}
+      <p style="margin:.25rem 0;font-size:.9rem;">{{ obj.meaning_fr }} — {{ obj.common_vs_varying_note_fr }}</p>
+    {% elif kind == 'lesson' %}
+      <p style="margin:.25rem 0;font-size:.9rem;">{{ obj.objective_fr }}</p>
+    {% else %}
+      <p style="margin:.25rem 0;font-size:.9rem;">{{ obj.contextual_note_fr }}</p>
+    {% endif %}
+
+    <p class="pdl-meta" style="margin:0;">
+      Source : {{ obj.source.code }} ({{ obj.source_locator }}) · Licence : {{ obj.license.code }}
+      {% if not obj.license.is_publishable %}<strong>(non publiable sans vérification droits)</strong>{% endif %}
+    </p>
+
+    {% if row.reviews %}
+    <div style="background:var(--tc-ivoire);padding:.6rem .8rem;font-size:.82rem;">
+      <strong>Journal des validations ({{ row.reviews|length }}) :</strong>
+      <ul style="margin:.25rem 0 0;padding-left:1.1rem;">
+        {% for rev in row.reviews %}
+        <li>{{ rev.get_stage_display }} · <em>{{ rev.get_verdict_display }}</em> par <strong>{{ rev.reviewer.display_name }}</strong> ({{ rev.reviewed_at_utc|date:"Y-m-d H:i" }}){% if rev.notes %} — {{ rev.notes }}{% endif %}</li>
+        {% endfor %}
+      </ul>
+    </div>
+    {% endif %}
+
+    <form method="post" action="{% url 'pandialectal:submit_review' %}" style="display:flex;gap:.5rem;flex-wrap:wrap;align-items:center;margin-top:.4rem;">
+      {% csrf_token %}
+      <input type="hidden" name="target_type" value="{{ kind }}">
+      <input type="hidden" name="target_uuid" value="{{ obj.uuid }}">
+      <input type="hidden" name="next" value="{{ request.get_full_path }}">
+      <input type="text" name="notes" placeholder="Observation linguistique / variante régionale (obligatoire si rejet)…" style="flex:1;min-width:220px;padding:.45rem .65rem;border:1px solid var(--tc-trait);">
+      <button type="submit" name="action" value="native_reviewed" class="pdl-btn pdl-btn--secondary">Signer relecture native</button>
+      {% if reviewer.role == 'linguist' %}
+      <button type="submit" name="action" value="committee_validated" class="pdl-btn pdl-btn--secondary">Valider comité</button>
+      {% endif %}
+      {% if kind == 'cultural_node' and reviewer.role in 'elder_cultural_reviewer,linguist' %}
+      <button type="submit" name="action" value="elder_validated" class="pdl-btn pdl-btn--secondary">Valider culturel</button>
+      {% endif %}
+      <button type="submit" name="action" value="publish" class="pdl-btn">Publier</button>
+      <button type="submit" name="action" value="rejected" class="pdl-btn pdl-btn--secondary" style="border-color:#B91C1C;color:#B91C1C !important;">Rejeter</button>
+    </form>
+  </article>
+  {% endwith %}
+  {% empty %}
+  <p class="pdl-banner">Aucun élément dans cette file de relecture.</p>
+  {% endfor %}
+</div>
+
+{% if page_obj.paginator.num_pages > 1 %}
+<nav style="display:flex;gap:.75rem;align-items:center;justify-content:center;margin-top:1.5rem;" aria-label="Pagination relecture">
+  {% if page_obj.has_previous %}
+    <a class="pdl-btn pdl-btn--secondary" href="?kind={{ kind }}&amp;status={{ status_filter }}&amp;q={{ query|urlencode }}&amp;lang={{ langue_ui }}&amp;page={{ page_obj.previous_page_number }}">← Précédent</a>
+  {% endif %}
+  <span class="pdl-meta">Page {{ page_obj.number }} / {{ page_obj.paginator.num_pages }}</span>
+  {% if page_obj.has_next %}
+    <a class="pdl-btn pdl-btn--secondary" href="?kind={{ kind }}&amp;status={{ status_filter }}&amp;q={{ query|urlencode }}&amp;lang={{ langue_ui }}&amp;page={{ page_obj.next_page_number }}">Suivant →</a>
+  {% endif %}
+</nav>
+{% endif %}
+{% endblock %}
