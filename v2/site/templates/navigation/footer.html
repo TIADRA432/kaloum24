@@ -44,6 +44,7 @@
                 <li><a href="{% url 'revue_de_presse' %}">Médias repris</a></li>
                 <li><a href="{% url 'credits_images' %}">Crédits des images</a></li>
                 <li>Météo : <a href="https://www.met.no/" rel="noopener">MET Norway</a></li>
+                {% if GTM_CONTAINER_ID or GA_MEASUREMENT_ID %}<li><a href="#cookies" onclick="event.preventDefault(); if (window.k24OpenCookieBanner) window.k24OpenCookieBanner();">Gérer les cookies</a></li>{% endif %}
             </ul>
         </div>
     </div>
@@ -172,4 +173,3 @@
         © {% now "Y" %}  {{ current_site.site_name }}
     </p>
 </footer>
-

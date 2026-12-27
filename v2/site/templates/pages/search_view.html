@@ -1,9 +1,10 @@
-
 {% extends "base_page.html" %}
 {% load static wagtailcore_tags wagtailsearchpromotions_tags %}
 
-{% block og_title %}Recherche{% endblock %}
+{% block og_title %}Recherche — Kaloum24{% endblock %}
 {% block title %}Recherche{% endblock title %}
+{% block meta_description %}<meta name="description" content="Rechercher un article d'actualité, un mot du dictionnaire pulaar ou un titre de la revue de presse sur Kaloum24." />{% endblock meta_description %}
+{% block robots %}<meta name="robots" content="noindex, follow">{% endblock robots %}
 
 {% block content %}
     <div class="site-padding site-container">
@@ -38,7 +39,6 @@
         </div>
 
         <div class="pb-20 md:pb-40">
-
             {% if total_resultats %}
                 {% if search_results %}
                 <section class="grid grid-cols-1 gap-8 lg:gap-10">
@@ -46,7 +46,6 @@
                     {% for page in search_results %}
                         {% include "components/card--search.html" with page=page.specific %}
                     {% endfor %}
-
 
                     {% include "components/pagination.html" with paginator_page=search_results %}
                 </section>
@@ -87,43 +86,6 @@
                 </section>
                 {% endif %}
             {% elif search_query %}
-                    Aucun résultat
-                {% else %}
-                    Rechercher
-                {% endif %}
-            </h1>
-            <div class="max-w-[636px] rich-text pt-5 md:w-2/3 md:pl-16 lg:pl-20">
-                <form action="{% url 'search' %}" method="get" role="search">
-                    <div class="flex flex-col md:flex-row pt-5">
-                        <input
-                            type="search"
-                            aria-label="Rechercher sur le site"
-                            placeholder="Rechercher sur le site"
-                            name="query"
-
-                            {% if search_query %}value="{{ search_query }}"{% endif %}
-                            class="placeholder:text-base text-base border border-mackerel-200 bg-white dark:bg-mackerel-100 dark:text-white w-full md:max-w-[500px] h-[50px] rounded-[30px] px-4 pt-3 pb-2 mr-3 mb-3 md:mb-0"
-                        />
-                        <button class="px-5 py-3 justify-center items-center text-sm md:text-base font-codepro uppercase inline-flex text-white bg-mackerel-300 dark:text-mackerel-400 rounded-[30px]">
-                            Rechercher
-                        </button>
-                    </div>
-                </form>
-            </div>
-        </div>
-
-        <div class="pb-20 md:pb-40">
-
-            {% if search_results %}
-                <section class="grid grid-cols-1 gap-8 lg:gap-10">
-                    {% for page in search_results %}
-                        {% include "components/card--search.html" with page=page.specific %}
-                    {% endfor %}
-
-
-                    {% include "components/pagination.html" with paginator_page=search_results %}
-                </section>
-            {% elif search_query %}
                 <section>
                     <strong class="mt-4 mb-3">
                         Aucun résultat pour cette recherche.
@@ -132,19 +94,12 @@
                         Pour de meilleurs résultats :
                     </p>
                     <ul class="list-disc list-inside mb-8">
-                        <li>
-                            vérifiez l'orthographe
-                        </li>
-                        <li>
-                            utilisez moins de mots-clés
-                        </li>
-                        <li>
-                            cherchez un terme plus général
-                        </li>
+                        <li>vérifiez l'orthographe</li>
+                        <li>utilisez moins de mots-clés</li>
+                        <li>cherchez un terme plus général</li>
                     </ul>
                 </section>
             {% endif %}
         </div>
     </div>
 {% endblock content %}
-

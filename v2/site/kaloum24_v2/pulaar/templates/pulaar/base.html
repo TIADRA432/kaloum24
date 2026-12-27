@@ -7,7 +7,7 @@
   {% if seo %}
   <link rel="canonical" href="{{ seo.canonical }}">
   {% if seo.description %}<meta name="description" content="{{ seo.description }}">{% endif %}
-  {% if seo.noindex or SEO_NOINDEX %}<meta name="robots" content="noindex, follow">{% endif %}
+  {% if seo.noindex or SEO_NOINDEX %}<meta name="robots" content="noindex, follow">{% else %}<meta name="robots" content="index, follow, max-image-preview:large">{% endif %}
   <meta property="og:site_name" content="Kaloum24">
   <meta property="og:type" content="website">
   <meta property="og:title" content="{{ seo.titre }}">
@@ -16,17 +16,22 @@
   <meta property="og:image" content="{{ seo.image }}">
   <meta name="twitter:card" content="summary">
   {% jsonld seo.jsonld %}
+  {% elif SEO_NOINDEX %}
+  <meta name="robots" content="noindex, follow">
+  {% else %}
+  <meta name="robots" content="index, follow, max-image-preview:large">
   {% endif %}
   {% if GOOGLE_SITE_VERIFICATION %}<meta name="google-site-verification" content="{{ GOOGLE_SITE_VERIFICATION }}">{% endif %}
   {% if BING_SITE_VERIFICATION %}<meta name="msvalidate.01" content="{{ BING_SITE_VERIFICATION }}">{% endif %}
   <link rel="icon" href="{% static 'pulaar/img/tiadra/favicon-512.png' %}">
   <link rel="stylesheet" href="{% static 'pulaar/css/pulaar.css' %}">
   {% block tete %}{% endblock %}
+  {% include "components/_analytics.html" %}
 </head>
 <body class="tc">
   <header class="tc-barre">
     <a class="tc-barre__marque" href="{% url 'pulaar:accueil' %}?lang={{ langue_ui }}">
-      <img src="{% static 'pulaar/img/tiadra/tiadra-symbol-color.svg' %}" alt="" width="24" height="24">Pulaar</a>
+      <img src="{% static 'pulaar/img/tiadra/tiadra-symbol-color.svg' %}" alt="Kaloum24 Pulaar" width="24" height="24">Pulaar</a>
     <nav class="tc-barre__liens" aria-label="Dictionnaire">
       <a href="{% url 'pulaar:accueil' %}?lang={{ langue_ui }}">Mots</a>
       {% cours_visible as lien_cours %}{% if lien_cours %}<a href="{% url 'cours:index' %}"{% if section == 'cours' %} aria-current="true"{% endif %}>Cours</a>{% endif %}
@@ -58,12 +63,13 @@
   </main>
 
   <footer class="tc-pied">
-    <div class="tc-corps">Dictionnaire pulaar de Kaloum24. Chaque mot garde sa source. <a href="{% url 'pulaar:proposer' %}?lang={{ langue_ui }}">Proposer un mot</a> · <a href="{% url 's_inscrire' %}?origine=pulaar">S'inscrire aux nouveautés</a></div>
+    <div class="tc-corps">Dictionnaire pulaar de Kaloum24. Chaque mot garde sa source. <a href="{% url 'pulaar:proposer' %}?lang={{ langue_ui }}">Proposer un mot</a> · <a href="{% url 's_inscrire' %}?origine=pulaar">S'inscrire aux nouveautés</a>{% if GTM_CONTAINER_ID or GA_MEASUREMENT_ID %} · <a href="#cookies" onclick="event.preventDefault(); if (window.k24OpenCookieBanner) window.k24OpenCookieBanner();">Cookies</a>{% endif %}</div>
   </footer>
   <script src="{% static 'pulaar/js/ecoute.js' %}" defer></script>
   <script src="{% static 'pulaar/js/liens.js' %}" defer></script>
   <script src="{% static 'audience/mesure.js' %}" defer></script>
   <script>if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("/sw.js").catch(function(){})})}</script>
   {% block scripts %}{% endblock %}
+  {% include "components/_cookie_banner.html" %}
 </body>
 </html>

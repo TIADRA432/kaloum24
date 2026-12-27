@@ -27,11 +27,16 @@
 
         {% comment %}
         Set "noindex" if the site is globally configured to prevent indexing
-        or this page should not appear in search results.
+        or this page should not appear in search results; otherwise allow large
+        image previews for Google Discover and Google News.
         {% endcomment %}
+        {% block robots %}
         {% if SEO_NOINDEX or page and not page.appear_in_search_results %}
-            <meta name="robots" content="noindex">
+            <meta name="robots" content="noindex, nofollow">
+        {% else %}
+            <meta name="robots" content="index, follow, max-image-preview:large">
         {% endif %}
+        {% endblock robots %}
 
 
         {% if request.in_preview_panel %}

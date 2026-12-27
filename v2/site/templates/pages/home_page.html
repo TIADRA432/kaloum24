@@ -2,6 +2,42 @@
 {% extends "base_page.html" %}
 {% load wagtailcore_tags wagtailimages_tags static %}
 
+{% block title %}{% if page.seo_title %}{{ page.seo_title }}{% else %}Kaloum24 — Actualité en Guinée et en Afrique de l'Ouest{% endif %}{% endblock %}
+{% block title_suffix %}{% endblock %}
+
+{% block meta_description %}
+<meta name="description" content="{% if page.search_description %}{{ page.search_description|striptags|truncatechars:160 }}{% else %}Kaloum24 : l'actualité en Guinée et en Afrique de l'Ouest, rédigée à Conakry — politique, économie, société, météo, revue de presse et dictionnaire pulaar.{% endif %}" />
+{% endblock meta_description %}
+
+{% block meta_tags %}
+{{ block.super }}
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebSite",
+      "name": "Kaloum24",
+      "url": "{{ request.scheme }}://{{ request.get_host }}/",
+      "inLanguage": "fr",
+      "description": "L'actualité de Guinée et d'Afrique de l'Ouest, rédigée à Conakry.",
+      "potentialAction": {
+        "@type": "SearchAction",
+        "target": "{{ request.scheme }}://{{ request.get_host }}{% url 'search' %}?query={search_term_string}",
+        "query-input": "required name=search_term_string"
+      }
+    },
+    {
+      "@type": "NewsMediaOrganization",
+      "name": "Kaloum24",
+      "url": "{{ request.scheme }}://{{ request.get_host }}/",
+      "logo": "{{ request.scheme }}://{{ request.get_host }}{% static 'home/partage.jpg' %}"
+    }
+  ]
+}
+</script>
+{% endblock meta_tags %}
+
 {% block extra_css %}
     <link rel="stylesheet" type="text/css" href="{% static 'home/accueil.css' %}">
     <link rel="stylesheet" type="text/css" href="{% static 'home/immersif.css' %}">

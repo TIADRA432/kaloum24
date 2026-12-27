@@ -16,7 +16,13 @@ from wagtail.contrib.sitemaps.views import sitemap
 from wagtail.documents import urls as wagtaildocs_urls
 
 from kaloum24_v2.news.feeds import LatestArticlesFeed, TopicArticlesFeed
-from kaloum24_v2.public.views import google_site_verification, health, robots
+from kaloum24_v2.public.views import (
+    google_site_verification,
+    health,
+    llms_txt,
+    news_sitemap,
+    robots,
+)
 from kaloum24_v2.pulaar.sitemaps import PagesFixesSitemap, PulaarSitemap
 from wagtail.contrib.sitemaps import Sitemap as WagtailSitemap
 from kaloum24_v2.search import views as search_views
@@ -26,6 +32,8 @@ urlpatterns = [
     path("healthz/", health),
     path("google36c9496e8947125d.html", google_site_verification),
     path("robots.txt", robots),
+    path("llms.txt", llms_txt),
+    path("news-sitemap.xml", news_sitemap),
     path("sitemap.xml", sitemap, {"sitemaps": {"pages": WagtailSitemap, "fixes": PagesFixesSitemap, "pulaar": PulaarSitemap, "cours": CoursSitemap}}),
     path("django-admin/", admin.site.urls),
     path("admin/", include(wagtailadmin_urls)),
