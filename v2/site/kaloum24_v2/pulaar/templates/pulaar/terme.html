@@ -75,7 +75,7 @@
   {% if b.traductions %}<p class="tc-meta tc-equiv-sens">{% for langue, liste in b.traductions.items %}<strong>{{ langue }}</strong> {% for tr in liste %}{% if tr.lien %}<a href="{{ tr.lien }}" target="_blank" rel="noopener noreferrer nofollow">{{ tr.term }}</a>{% else %}{{ tr.term }}{% endif %}{% if not forloop.last %}, {% endif %}{% endfor %}{% if not forloop.last %} · {% endif %}{% endfor %}</p>{% endif %}
   </div>
 {% empty %}
-  <p class="tc-sans-def">Ce mot n'a pas encore de définition en pulaar. <a href="{% url 'pulaar:proposer' %}">Proposer une définition</a></p>
+  <p class="tc-sans-def">Ce mot n'a pas encore de définition en pulaar. <a href="{% url 'pulaar:proposer' %}?terme={{ terme.slug }}">Proposer une définition</a></p>
 {% endfor %}
 
 {% if exemples %}
@@ -189,6 +189,9 @@
     {% for lec in lecons_cours %}<li><a href="{% url 'cours:lecon' lec.slug %}">{{ lec.titre_fr }}</a></li>{% endfor %}
   </ul>
   {% endif %}
+  <h2>Contribuer</h2>
+  <p><a href="{% url 'pulaar:proposer' %}?terme={{ terme.slug }}">Enrichir ou corriger cette fiche</a></p>
+  <p><a href="{% url 'signaler_erreur' %}?url={{ request.path|urlencode }}&amp;titre={{ terme.lemma|urlencode }}">Signaler une erreur</a></p>
 </aside>
 </div>
 {% endblock %}

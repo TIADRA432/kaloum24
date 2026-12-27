@@ -204,3 +204,9 @@ button.tc-bouton, button.tc-retirer { font-family: var(--tc-corps); }
 .co-table th, .co-table td { text-align: left; padding: .6rem .75rem; border-bottom: 1px solid var(--tc-trait); vertical-align: top; }
 .co-table th { border-bottom: 2px solid var(--tc-bordeaux); font-weight: 600; color: var(--tc-gris-doux); font-size: .88rem; }
 .co-table td[lang="ff"] { font-family: var(--tc-pulaar); }
+
+/* Mode hors ligne du cours */
+.co-hors-ligne { margin: 1.2rem 0 0; padding: .9rem 1.1rem; background: var(--tc-ivoire); border-left: 4px solid var(--tc-sable); }
+.co-hors-ligne p { margin: 0 0 .5rem; }
+.co-hors-ligne .co-liens { margin: 0; align-items: center; }
+.co-hors-ligne .tc-bouton { min-height: 2.6rem; font-size: .92rem; }

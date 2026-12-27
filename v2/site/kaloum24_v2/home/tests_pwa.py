@@ -21,6 +21,9 @@ class PwaTests(TestCase):
         self.assertIn("/hors-ligne/", body)
         self.assertIn("EXCLUS", body)
         self.assertIn("admin", body)  # l'admin et les recherches ne sont jamais mis en cache
+        self.assertIn("studio", body)
+        self.assertIn("proposer", body)
+        self.assertIn("k24-cours-v1", body)
 
     def test_page_hors_ligne_et_balises(self):
         r = self.client.get("/hors-ligne/")

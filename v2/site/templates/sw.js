@@ -1,5 +1,6 @@
 /* Service worker Kaloum24 : on ne met jamais en cache l'admin ni les recherches ; pages vues = lisibles hors ligne. */
 const VERSION = "k24-{{ version }}";
+const COURS_CACHE = "k24-cours-v1";
 const PRECACHE = {{ precache|safe }};
 const SECOURS = "/hors-ligne/";
 const MAX_PAGES = 40;
@@ -9,10 +10,21 @@ self.addEventListener("install", (e) => {
 });
 
 self.addEventListener("activate", (e) => {
-  e.waitUntil(caches.keys().then((cles) => Promise.all(cles.filter((c) => c !== VERSION).map((c) => caches.delete(c)))).then(() => self.clients.claim()));
+  e.waitUntil(caches.keys().then((cles) => Promise.all(cles.filter((c) => c !== VERSION && c !== COURS_CACHE).map((c) => caches.delete(c)))).then(() => self.clients.claim()));
 });
 
-const EXCLUS = [/^\/admin\//, /^\/django-admin\//, /^\/search\//, /^\/sw\.js$/, /^\/documents\//, /^\/healthz/];
+const EXCLUS = [
+  /^\/admin\//,
+  /^\/django-admin\//,
+  /^\/search\//,
+  /^\/sw\.js$/,
+  /^\/documents\//,
+  /^\/healthz/,
+  /^\/signaler-erreur\//,
+  /^\/pulaar\/cours\/studio\//,
+  /^\/pulaar\/proposer\//,
+  /^\/pulaar\/api\//,
+];
 
 async function limiter(cache) {
   const cles = await cache.keys();

@@ -34,6 +34,7 @@ urlpatterns = [
     path("manifest.webmanifest", home_views.manifeste, name="manifeste"),
     path("sw.js", home_views.service_worker, name="sw"),
     path("hors-ligne/", home_views.hors_ligne, name="hors_ligne"),
+    path("signaler-erreur/", home_views.signaler_erreur, name="signaler_erreur"),
     path("meteo/", home_views.meteo_page, name="meteo"),
     path("convertisseur/", prix_views.convertisseur, name="convertisseur"),
     path("prix/", include("kaloum24_v2.prix.urls")),

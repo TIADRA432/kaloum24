@@ -544,9 +544,45 @@ def _ip(request):
     return request.META.get("HTTP_X_FORWARDED_FOR", request.META.get("REMOTE_ADDR", "")).split(",")[0].strip()
 
 
+def _terme_pour_proposition(request):
+    slug = request.GET.get("terme", "").strip()[:220]
+    if not slug:
+        return None
+    return (
+        _termes(request)
+        .sans_renvois()
+        .filter(slug=slug)
+        .prefetch_related("variants", "relations__target")
+        .first()
+    )
+
+
+def _initial_pour_terme(entree):
+    pluriel = next(
+        (v.form for v in entree.variants.all() if v.kind == PulaarEntryVariant.PLURIEL and v.form.strip()),
+        "",
+    )
+    if not pluriel:
+        rel = next((r for r in entree.relations.all() if r.kind == PulaarRelation.PLURIEL), None)
+        if rel:
+            pluriel = rel.target.lemma
+    return {
+        "term_lemma": entree.lemma,
+        "dialect": entree.dialect_id,
+        "pos": entree.pos_id,
+        "domain": entree.domain_id,
+        "plural_form": pluriel,
+        "classe_singulier": entree.noun_class_id,
+        "origine": entree.origin,
+        "langue_origine": entree.origin_language,
+    }
+
+
 @require_http_methods(["GET", "POST"])
 def proposer(request):
-    form = ProposalForm(request.POST or None, request.FILES or None)
+    terme_existant = _terme_pour_proposition(request)
+    initial = _initial_pour_terme(terme_existant) if (terme_existant and request.method == "GET") else None
+    form = ProposalForm(request.POST or None, request.FILES or None, initial=initial)
     if request.method == "POST":
         if request.POST.get("site_web"):  # robot : on fait semblant de réussir
             return redirect(reverse("pulaar:accueil"))
@@ -584,5 +620,7 @@ def proposer(request):
             return redirect(reverse("pulaar:accueil"))
     from .forms import LANGUES
     return render(request, "pulaar/proposer.html", _ctx(
-        request, seo=_seo(request, "Proposer un mot", reverse("pulaar:proposer"), noindex=True), form=form, langues=LANGUES, types_formes=[t for t in PulaarEntryVariant.TYPES if t[0] != "plural"],
+        request, seo=_seo(request, "Proposer un mot", reverse("pulaar:proposer"), noindex=True), form=form,
+        terme_existant=terme_existant, langues=LANGUES,
+        types_formes=[t for t in PulaarEntryVariant.TYPES if t[0] != "plural"],
         sens=form.sens or [{}], traductions=form.traductions or [{}], autres_formes=form.autres_formes))
