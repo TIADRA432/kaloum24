@@ -42,7 +42,12 @@
         class="w-10 h-10 rounded-full"
         />
         {% endif %}
+        {% if profil_auteur_editorial %}
+        <a href="{% url 'contributeur_public' profil_auteur_editorial.slug %}" style="text-decoration:underline;">{{ page.author.title }}</a>
+        {% if profil_auteur_editorial.est_contributeur %}<span style="padding:0.12rem 0.45rem;font-size:0.74rem;font-weight:700;background:var(--k24-indigo, #1e2b63);color:#fff;">Contributeur vérifié</span>{% endif %}
+        {% else %}
         {{ page.author.title }}
+        {% endif %}
     </div>
 </div>
 
@@ -101,6 +106,10 @@
         <button type="submit" style="justify-self:start;padding:0.45rem 0.9rem;border:1px solid currentColor;background:transparent;color:inherit;font-weight:600;cursor:pointer;">Envoyer le signalement</button>
     </form>
 </details>
+{% endif %}
+
+{% if page.pk and page.live and not mode_apercu_edition %}
+{% commentaires_article page %}
 {% endif %}
 
 {% include "alertes/carte.html" %}

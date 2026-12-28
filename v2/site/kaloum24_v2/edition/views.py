@@ -16,6 +16,7 @@ from wagtail.images import get_image_model
 
 from kaloum24_v2.galerie.models import PhotoGeo
 from kaloum24_v2.galerie.traitement import PhotoRefusee
+from kaloum24_v2.interaction.models import CommentaireArticle
 from kaloum24_v2.news.models import ArticlePage
 from kaloum24_v2.utils.avis import avertir_equipe
 from kaloum24_v2.utils.models import ArticleTopic, AuthorSnippet
@@ -142,6 +143,7 @@ def tableau_bord(request):
 
     nb_medias = medias_accessibles(request.user).count()
     nb_signalements = SignalementArticle.objects.filter(statut="ouvert").count() if editeur else 0
+    nb_commentaires_attente = CommentaireArticle.objects.filter(statut="en_attente").count() if editeur else 0
     photos_recentes = list(
         PhotoGeo.objects.filter(auteur=request.user).order_by("-cree_le")[:5]
     )
@@ -154,6 +156,7 @@ def tableau_bord(request):
         "nb_brouillons": nb_brouillons,
         "nb_medias": nb_medias,
         "nb_signalements": nb_signalements,
+        "nb_commentaires_attente": nb_commentaires_attente,
         "photos_recentes": photos_recentes,
         "est_editeur": editeur,
         "nom_public": nom_public_utilisateur(request.user),
@@ -202,6 +205,7 @@ def editer_article(request, article_id=None):
             "image_alt": ed.image_alt if ed else "",
             "image_legende": ed.image_legende if ed else "",
             "image_credit": ed.image_credit if ed else "",
+            "commentaires_fermes": bool(ed.commentaires_fermes) if ed else False,
         }
     else:
         blocs_init = [{"type": "paragraph", "text": ""}]
@@ -220,6 +224,7 @@ def editer_article(request, article_id=None):
             "image_alt": "",
             "image_legende": "",
             "image_credit": "",
+            "commentaires_fermes": False,
         }
 
     erreur = ""
@@ -242,6 +247,7 @@ def editer_article(request, article_id=None):
             "image_alt": " ".join((request.POST.get("image_alt") or "").split())[:200],
             "image_legende": " ".join((request.POST.get("image_legende") or "").split())[:255],
             "image_credit": " ".join((request.POST.get("image_credit") or "").split())[:160],
+            "commentaires_fermes": bool(request.POST.get("commentaires_fermes")),
         }
         if valeurs["langue"] not in CODES_LANGUE_ARTICLE:
             valeurs["langue"] = "fr"
@@ -305,6 +311,7 @@ def editer_article(request, article_id=None):
                     image_alt=valeurs["image_alt"],
                     image_legende=valeurs["image_legende"],
                     image_credit=valeurs["image_credit"],
+                    commentaires_fermes=valeurs["commentaires_fermes"],
                     author_snippet=author_snippet,
                     publier=publier,
                 )
@@ -504,6 +511,49 @@ def signalements(request):
     return render(request, "edition/signalements.html", {
         "ouverts": ouverts,
         "traites": traites,
+        "est_editeur": True,
+    })
+
+
+@never_cache
+@editeur_requis
+@require_http_methods(["GET", "POST"])
+def commentaires(request):
+    """Modération des commentaires d'articles dans /edition/ (hors /admin/)."""
+    if request.method == "POST":
+        comm = get_object_or_404(CommentaireArticle, pk=request.POST.get("commentaire_id"))
+        decision = request.POST.get("decision")
+        if decision == "masquer":
+            comm.statut = "masque"
+            comm.save(update_fields=["statut", "modifie_le"])
+            messages.success(request, "Commentaire masqué.")
+        elif decision == "retablir":
+            comm.statut = "publie"
+            comm.save(update_fields=["statut", "modifie_le"])
+            messages.success(request, "Commentaire rétabli.")
+        elif decision == "supprimer":
+            comm.delete()
+            messages.success(request, "Commentaire supprimé définitivement.")
+        return redirect("edition:commentaires")
+
+    a_examiner = list(
+        CommentaireArticle.objects.filter(statut="en_attente")
+        .select_related("article", "auteur")
+        .order_by("-nb_signalements", "-cree_le")[:50]
+    )
+    signales = list(
+        CommentaireArticle.objects.filter(statut="publie", nb_signalements__gt=0)
+        .select_related("article", "auteur")
+        .order_by("-nb_signalements", "-cree_le")[:30]
+    )
+    recents = list(
+        CommentaireArticle.objects.select_related("article", "auteur")
+        .order_by("-cree_le")[:40]
+    )
+    return render(request, "edition/commentaires.html", {
+        "a_examiner": a_examiner,
+        "signales": signales,
+        "recents": recents,
         "est_editeur": True,
     })
 

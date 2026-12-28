@@ -144,6 +144,11 @@
         </div>
     </details>
 
+    <label class="k24-cpt-case">
+        <input type="checkbox" name="commentaires_fermes"{% if valeurs.commentaires_fermes %} checked{% endif %}>
+        <span>Fermer les commentaires sur cet article (utile pour les sujets sensibles).</span>
+    </label>
+
     <div class="k24-ed-actions" style="margin-top:0.5rem;">
         <button type="submit" name="action" value="publier" class="k24-cpt-btn">Publier directement</button>
         <button type="submit" name="action" value="brouillon" class="k24-cpt-btn-sec">Enregistrer en brouillon</button>

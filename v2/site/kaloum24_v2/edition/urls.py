@@ -14,5 +14,6 @@ urlpatterns = [
     path("medias/", views.mediatheque, name="mediatheque"),
     path("rubriques/", views.rubriques, name="rubriques"),
     path("signalements/", views.signalements, name="signalements"),
+    path("commentaires/", views.commentaires, name="commentaires"),
     path("signaler/<int:article_id>/", views.signaler_article, name="signaler_article"),
 ]

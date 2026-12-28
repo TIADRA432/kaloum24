@@ -1,0 +1,105 @@
+{% extends "edition/base_edition.html" %}
+
+{% block og_title %}Modération des commentaires — Espace éditorial Kaloum24{% endblock %}
+{% block title %}Modération des commentaires{% endblock title %}
+
+{% block edition_content %}
+<h1 class="rp-titre">Modération des commentaires</h1>
+<p class="rp-intro">Modération a posteriori : les commentaires ayant atteint 3 signalements sont automatiquement mis en examen.</p>
+
+<h2>En examen ({{ a_examiner|length }})</h2>
+{% if a_examiner %}
+<table class="k24-ed-table">
+    <thead>
+        <tr>
+            <th>Article & auteur</th>
+            <th>Commentaire</th>
+            <th>Signalements</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for c in a_examiner %}
+        <tr>
+            <td><strong>{{ c.article.title }}</strong><br><small>{{ c.nom_affiche }} ({{ c.get_mode_display }}) · {{ c.cree_le|date:"d/m/Y H:i" }}</small></td>
+            <td>{{ c.contenu }}</td>
+            <td>{{ c.nb_signalements }}</td>
+            <td>
+                <form method="post" class="k24-ed-actions">
+                    {% csrf_token %}
+                    <input type="hidden" name="commentaire_id" value="{{ c.pk }}">
+                    <button type="submit" name="decision" value="retablir" class="k24-cpt-btn-sec">Rétablir</button>
+                    <button type="submit" name="decision" value="masquer" class="k24-cpt-btn-sec">Masquer</button>
+                    <button type="submit" name="decision" value="supprimer" class="k24-cpt-btn-danger">Supprimer</button>
+                </form>
+            </td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% else %}
+<p>Aucun commentaire en examen.</p>
+{% endif %}
+
+{% if signales %}
+<section class="k24-cpt-bloc">
+    <h2>Commentaires publiés avec signalements ({{ signales|length }})</h2>
+    <table class="k24-ed-table">
+        <thead>
+            <tr><th>Article & auteur</th><th>Commentaire</th><th>Signalements</th><th>Actions</th></tr>
+        </thead>
+        <tbody>
+            {% for c in signales %}
+            <tr>
+                <td><strong>{{ c.article.title }}</strong><br><small>{{ c.nom_affiche }}</small></td>
+                <td>{{ c.contenu }}</td>
+                <td>{{ c.nb_signalements }}</td>
+                <td>
+                    <form method="post" class="k24-ed-actions">
+                        {% csrf_token %}
+                        <input type="hidden" name="commentaire_id" value="{{ c.pk }}">
+                        <button type="submit" name="decision" value="masquer" class="k24-cpt-btn-sec">Masquer</button>
+                        <button type="submit" name="decision" value="supprimer" class="k24-cpt-btn-danger">Supprimer</button>
+                    </form>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</section>
+{% endif %}
+
+<section class="k24-cpt-bloc">
+    <h2>Commentaires récents ({{ recents|length }})</h2>
+    {% if recents %}
+    <table class="k24-ed-table">
+        <thead>
+            <tr><th>Article & auteur</th><th>Statut</th><th>Extrait</th><th>Actions</th></tr>
+        </thead>
+        <tbody>
+            {% for c in recents %}
+            <tr>
+                <td><strong>{{ c.article.title }}</strong><br><small>{{ c.nom_affiche }} · {{ c.cree_le|date:"d/m/Y H:i" }}</small></td>
+                <td>{{ c.get_statut_display }}</td>
+                <td>{{ c.contenu|truncatechars:140 }}</td>
+                <td>
+                    <form method="post" class="k24-ed-actions">
+                        {% csrf_token %}
+                        <input type="hidden" name="commentaire_id" value="{{ c.pk }}">
+                        {% if c.statut == "publie" %}
+                        <button type="submit" name="decision" value="masquer" class="k24-cpt-btn-sec">Masquer</button>
+                        {% else %}
+                        <button type="submit" name="decision" value="retablir" class="k24-cpt-btn-sec">Rétablir</button>
+                        {% endif %}
+                        <button type="submit" name="decision" value="supprimer" class="k24-cpt-btn-danger">Supprimer</button>
+                    </form>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <p>Aucun commentaire pour l'instant.</p>
+    {% endif %}
+</section>
+{% endblock %}

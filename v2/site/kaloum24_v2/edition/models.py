@@ -56,6 +56,7 @@ class ArticleEditorial(models.Model):
     image_alt = models.CharField(max_length=200, blank=True)
     image_legende = models.CharField(max_length=255, blank=True)
     image_credit = models.CharField(max_length=160, blank=True)
+    commentaires_fermes = models.BooleanField(default=False)
     nb_signalements = models.PositiveIntegerField(default=0)
     cree_le = models.DateTimeField(auto_now_add=True)
     modifie_le = models.DateTimeField(auto_now=True)
