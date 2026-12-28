@@ -4,6 +4,7 @@ from django.contrib import admin
 from django.urls import include, path
 
 from kaloum24_v2.audience import views as audience_views
+from kaloum24_v2.compte import views as compte_views
 from kaloum24_v2.cours.sitemaps import CoursSitemap
 from kaloum24_v2.home import views as home_views
 from kaloum24_v2.interaction import views as interaction_views
@@ -51,6 +52,8 @@ urlpatterns = [
     path("s-inscrire/", audience_views.s_inscrire, name="s_inscrire"),
     path("audience/", include("kaloum24_v2.audience.urls")),
     path("compte/", include("kaloum24_v2.compte.urls")),
+    path("contributeurs/", compte_views.liste_contributeurs, name="liste_contributeurs"),
+    path("contributeurs/<slug:slug>/", compte_views.profil_public, name="contributeur_public"),
     path("edition/", include("kaloum24_v2.edition.urls")),
     path("meteo/", home_views.meteo_page, name="meteo"),
     path("convertisseur/", prix_views.convertisseur, name="convertisseur"),

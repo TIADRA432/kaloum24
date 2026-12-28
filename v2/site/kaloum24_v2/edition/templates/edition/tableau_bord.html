@@ -19,6 +19,7 @@
     <div class="k24-ed-kpi"><strong>{{ nb_medias }}</strong><span>Images en médiathèque</span></div>
     {% if est_editeur %}
     <div class="k24-ed-kpi"><strong>{{ nb_signalements }}</strong><span><a class="k24-cpt-lien" href="{% url 'edition:signalements' %}">Signalements ouverts</a></span></div>
+    <div class="k24-ed-kpi"><strong>{{ nb_commentaires_attente }}</strong><span><a class="k24-cpt-lien" href="{% url 'edition:commentaires' %}">Commentaires à examiner</a></span></div>
     {% endif %}
 </div>
 

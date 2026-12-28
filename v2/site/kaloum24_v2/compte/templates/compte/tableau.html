@@ -30,7 +30,7 @@
 
     <p class="k24-cpt-liens">
         {% if profil.est_contributeur or request.user.is_superuser %}<a class="k24-cpt-btn" href="{% url 'edition:tableau_bord' %}">Ouvrir l'espace éditorial</a>{% endif %}
-        {% if profil.profil_public and profil.email_verifie %}<a class="k24-cpt-lien" href="{% url 'compte:profil_public' profil.slug %}">Voir mon profil public</a>{% endif %}
+        {% if profil.profil_public and profil.email_verifie %}<a class="k24-cpt-lien" href="{% url 'contributeur_public' profil.slug %}">Voir mon profil public</a>{% endif %}
         <a class="k24-cpt-lien" href="/galerie/contribuer/">Ajouter une photo sur la carte</a>
         <a class="k24-cpt-lien" href="{% url 'pulaar:proposer' %}">Proposer un mot pulaar</a>
         <a class="k24-cpt-lien" href="{% url 'j_ai_une_info' %}">J'ai une information</a>
@@ -80,7 +80,7 @@
 
     <section class="k24-cpt-bloc">
         <h2>Mes contributions</h2>
-        {% if mes_articles or mes_photos or mes_propositions or mes_infos %}
+        {% if mes_articles or mes_photos or mes_propositions or mes_infos or mes_commentaires %}
             {% if mes_articles %}
             <h3>Articles ({{ mes_articles|length }})</h3>
             <ul style="padding-left:1.1rem;display:grid;gap:0.45rem;">
@@ -127,6 +127,17 @@
                 <li>
                     <strong>{{ inf.sujet }}</strong> — {{ inf.get_statut_display }}
                     {% if inf.code_suivi %} · <code>{{ inf.code_suivi }}</code>{% endif %}
+                </li>
+                {% endfor %}
+            </ul>
+            {% endif %}
+            {% if mes_commentaires %}
+            <h3 style="margin-top:1rem;">Commentaires publiés ({{ mes_commentaires|length }})</h3>
+            <ul style="padding-left:1.1rem;display:grid;gap:0.45rem;">
+                {% for cm in mes_commentaires %}
+                <li>
+                    <a class="k24-cpt-lien" href="{{ cm.article.url }}#commentaire-{{ cm.pk }}">{{ cm.article.title }}</a>
+                    — {{ cm.get_statut_display }} ({{ cm.get_mode_display }})
                 </li>
                 {% endfor %}
             </ul>

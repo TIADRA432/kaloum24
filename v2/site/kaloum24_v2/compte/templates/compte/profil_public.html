@@ -13,7 +13,7 @@
 <div class="site-padding site-container acc k24-cpt-wrap">
     <h1 class="rp-titre">{{ profil.nom_public }}</h1>
     <p>
-        <span class="k24-cpt-badge">{{ profil.get_role_display }}</span>
+        <span class="k24-cpt-badge">{% if profil.est_contributeur %}{% if profil.role == "editeur" %}Éditeur vérifié{% else %}Contributeur vérifié{% endif %}{% else %}{{ profil.get_role_display }}{% endif %}</span>
         {% if profil.ville or profil.pays %} · {{ profil.ville }}{% if profil.ville and profil.pays %}, {% endif %}{{ profil.pays }}{% endif %}
         · Membre depuis {{ profil.cree_le|date:"F Y" }}
     </p>
@@ -41,5 +41,21 @@
         </ul>
     </section>
     {% endif %}
+    {% if commentaires_publics %}
+    <section class="k24-cpt-bloc">
+        <h2>Commentaires récents ({{ commentaires_publics|length }})</h2>
+        <ul style="padding-left:1.1rem;display:grid;gap:0.5rem;">
+            {% for c in commentaires_publics %}
+            <li>
+                <a class="k24-cpt-lien" href="{{ c.article.url }}#commentaire-{{ c.pk }}">{{ c.article.title }}</a> :
+                « {{ c.contenu|truncatechars:140 }} »
+            </li>
+            {% endfor %}
+        </ul>
+    </section>
+    {% endif %}
+    <p class="k24-cpt-liens" style="margin-top:1.75rem;">
+        <a class="k24-cpt-lien" href="{% url 'liste_contributeurs' %}">Voir tous les contributeurs vérifiés</a>
+    </p>
 </div>
 {% endblock %}

@@ -17,6 +17,19 @@ STATUTS_INFO = [
 ]
 CODES_STATUT_INFO = {code for code, _ in STATUTS_INFO}
 
+MODES_COMMENTAIRE = [
+    ("identite", "Identité publique"),
+    ("compte", "Compte connecté"),
+    ("pseudo", "Pseudonyme"),
+]
+CODES_MODE_COMMENTAIRE = {code for code, _ in MODES_COMMENTAIRE}
+
+STATUTS_COMMENTAIRE = [
+    ("publie", "Publié"),
+    ("en_attente", "En examen"),
+    ("masque", "Masqué"),
+]
+
 
 class ReactionArticle(models.Model):
     """Réaction d'un lecteur sur un article : 1 par appareil et par type (jeton haché)."""
@@ -147,3 +160,56 @@ class VoteSondage(models.Model):
                 name="interaction_vote_sondage_unique",
             ),
         ]
+
+
+class CommentaireArticle(models.Model):
+    """Commentaire sur un article (U4 / C1) : connecté, identité publique ou pseudonyme."""
+
+    article = models.ForeignKey(
+        "news.ArticlePage",
+        on_delete=models.CASCADE,
+        related_name="commentaires",
+    )
+    parent = models.ForeignKey(
+        "self",
+        null=True,
+        blank=True,
+        on_delete=models.CASCADE,
+        related_name="reponses",
+    )
+    auteur = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name="commentaires_articles",
+    )
+    mode = models.CharField(max_length=16, choices=MODES_COMMENTAIRE, default="pseudo")
+    nom_affiche = models.CharField(max_length=80)
+    contenu = models.TextField(max_length=1500)
+    statut = models.CharField(max_length=16, choices=STATUTS_COMMENTAIRE, default="publie", db_index=True)
+    nb_signalements = models.PositiveIntegerField(default=0)
+    ip_hash = models.CharField(max_length=32, blank=True)
+    edite = models.BooleanField(default=False)
+    cree_le = models.DateTimeField(auto_now_add=True)
+    modifie_le = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ["cree_le"]
+        verbose_name = "Commentaire d'article"
+        verbose_name_plural = "Commentaires d'articles"
+        indexes = [
+            models.Index(fields=["article", "statut", "cree_le"], name="inter_comm_art_stat_idx"),
+        ]
+
+    def __str__(self):
+        return f"{self.nom_affiche} sur {self.article.title[:40]}"
+
+    @property
+    def profil_public_auteur(self):
+        if self.mode != "identite" or not self.auteur_id:
+            return None
+        profil = getattr(self.auteur, "profil_membre", None)
+        if profil and profil.profil_public and profil.email_verifie and self.auteur.is_active:
+            return profil
+        return None

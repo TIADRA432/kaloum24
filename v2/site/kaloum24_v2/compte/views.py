@@ -19,7 +19,7 @@ from django.views.decorators.http import require_GET, require_POST, require_http
 
 from kaloum24_v2.edition.models import ArticleEditorial
 from kaloum24_v2.galerie.models import PhotoGeo
-from kaloum24_v2.interaction.models import InformationLecteur
+from kaloum24_v2.interaction.models import CommentaireArticle, InformationLecteur
 from kaloum24_v2.pulaar.models import PulaarProposal
 from kaloum24_v2.utils.avis import avertir_equipe
 
@@ -408,6 +408,11 @@ def tableau(request):
         .order_by("-created_at")[:25]
     )
     mes_infos = list(InformationLecteur.objects.filter(auteur=request.user).order_by("-cree_le")[:25])
+    mes_commentaires = list(
+        CommentaireArticle.objects.filter(auteur=request.user)
+        .select_related("article")
+        .order_by("-cree_le")[:25]
+    )
 
     return render(request, "compte/tableau.html", {
         "profil": profil,
@@ -417,6 +422,7 @@ def tableau(request):
         "mes_photos": mes_photos,
         "mes_propositions": mes_propositions,
         "mes_infos": mes_infos,
+        "mes_commentaires": mes_commentaires,
     }, status=400 if erreur else 200)
 
 
@@ -465,12 +471,39 @@ def profil_public(request, slug):
     photos_publiees = list(
         PhotoGeo.objects.filter(auteur=profil.user, statut=PhotoGeo.PUBLIEE).order_by("-cree_le")[:12]
     )
+    commentaires_publics = list(
+        CommentaireArticle.objects.filter(auteur=profil.user, mode="identite", statut="publie")
+        .select_related("article")
+        .order_by("-cree_le")[:10]
+    )
     return render(request, "compte/profil_public.html", {
         "profil": profil,
         "langues_affichees": langues_affichees,
         "articles_publies": articles_publies,
         "photos_publiees": photos_publiees,
+        "commentaires_publics": commentaires_publics,
     })
+
+
+@require_GET
+def liste_contributeurs(request):
+    """Annuaire public des contributeurs vérifiés et éditeurs (/contributeurs/)."""
+    profils = list(
+        ProfilMembre.objects.filter(
+            profil_public=True,
+            email_verifie=True,
+            role__in=("contributeur", "editeur"),
+            user__is_active=True,
+        )
+        .select_related("user")
+        .order_by("nom_public")[:100]
+    )
+    items = []
+    for p in profils:
+        nb_articles = ArticleEditorial.objects.filter(auteur_compte=p.user, article__live=True).count()
+        nb_photos = PhotoGeo.objects.filter(auteur=p.user, statut=PhotoGeo.PUBLIEE).count()
+        items.append({"profil": p, "nb_articles": nb_articles, "nb_photos": nb_photos})
+    return render(request, "compte/contributeurs.html", {"contributeurs": items})
 
 
 def _chercher_par_code(code):

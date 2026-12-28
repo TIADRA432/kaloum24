@@ -1,22 +1,31 @@
 import hashlib
 import json
+import re
+from datetime import timedelta
 from urllib.parse import urlencode, urlsplit
 
+from django.conf import settings
+from django.contrib import messages
 from django.core.cache import cache
 from django.db import IntegrityError, transaction
-from django.http import Http404, JsonResponse
+from django.db.models import F
+from django.http import Http404, HttpResponseForbidden, HttpResponseRedirect, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
+from django.utils import timezone
 from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.http import require_GET, require_POST, require_http_methods
 
+from kaloum24_v2.edition.models import ArticleEditorial
 from kaloum24_v2.news.models import ArticlePage
 from kaloum24_v2.utils.avis import avertir_equipe
 from kaloum24_v2.utils.models import ArticleTopic
 from kaloum24_v2.utils.suivi import nouveau_code_suivi
 
 from .models import (
+    CODES_MODE_COMMENTAIRE,
     CODES_REACTION,
+    CommentaireArticle,
     InformationLecteur,
     OptionSondage,
     ReactionArticle,
@@ -30,6 +39,12 @@ REACTIONS_PAR_HEURE_IP = 60
 REACTIONS_PAR_HEURE_GLOBAL = 1000
 VOTES_PAR_HEURE_IP = 30
 VOTES_PAR_HEURE_GLOBAL = 1000
+COMMENTAIRES_PAR_HEURE_IP = 5
+COMMENTAIRES_PAR_HEURE_COMPTE = 15
+COMMENTAIRES_PAR_HEURE_GLOBAL = 300
+SEUIL_MASQUAGE_COMMENTAIRE = 3
+FENETRE_EDITION_MINUTES = 15
+RE_LIEN_SPAM = re.compile(r"(https?://|www\.)", re.IGNORECASE)
 
 
 def _ip_hash(request):
@@ -247,3 +262,184 @@ def voter_sondage(request, sondage_id):
         )
 
     return JsonResponse({"ok": True, **sondage.resultats()})
+
+
+def _commentaires_fermes(article):
+    ed = ArticleEditorial.objects.filter(article=article).only("commentaires_fermes").first()
+    return bool(ed and ed.commentaires_fermes)
+
+
+def _contenu_spam(texte):
+    if len(RE_LIEN_SPAM.findall(texte)) > 2:
+        return "Ton commentaire contient trop de liens (2 liens maximum)."
+    mots_bloques = getattr(settings, "COMMENTAIRES_MOTS_BLOQUES", ()) or ()
+    bas = texte.lower()
+    for mot in mots_bloques:
+        m = (mot or "").strip().lower()
+        if m and m in bas:
+            return "Ce commentaire contient un terme non autorisé par la charte."
+    return ""
+
+
+@require_POST
+def publier_commentaire(request, article_id):
+    """Publie un commentaire sur un article (connecté, identité publique ou pseudonyme)."""
+    article = get_object_or_404(ArticlePage.objects.live().public(), pk=article_id)
+    retour = f"{article.url}#commentaires"
+    if request.POST.get("site_web"):  # piège à robots
+        return HttpResponseRedirect(retour)
+    if _commentaires_fermes(article):
+        messages.error(request, "Les commentaires sont fermés pour cet article.")
+        return HttpResponseRedirect(retour)
+
+    contenu = (request.POST.get("contenu") or "").strip()[:1500]
+    erreur = ""
+    if len(contenu) < 3:
+        erreur = "Écris un commentaire d'au moins 3 caractères."
+    else:
+        erreur = _contenu_spam(contenu)
+
+    h = _ip_hash(request)
+    if not erreur:
+        if request.user.is_authenticated:
+            cle_user = f"k24-comm-u:{request.user.pk}"
+            if (
+                cache.get(cle_user, 0) >= COMMENTAIRES_PAR_HEURE_COMPTE
+                or cache.get("k24-comm-global", 0) >= COMMENTAIRES_PAR_HEURE_GLOBAL
+            ):
+                erreur = "Trop de commentaires en peu de temps. Réessaie plus tard."
+        else:
+            cle_ip = f"k24-comm-ip:{h}"
+            if (
+                cache.get(cle_ip, 0) >= COMMENTAIRES_PAR_HEURE_IP
+                or cache.get("k24-comm-global", 0) >= COMMENTAIRES_PAR_HEURE_GLOBAL
+            ):
+                erreur = "Trop de commentaires depuis cette connexion. Réessaie dans une heure."
+
+    auteur = None
+    mode = "pseudo"
+    nom_affiche = ""
+    if not erreur:
+        if request.user.is_authenticated:
+            auteur = request.user
+            profil = getattr(request.user, "profil_membre", None)
+            nom_profil = (profil.nom_public if profil else (request.user.get_full_name().strip() or request.user.username))[:80]
+            mode_demande = (request.POST.get("mode") or "identite").strip()
+            if mode_demande not in CODES_MODE_COMMENTAIRE:
+                mode_demande = "identite"
+            if mode_demande == "pseudo":
+                pseudo = " ".join((request.POST.get("pseudo") or "").split())[:60]
+                if len(pseudo) < 2:
+                    erreur = "Indique un pseudonyme (2 caractères au moins)."
+                else:
+                    mode = "pseudo"
+                    nom_affiche = pseudo
+            elif mode_demande == "identite" and profil and profil.profil_public and profil.email_verifie:
+                mode = "identite"
+                nom_affiche = nom_profil
+            else:
+                mode = "compte"
+                nom_affiche = nom_profil
+        else:
+            pseudo = " ".join((request.POST.get("pseudo") or "").split())[:60]
+            if len(pseudo) < 2:
+                erreur = "Indique un pseudonyme (2 caractères au moins)."
+            else:
+                mode = "pseudo"
+                nom_affiche = pseudo
+
+    if erreur:
+        messages.error(request, erreur)
+        return HttpResponseRedirect(retour)
+
+    parent = None
+    parent_id = (request.POST.get("parent_id") or "").strip()
+    if parent_id.isdigit():
+        cible = CommentaireArticle.objects.filter(pk=int(parent_id), article=article, statut="publie").first()
+        if cible:
+            # Réponses imbriquées sur un seul niveau (PLAN_COMMUNAUTE §3).
+            parent = cible.parent if cible.parent_id else cible
+
+    comm = CommentaireArticle.objects.create(
+        article=article,
+        parent=parent,
+        auteur=auteur,
+        mode=mode,
+        nom_affiche=nom_affiche,
+        contenu=contenu,
+        statut="publie",
+        ip_hash=h,
+    )
+    if request.user.is_authenticated:
+        _compter(f"k24-comm-u:{request.user.pk}")
+    else:
+        _compter(f"k24-comm-ip:{h}")
+    _compter("k24-comm-global")
+    messages.success(request, "Ton commentaire a été publié.")
+    return HttpResponseRedirect(f"{article.url}#commentaire-{comm.pk}")
+
+
+@require_POST
+def modifier_commentaire(request, commentaire_id):
+    """Modification d'un commentaire par son auteur connecté dans une fenêtre de 15 minutes."""
+    if not request.user.is_authenticated:
+        return HttpResponseForbidden("Connexion requise.")
+    comm = get_object_or_404(CommentaireArticle.objects.select_related("article"), pk=commentaire_id)
+    if comm.auteur_id != request.user.pk:
+        return HttpResponseForbidden("Accès refusé.")
+    retour = f"{comm.article.url}#commentaire-{comm.pk}"
+    if timezone.now() - comm.cree_le > timedelta(minutes=FENETRE_EDITION_MINUTES):
+        messages.error(request, f"La fenêtre de modification ({FENETRE_EDITION_MINUTES} minutes) est dépassée.")
+        return HttpResponseRedirect(retour)
+    contenu = (request.POST.get("contenu") or "").strip()[:1500]
+    erreur = "Écris un commentaire d'au moins 3 caractères." if len(contenu) < 3 else _contenu_spam(contenu)
+    if erreur:
+        messages.error(request, erreur)
+        return HttpResponseRedirect(retour)
+    comm.contenu = contenu
+    comm.edite = True
+    comm.save(update_fields=["contenu", "edite", "modifie_le"])
+    messages.success(request, "Commentaire modifié.")
+    return HttpResponseRedirect(retour)
+
+
+@require_POST
+def supprimer_commentaire(request, commentaire_id):
+    """Suppression autonome par l'auteur connecté (ou éditeur autorisé)."""
+    if not request.user.is_authenticated:
+        return HttpResponseForbidden("Connexion requise.")
+    comm = get_object_or_404(CommentaireArticle.objects.select_related("article"), pk=commentaire_id)
+    profil = getattr(request.user, "profil_membre", None)
+    est_ed = request.user.is_superuser or bool(profil and profil.email_verifie and profil.role == "editeur")
+    if comm.auteur_id != request.user.pk and not est_ed:
+        return HttpResponseForbidden("Accès refusé.")
+    retour = f"{comm.article.url}#commentaires"
+    comm.delete()
+    messages.success(request, "Commentaire supprimé.")
+    return HttpResponseRedirect(retour)
+
+
+@require_POST
+def signaler_commentaire(request, commentaire_id):
+    """Signalement d'un commentaire (1/IP/24h ; mise en examen automatique au seuil de 3)."""
+    comm = get_object_or_404(CommentaireArticle.objects.select_related("article"), pk=commentaire_id, statut="publie")
+    retour = f"{comm.article.url}#commentaires"
+    cle = f"k24-comm-sig:{comm.pk}:{_ip_hash(request)}"
+    if cache.add(cle, 1, 86400):
+        CommentaireArticle.objects.filter(pk=comm.pk).update(nb_signalements=F("nb_signalements") + 1)
+        comm.refresh_from_db(fields=["nb_signalements"])
+        masque_auto = comm.nb_signalements >= SEUIL_MASQUAGE_COMMENTAIRE
+        if masque_auto:
+            comm.statut = "en_attente"
+            comm.save(update_fields=["statut", "modifie_le"])
+        avertir_equipe(
+            f"Commentaire signalé ({comm.nb_signalements}) : {comm.article.title}",
+            "\n".join([
+                f"Article : {comm.article.title}",
+                f"Auteur affiché : {comm.nom_affiche}",
+                f"Signalements : {comm.nb_signalements}" + (" — mis en examen automatiquement." if masque_auto else ""),
+                f"Modération /edition/ : {request.build_absolute_uri(reverse('edition:commentaires'))}",
+            ]),
+        )
+    messages.success(request, "Merci — ce commentaire a été signalé pour examen.")
+    return HttpResponseRedirect(retour)

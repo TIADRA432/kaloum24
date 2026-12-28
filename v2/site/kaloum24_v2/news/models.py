@@ -120,6 +120,16 @@ class ArticlePage(BasePage):
             ctx["donnees_structurees"] = self.donnees_structurees(request)
         except Exception:  # pragma: no cover - filet de sécurité
             ctx["donnees_structurees"] = None
+        profil_auteur = None
+        try:
+            ed = getattr(self, "editorial", None)
+            if ed and ed.auteur_compte_id and ed.auteur_compte.is_active:
+                p = getattr(ed.auteur_compte, "profil_membre", None)
+                if p and p.profil_public and p.email_verifie:
+                    profil_auteur = p
+        except Exception:  # pragma: no cover
+            profil_auteur = None
+        ctx["profil_auteur_editorial"] = profil_auteur
         return ctx
 
     def donnees_structurees(self, request):

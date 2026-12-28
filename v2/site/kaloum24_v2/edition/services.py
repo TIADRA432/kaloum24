@@ -299,6 +299,7 @@ def enregistrer_article(
     image_alt="",
     image_legende="",
     image_credit="",
+    commentaires_fermes=False,
     author_snippet=None,
     publier=False,
 ):
@@ -385,6 +386,7 @@ def enregistrer_article(
         ed.image_alt = image_alt[:200]
         ed.image_legende = image_legende[:255]
         ed.image_credit = image_credit[:160]
+        ed.commentaires_fermes = bool(commentaires_fermes)
         ed.save()
 
         if creation:
