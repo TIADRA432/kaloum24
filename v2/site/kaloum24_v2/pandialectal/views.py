@@ -26,6 +26,7 @@ from .core.telemetry import TelemetryValidationError
 from .i18n import SUPPORTED_UI_LANGS, UI_LANGUAGES, get_ui_strings
 from .models import (
     PdlAnonymousTelemetryEvent,
+    PdlAudioRecording,
     PdlCourse,
     PdlCrossVarietyAlignment,
     PdlCulturalNode,
@@ -345,10 +346,42 @@ def _render_pdl(request: HttpRequest, template_name: str, context: dict) -> Http
     return resp
 
 
+def _capsule_audio_index() -> dict[tuple[str, str], dict[str, str]]:
+    """Indexe les pistes audio natives actives (FPIC non révoqué) par (capsule_code, variety_code)."""
+    idx: dict[tuple[str, str], dict[str, str]] = {}
+    qs = (
+        PdlAudioRecording.objects.filter(
+            source_locator__startswith="capsule:",
+            fpic_consent__revoked_at_utc__isnull=True,
+        )
+        .exclude(linguistic_validation_status="archived_or_withdrawn")
+        .select_related("variety", "speaker")
+        .order_by("-created_or_collected_at")
+    )
+    for rec in qs:
+        cap_code = rec.source_locator[len("capsule:"):].strip()
+        url = rec.opus_public_url or rec.m4a_public_url
+        if cap_code and url:
+            key = (cap_code, rec.variety.code)
+            if key not in idx:
+                idx[key] = {
+                    "opus_url": rec.opus_public_url,
+                    "m4a_url": rec.m4a_public_url,
+                    "url": url,
+                    "speaker_code": rec.speaker.code,
+                }
+    return idx
+
+
 def _serialize_exercise(ex: PdlExercise) -> dict:
     payload = ex.distractors_or_payload_json or {}
     audio_url = ""
-    if ex.audio_id and ex.audio and ex.audio.linguistic_validation_status != "archived_or_withdrawn":
+    if (
+        ex.audio_id
+        and ex.audio
+        and ex.audio.linguistic_validation_status != "archived_or_withdrawn"
+        and ex.audio.fpic_consent.revoked_at_utc is None
+    ):
         audio_url = ex.audio.opus_public_url or ex.audio.m4a_public_url or ""
     return {
         "code": ex.code,
@@ -563,6 +596,7 @@ def compare_view(request: HttpRequest) -> HttpResponse:
     if mode == "classes":
         page_obj = None
         filtered_count = len(fuc_classes) + len(fuf_classes)
+        page_capsules = []
     else:
         if mode == "tokoraaje":
             capsules = [c for c in all_capsules if c.capsule_code.startswith("tokoraaje-")]
@@ -586,6 +620,11 @@ def compare_view(request: HttpRequest) -> HttpResponse:
             ]
         filtered_count = len(capsules)
         page_obj = Paginator(capsules, 24).get_page(page_num)
+        audio_idx = _capsule_audio_index()
+        page_capsules = list(page_obj.object_list)
+        for c in page_capsules:
+            c.anchor_audio = audio_idx.get((c.capsule_code, c.anchor_variety.code))
+            c.target_audio = audio_idx.get((c.capsule_code, c.variety.code))
 
     return _render_pdl(
         request,
@@ -596,7 +635,7 @@ def compare_view(request: HttpRequest) -> HttpResponse:
             "variety_counts": variety_counts,
             "query": query,
             "page_obj": page_obj,
-            "capsules": page_obj.object_list if page_obj is not None else [],
+            "capsules": page_capsules,
             "filtered_count": filtered_count,
             "total_count": total_count,
             "tokoraaje_count": tokoraaje_count,

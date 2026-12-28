@@ -1,0 +1,129 @@
+{% extends "pulaar/base.html" %}
+{% load static %}
+
+{% block titre %}Studio Audio Natif (FPIC) — Pulaar Pandialectal{% endblock %}
+
+{% block tete %}
+<link rel="stylesheet" href="{% static 'pandialectal/css/pandialectal.css' %}">
+{% endblock %}
+
+{% block entete %}
+<h1>Studio Audio Natif &amp; Alignement Multi-Locuteurs</h1>
+<p class="tc-chapeau">
+  Collecter des enregistrements de locuteurs natifs (<code>fuc</code>, <code>fuf</code>, <code>ffm</code>, <code>fub</code>),
+  toujours reliés à un consentement <strong>FPIC actif</strong>, et les rattacher à une leçon ou à une capsule <em>Comparer</em>.
+</p>
+<nav class="pdl-nav" aria-label="Navigation Pandialectal">
+  <a href="{% url 'pandialectal:dashboard' %}?lang={{ langue_ui }}">Parcours</a>
+  <a href="{% url 'pandialectal:relecture' %}?lang={{ langue_ui }}">Relecture native</a>
+  <a href="{% url 'pandialectal:fpic_studio' %}?lang={{ langue_ui }}">Consentements FPIC</a>
+  <a href="{% url 'pandialectal:audio_studio' %}?lang={{ langue_ui }}" aria-current="page">Studio Audio ({{ recordings|length }})</a>
+</nav>
+{% endblock %}
+
+{% block contenu %}
+<div class="pdl-compare-row" style="margin-bottom:1.5rem;">
+  <section class="pdl-card pdl-card--accent">
+    <h2 style="margin-top:0;">1. Profil locuteur (équilibre du corpus)</h2>
+    <form method="post" action="{% url 'pandialectal:speaker_create' %}" style="display:grid;gap:.65rem;">
+      {% csrf_token %}
+      <label>Code locuteur *<br><input type="text" name="code" required placeholder="spk-fuc-podor-01" style="width:100%;padding:.45rem;border:1px solid var(--tc-trait);"></label>
+      <label>Contributeur *<br>
+        <select name="contributor_id" required style="width:100%;padding:.45rem;border:1px solid var(--tc-trait);">
+          {% for c in contributors %}<option value="{{ c.pk }}">{{ c.display_name }} ({{ c.get_role_display }})</option>{% endfor %}
+        </select>
+      </label>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:.5rem;">
+        <label>Variété native<br>
+          <select name="variety_code" style="width:100%;padding:.45rem;border:1px solid var(--tc-trait);">
+            {% for v in varieties %}<option value="{{ v.code }}">{{ v.name_fr }} ({{ v.code }})</option>{% endfor %}
+          </select>
+        </label>
+        <label>Genre<br>
+          <select name="gender_group" style="width:100%;padding:.45rem;border:1px solid var(--tc-trait);">
+            <option value="female">Femme</option>
+            <option value="male">Homme</option>
+            <option value="other_unspecified">Non précisé</option>
+          </select>
+        </label>
+      </div>
+      <label>Tranche d'âge<br>
+        <select name="age_bracket" style="width:100%;padding:.45rem;border:1px solid var(--tc-trait);">
+          <option value="under_35">Moins de 35 ans</option>
+          <option value="35_50" selected>35 à 50 ans</option>
+          <option value="over_50">Plus de 50 ans</option>
+        </select>
+      </label>
+      <div><button type="submit" class="pdl-btn">Créer le profil locuteur</button></div>
+    </form>
+  </section>
+
+  <section class="pdl-card pdl-card--accent">
+    <h2 style="margin-top:0;">2. Soumettre une piste audio native (FPIC requis)</h2>
+    {% if not active_consents %}
+      <p class="pdl-banner">Aucun dossier FPIC actif pour diffusion app. <a href="{% url 'pandialectal:fpic_studio' %}">Enregistrez d'abord un consentement FPIC</a>.</p>
+    {% else %}
+    <form method="post" action="{% url 'pandialectal:audio_create' %}" style="display:grid;gap:.65rem;">
+      {% csrf_token %}
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:.5rem;">
+        <label>Locuteur *<br>
+          <select name="speaker_id" required style="width:100%;padding:.45rem;border:1px solid var(--tc-trait);">
+            {% for s in speakers %}<option value="{{ s.pk }}">{{ s.code }} ({{ s.native_variety.code }})</option>{% endfor %}
+          </select>
+        </label>
+        <label>Dossier FPIC actif *<br>
+          <select name="fpic_consent_id" required style="width:100%;padding:.45rem;border:1px solid var(--tc-trait);">
+            {% for f in active_consents %}<option value="{{ f.pk }}">{{ f.reference_code }} ({{ f.variety_code }})</option>{% endfor %}
+          </select>
+        </label>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:.5rem;">
+        <label>Variété parlée<br>
+          <select name="variety_code" style="width:100%;padding:.45rem;border:1px solid var(--tc-trait);">
+            {% for v in varieties %}<option value="{{ v.code }}">{{ v.name_fr }} ({{ v.code }})</option>{% endfor %}
+          </select>
+        </label>
+        <label>Durée (ms) *<br><input type="number" name="duration_ms" value="2500" min="100" max="600000" required style="width:100%;padding:.45rem;border:1px solid var(--tc-trait);"></label>
+      </div>
+      <label>URL CDN Opus 24kbps (ou M4A ci-dessous)<br><input type="url" name="opus_public_url" placeholder="https://cdn.kaloum24.com/audio/fuc/jam-waali.opus" style="width:100%;padding:.45rem;border:1px solid var(--tc-trait);"></label>
+      <label>URL CDN AAC/M4A 32kbps (fallback iOS)<br><input type="url" name="m4a_public_url" placeholder="https://cdn.kaloum24.com/audio/fuc/jam-waali.m4a" style="width:100%;padding:.45rem;border:1px solid var(--tc-trait);"></label>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:.5rem;">
+        <label>Rattacher à une capsule Comparer (code)<br><input type="text" name="capsule_code" placeholder="ex. cmp-jam-waali" style="width:100%;padding:.45rem;border:1px solid var(--tc-trait);"></label>
+        <label>Ou rattacher à un exercice<br>
+          <select name="exercise_code" style="width:100%;padding:.45rem;border:1px solid var(--tc-trait);">
+            <option value="">— Aucun —</option>
+            {% for ex in exercises %}<option value="{{ ex.code }}">{{ ex.code }} ({{ ex.lesson.slug }})</option>{% endfor %}
+          </select>
+        </label>
+      </div>
+      <div><button type="submit" class="pdl-btn">Enregistrer la piste (En relecture)</button></div>
+    </form>
+    {% endif %}
+  </section>
+</div>
+
+<h2>Pistes audio natives enregistrées ({{ recordings|length }})</h2>
+<div class="pdl-grid">
+  {% for r in recordings %}
+  <article class="pdl-card {% if r.linguistic_validation_status == 'archived_or_withdrawn' %}pdl-card--locked{% else %}pdl-card--accent{% endif %}">
+    <div style="display:flex;justify-content:space-between;gap:.4rem;flex-wrap:wrap;">
+      <strong>{{ r.speaker.code }} · <code>{{ r.variety.code }}</code></strong>
+      <span class="pdl-badge {% if r.linguistic_validation_status == 'archived_or_withdrawn' %}pdl-badge--tokoraaje{% else %}pdl-badge--review{% endif %}">
+        {{ r.get_linguistic_validation_status_display }}
+      </span>
+    </div>
+    <p class="pdl-meta" style="margin:.2rem 0;">
+      FPIC : <code>{{ r.fpic_consent.reference_code }}</code> · {{ r.duration_ms }} ms · Cible : <code>{{ r.source_locator }}</code>
+    </p>
+    {% if r.linguistic_validation_status != 'archived_or_withdrawn' and r.opus_public_url or r.linguistic_validation_status != 'archived_or_withdrawn' and r.m4a_public_url %}
+      <audio controls preload="none" style="width:100%;margin-top:.35rem;">
+        {% if r.opus_public_url %}<source src="{{ r.opus_public_url }}" type="audio/ogg; codecs=opus">{% endif %}
+        {% if r.m4a_public_url %}<source src="{{ r.m4a_public_url }}" type="audio/mp4">{% endif %}
+      </audio>
+    {% endif %}
+  </article>
+  {% empty %}
+  <p class="pdl-banner">Aucune piste audio native enregistrée pour le moment.</p>
+  {% endfor %}
+</div>
+{% endblock %}
