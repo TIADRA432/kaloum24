@@ -526,8 +526,11 @@ def lesson_detail_view(request: HttpRequest, slug: str) -> HttpResponse:
 
 @require_GET
 def compare_view(request: HttpRequest) -> HttpResponse:
-    """Écran C — Module Comparer (Fuuta Tooro ↔ Fuuta Jaloo), Pièges Tokoraaje et Classes fuc/fuf."""
+    """Écran C — Module Comparer multi-variétés (fuc ↔ fuf / ffm / fub), Pièges Tokoraaje et Classes."""
     mode = (request.GET.get("mode") or "all").strip().lower()
+    variety_filter = (request.GET.get("variety") or "all").strip().lower()
+    if variety_filter not in ("all", "fuf", "ffm", "fub"):
+        variety_filter = "all"
     query = (request.GET.get("q") or "").strip()
     page_num = request.GET.get("page") or 1
 
@@ -536,6 +539,11 @@ def compare_view(request: HttpRequest) -> HttpResponse:
     )
     total_count = len(all_capsules)
     tokoraaje_count = sum(1 for c in all_capsules if c.capsule_code.startswith("tokoraaje-"))
+    variety_counts = {
+        "fuf": sum(1 for c in all_capsules if c.variety.code == "fuf"),
+        "ffm": sum(1 for c in all_capsules if c.variety.code == "ffm"),
+        "fub": sum(1 for c in all_capsules if c.variety.code == "fub"),
+    }
     fuc_classes = list(PdlNounClass.objects.filter(variety__code="fuc").order_by("class_number", "marker"))
     fuf_classes = list(PdlNounClass.objects.filter(variety__code="fuf").order_by("class_number", "marker"))
 
@@ -549,6 +557,9 @@ def compare_view(request: HttpRequest) -> HttpResponse:
             capsules = [c for c in all_capsules if not c.capsule_code.startswith("tokoraaje-")]
         else:
             capsules = all_capsules
+
+        if variety_filter != "all":
+            capsules = [c for c in capsules if c.variety.code == variety_filter]
 
         if query:
             q_tol = cle_recherche_tolerante(query)
@@ -570,6 +581,8 @@ def compare_view(request: HttpRequest) -> HttpResponse:
             "langue_ui": _ui_lang(request),
             "section": "pandialectal",
             "mode": mode,
+            "variety_filter": variety_filter,
+            "variety_counts": variety_counts,
             "query": query,
             "page_obj": page_obj,
             "capsules": page_obj.object_list if page_obj is not None else [],

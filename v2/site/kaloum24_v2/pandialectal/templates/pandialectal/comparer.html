@@ -1,7 +1,7 @@
 {% extends "pulaar/base.html" %}
 {% load static %}
 
-{% block titre %}Comparer Fuuta Tooro ↔ Fuuta Jaloo — Pulaar Pandialectal{% endblock %}
+{% block titre %}Comparer les variétés peules (fuc · fuf · ffm · fub) — Pulaar Pandialectal{% endblock %}
 
 {% block tete %}
 <link rel="stylesheet" href="{% static 'pandialectal/css/pandialectal.css' %}">
@@ -10,8 +10,10 @@
 {% block entete %}
 <h1>Module « Comparer » &amp; Faux-amis <em>Tokoraaje</em></h1>
 <p class="tc-chapeau">
-  Observer ce qui unit et ce qui distingue le <strong>Pulaar du Fuuta Tooro</strong> (<code>fuc</code>) et le
-  <strong>Pular du Fuuta Jaloo</strong> (<code>fuf</code>), sans jamais hiérarchiser les variétés.
+  Observer ce qui unit et ce qui distingue le <strong>Pulaar du Fuuta Tooro</strong> (<code>fuc</code>),
+  le <strong>Pular du Fuuta Jaloo</strong> (<code>fuf</code>),
+  le <strong>Fulfulde du Maasina</strong> (<code>ffm</code>) et
+  le <strong>Fulfulde de l'Adamawa</strong> (<code>fub</code>), sans jamais hiérarchiser les variétés.
 </p>
 <nav class="pdl-nav" aria-label="Navigation Pandialectal">
   <a href="{% url 'pandialectal:dashboard' %}?lang={{ langue_ui }}">Parcours</a>
@@ -30,12 +32,21 @@
 
   <div id="pdl-net-banner" class="pdl-banner" hidden aria-live="polite"></div>
 
-  <div style="display:flex;gap:.5rem;flex-wrap:wrap;margin-bottom:1rem;">
-    <a class="pdl-btn {% if mode != 'all' %}pdl-btn--secondary{% endif %}" href="{% url 'pandialectal:comparer' %}?mode=all&amp;lang={{ langue_ui }}">Tout ({{ total_count }})</a>
-    <a class="pdl-btn {% if mode != 'regular' %}pdl-btn--secondary{% endif %}" href="{% url 'pandialectal:comparer' %}?mode=regular&amp;lang={{ langue_ui }}">Correspondances fuc ↔ fuf</a>
-    <a class="pdl-btn {% if mode != 'tokoraaje' %}pdl-btn--secondary{% endif %}" href="{% url 'pandialectal:comparer' %}?mode=tokoraaje&amp;lang={{ langue_ui }}">Pièges Tokoraaje ({{ tokoraaje_count }})</a>
+  <div style="display:flex;gap:.5rem;flex-wrap:wrap;margin-bottom:.75rem;">
+    <a class="pdl-btn {% if mode != 'all' %}pdl-btn--secondary{% endif %}" href="{% url 'pandialectal:comparer' %}?mode=all&amp;variety={{ variety_filter }}&amp;lang={{ langue_ui }}">Tout ({{ total_count }})</a>
+    <a class="pdl-btn {% if mode != 'regular' %}pdl-btn--secondary{% endif %}" href="{% url 'pandialectal:comparer' %}?mode=regular&amp;variety={{ variety_filter }}&amp;lang={{ langue_ui }}">Correspondances régulières</a>
+    <a class="pdl-btn {% if mode != 'tokoraaje' %}pdl-btn--secondary{% endif %}" href="{% url 'pandialectal:comparer' %}?mode=tokoraaje&amp;variety={{ variety_filter }}&amp;lang={{ langue_ui }}">Pièges Tokoraaje ({{ tokoraaje_count }})</a>
     <a class="pdl-btn {% if mode != 'classes' %}pdl-btn--secondary{% endif %}" href="{% url 'pandialectal:comparer' %}?mode=classes&amp;lang={{ langue_ui }}">Classes nominales ({{ fuc_classes|length }} vs {{ fuf_classes|length }})</a>
   </div>
+
+  {% if mode != 'classes' %}
+  <div style="display:flex;gap:.45rem;flex-wrap:wrap;margin-bottom:1rem;" role="group" aria-label="Filtrer par variété comparée">
+    <a class="pdl-btn {% if variety_filter != 'all' %}pdl-btn--secondary{% endif %}" href="{% url 'pandialectal:comparer' %}?mode={{ mode }}&amp;variety=all&amp;q={{ query|urlencode }}&amp;lang={{ langue_ui }}">Toutes variétés</a>
+    <a class="pdl-btn {% if variety_filter != 'fuf' %}pdl-btn--secondary{% endif %}" href="{% url 'pandialectal:comparer' %}?mode={{ mode }}&amp;variety=fuf&amp;q={{ query|urlencode }}&amp;lang={{ langue_ui }}">Fuuta Jaloo · fuf ({{ variety_counts.fuf }})</a>
+    <a class="pdl-btn {% if variety_filter != 'ffm' %}pdl-btn--secondary{% endif %}" href="{% url 'pandialectal:comparer' %}?mode={{ mode }}&amp;variety=ffm&amp;q={{ query|urlencode }}&amp;lang={{ langue_ui }}">Maasina · ffm ({{ variety_counts.ffm }})</a>
+    <a class="pdl-btn {% if variety_filter != 'fub' %}pdl-btn--secondary{% endif %}" href="{% url 'pandialectal:comparer' %}?mode={{ mode }}&amp;variety=fub&amp;q={{ query|urlencode }}&amp;lang={{ langue_ui }}">Adamawa · fub ({{ variety_counts.fub }})</a>
+  </div>
+  {% endif %}
 
   {% if mode == 'classes' %}
   <div class="pdl-banner">
@@ -72,6 +83,7 @@
   {% else %}
   <form method="get" class="tc-recherche" style="margin-bottom:1.25rem;" role="search">
     <input type="hidden" name="mode" value="{{ mode }}">
+    <input type="hidden" name="variety" value="{{ variety_filter }}">
     <input type="hidden" name="lang" value="{{ langue_ui }}">
     <input type="search" name="q" value="{{ query }}" placeholder="Rechercher un mot ou sens (ex. danki, dudal, mbaalu, lit, école)…" aria-label="Rechercher dans Comparer">
     <button type="submit">Chercher</button>
@@ -95,11 +107,11 @@
       <p style="margin:.25rem 0;font-weight:600;">{{ c.meaning_fr }}</p>
       <div class="pdl-compare-row">
         <div class="pdl-compare-cell">
-          <strong>Fuuta Tooro / Pivot (<code>{{ c.anchor_variety.code }}</code>)</strong>
+          <strong>{{ c.anchor_variety.name_fr }} (<code>{{ c.anchor_variety.code }}</code>)</strong>
           <span lang="ff" class="pdl-pulaar-lg">{{ c.anchor_text }}</span>
         </div>
         <div class="pdl-compare-cell">
-          <strong>Fuuta Jaloo (<code>{{ c.variety.code }}</code>)</strong>
+          <strong>{{ c.variety.name_fr }} (<code>{{ c.variety.code }}</code>)</strong>
           <span lang="ff" class="pdl-pulaar-lg">{{ c.target_text }}</span>
         </div>
       </div>
@@ -114,11 +126,11 @@
   {% if page_obj and page_obj.paginator.num_pages > 1 %}
   <nav style="display:flex;gap:.75rem;align-items:center;justify-content:center;margin-top:1.5rem;flex-wrap:wrap;" aria-label="Pagination Comparer">
     {% if page_obj.has_previous %}
-      <a class="pdl-btn pdl-btn--secondary" href="?mode={{ mode }}&amp;q={{ query|urlencode }}&amp;lang={{ langue_ui }}&amp;page={{ page_obj.previous_page_number }}">← Précédent</a>
+      <a class="pdl-btn pdl-btn--secondary" href="?mode={{ mode }}&amp;variety={{ variety_filter }}&amp;q={{ query|urlencode }}&amp;lang={{ langue_ui }}&amp;page={{ page_obj.previous_page_number }}">← Précédent</a>
     {% endif %}
     <span class="pdl-meta">Page {{ page_obj.number }} / {{ page_obj.paginator.num_pages }}</span>
     {% if page_obj.has_next %}
-      <a class="pdl-btn pdl-btn--secondary" href="?mode={{ mode }}&amp;q={{ query|urlencode }}&amp;lang={{ langue_ui }}&amp;page={{ page_obj.next_page_number }}">Suivant →</a>
+      <a class="pdl-btn pdl-btn--secondary" href="?mode={{ mode }}&amp;variety={{ variety_filter }}&amp;q={{ query|urlencode }}&amp;lang={{ langue_ui }}&amp;page={{ page_obj.next_page_number }}">Suivant →</a>
     {% endif %}
   </nav>
   {% endif %}
