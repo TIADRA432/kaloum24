@@ -105,10 +105,24 @@
         <div class="pdl-compare-cell">
           <strong>{{ c.anchor_variety.name_fr }} (<code>{{ c.anchor_variety.code }}</code>)</strong>
           <span lang="ff" class="pdl-pulaar-lg">{{ c.anchor_text }}</span>
+          {% if c.anchor_audio %}
+            <audio controls preload="none" style="width:100%;margin-top:.35rem;" aria-label="Audio natif {{ c.anchor_variety.code }}">
+              {% if c.anchor_audio.opus_url %}<source src="{{ c.anchor_audio.opus_url }}" type="audio/ogg; codecs=opus">{% endif %}
+              {% if c.anchor_audio.m4a_url %}<source src="{{ c.anchor_audio.m4a_url }}" type="audio/mp4">{% endif %}
+            </audio>
+            <span class="pdl-meta">Locuteur : {{ c.anchor_audio.speaker_code }}</span>
+          {% endif %}
         </div>
         <div class="pdl-compare-cell">
           <strong>{{ c.variety.name_fr }} (<code>{{ c.variety.code }}</code>)</strong>
           <span lang="ff" class="pdl-pulaar-lg">{{ c.target_text }}</span>
+          {% if c.target_audio %}
+            <audio controls preload="none" style="width:100%;margin-top:.35rem;" aria-label="Audio natif {{ c.variety.code }}">
+              {% if c.target_audio.opus_url %}<source src="{{ c.target_audio.opus_url }}" type="audio/ogg; codecs=opus">{% endif %}
+              {% if c.target_audio.m4a_url %}<source src="{{ c.target_audio.m4a_url }}" type="audio/mp4">{% endif %}
+            </audio>
+            <span class="pdl-meta">Locuteur : {{ c.target_audio.speaker_code }}</span>
+          {% endif %}
         </div>
       </div>
       <p style="margin:.25rem 0;font-size:.88rem;">{{ c.common_vs_varying_note_fr }}</p>

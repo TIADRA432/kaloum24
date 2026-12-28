@@ -24,14 +24,21 @@ from .core.orthography import cle_recherche_tolerante
 from .models import (
     AttributionMode,
     CulturalValidationStatus,
+    PdlAudioRecording,
     PdlContributor,
     PdlCrossVarietyAlignment,
     PdlCulturalNode,
+    PdlDocumentarySource,
+    PdlExercise,
     PdlFpicConsent,
     PdlLesson,
+    PdlLicense,
+    PdlSpeaker,
     PdlValidationReview,
     PdlVariety,
     PdlWithdrawalTombstone,
+    TargetCompetency,
+    UiLanguage,
     ValidationStatus,
 )
 
@@ -39,6 +46,7 @@ TARGET_MODELS = {
     "lesson": PdlLesson,
     "cross_variety_alignment": PdlCrossVarietyAlignment,
     "cultural_node": PdlCulturalNode,
+    "audio_recording": PdlAudioRecording,
 }
 
 
@@ -307,3 +315,151 @@ def fpic_revoke_view(request: HttpRequest, pk: int) -> HttpResponse:
         f"Consentement « {consent.reference_code} » révoqué : {withdrawn} enregistrement(s) retiré(s) et tombstone(s) émis.",
     )
     return redirect("pandialectal:fpic_studio")
+
+
+# ==============================================================================
+# LOT 8 — STUDIO AUDIO NATIF RELIÉ AU FPIC
+# ==============================================================================
+
+@login_required
+@require_GET
+def audio_studio_view(request: HttpRequest) -> HttpResponse:
+    """Studio protégé de collecte audio native reliée obligatoirement à un dossier FPIC actif."""
+    reviewer = _resolve_reviewer(request.user)
+    if reviewer is None:
+        return HttpResponseForbidden("Accès réservé aux membres habilités du studio audio natif.")
+
+    speakers = list(PdlSpeaker.objects.select_related("contributor", "native_variety").order_by("code"))
+    active_consents = [
+        c for c in PdlFpicConsent.objects.select_related("contributor").order_by("-signed_at_utc")[:60]
+        if c.is_valid_for_app_publication
+    ]
+    recordings = list(
+        PdlAudioRecording.objects.select_related("speaker", "variety", "fpic_consent", "source")
+        .order_by("-created_or_collected_at")[:40]
+    )
+    exercises = list(PdlExercise.objects.select_related("lesson").order_by("code")[:120])
+    contributors = list(PdlContributor.objects.filter(is_active=True).order_by("display_name"))
+    varieties = list(PdlVariety.objects.all())
+
+    return render(
+        request,
+        "pandialectal/audio_studio.html",
+        {
+            "langue_ui": _ui_lang(request),
+            "section": "pandialectal",
+            "reviewer": reviewer,
+            "speakers": speakers,
+            "active_consents": active_consents,
+            "recordings": recordings,
+            "exercises": exercises,
+            "contributors": contributors,
+            "varieties": varieties,
+        },
+    )
+
+
+@login_required
+@require_POST
+def speaker_create_view(request: HttpRequest) -> HttpResponse:
+    """Enregistre un profil vocal locuteur (genre, tranche d'âge, variété native) pour l'équilibre corpus."""
+    reviewer = _resolve_reviewer(request.user)
+    if reviewer is None:
+        return HttpResponseForbidden("Accès réservé aux membres habilités du studio audio natif.")
+
+    contributor = get_object_or_404(PdlContributor, pk=request.POST.get("contributor_id"))
+    variety = get_object_or_404(PdlVariety, code=(request.POST.get("variety_code") or "fuc").strip())
+    code = (request.POST.get("code") or "").strip()[:50]
+    speaker = PdlSpeaker(
+        code=code,
+        contributor=contributor,
+        native_variety=variety,
+        gender_group=(request.POST.get("gender_group") or "other_unspecified").strip(),
+        age_bracket=(request.POST.get("age_bracket") or "35_50").strip(),
+    )
+    try:
+        speaker.full_clean()
+        speaker.save()
+        messages.success(request, f"Profil locuteur « {speaker.code} » ({variety.code}) enregistré.")
+    except ValidationError as exc:
+        messages.error(request, f"Profil locuteur refusé : {'; '.join(exc.messages)}")
+    return redirect("pandialectal:audio_studio")
+
+
+@login_required
+@require_POST
+def audio_create_view(request: HttpRequest) -> HttpResponse:
+    """Enregistre une piste audio native (Opus/M4A) avec contrôle strict d'un FPIC actif et rattachement."""
+    reviewer = _resolve_reviewer(request.user)
+    if reviewer is None:
+        return HttpResponseForbidden("Accès réservé aux membres habilités du studio audio natif.")
+
+    speaker = get_object_or_404(PdlSpeaker.objects.select_related("native_variety", "contributor"), pk=request.POST.get("speaker_id"))
+    fpic = get_object_or_404(PdlFpicConsent, pk=request.POST.get("fpic_consent_id"))
+    if not fpic.is_valid_for_app_publication:
+        messages.error(
+            request,
+            f"Enregistrement refusé : le dossier FPIC « {fpic.reference_code} » n'est pas valide ou a été révoqué.",
+        )
+        return redirect("pandialectal:audio_studio")
+
+    opus_url = (request.POST.get("opus_public_url") or "").strip()[:500]
+    m4a_url = (request.POST.get("m4a_public_url") or "").strip()[:500]
+    if not (opus_url or m4a_url):
+        messages.error(request, "Veuillez fournir au moins une URL audio publique (Opus 24kbps ou M4A 32kbps).")
+        return redirect("pandialectal:audio_studio")
+
+    try:
+        duration_ms = int(request.POST.get("duration_ms") or "2500")
+    except ValueError:
+        duration_ms = 0
+
+    capsule_code = (request.POST.get("capsule_code") or "").strip()[:70]
+    exercise_code = (request.POST.get("exercise_code") or "").strip()[:80]
+    source_locator = f"capsule:{capsule_code}" if capsule_code else (f"exercise:{exercise_code}" if exercise_code else "studio-natif")
+
+    variety = PdlVariety.objects.filter(code=(request.POST.get("variety_code") or speaker.native_variety.code).strip()).first() or speaker.native_variety
+    lic = PdlLicense.objects.filter(code="CC-BY-SA-4.0").first() or PdlLicense.objects.first()
+    src, _ = PdlDocumentarySource.objects.get_or_create(
+        code="collecte-audio-native",
+        defaults={
+            "title": "Collecte audio native Pulaar Pandialectal (FPIC vérifié)",
+            "authors": "Locuteurs contributeurs Pulaar Pandialectal",
+            "variety_code": "fuc",
+            "rights_status": "verified_open",
+            "license": lic,
+            "notes": "Enregistrements natifs soumis via le Studio Audio avec consentement FPIC.",
+        },
+    )
+
+    rec = PdlAudioRecording(
+        speaker=speaker,
+        fpic_consent=fpic,
+        variety=variety,
+        duration_ms=duration_ms,
+        opus_public_url=opus_url,
+        m4a_public_url=m4a_url,
+        ui_language_code=UiLanguage.FR,
+        pedagogical_level_code="A1",
+        target_competency=TargetCompetency.LISTENING,
+        source=src,
+        source_locator=source_locator,
+        contributor=speaker.contributor,
+        attribution_mode=speaker.contributor.default_attribution_mode,
+        license=lic,
+        linguistic_validation_status=ValidationStatus.IN_REVIEW,
+    )
+    try:
+        with transaction.atomic():
+            rec.full_clean()
+            rec.save()
+            if exercise_code:
+                PdlExercise.objects.filter(code=exercise_code).update(audio=rec)
+        messages.success(
+            request,
+            f"Piste audio native enregistrée ({variety.code}, {duration_ms} ms) — statut : En relecture native.",
+        )
+    except ValidationError as exc:
+        messages.error(request, f"Piste audio refusée : {'; '.join(exc.messages)}")
+
+    return redirect("pandialectal:audio_studio")

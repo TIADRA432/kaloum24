@@ -871,6 +871,104 @@ class Lot7MultilingualUiTests(TestCase):
         self.assertContains(r_les, "Gisug jàngkat bi")
 
 
+class Lot8AudioStudioAndComparePlayerTests(TestCase):
+    @classmethod
+    def setUpTestData(cls):
+        call_command("init_pandialectal")
+        call_command("seed_pandialectal_lot2")
+
+    def test_audio_studio_fpic_gate_compare_player_and_revocation_purge(self):
+        from django.contrib.auth import get_user_model
+        from .models import PdlCrossVarietyAlignment, PdlExercise
+
+        User = get_user_model()
+        staff = User.objects.create_user(username="staff_audio", password="pw", is_staff=True)
+        self.client.force_login(staff)
+
+        self.assertEqual(self.client.get(reverse("pandialectal:audio_studio")).status_code, 200)
+
+        contrib = PdlContributor.objects.get(code="equipe-editorial-kaloum24")
+        # 1. Créer un profil locuteur
+        self.client.post(
+            reverse("pandialectal:speaker_create"),
+            {
+                "code": "spk-fuc-lot8",
+                "contributor_id": contrib.pk,
+                "variety_code": "fuc",
+                "gender_group": "female",
+                "age_bracket": "35_50",
+            },
+        )
+        speaker = PdlSpeaker.objects.get(code="spk-fuc-lot8")
+
+        # 2. Créer un FPIC actif et un FPIC révoqué
+        fpic_ok = PdlFpicConsent.objects.create(
+            reference_code="FPIC-LOT8-OK",
+            contributor=contrib,
+            variety_code="fuc",
+            oral_consent_vault_key="vault/fpic/lot8-ok.opus",
+            compensation_agreed_beforehand=True,
+            app_distribution_granted=True,
+        )
+        fpic_revoked = PdlFpicConsent.objects.create(
+            reference_code="FPIC-LOT8-REV",
+            contributor=contrib,
+            variety_code="fuc",
+            oral_consent_vault_key="vault/fpic/lot8-rev.opus",
+            compensation_agreed_beforehand=True,
+            app_distribution_granted=True,
+        )
+        fpic_revoked.revoke("Retrait avant enregistrement")
+
+        capsule = PdlCrossVarietyAlignment.objects.order_by("capsule_code").first()
+        ex_obj = PdlExercise.objects.order_by("code").first()
+
+        # Tentative avec FPIC révoqué -> refusée
+        self.client.post(
+            reverse("pandialectal:audio_create"),
+            {
+                "speaker_id": speaker.pk,
+                "fpic_consent_id": fpic_revoked.pk,
+                "variety_code": "fuc",
+                "duration_ms": 1800,
+                "opus_public_url": "https://cdn.example.org/refused.opus",
+                "capsule_code": capsule.capsule_code,
+            },
+        )
+        self.assertEqual(PdlAudioRecording.objects.count(), 0)
+
+        # Soumission valide rattachée à une capsule Comparer + un exercice
+        audio_url = "https://cdn.example.org/fuc/jam-waali.opus"
+        self.client.post(
+            reverse("pandialectal:audio_create"),
+            {
+                "speaker_id": speaker.pk,
+                "fpic_consent_id": fpic_ok.pk,
+                "variety_code": "fuc",
+                "duration_ms": 2100,
+                "opus_public_url": audio_url,
+                "capsule_code": capsule.capsule_code,
+                "exercise_code": ex_obj.code,
+            },
+        )
+        self.assertEqual(PdlAudioRecording.objects.count(), 1)
+        ex_obj.refresh_from_db()
+        self.assertIsNotNone(ex_obj.audio_id)
+
+        # Visible dans /comparer/
+        r_cmp = self.client.get(reverse("pandialectal:comparer"))
+        self.assertEqual(r_cmp.status_code, 200)
+        self.assertContains(r_cmp, audio_url)
+        self.assertContains(r_cmp, "spk-fuc-lot8")
+
+        # Révocation FPIC -> piste masquée immédiatement de /comparer/ + tombstone émis
+        fpic_ok.revoke("Retrait demandé par la locutrice")
+        r_cmp_after = self.client.get(reverse("pandialectal:comparer"))
+        self.assertNotContains(r_cmp_after, audio_url)
+        self.assertTrue(PdlWithdrawalTombstone.objects.filter(target_type="audio_recording").exists())
+
+
+
 
 
 
