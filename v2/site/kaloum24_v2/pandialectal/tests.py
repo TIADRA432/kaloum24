@@ -783,5 +783,57 @@ class Lot5MultiVarietyAndB1Tests(TestCase):
             self.assertEqual(resp.status_code, 200, f"Échec route leçon {slug}")
 
 
+class Lot6MassiveCurriculumTests(TestCase):
+    @classmethod
+    def setUpTestData(cls):
+        call_command("init_pandialectal")
+        call_command("seed_pandialectal_lot2")
+        call_command("seed_pandialectal_lot3")
+        call_command("seed_pandialectal_lot5")
+        call_command("seed_pandialectal_lot6")
+
+    def test_lot6_idempotent_counts_and_governance(self):
+        from .models import PdlExercise, PdlLesson, PdlUnit
+
+        call_command("seed_pandialectal_lot6")
+        self.assertEqual(PdlUnit.objects.count(), 20)
+        self.assertEqual(PdlLesson.objects.count(), 40)
+        self.assertEqual(PdlExercise.objects.count(), 179)
+        self.assertEqual(PdlCulturalNode.objects.count(), 12)
+        self.assertTrue(PdlDocumentarySource.objects.filter(code="diallo-1992-suffixation").exists())
+
+        # Chaque niveau dispose d'au moins 6 leçons
+        for lvl_code in (
+            PedagogicalLevelCode.PRE_A1,
+            PedagogicalLevelCode.A1,
+            PedagogicalLevelCode.A2,
+            PedagogicalLevelCode.B1,
+            PedagogicalLevelCode.B1_PLUS,
+        ):
+            self.assertGreaterEqual(
+                PdlLesson.objects.filter(unit__level__code=lvl_code).count(),
+                6,
+                f"Moins de 6 leçons pour {lvl_code}",
+            )
+
+        # Gouvernance : aucun contenu seedé en published
+        self.assertFalse(PdlLesson.objects.filter(linguistic_validation_status=ValidationStatus.PUBLISHED).exists())
+        self.assertFalse(PdlExercise.objects.filter(linguistic_validation_status=ValidationStatus.PUBLISHED).exists())
+        self.assertFalse(PdlCulturalNode.objects.filter(linguistic_validation_status=ValidationStatus.PUBLISHED).exists())
+
+    def test_lot6_lesson_routes_and_dashboard(self):
+        self.assertEqual(self.client.get(reverse("pandialectal:dashboard")).status_code, 200)
+        for slug in (
+            "pre-a1-l15-objets-maison-vetements",
+            "a1-l19-voix-active-present-negation",
+            "a2-l27-extensions-reversive-causative-associative",
+            "b1-l33-trois-zones-du-verbe",
+            "b1plus-l40-atelier-pandialectal-4-varietes",
+        ):
+            resp = self.client.get(reverse("pandialectal:lesson_detail", kwargs={"slug": slug}))
+            self.assertEqual(resp.status_code, 200, f"Échec route leçon Lot 6 : {slug}")
+
+
+
 
 

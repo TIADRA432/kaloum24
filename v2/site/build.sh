@@ -14,6 +14,7 @@ python manage.py init_pandialectal || echo "init_pandialectal : échec ignoré, 
 python manage.py seed_pandialectal_lot2 || echo "seed_pandialectal_lot2 : échec ignoré, le site reste en ligne"
 python manage.py seed_pandialectal_lot3 || echo "seed_pandialectal_lot3 : échec ignoré, le site reste en ligne"
 python manage.py seed_pandialectal_lot5 || echo "seed_pandialectal_lot5 : échec ignoré, le site reste en ligne"
+python manage.py seed_pandialectal_lot6 || echo "seed_pandialectal_lot6 : échec ignoré, le site reste en ligne"
 python manage.py init_galerie || echo "init_galerie : échec ignoré, le site reste en ligne"
 python manage.py publier_articles || echo "publier_articles : échec ignoré, le site reste en ligne"
 python manage.py importer_prix_pam || echo "importer_prix_pam : échec ignoré, le site reste en ligne"
