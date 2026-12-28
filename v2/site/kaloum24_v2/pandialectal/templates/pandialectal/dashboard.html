@@ -5,6 +5,7 @@
 
 {% block tete %}
 <link rel="stylesheet" href="{% static 'pandialectal/css/pandialectal.css' %}">
+<link rel="manifest" href="{% url 'pandialectal:pwa_manifest' %}">
 {% endblock %}
 
 {% block entete %}
@@ -27,6 +28,8 @@
      data-page="dashboard"
      data-core-url="{% static 'pandialectal/core/pulaar-core.mjs' %}"
      data-curriculum-url="{% url 'pandialectal:curriculum' %}"
+     data-manifest-url="{% url 'pandialectal:manifest' %}"
+     data-sw-url="{% url 'pandialectal:service_worker' %}"
      data-sync-push-url="{% url 'pandialectal:sync_push' %}"
      data-comparer-url="{% url 'pandialectal:comparer' %}"
      data-culture-url="{% url 'pandialectal:culture' %}">
@@ -63,9 +66,20 @@
         <h2 style="margin:0;">{{ ui.offline_title }}</h2>
         <p class="pdl-meta" style="margin:.25rem 0 0;">{{ ui.offline_desc }}</p>
       </div>
-      <button type="button" id="pdl-offline-download" class="pdl-btn">{{ ui.offline_btn }}</button>
+      <div style="display:flex;gap:.45rem;flex-wrap:wrap;">
+        <button type="button" id="pdl-offline-download" class="pdl-btn" data-pdl-pack-level="ALL">{{ ui.offline_btn }}</button>
+        <button type="button" id="pdl-offline-clear" class="pdl-btn pdl-btn--secondary" style="font-size:.82rem;">Vider le cache</button>
+      </div>
     </div>
-    <p id="pdl-offline-status" class="pdl-meta" aria-live="polite" style="margin:0;"></p>
+    <div style="display:flex;gap:.4rem;flex-wrap:wrap;margin-top:.65rem;" role="group" aria-label="Packs hors-ligne par niveau">
+      {% for lvl in levels %}
+        <button type="button" class="pdl-btn pdl-btn--secondary" style="padding:.3rem .6rem;font-size:.82rem;" data-pdl-pack-level="{{ lvl.code }}">Pack {{ lvl.code }}</button>
+      {% endfor %}
+    </div>
+    <div class="pdl-progress" id="pdl-offline-progress-wrap" hidden style="margin-top:.65rem;" aria-hidden="true">
+      <div id="pdl-offline-progress-bar" class="pdl-progress__bar"></div>
+    </div>
+    <p id="pdl-offline-status" class="pdl-meta" aria-live="polite" style="margin:.4rem 0 0;"></p>
   </section>
 
   <section aria-label="{{ ui.varieties_title }}">

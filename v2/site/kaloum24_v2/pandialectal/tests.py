@@ -968,6 +968,42 @@ class Lot8AudioStudioAndComparePlayerTests(TestCase):
         self.assertTrue(PdlWithdrawalTombstone.objects.filter(target_type="audio_recording").exists())
 
 
+class Lot9PwaOfflineAndPacksTests(TestCase):
+    @classmethod
+    def setUpTestData(cls):
+        call_command("init_pandialectal")
+        call_command("seed_pandialectal_lot2")
+
+    def test_service_worker_pwa_manifest_and_level_selective_pack(self):
+        r_sw = self.client.get(reverse("pandialectal:service_worker"))
+        self.assertEqual(r_sw.status_code, 200)
+        self.assertIn("application/javascript", r_sw["Content-Type"])
+        self.assertEqual(r_sw["Service-Worker-Allowed"], "/pulaar/pandialectal/")
+        self.assertContains(r_sw, "pandialectal-offline-v2")
+
+        r_mf = self.client.get(reverse("pandialectal:pwa_manifest"))
+        self.assertEqual(r_mf.status_code, 200)
+        self.assertIn("application/manifest+json", r_mf["Content-Type"])
+        mf = json.loads(r_mf.content.decode("utf-8"))
+        self.assertEqual(mf["start_url"], "/pulaar/pandialectal/")
+        self.assertEqual(mf["display"], "standalone")
+
+        r_pack = self.client.get(f"{reverse('pandialectal:curriculum')}?level=A1")
+        self.assertEqual(r_pack.status_code, 200)
+        data = r_pack.json()
+        self.assertEqual(data["level_filter"], "A1")
+        self.assertEqual(len(data["levels"]), 1)
+        self.assertEqual(data["levels"][0]["code"], "A1")
+        self.assertGreaterEqual(len(data["lesson_urls"]), 4)
+        self.assertGreaterEqual(data["estimated_kb"], 1)
+
+        r_dash = self.client.get(reverse("pandialectal:dashboard"))
+        self.assertEqual(r_dash.status_code, 200)
+        self.assertContains(r_dash, 'data-pdl-pack-level="A1"')
+        self.assertContains(r_dash, reverse("pandialectal:pwa_manifest"))
+
+
+
 
 
 

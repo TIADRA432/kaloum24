@@ -17,6 +17,7 @@ from django.core.paginator import Paginator
 from django.db import transaction
 from django.http import HttpRequest, HttpResponse, JsonResponse
 from django.shortcuts import get_object_or_404, render
+from django.urls import reverse
 from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.http import require_GET, require_POST
 
@@ -405,20 +406,37 @@ def _serialize_exercise(ex: PdlExercise) -> dict:
 
 @require_GET
 def curriculum_api_view(request: HttpRequest) -> JsonResponse:
-    """Export JSON léger du parcours Pré-A1/A1, Comparer et Culture pour mise en cache hors-ligne."""
+    """Export JSON du parcours (complet ou filtré par ?level=PRE_A1|A1|A2|B1|B1_PLUS) pour mise en cache hors-ligne."""
+    level_filter = (request.GET.get("level") or "").strip().upper()
     course = PdlCourse.objects.filter(is_active=True).select_related("reference_variety").first()
     levels_out = []
+    lesson_urls: list[str] = []
+    audio_urls: list[str] = []
+
     if course:
-        levels = (
+        levels_qs = (
             PdlLevel.objects.filter(course=course)
-            .prefetch_related("units__lessons__exercises__primary_concept", "units__lessons__source", "units__lessons__exercises__source")
+            .prefetch_related(
+                "units__lessons__exercises__primary_concept",
+                "units__lessons__exercises__audio__fpic_consent",
+                "units__lessons__source",
+                "units__lessons__exercises__source",
+            )
             .order_by("order")
         )
-        for lvl in levels:
+        if level_filter:
+            levels_qs = levels_qs.filter(code=level_filter)
+
+        for lvl in levels_qs:
             units_out = []
             for unit in lvl.units.all():
                 lessons_out = []
                 for lesson in unit.lessons.all():
+                    lesson_urls.append(reverse("pandialectal:lesson_detail", kwargs={"slug": lesson.slug}))
+                    serialized_ex = [_serialize_exercise(ex) for ex in lesson.exercises.all()]
+                    for ex_item in serialized_ex:
+                        if ex_item["audio_url"]:
+                            audio_urls.append(ex_item["audio_url"])
                     lessons_out.append(
                         {
                             "slug": lesson.slug,
@@ -432,7 +450,7 @@ def curriculum_api_view(request: HttpRequest) -> JsonResponse:
                             "source_locator": lesson.source_locator,
                             "learner_grammar_card_fr": lesson.learner_grammar_card_fr,
                             "linguist_grammar_card_fr": lesson.linguist_grammar_card_fr,
-                            "exercises": [_serialize_exercise(ex) for ex in lesson.exercises.all()],
+                            "exercises": serialized_ex,
                         }
                     )
                 units_out.append(
@@ -453,6 +471,9 @@ def curriculum_api_view(request: HttpRequest) -> JsonResponse:
                 }
             )
 
+    comparisons_qs = PdlCrossVarietyAlignment.objects.select_related("anchor_variety", "variety", "source").order_by("capsule_code")
+    if level_filter:
+        comparisons_qs = comparisons_qs.filter(pedagogical_level_code=level_filter)
     comparisons = [
         {
             "capsule_code": c.capsule_code,
@@ -469,9 +490,12 @@ def curriculum_api_view(request: HttpRequest) -> JsonResponse:
             "source_code": c.source.code,
             "source_locator": c.source_locator,
         }
-        for c in PdlCrossVarietyAlignment.objects.select_related("anchor_variety", "variety", "source").order_by("capsule_code")
+        for c in comparisons_qs
     ]
 
+    nodes_qs = PdlCulturalNode.objects.select_related("source").order_by("pedagogical_level_code", "slug")
+    if level_filter:
+        nodes_qs = nodes_qs.filter(pedagogical_level_code=level_filter)
     cultural_nodes = [
         {
             "slug": n.slug,
@@ -488,19 +512,114 @@ def curriculum_api_view(request: HttpRequest) -> JsonResponse:
             "source_code": n.source.code,
             "source_locator": n.source_locator,
         }
-        for n in PdlCulturalNode.objects.select_related("source").order_by("pedagogical_level_code", "slug")
+        for n in nodes_qs
     ]
 
-    return JsonResponse(
-        {
-            "schema_version": "pandialectal-curriculum-v1",
-            "algorithm_version": ALGORITHM_VERSION,
-            "generated_at_utc": datetime.now(dt_tz.utc).isoformat(),
-            "course_slug": course.slug if course else None,
-            "levels": levels_out,
-            "comparisons": comparisons,
-            "cultural_nodes": cultural_nodes,
+    payload = {
+        "schema_version": "pandialectal-curriculum-v1",
+        "algorithm_version": ALGORITHM_VERSION,
+        "generated_at_utc": datetime.now(dt_tz.utc).isoformat(),
+        "course_slug": course.slug if course else None,
+        "level_filter": level_filter or "ALL",
+        "levels": levels_out,
+        "lesson_urls": lesson_urls,
+        "audio_urls": sorted(set(audio_urls)),
+        "comparisons": comparisons,
+        "cultural_nodes": cultural_nodes,
+    }
+    encoded_size = len(json.dumps(payload, ensure_ascii=False).encode("utf-8"))
+    payload["estimated_kb"] = max(1, round(encoded_size / 1024))
+    return JsonResponse(payload)
+
+
+SERVICE_WORKER_JS = """/* Service Worker PWA — Pulaar Pandialectal (Lot 9) */
+const CACHE_NAME = "pandialectal-offline-v2";
+
+self.addEventListener("install", (event) => {
+  self.skipWaiting();
+});
+
+self.addEventListener("activate", (event) => {
+  event.waitUntil(
+    caches.keys().then((keys) =>
+      Promise.all(keys.filter((k) => k.startsWith("pandialectal-offline-") && k !== CACHE_NAME).map((k) => caches.delete(k)))
+    ).then(() => self.clients.claim())
+  );
+});
+
+self.addEventListener("message", (event) => {
+  const data = event.data || {};
+  if (data.type === "PURGE_URLS" && Array.isArray(data.urls)) {
+    event.waitUntil(
+      caches.open(CACHE_NAME).then((cache) => Promise.all(data.urls.map((u) => cache.delete(u))))
+    );
+  }
+});
+
+self.addEventListener("fetch", (event) => {
+  const req = event.request;
+  if (req.method !== "GET") return;
+  const url = new URL(req.url);
+  if (url.origin !== self.location.origin) return;
+
+  // Cache-first pour les ressources statiques Pandialectal
+  if (url.pathname.startsWith("/static/pandialectal/")) {
+    event.respondWith(
+      caches.match(req).then((cached) => cached || fetch(req).then((resp) => {
+        if (resp.ok) {
+          const copy = resp.clone();
+          caches.open(CACHE_NAME).then((c) => c.put(req, copy));
         }
+        return resp;
+      }))
+    );
+    return;
+  }
+
+  // Network-first avec fallback cache pour les pages et API Pandialectal
+  if (url.pathname.startsWith("/pulaar/pandialectal/")) {
+    event.respondWith(
+      fetch(req)
+        .then((resp) => {
+          if (resp.ok) {
+            const copy = resp.clone();
+            caches.open(CACHE_NAME).then((c) => c.put(req, copy));
+          }
+          return resp;
+        })
+        .catch(() => caches.match(req))
+    );
+  }
+});
+"""
+
+
+@require_GET
+def service_worker_view(request: HttpRequest) -> HttpResponse:
+    """Sert le Service Worker PWA avec portée `/pulaar/pandialectal/`."""
+    resp = HttpResponse(SERVICE_WORKER_JS, content_type="application/javascript; charset=utf-8")
+    resp["Service-Worker-Allowed"] = "/pulaar/pandialectal/"
+    resp["Cache-Control"] = "no-cache"
+    return resp
+
+
+@require_GET
+def pwa_manifest_view(request: HttpRequest) -> HttpResponse:
+    """Manifeste Web App (PWA) installable sur mobile d'entrée de gamme."""
+    manifest = {
+        "name": "Pulaar Pandialectal — Kaloum24",
+        "short_name": "Pulaar Pdl",
+        "description": "Apprentissage du Pulaar du Fuuta Tooro et comparatisme Fuuta Jaloo, Maasina & Adamawa, hors-ligne.",
+        "start_url": "/pulaar/pandialectal/",
+        "scope": "/pulaar/pandialectal/",
+        "display": "standalone",
+        "background_color": "#FAF8F4",
+        "theme_color": "#1A365D",
+        "lang": _ui_lang(request),
+    }
+    return HttpResponse(
+        json.dumps(manifest, ensure_ascii=False, indent=2),
+        content_type="application/manifest+json; charset=utf-8",
     )
 
 
