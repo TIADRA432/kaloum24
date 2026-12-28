@@ -1,0 +1,3392 @@
+{
+  "units": [
+    {
+      "level": "PRE_A1",
+      "slug": "pre-a1-u3-objets-nourriture-quotidien",
+      "order": 3,
+      "title_fr": "Unité 3 — Objets courants, vêtements et nourriture",
+      "title_en": "Unit 3 — Common objects, clothes and food",
+      "theme_summary_fr": "Nommer les objets de la maison, les vêtements et les aliments de base en Pulaar du Fuuta Tooro (fuc).",
+      "lessons": [
+        {
+          "slug": "pre-a1-l15-objets-maison-vetements",
+          "order": 1,
+          "title_fr": "Les objets de la maison et les vêtements",
+          "title_en": "Household objects and clothes",
+          "title_fuc": "Kuutorɗe galle e comci",
+          "objective_fr": "Reconnaître et écrire les objets usuels de la maison et les vêtements attestés en fuc.",
+          "estimated_minutes": 6,
+          "max_new_lexemes": 7,
+          "competency": "LEXICON",
+          "source_code": "pc-mr-pulaar",
+          "source_locator": "Lesson 5: Vocabulary 2 (Common Objects), pp. 8-9",
+          "learner_grammar_card_fr": "Dans la maison au Fuuta Tooro : « damal » (porte), « falanteere » (fenêtre), « deftere » (livre), « bindirgal » (stylo), « laɓi » (couteau), « pitirgal » (balai), « leeso » (natte), « ndaɗudi » (lit). Côté vêtements : « comci » (vêtements), « simis » (chemise), « tuuba » (pantalon), « paɗe » (chaussures). Remarque les crochets essentiels dans « laɓi », « ndaɗudi » et « paɗe ».",
+          "linguist_grammar_card_fr": "Lexique domestique fuc (Peace Corps Mauritanie, Lesson 5 pp. 8-9) : emprunts intégrés (taabal, siis, falanteere, simis) et dérivés instrumentaux en classe ngal (bindirgal < wind-de, pitirgal < fit-de). Implosives ɓ/ɗ obligatoires dans laɓi, ndaɗudi, paɗe.",
+          "exercises": [
+            {
+              "code": "pre-a1-l15-ex1",
+              "order": 1,
+              "concept_code": "fuc:lex:objets-maison",
+              "concept_granularity": "LEXEME",
+              "concept_title": "Objets de la maison (fuc)",
+              "modality": "recognition_qcm",
+              "phonological_focus": "",
+              "prompt_fr": "Comment dit-on « un livre » en Pulaar du Fuuta Tooro ?",
+              "expected_canonical": "Deftere",
+              "payload": {
+                "choices": [
+                  "Deftere",
+                  "Bindirgal",
+                  "Damal",
+                  "Pitirgal"
+                ]
+              },
+              "explanation_fr": "« Deftere » désigne un livre (classe nde) ; « kayee » est le cahier et « bindirgal » le stylo."
+            },
+            {
+              "code": "pre-a1-l15-ex2",
+              "order": 2,
+              "concept_code": "fuc:lex:objets-maison",
+              "concept_granularity": "LEXEME",
+              "concept_title": "Objets de la maison (fuc)",
+              "modality": "recognition_qcm",
+              "phonological_focus": "",
+              "prompt_fr": "Que signifie « bindirgal » ?",
+              "expected_canonical": "Un stylo",
+              "payload": {
+                "choices": [
+                  "Un stylo",
+                  "Un balai",
+                  "Une porte",
+                  "Une assiette"
+                ]
+              },
+              "explanation_fr": "« Bindirgal » vient de la racine « wind- » (écrire) + suffixe instrumental « -ir- » + classe « -gal » : l'outil pour écrire."
+            },
+            {
+              "code": "pre-a1-l15-ex3",
+              "order": 3,
+              "concept_code": "fuc:lex:objets-maison",
+              "concept_granularity": "LEXEME",
+              "concept_title": "Objets de la maison (fuc)",
+              "modality": "free_written_recall",
+              "phonological_focus": "hooked_consonant",
+              "prompt_fr": "Écris le mot pulaar pour « un couteau » (attention au ɓ).",
+              "expected_canonical": "laɓi",
+              "payload": {
+                "hint": "Commence par la- avec un ɓ",
+                "variants": [
+                  {
+                    "form": "Laɓi",
+                    "kind": "case",
+                    "accept_without_penalty": true
+                  }
+                ]
+              },
+              "explanation_fr": "« laɓi » (couteau) comporte un « ɓ » implosif. Utilise le clavier Pulaar ci-dessous."
+            },
+            {
+              "code": "pre-a1-l15-ex4",
+              "order": 4,
+              "concept_code": "fuc:lex:vetements-fuc",
+              "concept_granularity": "LEXEME",
+              "concept_title": "Vêtements usuels (fuc)",
+              "modality": "recognition_qcm",
+              "phonological_focus": "",
+              "prompt_fr": "Quel mot désigne « les chaussures » en Pulaar du Fuuta Tooro ?",
+              "expected_canonical": "Paɗe",
+              "payload": {
+                "choices": [
+                  "Paɗe",
+                  "Comci",
+                  "Tuuba",
+                  "Leeso"
+                ]
+              },
+              "explanation_fr": "« Paɗe » signifie « chaussures » (classe ɗe). « Comci » désigne les vêtements en général et « tuuba » le pantalon."
+            },
+            {
+              "code": "pre-a1-l15-ex5",
+              "order": 5,
+              "concept_code": "fuc:lex:vetements-fuc",
+              "concept_granularity": "LEXEME",
+              "concept_title": "Vêtements usuels (fuc)",
+              "modality": "free_written_recall",
+              "phonological_focus": "",
+              "prompt_fr": "Écris en Pulaar : « une porte ».",
+              "expected_canonical": "damal",
+              "payload": {
+                "hint": "5 lettres : da...",
+                "variants": [
+                  {
+                    "form": "Damal",
+                    "kind": "case",
+                    "accept_without_penalty": true
+                  }
+                ]
+              },
+              "explanation_fr": "« Damal » désigne la porte (classe ngal)."
+            }
+          ]
+        },
+        {
+          "slug": "pre-a1-l16-nourriture-boissons",
+          "order": 2,
+          "title_fr": "Nourriture et boissons du quotidien",
+          "title_en": "Everyday food and drinks",
+          "title_fuc": "Ñaamdu e njaram ñalawma",
+          "objective_fr": "Nommer les boissons et aliments essentiels (eau, lait, thé, riz, poisson, viande, sel, sucre).",
+          "estimated_minutes": 6,
+          "max_new_lexemes": 7,
+          "competency": "LEXICON",
+          "source_code": "pc-mr-pulaar",
+          "source_locator": "Lesson 5: Vocabulary 2, p. 9",
+          "learner_grammar_card_fr": "Les aliments de base en Pulaar du Fuuta Tooro : « ndiyam » (eau), « kosam » (lait), « ataaye » (thé), « kafe » (café), « suukara » (sucre), « lamɗam » (sel), « maaro » (riz), « liingu » (poisson), « teew » (viande). Remarque : « ndiyam », « kosam » et « lamɗam » se terminent tous par « -am » car ils appartiennent à la classe « ɗam » (liquides et masses) !",
+          "linguist_grammar_card_fr": "Alignement lexical et morphologique de la classe ɗam (liquides/substances : ndiyam, kosam, lamɗam) et noms de denrées (maaro, liingu classe ngu, teew classe ngu/ɗum). Source : Peace Corps Mauritanie p. 9.",
+          "exercises": [
+            {
+              "code": "pre-a1-l16-ex1",
+              "order": 1,
+              "concept_code": "fuc:lex:aliments-base",
+              "concept_granularity": "LEXEME",
+              "concept_title": "Aliments et boissons de base (fuc)",
+              "modality": "recognition_qcm",
+              "phonological_focus": "",
+              "prompt_fr": "Comment dit-on « du poisson » en Pulaar du Fuuta Tooro ?",
+              "expected_canonical": "Liingu",
+              "payload": {
+                "choices": [
+                  "Liingu",
+                  "Maaro",
+                  "Teew",
+                  "Kosam"
+                ]
+              },
+              "explanation_fr": "« Liingu » signifie « poisson » (voyelle longue ii + prénasalisée ng). « Maaro » est le riz et « teew » la viande."
+            },
+            {
+              "code": "pre-a1-l16-ex2",
+              "order": 2,
+              "concept_code": "fuc:lex:aliments-base",
+              "concept_granularity": "LEXEME",
+              "concept_title": "Aliments et boissons de base (fuc)",
+              "modality": "recognition_qcm",
+              "phonological_focus": "",
+              "prompt_fr": "Pourquoi « ndiyam » (eau), « kosam » (lait) et « lamɗam » (sel) se terminent-ils tous en « -am » ?",
+              "expected_canonical": "Ils appartiennent tous à la classe nominale « ɗam » (liquides et substances)",
+              "payload": {
+                "choices": [
+                  "Ils appartiennent tous à la classe nominale « ɗam » (liquides et substances)",
+                  "Ce sont tous des mots au pluriel",
+                  "Ce sont des verbes conjugués au passé",
+                  "Ce sont des emprunts au français"
+                ]
+              },
+              "explanation_fr": "La classe « ɗam » regroupe les liquides et masses non dénombrables : leur marque finale est « -am » et leur article « ɗam »."
+            },
+            {
+              "code": "pre-a1-l16-ex3",
+              "order": 3,
+              "concept_code": "fuc:lex:aliments-base",
+              "concept_granularity": "LEXEME",
+              "concept_title": "Aliments et boissons de base (fuc)",
+              "modality": "free_written_recall",
+              "phonological_focus": "hooked_consonant",
+              "prompt_fr": "Écris le mot pulaar pour « le sel » (attention au ɗ).",
+              "expected_canonical": "lamɗam",
+              "payload": {
+                "hint": "lam + ɗam",
+                "variants": [
+                  {
+                    "form": "Lamɗam",
+                    "kind": "case",
+                    "accept_without_penalty": true
+                  }
+                ]
+              },
+              "explanation_fr": "« Lamɗam » (le sel) comporte le « ɗ » implosif et appartient à la classe « ɗam »."
+            },
+            {
+              "code": "pre-a1-l16-ex4",
+              "order": 4,
+              "concept_code": "fuc:lex:aliments-base",
+              "concept_granularity": "LEXEME",
+              "concept_title": "Aliments et boissons de base (fuc)",
+              "modality": "recognition_qcm",
+              "phonological_focus": "",
+              "prompt_fr": "Que signifie « teew » ?",
+              "expected_canonical": "La viande",
+              "payload": {
+                "choices": [
+                  "La viande",
+                  "Le thé",
+                  "Le sucre",
+                  "Le riz"
+                ]
+              },
+              "explanation_fr": "« Teew » désigne la viande ; « maaro » le riz ; « ataaye » le thé."
+            },
+            {
+              "code": "pre-a1-l16-ex5",
+              "order": 5,
+              "concept_code": "fuc:lex:aliments-base",
+              "concept_granularity": "LEXEME",
+              "concept_title": "Aliments et boissons de base (fuc)",
+              "modality": "free_written_recall",
+              "phonological_focus": "",
+              "prompt_fr": "Écris le mot pulaar pour « le riz » (voyelle longue aa).",
+              "expected_canonical": "maaro",
+              "payload": {
+                "hint": "maa...",
+                "variants": [
+                  {
+                    "form": "Maaro",
+                    "kind": "case",
+                    "accept_without_penalty": true
+                  }
+                ]
+              },
+              "explanation_fr": "« Maaro » (le riz) s'écrit avec une voyelle longue « aa »."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "level": "PRE_A1",
+      "slug": "pre-a1-u4-temps-meteo-besoins",
+      "order": 4,
+      "title_fr": "Unité 4 — Moments de la journée, repas et besoins essentiels",
+      "title_en": "Unit 4 — Times of day, meals and basic needs",
+      "theme_summary_fr": "Situer un moment de la journée, nommer les 3 repas et exprimer la faim, la soif, la fatigue et la météo.",
+      "lessons": [
+        {
+          "slug": "pre-a1-l17-moments-repas",
+          "order": 1,
+          "title_fr": "Moments de la journée et les trois repas",
+          "title_en": "Times of day and the three meals",
+          "title_fuc": "Waktuuji ñalawma e ñaamɗe tati",
+          "objective_fr": "Distinguer subaka, naange-hoore, kikiiɗe, jamma ainsi que kacitaari, bottaari et hiraande.",
+          "estimated_minutes": 6,
+          "max_new_lexemes": 7,
+          "competency": "LEXICON",
+          "source_code": "pc-mr-pulaar",
+          "source_locator": "Lesson 2 p. 5 & Lesson 7 p. 11",
+          "learner_grammar_card_fr": "Les moments de la journée : « subaka » (matin), « naange-hoore » (midi), « kikiiɗe » (après-midi / soir), « jamma » (nuit). Pour dire « chaque... », on ajoute simplement « fof » : « subaka fof » (chaque matin), « ñalawma fof » (chaque jour). Les trois repas : « kacitaari » (petit-déjeuner), « bottaari » (déjeuner), « hiraande » (dîner).",
+          "linguist_grammar_card_fr": "Repères temporels et repas attestés en fuc (Peace Corps Mauritanie pp. 5, 11) : quantifieur universel postposé « fof » (ñalawma fof, yontere fof, lewru fof, hitaande fof). Noms de repas en classe ndi (kacitaari, bottaari) et nde (hiraande).",
+          "exercises": [
+            {
+              "code": "pre-a1-l17-ex1",
+              "order": 1,
+              "concept_code": "fuc:lex:moments-repas",
+              "concept_granularity": "LEXEME",
+              "concept_title": "Moments de la journée et repas (fuc)",
+              "modality": "recognition_qcm",
+              "phonological_focus": "",
+              "prompt_fr": "Quel repas est le « bottaari » ?",
+              "expected_canonical": "Le déjeuner (repas de midi)",
+              "payload": {
+                "choices": [
+                  "Le déjeuner (repas de midi)",
+                  "Le petit-déjeuner",
+                  "Le dîner",
+                  "Le goûter"
+                ]
+              },
+              "explanation_fr": "« Kacitaari » = petit-déjeuner, « bottaari » = déjeuner, « hiraande » = dîner."
+            },
+            {
+              "code": "pre-a1-l17-ex2",
+              "order": 2,
+              "concept_code": "fuc:lex:moments-repas",
+              "concept_granularity": "LEXEME",
+              "concept_title": "Moments de la journée et repas (fuc)",
+              "modality": "recognition_qcm",
+              "phonological_focus": "",
+              "prompt_fr": "Comment dit-on « chaque jour » en Pulaar du Fuuta Tooro ?",
+              "expected_canonical": "Ñalawma fof",
+              "payload": {
+                "choices": [
+                  "Ñalawma fof",
+                  "Subaka tan",
+                  "Haa jamma",
+                  "Lewru goo"
+                ]
+              },
+              "explanation_fr": "On place « fof » (tout/chaque) après le nom de temps : « ñalawma fof » (chaque jour), « yontere fof » (chaque semaine)."
+            },
+            {
+              "code": "pre-a1-l17-ex3",
+              "order": 3,
+              "concept_code": "fuc:lex:moments-repas",
+              "concept_granularity": "LEXEME",
+              "concept_title": "Moments de la journée et repas (fuc)",
+              "modality": "free_written_recall",
+              "phonological_focus": "hooked_consonant",
+              "prompt_fr": "Écris en Pulaar : « l'après-midi » (attention au ɗ).",
+              "expected_canonical": "kikiiɗe",
+              "payload": {
+                "hint": "kikii + ɗe",
+                "variants": [
+                  {
+                    "form": "Kikiiɗe",
+                    "kind": "case",
+                    "accept_without_penalty": true
+                  }
+                ]
+              },
+              "explanation_fr": "« Kikiiɗe » signifie l'après-midi (avec voyelle longue ii et ɗ implosif)."
+            },
+            {
+              "code": "pre-a1-l17-ex4",
+              "order": 4,
+              "concept_code": "fuc:lex:moments-repas",
+              "concept_granularity": "LEXEME",
+              "concept_title": "Moments de la journée et repas (fuc)",
+              "modality": "recognition_qcm",
+              "phonological_focus": "",
+              "prompt_fr": "Que signifie « hiraande » ?",
+              "expected_canonical": "Le dîner",
+              "payload": {
+                "choices": [
+                  "Le dîner",
+                  "La nuit",
+                  "Le matin",
+                  "Le petit-déjeuner"
+                ]
+              },
+              "explanation_fr": "« Hiraande » désigne le repas du soir (dîner), relié au verbe « hiirde » (passer la soirée)."
+            },
+            {
+              "code": "pre-a1-l17-ex5",
+              "order": 5,
+              "concept_code": "fuc:lex:moments-repas",
+              "concept_granularity": "LEXEME",
+              "concept_title": "Moments de la journée et repas (fuc)",
+              "modality": "free_written_recall",
+              "phonological_focus": "",
+              "prompt_fr": "Écris en Pulaar : « chaque matin ».",
+              "expected_canonical": "subaka fof",
+              "payload": {
+                "hint": "subaka + ...",
+                "variants": [
+                  {
+                    "form": "Subaka fof",
+                    "kind": "case",
+                    "accept_without_penalty": true
+                  }
+                ]
+              },
+              "explanation_fr": "« Subaka » (matin) + « fof » (chaque) = « subaka fof »."
+            }
+          ]
+        },
+        {
+          "slug": "pre-a1-l18-besoins-meteo-negation",
+          "order": 2,
+          "title_fr": "Exprimer ses besoins (faim, soif, fatigue) et la météo",
+          "title_en": "Expressing basic needs (hunger, thirst, fatigue) and weather",
+          "title_fuc": "Heege, ɗomka, tampere e nguleeki",
+          "objective_fr": "Utiliser les verbes d'état à l'affirmatif (-i/-ii) et au négatif (-aani) pour parler de soi et du temps.",
+          "estimated_minutes": 7,
+          "max_new_lexemes": 6,
+          "competency": "GRAMMAR_MORPHOLOGY",
+          "source_code": "pc-mr-pulaar",
+          "source_locator": "Lesson 10: Some Useful Expressions & Phrases, p. 14",
+          "learner_grammar_card_fr": "En Pulaar, la faim, la soif, la fatigue et la météo s'expriment avec des verbes d'état : « Mi heyɗi » (j'ai faim) ↔ « Mi heyɗaani » (je n'ai pas faim) ; « Mi ɗomɗii » (j'ai soif) ↔ « Mi ɗomɗaani » (je n'ai pas soif) ; « Mi tampii » (je suis fatigué·e) ; « Mi ŋoŋii » (j'ai sommeil). Pour la météo : « Ina wuli » (il fait chaud) ↔ « Wulaani » ; « Ina jaangi » (il fait froid) ↔ « Jaangaani ».",
+          "linguist_grammar_card_fr": "Accompli statif fuc en -i / -ii et négatif accompli en -aani (Peace Corps Mauritanie Lesson 10 p. 14). Note : disparition du marqueur énonciatif « ina » à la forme négative (Ina wuli → Wulaani ; Ina jaangi → Jaangaani).",
+          "exercises": [
+            {
+              "code": "pre-a1-l18-ex1",
+              "order": 1,
+              "concept_code": "fuc:gram:statif-negatif-aani",
+              "concept_granularity": "GRAMMAR_RULE",
+              "concept_title": "Verbes d'état et négation -aani (fuc)",
+              "modality": "recognition_qcm",
+              "phonological_focus": "",
+              "prompt_fr": "Comment dire « Je n'ai pas faim » en Pulaar du Fuuta Tooro ?",
+              "expected_canonical": "Mi heyɗaani",
+              "payload": {
+                "choices": [
+                  "Mi heyɗaani",
+                  "Mi heyɗi",
+                  "Mi ɗomɗaani",
+                  "Mi tampii"
+                ]
+              },
+              "explanation_fr": "À la négation de l'accompli en fuc, le suffixe « -i / -ii » devient « -aani » : « Mi heyɗi » → « Mi heyɗaani »."
+            },
+            {
+              "code": "pre-a1-l18-ex2",
+              "order": 2,
+              "concept_code": "fuc:gram:statif-negatif-aani",
+              "concept_granularity": "GRAMMAR_RULE",
+              "concept_title": "Verbes d'état et négation -aani (fuc)",
+              "modality": "recognition_qcm",
+              "phonological_focus": "",
+              "prompt_fr": "Quelle est la forme négative de « Ina wuli » (Il fait chaud) ?",
+              "expected_canonical": "Wulaani",
+              "payload": {
+                "choices": [
+                  "Wulaani",
+                  "Ina wulaani",
+                  "Jaangaani",
+                  "Ina jaangi"
+                ]
+              },
+              "explanation_fr": "À la forme négative, le marqueur « ina » disparaît et le verbe prend « -aani » : « Wulaani » (Il ne fait pas chaud)."
+            },
+            {
+              "code": "pre-a1-l18-ex3",
+              "order": 3,
+              "concept_code": "fuc:gram:statif-negatif-aani",
+              "concept_granularity": "GRAMMAR_RULE",
+              "concept_title": "Verbes d'état et négation -aani (fuc)",
+              "modality": "free_written_recall",
+              "phonological_focus": "",
+              "prompt_fr": "Écris en Pulaar : « Je suis fatigué(e) ».",
+              "expected_canonical": "Mi tampii",
+              "payload": {
+                "hint": "Mi tamp...",
+                "variants": [
+                  {
+                    "form": "mi tampii",
+                    "kind": "case",
+                    "accept_without_penalty": true
+                  }
+                ]
+              },
+              "explanation_fr": "« Mi tampii » exprime la fatigue (verbe « tampude » à l'accompli)."
+            },
+            {
+              "code": "pre-a1-l18-ex4",
+              "order": 4,
+              "concept_code": "fuc:gram:statif-negatif-aani",
+              "concept_granularity": "GRAMMAR_RULE",
+              "concept_title": "Verbes d'état et négation -aani (fuc)",
+              "modality": "guided_morphology",
+              "phonological_focus": "hooked_consonant",
+              "prompt_fr": "Transforme « Mi ɗomɗii » (J'ai soif) à la forme négative (« Je n'ai pas soif »).",
+              "expected_canonical": "Mi ɗomɗaani",
+              "payload": {
+                "hint": "Mi ɗomɗ + aani",
+                "variants": [
+                  {
+                    "form": "mi ɗomɗaani",
+                    "kind": "case",
+                    "accept_without_penalty": true
+                  }
+                ]
+              },
+              "explanation_fr": "On remplace la terminaison « -ii » par « -aani » : « Mi ɗomɗaani »."
+            },
+            {
+              "code": "pre-a1-l18-ex5",
+              "order": 5,
+              "concept_code": "fuc:lex:politesse-excuse",
+              "concept_granularity": "LEXEME",
+              "concept_title": "Politesse et excuses (fuc)",
+              "modality": "recognition_qcm",
+              "phonological_focus": "",
+              "prompt_fr": "Si quelqu'un te dit « Yaafo-mi » (Excuse-moi), quelle est la réponse polie attestée ?",
+              "expected_canonical": "A yaafaama",
+              "payload": {
+                "choices": [
+                  "A yaafaama",
+                  "Jam tan",
+                  "Mi tampii",
+                  "Ina jaangi"
+                ]
+              },
+              "explanation_fr": "« A yaafaama » (Tu es excusé·e, voix passive) répond naturellement à « Yaafo-mi » (Excuse-moi)."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "level": "A1",
+      "slug": "a1-u5-trois-voix-verbales",
+      "order": 3,
+      "title_fr": "Unité 5 — Les trois voix verbales : actif, moyen et passif",
+      "title_en": "Unit 5 — The three verbal voices: active, middle and passive",
+      "theme_summary_fr": "Comprendre l'architecture centrale du verbe peul : les trois voix et leurs terminaisons au présent et au négatif.",
+      "lessons": [
+        {
+          "slug": "a1-l19-voix-active-present-negation",
+          "order": 1,
+          "title_fr": "La voix active : présent progressif et négation (-ataa)",
+          "title_en": "Active voice: progressive present and negation (-ataa)",
+          "title_fuc": "Mbaadi waɗoowo : jooni e yeddugol (-ataa)",
+          "objective_fr": "Conjuguer les verbes actifs fréquents (janngude, ñaamde, yahde) au présent et au négatif -ataa.",
+          "estimated_minutes": 7,
+          "max_new_lexemes": 6,
+          "competency": "GRAMMAR_MORPHOLOGY",
+          "source_code": "pc-mr-pulaar",
+          "source_locator": "Lesson 10 pp. 14-15 & Miɗo Waawi Pular! p. 81",
+          "learner_grammar_card_fr": "En Pulaar du Fuuta Tooro, pour une action en cours (voix active), on utilise le pronom long « Mbeɗe » (ou « Miɗo ») : « Mbeɗe jannga » (j'étudie), « Mbeɗe ñaama » (je mange). Pour nier une action habituelle ou future à la voix active, on ajoute « -ataa » : « O janngataa » (il/elle n'étudie pas), « O ñaamataa » (il/elle ne mange pas). À noter : au Fuuta Jaloo (fuf), l'infinitif actif est en « -ugol » (jangugol), alors qu'au Fuuta Tooro (fuc) il est en « -de / -ude » (janngude).",
+          "linguist_grammar_card_fr": "Voix active (fuc -de/-ude ; fuf -ugol) : inaccompli simple -a, négatif inaccompli -ataa (identique en fuc et fuf). Exemples attestés Peace Corps Mauritanie p. 15 : Mbeɗe jannga, Mbeɗe ñaama, O janngataa, O ñaamataa.",
+          "exercises": [
+            {
+              "code": "a1-l19-ex1",
+              "order": 1,
+              "concept_code": "fuc:gram:voix-active-neg-ataa",
+              "concept_granularity": "GRAMMAR_RULE",
+              "concept_title": "Voix active inaccompli négatif -ataa",
+              "modality": "recognition_qcm",
+              "phonological_focus": "",
+              "prompt_fr": "Comment dire « Il/Elle ne mange pas » en Pulaar ?",
+              "expected_canonical": "O ñaamataa",
+              "payload": {
+                "choices": [
+                  "O ñaamataa",
+                  "O ñaamaani",
+                  "Mbeɗe ñaama",
+                  "O ñaamoto"
+                ]
+              },
+              "explanation_fr": "À la voix active, le négatif inaccompli porte le suffixe « -ataa » : « ñaam- » → « O ñaamataa »."
+            },
+            {
+              "code": "a1-l19-ex2",
+              "order": 2,
+              "concept_code": "fuc:gram:voix-active-neg-ataa",
+              "concept_granularity": "GRAMMAR_RULE",
+              "concept_title": "Voix active inaccompli négatif -ataa",
+              "modality": "guided_morphology",
+              "phonological_focus": "",
+              "prompt_fr": "Mets « Mbeɗe jannga » (J'étudie) à la forme « Il/Elle n'étudie pas » (O + janng + ataa).",
+              "expected_canonical": "O janngataa",
+              "payload": {
+                "hint": "O janng...",
+                "variants": [
+                  {
+                    "form": "o janngataa",
+                    "kind": "case",
+                    "accept_without_penalty": true
+                  }
+                ]
+              },
+              "explanation_fr": "Racine « janng- » + suffixe négatif inaccompli actif « -ataa » = « O janngataa »."
+            },
+            {
+              "code": "a1-l19-ex3",
+              "order": 3,
+              "concept_code": "fuc:gram:voix-active-neg-ataa",
+              "concept_granularity": "GRAMMAR_RULE",
+              "concept_title": "Voix active inaccompli négatif -ataa",
+              "modality": "recognition_qcm",
+              "phonological_focus": "",
+              "prompt_fr": "Que signifie « Mbeɗe yiɗi fooftaade » ?",
+              "expected_canonical": "Je veux me reposer",
+              "payload": {
+                "choices": [
+                  "Je veux me reposer",
+                  "Je ne travaille pas",
+                  "Je vais au marché",
+                  "J'étudie le pulaar"
+                ]
+              },
+              "explanation_fr": "« Mbeɗe yiɗi » (je veux / j'aime) + « fooftaade » (se reposer, voix moyenne)."
+            },
+            {
+              "code": "a1-l19-ex4",
+              "order": 4,
+              "concept_code": "fuc:gram:voix-active-neg-ataa",
+              "concept_granularity": "GRAMMAR_RULE",
+              "concept_title": "Voix active inaccompli négatif -ataa",
+              "modality": "free_written_recall",
+              "phonological_focus": "hooked_consonant",
+              "prompt_fr": "Écris en Pulaar (fuc) : « Je mange » (forme attestée avec Mbeɗe).",
+              "expected_canonical": "Mbeɗe ñaama",
+              "payload": {
+                "hint": "Mbeɗe ñ...",
+                "variants": [
+                  {
+                    "form": "Miɗo ñaama",
+                    "kind": "regional_pronoun",
+                    "accept_without_penalty": true,
+                    "guidance": "« Miɗo » est aussi pleinement attesté."
+                  },
+                  {
+                    "form": "mbeɗe ñaama",
+                    "kind": "case",
+                    "accept_without_penalty": true
+                  }
+                ]
+              },
+              "explanation_fr": "« Mbeɗe ñaama » (ou « Miɗo ñaama ») utilise le « ñ » palatal et la voyelle longue « aa »."
+            },
+            {
+              "code": "a1-l19-ex5",
+              "order": 5,
+              "concept_code": "pandial:morph:infinitif-fuc-fuf",
+              "concept_granularity": "DIALECT_RULE",
+              "concept_title": "Infinitif actif fuc (-de) vs fuf (-ugol)",
+              "modality": "dialect_compare",
+              "phonological_focus": "",
+              "prompt_fr": "Au Fuuta Tooro on dit « janngude » (étudier). Quelle est la forme infinitive correspondante au Fuuta Jaloo (fuf) ?",
+              "expected_canonical": "jangugol",
+              "payload": {
+                "choices": [
+                  "jangugol",
+                  "jangagol",
+                  "jangegol",
+                  "janngataa"
+                ]
+              },
+              "explanation_fr": "En Pular du Fuuta Jaloo (fuf), l'infinitif actif se termine en « -ugol » (jangugol), contre « -de / -ude » au Fuuta Tooro (fuc)."
+            }
+          ]
+        },
+        {
+          "slug": "a1-l20-voix-moyenne-passive",
+          "order": 2,
+          "title_fr": "La voix moyenne (-aade / -agol) et la voix passive (-eede / -egol)",
+          "title_en": "Middle voice (-aade/-agol) and passive voice (-eede/-egol)",
+          "title_fuc": "Mbaadi baɗtoowo e mbaadi baɗaaɗo",
+          "objective_fr": "Reconnaître les verbes moyens (travailler, dormir, s'asseoir) et passifs (être appelé, être excusé).",
+          "estimated_minutes": 8,
+          "max_new_lexemes": 6,
+          "competency": "GRAMMAR_MORPHOLOGY",
+          "source_code": "pc-gn-pular-2000",
+          "source_locator": "Competence 9 p. 81 (Simple Imperfective Table) & PC Mauritania p. 15",
+          "learner_grammar_card_fr": "Le peul distingue trois voix : 1) Active (action sur autrui : « ñaamde / ñaamugol » manger, négatif « -ataa ») ; 2) Moyenne / réfléchie (action sur soi ou d'état : « liggaade » travailler, « ɗaanaade » dormir, « jooɗaade » s'asseoir — négatif inaccompli « -otaako » : « Mi liggotaako jooni » je ne travaille pas maintenant) ; 3) Passive (action subie : « wiyeede » être appelé, « yaafeede » être excusé — accompli « -aama », négatif « -etaake »).",
+          "linguist_grammar_card_fr": "Tableau des 3 voix (Caudill & Diallo 2000 p. 81 ; PC Mauritania p. 15) : Actif (-de/-ugol : -ii / -ataa), Moyen (-aade/-agol : -iima/-ike / -otaako), Passif (-eede/-egol : -aama / -etaake). Exemples attestés : Ɓe liggotaako, Mi liggotaako jooni, A yaafaama, Mbiyetee-mi ko...",
+          "exercises": [
+            {
+              "code": "a1-l20-ex1",
+              "order": 1,
+              "concept_code": "fuc:gram:voix-moyenne-otaako",
+              "concept_granularity": "GRAMMAR_RULE",
+              "concept_title": "Voix moyenne : -aade et négatif -otaako",
+              "modality": "recognition_qcm",
+              "phonological_focus": "",
+              "prompt_fr": "Que signifie « Ɓe liggotaako » (verbe moyen « liggaade », travailler) ?",
+              "expected_canonical": "Ils/Elles ne travaillent pas",
+              "payload": {
+                "choices": [
+                  "Ils/Elles ne travaillent pas",
+                  "Ils/Elles travaillent",
+                  "Nous ne dormons pas",
+                  "Tu es excusé"
+                ]
+              },
+              "explanation_fr": "Le suffixe « -otaako » marque le négatif inaccompli de la voix moyenne : « Ɓe liggotaako » = Ils/Elles ne travaillent pas."
+            },
+            {
+              "code": "a1-l20-ex2",
+              "order": 2,
+              "concept_code": "fuc:gram:voix-moyenne-otaako",
+              "concept_granularity": "GRAMMAR_RULE",
+              "concept_title": "Voix moyenne : -aade et négatif -otaako",
+              "modality": "recognition_qcm",
+              "phonological_focus": "",
+              "prompt_fr": "À quelle voix appartient « A yaafaama » (Tu es excusé·e) ?",
+              "expected_canonical": "La voix passive (terminaison -aama)",
+              "payload": {
+                "choices": [
+                  "La voix passive (terminaison -aama)",
+                  "La voix active (terminaison -ii)",
+                  "La voix moyenne (terminaison -otaako)",
+                  "L'impératif pluriel"
+                ]
+              },
+              "explanation_fr": "La terminaison « -aama » marque l'accompli de la voix passive dans toutes les variétés peules."
+            },
+            {
+              "code": "a1-l20-ex3",
+              "order": 3,
+              "concept_code": "fuc:gram:voix-moyenne-otaako",
+              "concept_granularity": "GRAMMAR_RULE",
+              "concept_title": "Voix moyenne : -aade et négatif -otaako",
+              "modality": "guided_morphology",
+              "phonological_focus": "",
+              "prompt_fr": "Complète la phrase « Je ne travaille pas maintenant » : Mi ... jooni.",
+              "expected_canonical": "Mi liggotaako jooni",
+              "payload": {
+                "hint": "Mi ligg + otaako + jooni",
+                "variants": [
+                  {
+                    "form": "mi liggotaako jooni",
+                    "kind": "case",
+                    "accept_without_penalty": true
+                  }
+                ]
+              },
+              "explanation_fr": "Verbe moyen « liggaade » au négatif inaccompli → « liggotaako » : « Mi liggotaako jooni »."
+            },
+            {
+              "code": "a1-l20-ex4",
+              "order": 4,
+              "concept_code": "fuc:gram:voix-moyenne-otaako",
+              "concept_granularity": "GRAMMAR_RULE",
+              "concept_title": "Voix moyenne : -aade et négatif -otaako",
+              "modality": "recognition_qcm",
+              "phonological_focus": "",
+              "prompt_fr": "Dans « Mbeɗe ɗaano seeɗa », que fait le locuteur ?",
+              "expected_canonical": "Il/Elle dort un peu (fait une sieste)",
+              "payload": {
+                "choices": [
+                  "Il/Elle dort un peu (fait une sieste)",
+                  "Il/Elle mange un peu",
+                  "Il/Elle étudie beaucoup",
+                  "Il/Elle part demain"
+                ]
+              },
+              "explanation_fr": "« ɗaanaade » (dormir, voix moyenne) + « seeɗa » (un peu) : « Mbeɗe ɗaano seeɗa » = je dors un peu."
+            },
+            {
+              "code": "a1-l20-ex5",
+              "order": 5,
+              "concept_code": "pandial:morph:trois-voix-fuc-fuf",
+              "concept_granularity": "DIALECT_RULE",
+              "concept_title": "Infinitifs des 3 voix : fuc vs fuf",
+              "modality": "dialect_compare",
+              "phonological_focus": "",
+              "prompt_fr": "En Pular du Fuuta Jaloo (fuf), quels sont les trois suffixes d'infinitif (actif / moyen / passif) ?",
+              "expected_canonical": "-ugol / -agol / -egol",
+              "payload": {
+                "choices": [
+                  "-ugol / -agol / -egol",
+                  "-de / -aade / -eede",
+                  "-ataa / -otaako / -etaake",
+                  "-i / -ii / -aama"
+                ]
+              },
+              "explanation_fr": "Tableau de Miɗo Waawi Pular! p. 81 : fuf emploie -ugol (actif), -agol (moyen), -egol (passif), correspondant à fuc -ude / -aade / -eede."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "level": "A1",
+      "slug": "a1-u6-possession-marche-prix",
+      "order": 4,
+      "title_fr": "Unité 6 — Exprimer la possession, acheter au marché",
+      "title_en": "Unit 6 — Expressing possession and shopping at the market",
+      "theme_summary_fr": "Distinguer les nuances de « avoir » en peul (jogaade, marde, heɓde, alaa) et interagir au marché.",
+      "lessons": [
+        {
+          "slug": "a1-l21-possession-jog-mar-heb-alaa",
+          "order": 1,
+          "title_fr": "Les 4 façons de dire « avoir » : jogaade, marde, heɓde et alaa",
+          "title_en": "Four ways to say 'to have': jogaade, marde, heɓde and alaa",
+          "title_fuc": "Jogagol, marugol, heɓugol e alaa",
+          "objective_fr": "Choisir le bon verbe de possession selon qu'on possède, qu'on a sur soi ou qu'on obtient quelque chose.",
+          "estimated_minutes": 7,
+          "max_new_lexemes": 5,
+          "competency": "GRAMMAR_MORPHOLOGY",
+          "source_code": "pc-gn-pular-2000",
+          "source_locator": "Competence 7 [SHOPPING], p. 61 (Possession)",
+          "learner_grammar_card_fr": "Le peul est plus précis que le français pour le verbe « avoir » : • « jogaade / jogagol » : avoir sur soi, tenir à disposition (« O jogaaki basalle » = elle n'a pas d'oignons sur elle/en stock) ; • « marde / marugol » : posséder durablement ou avoir de la famille (« Ko miñiraaɓe njelo maruɗaa ? » = combien de cadets as-tu ?) ; • « heɓde / heɓugol » : obtenir, recevoir, réussir à trouver ; • « alaa » : ne pas avoir / ne pas être présent (« O alaa Ameriki » = il/elle n'est pas en Amérique).",
+          "linguist_grammar_card_fr": "Distinction sémantique pan-peule de la possession (Caudill & Diallo 2000, pp. 21, 41, 61) : mar- (propriété/parenté, voix active), jog- (détention immédiate, voix moyenne, nég. accompli jogaaki), heɓ- (acquisition, voix active), alaa (prédicat négatif d'existence/possession).",
+          "exercises": [
+            {
+              "code": "a1-l21-ex1",
+              "order": 1,
+              "concept_code": "fuf:gram:possession-nuances",
+              "concept_granularity": "GRAMMAR_RULE",
+              "concept_title": "Nuances de la possession (mar-/jog-/heɓ-/alaa)",
+              "modality": "recognition_qcm",
+              "phonological_focus": "",
+              "prompt_fr": "Dans « O jogaaki basalle » (Elle n'a pas d'oignons), pourquoi emploie-t-on « jog- » ?",
+              "expected_canonical": "Parce qu'il s'agit de ce qu'on a sur soi ou en stock immédiatement",
+              "payload": {
+                "choices": [
+                  "Parce qu'il s'agit de ce qu'on a sur soi ou en stock immédiatement",
+                  "Parce que les oignons sont des membres de la famille",
+                  "Parce que c'est un verbe de déplacement",
+                  "Parce que c'est une formule de salutation"
+                ]
+              },
+              "explanation_fr": "« jogaade / jogagol » (voix moyenne, négatif « jogaaki ») exprime le fait de tenir ou d'avoir immédiatement à disposition."
+            },
+            {
+              "code": "a1-l21-ex2",
+              "order": 2,
+              "concept_code": "fuf:gram:possession-nuances",
+              "concept_granularity": "GRAMMAR_RULE",
+              "concept_title": "Nuances de la possession (mar-/jog-/heɓ-/alaa)",
+              "modality": "recognition_qcm",
+              "phonological_focus": "",
+              "prompt_fr": "Quel verbe utilise-t-on pour demander « Combien de frères/sœurs cadets as-tu ? » (« Ko miñiraaɓe njelo ... ? »)",
+              "expected_canonical": "maruɗaa (racine mar-)",
+              "payload": {
+                "choices": [
+                  "maruɗaa (racine mar-)",
+                  "jogaaki (racine jog-)",
+                  "alaa",
+                  "yahii (racine yah-)"
+                ]
+              },
+              "explanation_fr": "Pour la parenté ou la propriété durable, le peul emploie « mar- » : « Ko miñiraaɓe njelo maruɗaa ? » (Miɗo Waawi Pular! p. 21)."
+            },
+            {
+              "code": "a1-l21-ex3",
+              "order": 3,
+              "concept_code": "fuf:gram:possession-nuances",
+              "concept_granularity": "GRAMMAR_RULE",
+              "concept_title": "Nuances de la possession (mar-/jog-/heɓ-/alaa)",
+              "modality": "recognition_qcm",
+              "phonological_focus": "",
+              "prompt_fr": "Quel verbe signifie « obtenir / trouver / recevoir » ?",
+              "expected_canonical": "heɓde / heɓugol",
+              "payload": {
+                "choices": [
+                  "heɓde / heɓugol",
+                  "alaa",
+                  "jooɗaade",
+                  "tampude"
+                ]
+              },
+              "explanation_fr": "« heɓ- » exprime l'obtention ou l'accès à quelque chose (ex. trouver de l'eau ou des tomates au marché)."
+            },
+            {
+              "code": "a1-l21-ex4",
+              "order": 4,
+              "concept_code": "fuf:gram:possession-nuances",
+              "concept_granularity": "GRAMMAR_RULE",
+              "concept_title": "Nuances de la possession (mar-/jog-/heɓ-/alaa)",
+              "modality": "free_written_recall",
+              "phonological_focus": "",
+              "prompt_fr": "Écris le mot négatif pan-peul signifiant « il n'y a pas / n'a pas / n'est pas (là) ».",
+              "expected_canonical": "alaa",
+              "payload": {
+                "hint": "4 lettres, voyelle longue à la fin",
+                "variants": [
+                  {
+                    "form": "Alaa",
+                    "kind": "case",
+                    "accept_without_penalty": true
+                  }
+                ]
+              },
+              "explanation_fr": "« Alaa » sert de négation d'existence et de localisation (« O alaa Ameriki ») ou de possession."
+            },
+            {
+              "code": "a1-l21-ex5",
+              "order": 5,
+              "concept_code": "fuf:gram:possession-nuances",
+              "concept_granularity": "GRAMMAR_RULE",
+              "concept_title": "Nuances de la possession (mar-/jog-/heɓ-/alaa)",
+              "modality": "guided_morphology",
+              "phonological_focus": "",
+              "prompt_fr": "Dans « Woo o jogaaki basalle », quelle est la terminaison négative de la voix moyenne à l'accompli ?",
+              "expected_canonical": "-aaki",
+              "payload": {
+                "hint": "-aa...",
+                "variants": [
+                  {
+                    "form": "aaki",
+                    "kind": "hyphen_omitted",
+                    "accept_without_penalty": true
+                  }
+                ]
+              },
+              "explanation_fr": "À la voix moyenne, le négatif accompli est en « -aaki » (jog- + -aaki = jogaaki)."
+            }
+          ]
+        },
+        {
+          "slug": "a1-l22-marche-acheter-vendre",
+          "order": 2,
+          "title_fr": "Au marché : acheter (sood-), vendre (yeey-) et le futur",
+          "title_en": "At the market: buying (sood-), selling (yeey-) and future",
+          "title_fuc": "To jeere / ka maakiti : soodde e yeeyde",
+          "objective_fr": "Utiliser les verbes acheter/vendre, les noms de métier (yeeyoowo) et le contraste passé/futur.",
+          "estimated_minutes": 7,
+          "max_new_lexemes": 6,
+          "competency": "LEXICON",
+          "source_code": "pc-gn-pular-2000",
+          "source_locator": "Competence 7 p. 61 & Text 1 p. 91 (occupations) & PC Mauritania p. 10",
+          "learner_grammar_card_fr": "Au marché (« jeere » en fuc, « maakiti » / « luumo » en fuf), deux verbes jumeaux sont indispensables : « soodde / soodugol » (acheter) et « yeeyde / yeeyugol » (vendre). Le vendeur / commerçant se forme avec le participe agentif « -oowo » : « yeeyoowo » (celui qui vend), comme « jangoowo » (étudiant, celui qui étudie) ou « ño'oowo » (tailleur, celui qui coud). Au passé assertif : « Mi yahii ka maakiti » (je suis allé·e au marché) ; au futur (fuf) : « Mi sooday nden fayande » (j'achèterai cette marmite).",
+          "linguist_grammar_card_fr": "Paires lexicales du commerce (sood- acheter, yeey- vendre ; jeere fuc / maakiti-luumo fuf) et dérivation agentive régulière en -oowo (classe o : yeeyoowo, jangoowo, ño'oowo ; Caudill & Diallo 2000 pp. 61, 91).",
+          "exercises": [
+            {
+              "code": "a1-l22-ex1",
+              "order": 1,
+              "concept_code": "fuc:lex:marche-sood-yeey",
+              "concept_granularity": "LEXEME",
+              "concept_title": "Vocabulaire du marché (sood-, yeey-)",
+              "modality": "recognition_qcm",
+              "phonological_focus": "",
+              "prompt_fr": "Quelle est la différence entre « sood- » et « yeey- » ?",
+              "expected_canonical": "« sood- » signifie acheter et « yeey- » signifie vendre",
+              "payload": {
+                "choices": [
+                  "« sood- » signifie acheter et « yeey- » signifie vendre",
+                  "« sood- » signifie vendre et « yeey- » signifie acheter",
+                  "Les deux signifient « marcher »",
+                  "« sood- » signifie manger et « yeey- » signifie boire"
+                ]
+              },
+              "explanation_fr": "Ne pas confondre les deux : « Mi sooday » (j'achèterai) vs « Mi yeeyata » (c'est moi qui vends)."
+            },
+            {
+              "code": "a1-l22-ex2",
+              "order": 2,
+              "concept_code": "fuc:morph:agentif-oowo",
+              "concept_granularity": "MORPH_RULE",
+              "concept_title": "Dérivation agentive -oowo (métiers)",
+              "modality": "recognition_qcm",
+              "phonological_focus": "",
+              "prompt_fr": "D'après « yeeyugol » (vendre) → « yeeyoowo » (vendeur), que signifie « ño'oowo » (de « ño'ugol », coudre) ?",
+              "expected_canonical": "Un tailleur / une couturière",
+              "payload": {
+                "choices": [
+                  "Un tailleur / une couturière",
+                  "Un étudiant",
+                  "Un cuisinier",
+                  "Un pêcheur"
+                ]
+              },
+              "explanation_fr": "Le suffixe participial « -oowo » (classe o) forme les noms de métier : « ño'oowo » = celui/celle qui coud (tailleur)."
+            },
+            {
+              "code": "a1-l22-ex3",
+              "order": 3,
+              "concept_code": "fuc:lex:marche-sood-yeey",
+              "concept_granularity": "LEXEME",
+              "concept_title": "Vocabulaire du marché (sood-, yeey-)",
+              "modality": "free_written_recall",
+              "phonological_focus": "",
+              "prompt_fr": "Écris le mot du Fuuta Tooro (fuc) pour « le marché » (PC Mauritania Lesson 6).",
+              "expected_canonical": "jeere",
+              "payload": {
+                "hint": "j + ee + re",
+                "variants": [
+                  {
+                    "form": "Jeere",
+                    "kind": "case",
+                    "accept_without_penalty": true
+                  },
+                  {
+                    "form": "luumo",
+                    "kind": "regional_synonym",
+                    "accept_without_penalty": true,
+                    "guidance": "« luumo » désigne le marché hebdomadaire."
+                  }
+                ]
+              },
+              "explanation_fr": "Au Fuuta Tooro (fuc), le marché se dit « jeere » (ou « luumo » pour le marché hebdomadaire)."
+            },
+            {
+              "code": "a1-l22-ex4",
+              "order": 4,
+              "concept_code": "fuc:morph:agentif-oowo",
+              "concept_granularity": "MORPH_RULE",
+              "concept_title": "Dérivation agentive -oowo (métiers)",
+              "modality": "guided_morphology",
+              "phonological_focus": "",
+              "prompt_fr": "Forme le nom de personne « étudiant / élève » (celui qui étudie) à partir de « jang- » + « -oowo ».",
+              "expected_canonical": "jangoowo",
+              "payload": {
+                "hint": "jang + oowo",
+                "variants": [
+                  {
+                    "form": "janngoowo",
+                    "kind": "fuc_geminate",
+                    "accept_without_penalty": true,
+                    "guidance": "Graphie fuc avec géminée nn acceptée !"
+                  }
+                ]
+              },
+              "explanation_fr": "Racine « jang- / janng- » + « -oowo » = « jangoowo » (ou « janngoowo » en fuc)."
+            },
+            {
+              "code": "a1-l22-ex5",
+              "order": 5,
+              "concept_code": "fuf:gram:futur-ay",
+              "concept_granularity": "GRAMMAR_RULE",
+              "concept_title": "Futur assertif fuf (-ay) vs passé (-ii)",
+              "modality": "recognition_qcm",
+              "phonological_focus": "",
+              "prompt_fr": "Que signifie la phrase attestée « Mi sooday nden fayande » ?",
+              "expected_canonical": "J'achèterai cette marmite",
+              "payload": {
+                "choices": [
+                  "J'achèterai cette marmite",
+                  "J'ai vendu cette marmite",
+                  "Je ne veux pas de marmite",
+                  "Où est la marmite ?"
+                ]
+              },
+              "explanation_fr": "En Pular (fuf), « -ay » marque l'inaccompli assertif (futur) : « Mi sooday » (j'achèterai) vs « Mi soodii » (j'ai acheté)."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "level": "A1",
+      "slug": "a1-u7-lieux-deplacements-imperatif",
+      "order": 5,
+      "title_fr": "Unité 7 — Se repérer, se déplacer et donner un ordre poli",
+      "title_en": "Unit 7 — Places, getting around and polite imperatives",
+      "theme_summary_fr": "Nommer les lieux du village et de la ville, dire où l'on va et formuler un ordre ou une interdiction.",
+      "lessons": [
+        {
+          "slug": "a1-l23-lieux-direction-paa-mi",
+          "order": 1,
+          "title_fr": "Les lieux du village et dire où l'on va",
+          "title_en": "Village places and saying where you are going",
+          "title_fuc": "Nokkuuje wuro e yahdu",
+          "objective_fr": "Nommer les lieux essentiels (ekkol, galle, maayo, woyndu, ngesa, jamaa) et répondre à « Holto paaɗaa ? ».",
+          "estimated_minutes": 6,
+          "max_new_lexemes": 7,
+          "competency": "LEXICON",
+          "source_code": "pc-mr-pulaar",
+          "source_locator": "Lesson 6 p. 10 & Lesson 10 p. 14",
+          "learner_grammar_card_fr": "Lieux attestés en Pulaar du Fuuta Tooro : « galle » (maison/concession), « suudu » (chambre/case), « defnirde » (cuisine), « ekkol » (école), « maayo » (fleuve/rivière), « woyndu » (puits), « ngesa » (champ), « jamaa » (mosquée), « boowal laaɗe diwooje » (aéroport, litt. esplanade des pirogues volantes !). Pour demander où quelqu'un va : « Holto paaɗaa ? » → « Paa-mi ko galle » (Je vais à la maison), « Paa-mi ko ekkol » (Je vais à l'école).",
+          "linguist_grammar_card_fr": "Lexique spatial fuc (PC Mauritania Lesson 6 p. 10, Lesson 10 p. 14) : verbe « faade » (se diriger vers) avec inversion pronominale focalisée « Holto paaɗaa ? » → « Paa-mi ko... » (mutation f → p après focalisation).",
+          "exercises": [
+            {
+              "code": "a1-l23-ex1",
+              "order": 1,
+              "concept_code": "fuc:lex:lieux-fuc",
+              "concept_granularity": "LEXEME",
+              "concept_title": "Lieux du village et de la ville (fuc)",
+              "modality": "recognition_qcm",
+              "phonological_focus": "",
+              "prompt_fr": "Que signifie « Holto paaɗaa ? » en Pulaar du Fuuta Tooro ?",
+              "expected_canonical": "Où vas-tu ?",
+              "payload": {
+                "choices": [
+                  "Où vas-tu ?",
+                  "Comment t'appelles-tu ?",
+                  "D'où viens-tu ?",
+                  "Combien ça coûte ?"
+                ]
+              },
+              "explanation_fr": "« Holto » (où) + « paaɗaa » (te diriges-tu) = « Où vas-tu ? ». On répond « Paa-mi ko galle » (Je vais à la maison)."
+            },
+            {
+              "code": "a1-l23-ex2",
+              "order": 2,
+              "concept_code": "fuc:lex:lieux-fuc",
+              "concept_granularity": "LEXEME",
+              "concept_title": "Lieux du village et de la ville (fuc)",
+              "modality": "recognition_qcm",
+              "phonological_focus": "",
+              "prompt_fr": "Quel mot désigne « un puits » en Pulaar ?",
+              "expected_canonical": "Woyndu",
+              "payload": {
+                "choices": [
+                  "Woyndu",
+                  "Maayo",
+                  "Ngesa",
+                  "Defnirde"
+                ]
+              },
+              "explanation_fr": "« Woyndu » = puits (classe ndu) ; « maayo » = fleuve/rivière ; « ngesa » = champ ; « defnirde » = cuisine."
+            },
+            {
+              "code": "a1-l23-ex3",
+              "order": 3,
+              "concept_code": "fuc:lex:lieux-fuc",
+              "concept_granularity": "LEXEME",
+              "concept_title": "Lieux du village et de la ville (fuc)",
+              "modality": "free_written_recall",
+              "phonological_focus": "",
+              "prompt_fr": "Réponds en Pulaar (fuc) : « Je vais à la maison » (modèle : Paa-mi ko ...).",
+              "expected_canonical": "Paa-mi ko galle",
+              "payload": {
+                "hint": "Paa-mi ko g...",
+                "variants": [
+                  {
+                    "form": "paa-mi ko galle",
+                    "kind": "case",
+                    "accept_without_penalty": true
+                  }
+                ]
+              },
+              "explanation_fr": "« Paa-mi ko galle » (Je vais à la maison) ; on peut aussi dire « Paa-mi ko ekkol » (Je vais à l'école)."
+            },
+            {
+              "code": "a1-l23-ex4",
+              "order": 4,
+              "concept_code": "fuc:lex:lieux-fuc",
+              "concept_granularity": "LEXEME",
+              "concept_title": "Lieux du village et de la ville (fuc)",
+              "modality": "recognition_qcm",
+              "phonological_focus": "",
+              "prompt_fr": "Comment se décompose littéralement « defnirde » (la cuisine) ?",
+              "expected_canonical": "Racine « def- » (cuisiner) + suffixe de lieu « -irde »",
+              "payload": {
+                "choices": [
+                  "Racine « def- » (cuisiner) + suffixe de lieu « -irde »",
+                  "Racine « def- » (livre) + pluriel « -ɗe »",
+                  "Emprunt direct au wolof",
+                  "Verbe « yahde » conjugué au futur"
+                ]
+              },
+              "explanation_fr": "Le suffixe « -irde / -nirde » (classe nde) forme régulièrement les noms de lieu où se déroule une action."
+            },
+            {
+              "code": "a1-l23-ex5",
+              "order": 5,
+              "concept_code": "fuc:lex:lieux-fuc",
+              "concept_granularity": "LEXEME",
+              "concept_title": "Lieux du village et de la ville (fuc)",
+              "modality": "free_written_recall",
+              "phonological_focus": "",
+              "prompt_fr": "Écris le mot pulaar pour « le fleuve / la rivière ».",
+              "expected_canonical": "maayo",
+              "payload": {
+                "hint": "maa...",
+                "variants": [
+                  {
+                    "form": "Maayo",
+                    "kind": "case",
+                    "accept_without_penalty": true
+                  }
+                ]
+              },
+              "explanation_fr": "« Maayo » (fleuve, classe ngo) s'écrit avec la voyelle longue « aa »."
+            }
+          ]
+        },
+        {
+          "slug": "a1-l24-imperatif-interdiction",
+          "order": 2,
+          "title_fr": "Donner un ordre et exprimer l'interdiction (wata / woto)",
+          "title_en": "Giving commands and prohibitions (wata / woto)",
+          "title_fuc": "Yamiroore e haɗugol (woto / wata)",
+          "objective_fr": "Former l'impératif singulier/pluriel et la défense avec « woto » (fuc) / « wata » (fuf).",
+          "estimated_minutes": 7,
+          "max_new_lexemes": 5,
+          "competency": "GRAMMAR_MORPHOLOGY",
+          "source_code": "pc-gn-pular-2000",
+          "source_locator": "Competence 5 p. 41 & Competence 9 p. 81 (Imperative endings)",
+          "learner_grammar_card_fr": "À l'impératif actif, on utilise « -u » au singulier, « -ee » au pluriel et « -en » pour « faisons ! » : « Fittee suudu ndun ! » (Balayez la maison !). À la voix moyenne : « -o » (sg), « -oɗee » (pl), « -oɗen » (nous) : « Cippo ka maaɗi ! » (Descends du mur !). Pour interdire (« ne ... pas ! »), on place « woto » (fuc) ou « wata » (fuf) devant le pronom et le verbe : « Wata en jooɗo Labe » (Ne restons pas assis à Labé), « Wata on udditu baafal ngal » (N'ouvrez pas la porte).",
+          "linguist_grammar_card_fr": "Impératif par voix (Caudill & Diallo 2000 pp. 41, 81) : Actif -u / -en / -ee ; Moyen -o / -oɗen / -oɗee. Prohibitif avec auxiliaire woto (fuc) / wata (fuf) + sujet + subjonctif/inaccompli simple.",
+          "exercises": [
+            {
+              "code": "a1-l24-ex1",
+              "order": 1,
+              "concept_code": "fuf:gram:imperatif-prohibitif",
+              "concept_granularity": "GRAMMAR_RULE",
+              "concept_title": "Impératif et prohibitif (woto/wata)",
+              "modality": "recognition_qcm",
+              "phonological_focus": "",
+              "prompt_fr": "Que signifie la phrase attestée « Wata on udditu baafal ngal » ?",
+              "expected_canonical": "N'ouvrez pas la porte !",
+              "payload": {
+                "choices": [
+                  "N'ouvrez pas la porte !",
+                  "Ouvrez la porte !",
+                  "Fermez la fenêtre !",
+                  "Balayez la maison !"
+                ]
+              },
+              "explanation_fr": "« Wata » (ne... pas) + « on » (vous) + « udditu » (ouvrir) + « baafal ngal » (la porte) = N'ouvrez pas la porte !"
+            },
+            {
+              "code": "a1-l24-ex2",
+              "order": 2,
+              "concept_code": "fuf:gram:imperatif-prohibitif",
+              "concept_granularity": "GRAMMAR_RULE",
+              "concept_title": "Impératif et prohibitif (woto/wata)",
+              "modality": "recognition_qcm",
+              "phonological_focus": "",
+              "prompt_fr": "Dans « Fittee suudu ndun » (Balayez la maison), que marque la terminaison « -ee » ?",
+              "expected_canonical": "L'impératif pluriel (adressé à plusieurs personnes)",
+              "payload": {
+                "choices": [
+                  "L'impératif pluriel (adressé à plusieurs personnes)",
+                  "Le passé accompli",
+                  "La voix passive",
+                  "Le diminutif"
+                ]
+              },
+              "explanation_fr": "À la voix active : « -u » (singulier), « -en » (1re pers. pl. inclusif), « -ee » (2e pers. pl.)."
+            },
+            {
+              "code": "a1-l24-ex3",
+              "order": 3,
+              "concept_code": "fuf:gram:imperatif-prohibitif",
+              "concept_granularity": "GRAMMAR_RULE",
+              "concept_title": "Impératif et prohibitif (woto/wata)",
+              "modality": "dialect_compare",
+              "phonological_focus": "",
+              "prompt_fr": "Pour dire « Ne ... pas ! » à l'impératif, on dit « wata » au Fuuta Jaloo (fuf). Quelle forme correspond au Fuuta Tooro (fuc) ?",
+              "expected_canonical": "woto",
+              "payload": {
+                "choices": [
+                  "woto",
+                  "alaa",
+                  "ko",
+                  "haa"
+                ]
+              },
+              "explanation_fr": "Correspondance régulière : « woto » (fuc) ↔ « wata » (fuf), suivis tous deux du pronom sujet."
+            },
+            {
+              "code": "a1-l24-ex4",
+              "order": 4,
+              "concept_code": "fuf:gram:imperatif-prohibitif",
+              "concept_granularity": "GRAMMAR_RULE",
+              "concept_title": "Impératif et prohibitif (woto/wata)",
+              "modality": "recognition_qcm",
+              "phonological_focus": "",
+              "prompt_fr": "Que signifie « Wata en jooɗo Labe » ?",
+              "expected_canonical": "Ne restons pas / ne nous asseyons pas à Labé",
+              "payload": {
+                "choices": [
+                  "Ne restons pas / ne nous asseyons pas à Labé",
+                  "Nous habitons à Labé",
+                  "Ne va pas à Labé",
+                  "Ils sont allés à Labé"
+                ]
+              },
+              "explanation_fr": "« Wata » (ne... pas) + « en » (nous inclusif) + « jooɗo » (s'asseoir / rester, voix moyenne)."
+            },
+            {
+              "code": "a1-l24-ex5",
+              "order": 5,
+              "concept_code": "fuf:gram:imperatif-prohibitif",
+              "concept_granularity": "GRAMMAR_RULE",
+              "concept_title": "Impératif et prohibitif (woto/wata)",
+              "modality": "guided_morphology",
+              "phonological_focus": "hooked_consonant",
+              "prompt_fr": "À la voix active, quelle terminaison donne l'impératif inclusif « Mangeons ! » (« Ñaam- » + ...) ?",
+              "expected_canonical": "Ñaamen",
+              "payload": {
+                "hint": "Ñaam + en",
+                "variants": [
+                  {
+                    "form": "ñaamen",
+                    "kind": "case",
+                    "accept_without_penalty": true
+                  }
+                ]
+              },
+              "explanation_fr": "Le suffixe « -en » marque l'impératif inclusif (« faisons ! ») : « Ñaamen ! » (Mangeons !), « Ñallen e jam ! » (Passons la journée en paix !)."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "level": "A2",
+      "slug": "a2-u8-focus-interrogatifs",
+      "order": 2,
+      "title_fr": "Unité 8 — Focalisation (ko ... woni) et questions précises",
+      "title_en": "Unit 8 — Focus constructions (ko ... woni) and precise questions",
+      "theme_summary_fr": "Mettre un élément en relief avec la particule de focus « ko » et poser des questions sur les personnes, objets et lieux.",
+      "lessons": [
+        {
+          "slug": "a2-l25-focus-ko-woni",
+          "order": 1,
+          "title_fr": "Mettre un mot en relief : la structure de focus « Ko ... »",
+          "title_en": "Highlighting an element: the 'Ko ...' focus structure",
+          "title_fuc": "Teddingol konngol e « Ko ... »",
+          "objective_fr": "Transformer une phrase neutre en phrase focalisée (Ko Labe mi woni e yahude / Ko ka maakiti mi yahi).",
+          "estimated_minutes": 8,
+          "max_new_lexemes": 4,
+          "competency": "GRAMMAR_MORPHOLOGY",
+          "source_code": "pc-gn-pular-2000",
+          "source_locator": "Competence 6 p. 51 & Competence 7 p. 61 (Focus drills)",
+          "learner_grammar_card_fr": "En peul, pour insister sur un élément précis (« C'est à Labé que je vais », « C'est au marché que je suis allé »), on le place en tête de phrase précédé de « Ko » et le verbe passe à sa forme relative/focalisée (sans « -ii » long, et avec « -ata » au lieu de « -ay » au futur) : • Neutre : « Mi yahii ka maakiti » → Focus : « Ko ka maakiti mi yahi » ; • Neutre : « Miɗo yahude Labe » → Focus : « Ko Labe mi woni e yahude » ; • Neutre : « Mi sooday nden fayande » → Focus : « Ko min soodata nden fayande ».",
+          "linguist_grammar_card_fr": "Focalisation clivée pan-peule par copule « ko » (Caudill & Diallo 2000 pp. 51, 61) : réduction morphologique obligatoire du prédicat focalisé (accompli -ii → -i ; inaccompli -ay → -ata ; progressif statif → auxiliaire woni e + infinitif).",
+          "exercises": [
+            {
+              "code": "a2-l25-ex1",
+              "order": 1,
+              "concept_code": "fuf:gram:focus-ko",
+              "concept_granularity": "GRAMMAR_RULE",
+              "concept_title": "Focalisation clivée avec ko",
+              "modality": "recognition_qcm",
+              "phonological_focus": "",
+              "prompt_fr": "Comment focaliser « ka maakiti » dans « Mi yahii ka maakiti » (Je suis allé au marché) ?",
+              "expected_canonical": "Ko ka maakiti mi yahi",
+              "payload": {
+                "choices": [
+                  "Ko ka maakiti mi yahi",
+                  "Ko mi yahii ka maakiti",
+                  "Mi yahi ko maakiti",
+                  "Ka maakiti mi yahataa"
+                ]
+              },
+              "explanation_fr": "L'élément focalisé passe en tête après « Ko » et le verbe passe de l'assertif « yahii » à la forme focalisée courte « yahi »."
+            },
+            {
+              "code": "a2-l25-ex2",
+              "order": 2,
+              "concept_code": "fuf:gram:focus-ko",
+              "concept_granularity": "GRAMMAR_RULE",
+              "concept_title": "Focalisation clivée avec ko",
+              "modality": "recognition_qcm",
+              "phonological_focus": "",
+              "prompt_fr": "Dans « Ko min soodata nden fayande » (C'est moi qui achèterai cette marmite), pourquoi le verbe est-il « soodata » et non « sooday » ?",
+              "expected_canonical": "Parce que le focus « Ko » exige la forme relative/focalisée « -ata » au lieu de « -ay »",
+              "payload": {
+                "choices": [
+                  "Parce que le focus « Ko » exige la forme relative/focalisée « -ata » au lieu de « -ay »",
+                  "Parce que la phrase est négative",
+                  "Parce que c'est un verbe passif",
+                  "Parce que le sujet est au pluriel"
+                ]
+              },
+              "explanation_fr": "Après « Ko », l'inaccompli assertif « -ay » devient obligatoirement « -ata » (forme focalisée)."
+            },
+            {
+              "code": "a2-l25-ex3",
+              "order": 3,
+              "concept_code": "fuf:gram:focus-ko",
+              "concept_granularity": "GRAMMAR_RULE",
+              "concept_title": "Focalisation clivée avec ko",
+              "modality": "guided_morphology",
+              "phonological_focus": "",
+              "prompt_fr": "Focalise « Labe » dans « Miɗo yahude Labe » selon le modèle attesté : « Ko Labe mi ... e yahude ».",
+              "expected_canonical": "Ko Labe mi woni e yahude",
+              "payload": {
+                "hint": "Ko Labe mi woni e yahude",
+                "variants": [
+                  {
+                    "form": "ko labe mi woni e yahude",
+                    "kind": "case",
+                    "accept_without_penalty": true
+                  }
+                ]
+              },
+              "explanation_fr": "Au progressif, la focalisation utilise l'auxiliaire « woni » : « Ko Labe mi woni e yahude » (Miɗo Waawi Pular! p. 51)."
+            },
+            {
+              "code": "a2-l25-ex4",
+              "order": 4,
+              "concept_code": "fuf:gram:focus-ko",
+              "concept_granularity": "GRAMMAR_RULE",
+              "concept_title": "Focalisation clivée avec ko",
+              "modality": "recognition_qcm",
+              "phonological_focus": "",
+              "prompt_fr": "Que signifie « Ko jango mi yeeyata mban » ?",
+              "expected_canonical": "C'est demain que je le vendrai",
+              "payload": {
+                "choices": [
+                  "C'est demain que je le vendrai",
+                  "J'ai vendu hier",
+                  "Je ne vendrai pas demain",
+                  "Qui vendra demain ?"
+                ]
+              },
+              "explanation_fr": "« Ko jango » (c'est demain) + « mi yeeyata » (que je vendrai, forme focalisée en -ata)."
+            },
+            {
+              "code": "a2-l25-ex5",
+              "order": 5,
+              "concept_code": "fuf:gram:focus-ko",
+              "concept_granularity": "GRAMMAR_RULE",
+              "concept_title": "Focalisation clivée avec ko",
+              "modality": "free_written_recall",
+              "phonological_focus": "",
+              "prompt_fr": "Complète la phrase focalisée (fuc) : « Je m'appelle Kalidou » → « Mbiyetee-mi ... Kalidou ».",
+              "expected_canonical": "ko",
+              "payload": {
+                "hint": "2 lettres",
+                "variants": [
+                  {
+                    "form": "Ko",
+                    "kind": "case",
+                    "accept_without_penalty": true
+                  }
+                ]
+              },
+              "explanation_fr": "La particule « ko » introduit l'élément focalisé ou l'attribut identitaire dans toutes les variétés peules."
+            }
+          ]
+        },
+        {
+          "slug": "a2-l26-interrogatifs-qui-quoi-ou",
+          "order": 2,
+          "title_fr": "Poser des questions précises : qui, quoi, où ?",
+          "title_en": "Asking precise questions: who, what, where?",
+          "title_fuc": "Naamne : hol / hombo / honɗun / honto",
+          "objective_fr": "Construire des questions sur la personne, l'objet et le lieu en fuc et en fuf.",
+          "estimated_minutes": 7,
+          "max_new_lexemes": 6,
+          "competency": "GRAMMAR_MORPHOLOGY",
+          "source_code": "pc-gn-pular-2000",
+          "source_locator": "Competence 6 p. 51 & PC Mauritania Lesson 8 p. 12",
+          "learner_grammar_card_fr": "Les questions en peul sont elles-mêmes des phrases focalisées (d'où le verbe court en « -ata » / « -i ») : • Qui ? : « Ko hombo ... ? » (fuf) / « Hol mo ... ? » (fuc) — ex. « Ko hombo defata hiraande nden ? » (Qui prépare le dîner ?) ; • Quoi ? : « Ko honɗun ... ? » (fuf) / « Hol ko ... ? » (fuc) — ex. « Ko honɗun woni e muusude ma ? » (Qu'est-ce qui te fait mal ?) ; • Où ? : « Ko honto ... ? » (fuf) / « Holto ... ? » (fuc) — ex. « Holto njeyeɗaa ? » (D'où es-tu ?), « Ko honto mi jooɗoto ? » (Où vais-je m'asseoir ?).",
+          "linguist_grammar_card_fr": "Morphème interrogatif composé hol- / hon- + marque de classe (o → hombo, ɗum/ɗun → honɗun, to → honto/holto ; Caudill & Diallo 2000 p. 51 ; PC Mauritania p. 12). Syntaxe identique à la focalisation clivée.",
+          "exercises": [
+            {
+              "code": "a2-l26-ex1",
+              "order": 1,
+              "concept_code": "fuf:gram:interrogatifs-classe",
+              "concept_granularity": "GRAMMAR_RULE",
+              "concept_title": "Interrogatifs accordés (hombo/honɗun/honto)",
+              "modality": "recognition_qcm",
+              "phonological_focus": "",
+              "prompt_fr": "Que demande la phrase « Ko hombo defata hiraande nden ? »",
+              "expected_canonical": "Qui prépare le dîner ?",
+              "payload": {
+                "choices": [
+                  "Qui prépare le dîner ?",
+                  "Où est le dîner ?",
+                  "Que manges-tu au dîner ?",
+                  "Quand est le dîner ?"
+                ]
+              },
+              "explanation_fr": "« Ko hombo » (qui ?, classe personne o) + « defata » (prépare, forme focalisée) + « hiraande nden » (le dîner)."
+            },
+            {
+              "code": "a2-l26-ex2",
+              "order": 2,
+              "concept_code": "fuf:gram:interrogatifs-classe",
+              "concept_granularity": "GRAMMAR_RULE",
+              "concept_title": "Interrogatifs accordés (hombo/honɗun/honto)",
+              "modality": "recognition_qcm",
+              "phonological_focus": "",
+              "prompt_fr": "Comment demander « Qu'est-ce qui te fait mal ? » (chez le médecin) ?",
+              "expected_canonical": "Ko honɗun woni e muusude ma ?",
+              "payload": {
+                "choices": [
+                  "Ko honɗun woni e muusude ma ?",
+                  "Ko honto mi jooɗoto ?",
+                  "Ko hombo windata leter on ?",
+                  "Holto o jeyaa ?"
+                ]
+              },
+              "explanation_fr": "« Ko honɗun » interroge sur une chose / cause (« quoi ? ») : « Ko honɗun woni e muusude ma ? » (Miɗo Waawi Pular! p. 51)."
+            },
+            {
+              "code": "a2-l26-ex3",
+              "order": 3,
+              "concept_code": "fuf:gram:interrogatifs-classe",
+              "concept_granularity": "GRAMMAR_RULE",
+              "concept_title": "Interrogatifs accordés (hombo/honɗun/honto)",
+              "modality": "dialect_compare",
+              "phonological_focus": "",
+              "prompt_fr": "« Où ? » se dit « Holto » au Fuuta Tooro (fuc). Quelle est la forme correspondante au Fuuta Jaloo (fuf) ?",
+              "expected_canonical": "Ko honto",
+              "payload": {
+                "choices": [
+                  "Ko honto",
+                  "Ko hombo",
+                  "Ko honɗun",
+                  "Jam tan"
+                ]
+              },
+              "explanation_fr": "Correspondance régulière : « Holto » (fuc) ↔ « Ko honto » (fuf), tous deux formés sur la base interrogative + locatif « to »."
+            },
+            {
+              "code": "a2-l26-ex4",
+              "order": 4,
+              "concept_code": "fuf:gram:interrogatifs-classe",
+              "concept_granularity": "GRAMMAR_RULE",
+              "concept_title": "Interrogatifs accordés (hombo/honɗun/honto)",
+              "modality": "recognition_qcm",
+              "phonological_focus": "",
+              "prompt_fr": "Que signifie « Ko honto loototoɗaa ? »",
+              "expected_canonical": "Où te laves-tu ?",
+              "payload": {
+                "choices": [
+                  "Où te laves-tu ?",
+                  "Qui se lave ?",
+                  "Que bois-tu ?",
+                  "Où vas-tu dormir ?"
+                ]
+              },
+              "explanation_fr": "« Ko honto » (où ?) + « loototoɗaa » (te laves-tu, voix moyenne focalisée avec inversion du sujet « -ɗaa »)."
+            },
+            {
+              "code": "a2-l26-ex5",
+              "order": 5,
+              "concept_code": "fuc:gram:interrogatifs-classe",
+              "concept_granularity": "GRAMMAR_RULE",
+              "concept_title": "Interrogatifs accordés (holto/hol)",
+              "modality": "free_written_recall",
+              "phonological_focus": "",
+              "prompt_fr": "Écris en Pulaar du Fuuta Tooro (fuc) : « D'où vient-il / D'où vient-elle ? » (PC Mauritania p. 12).",
+              "expected_canonical": "Holto o jeyaa?",
+              "payload": {
+                "hint": "Holto o jey...",
+                "variants": [
+                  {
+                    "form": "Holto o jeyaa",
+                    "kind": "punct",
+                    "accept_without_penalty": true
+                  },
+                  {
+                    "form": "holto o jeyaa",
+                    "kind": "case",
+                    "accept_without_penalty": true
+                  }
+                ]
+              },
+              "explanation_fr": "« Holto o jeyaa? » (litt. Où est-il/elle originaire ?). Réponse : « O jeyaa ko ... »."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "level": "A2",
+      "slug": "a2-u9-extensions-verbales-diallo",
+      "order": 3,
+      "title_fr": "Unité 9 — Les extensions verbales : la fabrique des mots",
+      "title_en": "Unit 9 — Verbal extensions: building new verbs from roots",
+      "theme_summary_fr": "Multiplier son vocabulaire verbal grâce aux suffixes dérivationnels documentés dans la thèse de Mamadou Saliou Diallo (1992).",
+      "lessons": [
+        {
+          "slug": "a2-l27-extensions-reversive-causative-associative",
+          "order": 1,
+          "title_fr": "Extensions réversive (-t-), causative (-n-) et associative (-d-)",
+          "title_en": "Reversive (-t-), causative (-n-) and associative (-d-) extensions",
+          "title_fuc": "Jokke gollal : -t- (waylitgol), -n- (waɗnugol), -d- (waɗdugol)",
+          "objective_fr": "Comprendre comment une seule racine verbale génère plusieurs sens précis par suffixation.",
+          "estimated_minutes": 8,
+          "max_new_lexemes": 6,
+          "competency": "GRAMMAR_MORPHOLOGY",
+          "source_code": "diallo-1992-suffixation",
+          "source_locator": "Chapitre III — Zone de dérivation radicale (extensions -t-, -n-, -d-)",
+          "learner_grammar_card_fr": "En peul, on crée la majorité des verbes en greffant des extensions (jokke) sur une racine courte : • « -t- / -it- » (réversif ou répétitif) : « uddude » (fermer) → « udditde / udditugol » (ouvrir, défaire l'action !) ; • « -n- / -in- » (causatif : faire faire) : « janngude » (étudier) → « jannginde » (enseigner = faire étudier) ; « yarde » (boire) → « yarnude » (abreuver / faire boire) ; • « -d- / -id- » (associatif : faire ensemble) : « yahde » (aller) → « yahdude / yaadugol » (aller ensemble).",
+          "linguist_grammar_card_fr": "Zone A (dérivation radicale) de la thèse de M. S. Diallo (1992, Univ. Mohammed V, pp. 22 et chap. III) : extensions productives pan-peules -t- (réversif/itératif), -n- (causatif), -d- (comitatif/associatif). Attesté aussi dans Puɗɗirka Maasina p. 31 (yarnee maafe = faire boire la sauce) et Miɗo Waawi Pular! p. 41 (udditu).",
+          "exercises": [
+            {
+              "code": "a2-l27-ex1",
+              "order": 1,
+              "concept_code": "pandial:morph:ext-reversive-t",
+              "concept_granularity": "MORPH_RULE",
+              "concept_title": "Extension réversive/répétitive -t-/-it-",
+              "modality": "recognition_qcm",
+              "phonological_focus": "",
+              "prompt_fr": "Sachant que « udd- » signifie « fermer », que signifie « uddit- » (avec l'extension réversive -it-) ?",
+              "expected_canonical": "Ouvrir (inverser l'action de fermer)",
+              "payload": {
+                "choices": [
+                  "Ouvrir (inverser l'action de fermer)",
+                  "Fermer ensemble",
+                  "Faire fermer par quelqu'un",
+                  "Fermer loin d'ici"
+                ]
+              },
+              "explanation_fr": "L'extension « -t- / -it- » inverse une action réversible (« udd- » fermer → « uddit- » ouvrir) ou marque la répétition."
+            },
+            {
+              "code": "a2-l27-ex2",
+              "order": 2,
+              "concept_code": "pandial:morph:ext-causative-n",
+              "concept_granularity": "MORPH_RULE",
+              "concept_title": "Extension causative -n-/-in-",
+              "modality": "recognition_qcm",
+              "phonological_focus": "",
+              "prompt_fr": "À partir de « janng- » (étudier), que forme l'extension causative « -in- » dans « jannginde » ?",
+              "expected_canonical": "Enseigner (faire étudier)",
+              "payload": {
+                "choices": [
+                  "Enseigner (faire étudier)",
+                  "Étudier ensemble",
+                  "Oublier ses études",
+                  "Étudier au loin"
+                ]
+              },
+              "explanation_fr": "L'extension causative « -n- / -in- » signifie « faire faire l'action » : « jannginde » = faire étudier = enseigner."
+            },
+            {
+              "code": "a2-l27-ex3",
+              "order": 3,
+              "concept_code": "pandial:morph:ext-causative-n",
+              "concept_granularity": "MORPH_RULE",
+              "concept_title": "Extension causative -n-/-in-",
+              "modality": "guided_morphology",
+              "phonological_focus": "",
+              "prompt_fr": "Dans *Puɗɗirka Maasina* (p. 31), « jommbaajo debbo oo yarnee maafe » (on fait boire la sauce à la mariée) vient de « yar- » (boire) + quelle extension ?",
+              "expected_canonical": "-n-",
+              "payload": {
+                "hint": "Une seule consonne (causatif)",
+                "variants": [
+                  {
+                    "form": "n",
+                    "kind": "hyphen_omitted",
+                    "accept_without_penalty": true
+                  }
+                ]
+              },
+              "explanation_fr": "Racine « yar- » (boire) + causatif « -n- » → « yarn- » (faire boire / abreuver) + passif « -ee » = « yarnee »."
+            },
+            {
+              "code": "a2-l27-ex4",
+              "order": 4,
+              "concept_code": "pandial:morph:ext-associative-d",
+              "concept_granularity": "MORPH_RULE",
+              "concept_title": "Extension associative -d-/-id-",
+              "modality": "recognition_qcm",
+              "phonological_focus": "",
+              "prompt_fr": "Dans la thèse de M. S. Diallo (p. viii), que signifie « yahdude / yaadugol » (racine « yah- » + « -d- ») ?",
+              "expected_canonical": "Aller ensemble",
+              "payload": {
+                "choices": [
+                  "Aller ensemble",
+                  "Revenir en arrière",
+                  "Faire partir quelqu'un",
+                  "Refuser d'aller"
+                ]
+              },
+              "explanation_fr": "L'extension associative « -d- / -id- » indique que l'action est accomplie ensemble ou en totalité."
+            },
+            {
+              "code": "a2-l27-ex5",
+              "order": 5,
+              "concept_code": "pandial:morph:ext-reversive-t",
+              "concept_granularity": "MORPH_RULE",
+              "concept_title": "Extension réversive/répétitive -t-/-it-",
+              "modality": "free_written_recall",
+              "phonological_focus": "",
+              "prompt_fr": "Écris le radical (ou impératif singulier) de « ouvrir » formé sur « udd- » + « -it- » (+ u).",
+              "expected_canonical": "udditu",
+              "payload": {
+                "hint": "udd + it + u",
+                "variants": [
+                  {
+                    "form": "uddit",
+                    "kind": "stem_only",
+                    "accept_without_penalty": true,
+                    "guidance": "Radical exact ! Impératif : udditu."
+                  },
+                  {
+                    "form": "Udditu",
+                    "kind": "case",
+                    "accept_without_penalty": true
+                  }
+                ]
+              },
+              "explanation_fr": "« Udditu ! » (Ouvre !), attesté dans « Wata on udditu baafal ngal » (Miɗo Waawi Pular! p. 41)."
+            }
+          ]
+        },
+        {
+          "slug": "a2-l28-extensions-instrumentale-benefactive-distale",
+          "order": 2,
+          "title_fr": "Extensions instrumentale (-r-), bénéfactive (-an-) et distale (-oy-)",
+          "title_en": "Instrumental (-r-), benefactive (-an-) and distal (-oy-) extensions",
+          "title_fuc": "Jokke gollal : -r- (kuutorɗe), -an- (fawaade), -oy- (woɗɗude)",
+          "objective_fr": "Identifier les suffixes -r- (moyen/manière), -an- (pour quelqu'un) et -oy- (aller faire ailleurs).",
+          "estimated_minutes": 8,
+          "max_new_lexemes": 6,
+          "competency": "GRAMMAR_MORPHOLOGY",
+          "source_code": "diallo-1992-suffixation",
+          "source_locator": "Chapitre III (extensions -r-, -an-, -oy-) & Puɗɗirka Maasina pp. 31, 46",
+          "learner_grammar_card_fr": "Trois autres extensions très fréquentes dans les récits authentiques : • « -r- / -ir- » (instrumental / manière) : « wind- » (écrire) → « bindirgal » (stylo, instrument pour écrire) ; « piyrete » (être frappé AVEC un bâton, *Puɗɗirka Maasina* p. 81 : « sawru wooturu piyrete ɗon ») ; • « -an- » (bénéfactif : pour / envers quelqu'un) : « doganat » (courir vers/pour, p. 31), « jaɓana mo » (accepter pour lui, p. 46) ; • « -oy- » (distal : aller faire là-bas) : « walloyde » (aller aider là-bas, p. 31), « kirsoytee » (aller être égorgés là-bas, p. 46).",
+          "linguist_grammar_card_fr": "Extensions verbales -r- (modal/instrumental), -an- (bénéfactif/applicatif) et -oy- (locatif distal / itif) analysées dans M. S. Diallo (1992, chap. III) et attestées en contexte dans Puɗɗirka Maasina (pp. 31, 46, 81).",
+          "exercises": [
+            {
+              "code": "a2-l28-ex1",
+              "order": 1,
+              "concept_code": "pandial:morph:ext-distale-oy",
+              "concept_granularity": "MORPH_RULE",
+              "concept_title": "Extension distale -oy- (aller faire ailleurs)",
+              "modality": "recognition_qcm",
+              "phonological_focus": "",
+              "prompt_fr": "Dans *Puɗɗirka Maasina* (p. 31), « walloyde jommbaajo debbo oo » vient de « wall- » (aider) + « -oy- ». Quelle nuance ajoute « -oy- » ?",
+              "expected_canonical": "Aller aider ailleurs / se déplacer là-bas pour aider",
+              "payload": {
+                "choices": [
+                  "Aller aider ailleurs / se déplacer là-bas pour aider",
+                  "Aider de nouveau",
+                  "Aider avec un outil",
+                  "Refuser d'aider"
+                ]
+              },
+              "explanation_fr": "L'extension distale « -oy- » indique que l'action s'accomplit après déplacement vers un autre lieu."
+            },
+            {
+              "code": "a2-l28-ex2",
+              "order": 2,
+              "concept_code": "pandial:morph:ext-benefactive-an",
+              "concept_granularity": "MORPH_RULE",
+              "concept_title": "Extension bénéfactive -an- (pour quelqu'un)",
+              "modality": "recognition_qcm",
+              "phonological_focus": "",
+              "prompt_fr": "Dans « fedde ndee jaɓana mo » (p. 46), quel sens l'extension « -an- » ajoute-t-elle à « jaɓ- » (accepter) ?",
+              "expected_canonical": "Accepter POUR lui / en sa faveur",
+              "payload": {
+                "choices": [
+                  "Accepter POUR lui / en sa faveur",
+                  "Accepter ensemble",
+                  "Faire accepter",
+                  "Accepter loin d'ici"
+                ]
+              },
+              "explanation_fr": "L'extension « -an- » introduit un bénéficiaire (faire l'action pour ou envers quelqu'un)."
+            },
+            {
+              "code": "a2-l28-ex3",
+              "order": 3,
+              "concept_code": "pandial:morph:ext-instrumentale-r",
+              "concept_granularity": "MORPH_RULE",
+              "concept_title": "Extension instrumentale/modale -r-/-ir-",
+              "modality": "recognition_qcm",
+              "phonological_focus": "",
+              "prompt_fr": "Dans le proverbe de *Puɗɗirka Maasina* (p. 81) « sawru wooturu piyrete ɗon » (vous serez frappés d'un même bâton), quel rôle joue « -r- » dans « piy-r-ete » ?",
+              "expected_canonical": "Il relie le verbe « fiy- » (frapper) à l'instrument « sawru » (bâton)",
+              "payload": {
+                "choices": [
+                  "Il relie le verbe « fiy- » (frapper) à l'instrument « sawru » (bâton)",
+                  "Il indique le passé révolu",
+                  "Il marque la négation",
+                  "Il indique le pluriel du bâton"
+                ]
+              },
+              "explanation_fr": "L'extension « -r- / -ir- » (instrumentale) permet d'introduire directement l'outil ou la manière sans préposition."
+            },
+            {
+              "code": "a2-l28-ex4",
+              "order": 4,
+              "concept_code": "pandial:morph:ext-benefactive-an",
+              "concept_granularity": "MORPH_RULE",
+              "concept_title": "Extension bénéfactive -an- (pour quelqu'un)",
+              "modality": "guided_morphology",
+              "phonological_focus": "",
+              "prompt_fr": "Quelle extension verbale (2 lettres) signifie « pour / en faveur de quelqu'un » ?",
+              "expected_canonical": "-an-",
+              "payload": {
+                "hint": "-a...",
+                "variants": [
+                  {
+                    "form": "an",
+                    "kind": "hyphen_omitted",
+                    "accept_without_penalty": true
+                  }
+                ]
+              },
+              "explanation_fr": "L'extension bénéfactive « -an- » s'ajoute directement à la racine (ex. « def-an-de » cuisiner pour quelqu'un)."
+            },
+            {
+              "code": "a2-l28-ex5",
+              "order": 5,
+              "concept_code": "pandial:morph:ext-distale-oy",
+              "concept_granularity": "MORPH_RULE",
+              "concept_title": "Extension distale -oy- (aller faire ailleurs)",
+              "modality": "guided_morphology",
+              "phonological_focus": "",
+              "prompt_fr": "Quelle extension verbale (2 lettres) signifie « aller faire l'action là-bas » ?",
+              "expected_canonical": "-oy-",
+              "payload": {
+                "hint": "-o...",
+                "variants": [
+                  {
+                    "form": "oy",
+                    "kind": "hyphen_omitted",
+                    "accept_without_penalty": true
+                  }
+                ]
+              },
+              "explanation_fr": "« -oy- » marque l'action réalisée à distance (« walloyde » aller aider, « kirsoytee » aller être égorgés)."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "level": "A2",
+      "slug": "a2-u10-pieges-tokoraaje",
+      "order": 4,
+      "title_fr": "Unité 10 — Déjouer les faux-amis interdialectaux (Tokoraaje)",
+      "title_en": "Unit 10 — Mastering inter-dialectal false friends (Tokoraaje)",
+      "theme_summary_fr": "Éviter les malentendus célèbres entre Fuuta Tooro (fuc) et Fuuta Jaloo (fuf) grâce au corpus Tokoraaje.",
+      "lessons": [
+        {
+          "slug": "a2-l29-tokoraaje-quotidien-ecole-maison",
+          "order": 1,
+          "title_fr": "Tokoraaje du quotidien : duɗal, danki, suudu et repas",
+          "title_en": "Everyday Tokoraaje: duɗal, danki, suudu and meals",
+          "title_fuc": "Tokoraaje ñalawma : duɗal, danki e wuro",
+          "objective_fr": "Identifier les mots identiques qui changent de sens entre le Fuuta Tooro et le Fuuta Jaloo.",
+          "estimated_minutes": 6,
+          "max_new_lexemes": 6,
+          "competency": "DIALECT_COMPARISON",
+          "source_code": "tokoraaje-xlsx",
+          "source_locator": "Corpus TOKORAAJE.xlsx (entrées duɗal, danki, ɓoggol, etc.)",
+          "learner_grammar_card_fr": "Les « Tokoraaje » (homonymes / faux-amis entre variétés peules) sont célèbres et souvent très drôles ! • « Duɗal » : école (coranique ou moderne) au Fuuta Tooro & Fuuta Jaloo, mais peut aussi désigner le feu de camp pastoral du troupeau selon la région ; • « Danki » : lit / estrade au Fuuta Tooro (fuc) ↔ abri / hangar ombragé (ou cour) ailleurs ; Savoir reconnaître un Tokoraajo évite de croire à une erreur là où il s'agit simplement d'une autre variété peule.",
+          "linguist_grammar_card_fr": "Faux-amis interdialectaux issus du corpus TOKORAAJE.xlsx (357 entrées NFC). Principe didactique : jamais de hiérarchisation entre variétés, distinction stricte entre erreur et divergence sémantique régionale.",
+          "exercises": [
+            {
+              "code": "a2-l29-ex1",
+              "order": 1,
+              "concept_code": "pandial:tokoraaje:principes",
+              "concept_granularity": "DIALECT_RULE",
+              "concept_title": "Identifier un faux-ami Tokoraajo",
+              "modality": "recognition_qcm",
+              "phonological_focus": "",
+              "prompt_fr": "Qu'appelle-t-on un « Tokoraajo » (pluriel « Tokoraaje ») en linguistique peule ?",
+              "expected_canonical": "Un mot de même forme (homonyme) qui change de sens selon les variétés peules",
+              "payload": {
+                "choices": [
+                  "Un mot de même forme (homonyme) qui change de sens selon les variétés peules",
+                  "Une faute d'orthographe sur les crochets ɓ/ɗ",
+                  "Un verbe irrégulier du passé",
+                  "Un emprunt récent à l'anglais"
+                ]
+              },
+              "explanation_fr": "Littéralement « homonyme » : un mot partagé par plusieurs régions peules mais dont le sens a divergé."
+            },
+            {
+              "code": "a2-l29-ex2",
+              "order": 2,
+              "concept_code": "pandial:tokoraaje:danki-dudal",
+              "concept_granularity": "DIALECT_RULE",
+              "concept_title": "Faux-amis fréquents (danki, duɗal)",
+              "modality": "dialect_compare",
+              "phonological_focus": "",
+              "prompt_fr": "Un locuteur du Fuuta Tooro parle de « danki » (lit/estrade) tandis qu'un locuteur d'une autre variété pense à un abri ombragé. De quel phénomène s'agit-il ?",
+              "expected_canonical": "Un Tokoraajo (faux-ami sémantique interdialectal)",
+              "payload": {
+                "choices": [
+                  "Un Tokoraajo (faux-ami sémantique interdialectal)",
+                  "Une erreur de classe nominale",
+                  "Une mutation consonantique",
+                  "Une négation verbale"
+                ]
+              },
+              "explanation_fr": "Aucun des deux locuteurs n'a tort : c'est un glissement sémantique attesté entre variétés peules."
+            },
+            {
+              "code": "a2-l29-ex3",
+              "order": 3,
+              "concept_code": "pandial:tokoraaje:danki-dudal",
+              "concept_granularity": "DIALECT_RULE",
+              "concept_title": "Faux-amis fréquents (danki, duɗal)",
+              "modality": "recognition_qcm",
+              "phonological_focus": "",
+              "prompt_fr": "Comment un apprenant du Fuuta Tooro doit-il réagir face à une graphie attestée du Fuuta Jaloo comme « ndiyan » (eau) au lieu de « ndiyam » ?",
+              "expected_canonical": "Reconnaître une variante dialectale légitime (-n en fuf vs -m en fuc), sans la juger fautive",
+              "payload": {
+                "choices": [
+                  "Reconnaître une variante dialectale légitime (-n en fuf vs -m en fuc), sans la juger fautive",
+                  "La corriger comme une erreur grave de grammaire",
+                  "Supposer que le mot signifie autre chose",
+                  "Remplacer tous les -m par -n en fuc"
+                ]
+              },
+              "explanation_fr": "La nasalisation finale -m (fuc) ↔ -n (fuf) est une correspondance phonologique régulière, jamais une « faute »."
+            },
+            {
+              "code": "a2-l29-ex4",
+              "order": 4,
+              "concept_code": "pandial:tokoraaje:danki-dudal",
+              "concept_granularity": "DIALECT_RULE",
+              "concept_title": "Faux-amis fréquents (danki, duɗal)",
+              "modality": "free_written_recall",
+              "phonological_focus": "hooked_consonant",
+              "prompt_fr": "Écris le mot pulaar pour « l'école (coranique / traditionnelle) » avec son crochet ɗ.",
+              "expected_canonical": "duɗal",
+              "payload": {
+                "hint": "du + ɗal",
+                "variants": [
+                  {
+                    "form": "Duɗal",
+                    "kind": "case",
+                    "accept_without_penalty": true
+                  }
+                ]
+              },
+              "explanation_fr": "« Duɗal » comporte le « ɗ » implosif et appartient à la classe « ngal »."
+            },
+            {
+              "code": "a2-l29-ex5",
+              "order": 5,
+              "concept_code": "pandial:tokoraaje:principes",
+              "concept_granularity": "DIALECT_RULE",
+              "concept_title": "Identifier un faux-ami Tokoraajo",
+              "modality": "recognition_qcm",
+              "phonological_focus": "",
+              "prompt_fr": "Pourquoi le moteur FSRS de Pulaar Pandialectal attribue-t-il une difficulté initiale plus élevée (6,5) aux divergences structurales / faux-amis ?",
+              "expected_canonical": "Parce que le risque d'interférence depuis sa variété principale est plus fort qu'avec un mot inconnu",
+              "payload": {
+                "choices": [
+                  "Parce que le risque d'interférence depuis sa variété principale est plus fort qu'avec un mot inconnu",
+                  "Pour punir l'apprenant en lui retirant des points",
+                  "Parce que ces mots sont interdits à l'oral",
+                  "Pour masquer ces mots aux débutants jusqu'au niveau C2"
+                ]
+              },
+              "explanation_fr": "Un faux-ami demande un contrôle conscient plus fort : le transfert positif est nul (stabilité initiale 1 jour, révision rapprochée)."
+            }
+          ]
+        },
+        {
+          "slug": "a2-l30-tokoraaje-correspondances-regulieres",
+          "order": 2,
+          "title_fr": "Correspondances régulières fuc ↔ fuf : -m/-n, infinitifs et mutation",
+          "title_en": "Regular correspondences fuc ↔ fuf: -m/-n, infinitives and mutation",
+          "title_fuc": "Nandugol hakkunde Fuuta Tooro e Fuuta Jaloo",
+          "objective_fr": "Distinguer les correspondances régulières prévisibles des divergences structurales (ex. mutation verbale plurielle).",
+          "estimated_minutes": 7,
+          "max_new_lexemes": 5,
+          "competency": "DIALECT_COMPARISON",
+          "source_code": "bah-sih-align",
+          "source_locator": "Alignements fuc ↔ fuf (liste_gemini_etape_1.csv & Caudill/Diallo 2000)",
+          "learner_grammar_card_fr": "Trois ponts réguliers entre Fuuta Tooro (fuc) et Fuuta Jaloo (fuf) : 1) Classe « ɗam / ɗan » : finale « -m » en fuc (« ndiyam », « kosam ») ↔ « -n » en fuf (« ndiyan », « kosan ») ; 2) Infinitifs : « -de / -aade / -eede » (fuc) ↔ « -ugol / -agol / -egol » (fuf) ; 3) Mutation initiale des verbes au pluriel : obligatoire en fuc (« o yahi » → « ɓe njahi »), absente en fuf (« o yahii » → « ɓe yahii ») !",
+          "linguist_grammar_card_fr": "Divergence morphosyntaxique majeure : conservation de l'alternance consonantique initiale verbale au pluriel en fuc/ffm/fub (y → nj, w → ng, f → p, s → c, h → k) vs neutralisation en fuf (has_plural_verb_initial_mutation=False).",
+          "exercises": [
+            {
+              "code": "a2-l30-ex1",
+              "order": 1,
+              "concept_code": "pandial:morph:mutation-pluriel-fuc-fuf",
+              "concept_granularity": "DIALECT_RULE",
+              "concept_title": "Mutation verbale plurielle : fuc vs fuf",
+              "modality": "dialect_compare",
+              "phonological_focus": "",
+              "prompt_fr": "Au Fuuta Tooro (fuc), « O yahi » (il est allé) devient « Ɓe njahi » (ils sont allés). Quelle forme dit-on au Fuuta Jaloo (fuf) ?",
+              "expected_canonical": "Ɓe yahii (sans mutation initiale)",
+              "payload": {
+                "choices": [
+                  "Ɓe yahii (sans mutation initiale)",
+                  "Ɓe njahii",
+                  "Ɓe pahii",
+                  "Ɓe kahii"
+                ]
+              },
+              "explanation_fr": "Le Pular du Fuuta Jaloo (fuf) a neutralisé la mutation consonantique initiale des verbes au pluriel : « O yahii » → « Ɓe yahii »."
+            },
+            {
+              "code": "a2-l30-ex2",
+              "order": 2,
+              "concept_code": "pandial:phon:finale-m-n",
+              "concept_granularity": "DIALECT_RULE",
+              "concept_title": "Correspondance finale -m (fuc) ↔ -n (fuf)",
+              "modality": "dialect_compare",
+              "phonological_focus": "",
+              "prompt_fr": "Au Fuuta Tooro on écrit « kosam » (lait) et « ndiyam » (eau). Comment s'écrivent-ils au Fuuta Jaloo (fuf) ?",
+              "expected_canonical": "kosan et ndiyan",
+              "payload": {
+                "choices": [
+                  "kosan et ndiyan",
+                  "kosal et ndiyal",
+                  "kosam et ndiyam",
+                  "kosu et ndiyu"
+                ]
+              },
+              "explanation_fr": "La nasale finale de la classe « ɗam » (fuc) correspond régulièrement à « -n » (« ɗan ») en Pular du Fuuta Jaloo (fuf)."
+            },
+            {
+              "code": "a2-l30-ex3",
+              "order": 3,
+              "concept_code": "pandial:morph:mutation-pluriel-fuc-fuf",
+              "concept_granularity": "DIALECT_RULE",
+              "concept_title": "Mutation verbale plurielle : fuc vs fuf",
+              "modality": "recognition_qcm",
+              "phonological_focus": "",
+              "prompt_fr": "Dans le tableau des classes nominales, pourquoi le Fuuta Jaloo (fuf) en compte-t-il 24 contre 22 au Fuuta Tooro (fuc) ?",
+              "expected_canonical": "Parce que le fuf distingue notamment des diminutifs spécifiques (kun / koy) et la classe ɗan",
+              "payload": {
+                "choices": [
+                  "Parce que le fuf distingue notamment des diminutifs spécifiques (kun / koy) et la classe ɗan",
+                  "Parce que le fuc n'a pas de pluriels",
+                  "Parce que les linguistes ont inventé deux classes en plus",
+                  "Parce que le fuf n'utilise pas d'accords"
+                ]
+              },
+              "explanation_fr": "Comparaison attestée : 22 classes fuc (Sylla 1982 / SN-2005) vs 24 classes fuf (Caudill & Diallo 2000, Table 4)."
+            },
+            {
+              "code": "a2-l30-ex4",
+              "order": 4,
+              "concept_code": "pandial:phon:finale-m-n",
+              "concept_granularity": "DIALECT_RULE",
+              "concept_title": "Correspondance finale -m (fuc) ↔ -n (fuf)",
+              "modality": "free_written_recall",
+              "phonological_focus": "hooked_consonant",
+              "prompt_fr": "Écris « ils sont allés » en Pulaar du Fuuta Tooro (avec mutation y → nj).",
+              "expected_canonical": "Ɓe njahi",
+              "payload": {
+                "hint": "Ɓe nj...",
+                "variants": [
+                  {
+                    "form": "ɓe njahi",
+                    "kind": "case",
+                    "accept_without_penalty": true
+                  },
+                  {
+                    "form": "Ɓe njahii",
+                    "kind": "vowel_len",
+                    "accept_without_penalty": true
+                  }
+                ]
+              },
+              "explanation_fr": "En fuc, le sujet pluriel « Ɓe » déclenche la mutation de « yah- » en « njah- » : « Ɓe njahi »."
+            },
+            {
+              "code": "a2-l30-ex5",
+              "order": 5,
+              "concept_code": "pandial:morph:infinitif-fuc-fuf",
+              "concept_granularity": "DIALECT_RULE",
+              "concept_title": "Infinitif actif fuc (-de) vs fuf (-ugol)",
+              "modality": "recognition_qcm",
+              "phonological_focus": "",
+              "prompt_fr": "Relie « ñaamde » (fuc) à son équivalent infinitif exact en Pular du Fuuta Jaloo (fuf).",
+              "expected_canonical": "ñaamugol",
+              "payload": {
+                "choices": [
+                  "ñaamugol",
+                  "ñaamagol",
+                  "ñaamegol",
+                  "ñaamɗam"
+                ]
+              },
+              "explanation_fr": "Infinitif actif : « -de / -ude » (fuc) ↔ « -ugol » (fuf) : « ñaamde » ↔ « ñaamugol »."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "level": "B1",
+      "slug": "b1-u11-modaux-comparaisons-adjectifs",
+      "order": 2,
+      "title_fr": "Unité 11 — Verbes modaux, comparaisons et vrais adjectifs",
+      "title_en": "Unit 11 — Modal verbs, comparisons and true adjectives",
+      "theme_summary_fr": "Parler avec naturel grâce aux verbes modaux peuls, au comparatif « ɓur- » et aux adjectifs non participiaux.",
+      "lessons": [
+        {
+          "slug": "b1-l31-verbes-modaux-peuls",
+          "order": 1,
+          "title_fr": "Les verbes modaux : vite (yaaw-), longtemps (juut-), souvent (duuɗ-)",
+          "title_en": "Modal verbs: quickly (yaaw-), long (juut-), often (duuɗ-)",
+          "title_fuc": "Golle ballitooje : yaaw-, wayr-, duuɗ-, juut-",
+          "objective_fr": "Remplacer les adverbes français par les constructions à verbe modal idiomatiques du peul.",
+          "estimated_minutes": 8,
+          "max_new_lexemes": 6,
+          "competency": "GRAMMAR_MORPHOLOGY",
+          "source_code": "pc-gn-pular-2000",
+          "source_locator": "Competence 8 [TRAVEL & DIRECTIONS], p. 71 (Modal verbs)",
+          "learner_grammar_card_fr": "Là où le français emploie un adverbe (« vite », « souvent », « longtemps »), le peul naturel emploie un verbe modal suivi d'un infinitif : • « yaaw- » (être rapide) : « O yaawii faamude » (Elle a compris vite) ; • « wayr- » (faire longtemps depuis) : « Mi wayrii maa yi'ude » (Ça fait longtemps que je ne t'ai pas vu·e) ; • « duuɗ- / ɗuuɗ- » (être fréquent) : « Himo ɗuuɗi yahude » (Il va souvent) ; • « juut- » (être long) : « Mi juutii ɗaanaade » (J'ai dormi longtemps).",
+          "linguist_grammar_card_fr": "Constructions sérielles / auxiliaires modaux attestées dans Caudill & Diallo (2000, Competence 8 p. 71) : verbe d'état/qualité conjugué (yaaw-, wayr-, ɗuuɗ-, juut-) + complément infinitif (-ude/-aade). Structure pan-peule essentielle pour sortir du calque du français.",
+          "exercises": [
+            {
+              "code": "b1-l31-ex1",
+              "order": 1,
+              "concept_code": "pandial:gram:verbes-modaux",
+              "concept_granularity": "GRAMMAR_RULE",
+              "concept_title": "Verbes modaux + infinitif (yaaw-, wayr-, juut-)",
+              "modality": "recognition_qcm",
+              "phonological_focus": "",
+              "prompt_fr": "Comment traduit-on idiomatiquement « Elle a compris vite » en peul ?",
+              "expected_canonical": "O yaawii faamude",
+              "payload": {
+                "choices": [
+                  "O yaawii faamude",
+                  "O faamii yaaw",
+                  "O juutii faamude",
+                  "O wayrii faamude"
+                ]
+              },
+              "explanation_fr": "On conjugue le verbe modal « yaaw- » (être rapide) suivi de l'infinitif « faamude » (comprendre)."
+            },
+            {
+              "code": "b1-l31-ex2",
+              "order": 2,
+              "concept_code": "pandial:gram:verbes-modaux",
+              "concept_granularity": "GRAMMAR_RULE",
+              "concept_title": "Verbes modaux + infinitif (yaaw-, wayr-, juut-)",
+              "modality": "recognition_qcm",
+              "phonological_focus": "",
+              "prompt_fr": "Que signifie l'expression très fréquente « Mi wayrii maa yi'ude » ?",
+              "expected_canonical": "Ça fait longtemps que je ne t'ai pas vu(e)",
+              "payload": {
+                "choices": [
+                  "Ça fait longtemps que je ne t'ai pas vu(e)",
+                  "Je t'ai vu(e) très vite",
+                  "Je te vois souvent",
+                  "J'ai dormi longtemps"
+                ]
+              },
+              "explanation_fr": "Le verbe modal « wayr- » exprime le long temps écoulé depuis la dernière fois qu'une action a eu lieu."
+            },
+            {
+              "code": "b1-l31-ex3",
+              "order": 3,
+              "concept_code": "pandial:gram:verbes-modaux",
+              "concept_granularity": "GRAMMAR_RULE",
+              "concept_title": "Verbes modaux + infinitif (yaaw-, wayr-, juut-)",
+              "modality": "recognition_qcm",
+              "phonological_focus": "",
+              "prompt_fr": "Dans « Mi juutii ɗaanaade », quel sens exprime « juutii » ?",
+              "expected_canonical": "Longtemps (j'ai dormi longtemps)",
+              "payload": {
+                "choices": [
+                  "Longtemps (j'ai dormi longtemps)",
+                  "Souvent",
+                  "Vite",
+                  "Rarement"
+                ]
+              },
+              "explanation_fr": "« juut- » (être long) + infinitif « ɗaanaade » (dormir) = dormir longtemps."
+            },
+            {
+              "code": "b1-l31-ex4",
+              "order": 4,
+              "concept_code": "pandial:gram:verbes-modaux",
+              "concept_granularity": "GRAMMAR_RULE",
+              "concept_title": "Verbes modaux + infinitif (yaaw-, wayr-, juut-)",
+              "modality": "guided_morphology",
+              "phonological_focus": "hooked_consonant",
+              "prompt_fr": "Complète « Il va souvent » avec le verbe modal « ɗuuɗi » : « Himo ... yahude ».",
+              "expected_canonical": "Himo ɗuuɗi yahude",
+              "payload": {
+                "hint": "Himo ɗuuɗi yahude",
+                "variants": [
+                  {
+                    "form": "himo ɗuuɗi yahude",
+                    "kind": "case",
+                    "accept_without_penalty": true
+                  }
+                ]
+              },
+              "explanation_fr": "« Himo ɗuuɗi yahude » (Il va souvent / il est fréquent à aller, Miɗo Waawi Pular! p. 71)."
+            },
+            {
+              "code": "b1-l31-ex5",
+              "order": 5,
+              "concept_code": "pandial:gram:verbes-modaux",
+              "concept_granularity": "GRAMMAR_RULE",
+              "concept_title": "Verbes modaux + infinitif (yaaw-, wayr-, juut-)",
+              "modality": "free_written_recall",
+              "phonological_focus": "",
+              "prompt_fr": "Écris la phrase attestée : « Elle a compris vite ».",
+              "expected_canonical": "O yaawii faamude",
+              "payload": {
+                "hint": "O yaa... faamude",
+                "variants": [
+                  {
+                    "form": "o yaawii faamude",
+                    "kind": "case",
+                    "accept_without_penalty": true
+                  }
+                ]
+              },
+              "explanation_fr": "Verbe modal « yaawii » + infinitif « faamude » = « O yaawii faamude »."
+            }
+          ]
+        },
+        {
+          "slug": "b1-l32-comparatif-bur-vrais-adjectifs",
+          "order": 2,
+          "title_fr": "Comparer avec « ɓur- » et maîtriser les vrais adjectifs",
+          "title_en": "Comparing with 'ɓur-' and mastering true adjectives",
+          "title_fuc": "Ɓurondiral (ɓur-) e sifaaji goongaaji",
+          "objective_fr": "Construire des comparatifs/superlatifs avec « ɓur- » et distinguer participes et vrais adjectifs.",
+          "estimated_minutes": 8,
+          "max_new_lexemes": 6,
+          "competency": "GRAMMAR_MORPHOLOGY",
+          "source_code": "pc-gn-pular-2000",
+          "source_locator": "Competence 8 p. 71 (Comparisons) & Text 1 p. 91 (The true adjectives)",
+          "learner_grammar_card_fr": "Pour comparer (« plus ... que » ou « mieux que »), le peul emploie le verbe « ɓurde / ɓurugol » (surpasser) : « Taksi no ɓuri kaar » (Un taxi est mieux qu'un car) ; en *Puɗɗirka Maasina* (p. 6) : « Gelleeje, pattuɗe e tanne ɓuri heewde » (Ce sont les palmiers rôniers, les acacias et les balanites qui sont les plus nombreux). Attention aux « vrais adjectifs » (qui ne viennent pas d'un verbe, comme « maw- » grand, « boɗee- » rouge, « kes- » neuf) : ils changent à la fois de suffixe ET de consonne initiale selon la classe du nom !",
+          "linguist_grammar_card_fr": "Comparatif verbal pan-peul « ɓur- » (+ nom ou infinitif de qualité ; Caudill & Diallo 2000 p. 71 ; Puɗɗirka Maasina p. 6). Opposition entre participes réguliers et « vrais adjectifs » à double flexion (mutation initiale + suffixe de classe ; p. 91).",
+          "exercises": [
+            {
+              "code": "b1-l32-ex1",
+              "order": 1,
+              "concept_code": "pandial:gram:comparatif-bur",
+              "concept_granularity": "GRAMMAR_RULE",
+              "concept_title": "Comparatif et superlatif avec ɓur-",
+              "modality": "recognition_qcm",
+              "phonological_focus": "",
+              "prompt_fr": "Que signifie « Taksi no ɓuri kaar » ?",
+              "expected_canonical": "Un taxi vaut mieux qu'un car",
+              "payload": {
+                "choices": [
+                  "Un taxi vaut mieux qu'un car",
+                  "Un car est plus grand qu'un taxi",
+                  "Le taxi n'est pas arrivé",
+                  "Je vais prendre le car"
+                ]
+              },
+              "explanation_fr": "Employé seul, « ɓur- » signifie « être meilleur / surpasser » : « Taksi no ɓuri kaar »."
+            },
+            {
+              "code": "b1-l32-ex2",
+              "order": 2,
+              "concept_code": "pandial:gram:comparatif-bur",
+              "concept_granularity": "GRAMMAR_RULE",
+              "concept_title": "Comparatif et superlatif avec ɓur-",
+              "modality": "recognition_qcm",
+              "phonological_focus": "",
+              "prompt_fr": "Dans « ɓuri heewde » (*Puɗɗirka Maasina* p. 6), quel sens a l'association « ɓuri » + « heewde » (être nombreux) ?",
+              "expected_canonical": "Être les plus nombreux / prédominer",
+              "payload": {
+                "choices": [
+                  "Être les plus nombreux / prédominer",
+                  "Ne pas exister",
+                  "Avoir disparu",
+                  "Être très petits"
+                ]
+              },
+              "explanation_fr": "« ɓur- » + infinitif de qualité exprime le comparatif ou le superlatif (« être plus / le plus nombreux »)."
+            },
+            {
+              "code": "b1-l32-ex3",
+              "order": 3,
+              "concept_code": "pandial:morph:vrais-adjectifs",
+              "concept_granularity": "MORPH_RULE",
+              "concept_title": "Vrais adjectifs vs participes verbaux",
+              "modality": "recognition_qcm",
+              "phonological_focus": "",
+              "prompt_fr": "Qu'est-ce qui distingue un « vrai adjectif » (comme « maw- » grand ou « boɗee- » rouge) d'un participe verbal régulier ?",
+              "expected_canonical": "Il ne dérive pas d'un verbe et varie à la fois en consonne initiale et en terminaison selon la classe",
+              "payload": {
+                "choices": [
+                  "Il ne dérive pas d'un verbe et varie à la fois en consonne initiale et en terminaison selon la classe",
+                  "Il est totalement invariable",
+                  "Il ne s'utilise qu'au pluriel",
+                  "Il se place toujours avant le nom"
+                ]
+              },
+              "explanation_fr": "Contrairement aux participes réguliers, les vrais adjectifs subissent la mutation consonantique initiale en plus du suffixe de classe (p. 91)."
+            },
+            {
+              "code": "b1-l32-ex4",
+              "order": 4,
+              "concept_code": "pandial:gram:comparatif-bur",
+              "concept_granularity": "GRAMMAR_RULE",
+              "concept_title": "Comparatif et superlatif avec ɓur-",
+              "modality": "free_written_recall",
+              "phonological_focus": "hooked_consonant",
+              "prompt_fr": "Écris la racine du verbe « surpasser / être mieux » (attention au ɓ implosif).",
+              "expected_canonical": "ɓur",
+              "payload": {
+                "hint": "ɓ + ur",
+                "variants": [
+                  {
+                    "form": "ɓuri",
+                    "kind": "conjugated",
+                    "accept_without_penalty": true
+                  },
+                  {
+                    "form": "ɓurde",
+                    "kind": "infinitive",
+                    "accept_without_penalty": true
+                  }
+                ]
+              },
+              "explanation_fr": "Attention à la paire minimale : « ɓur- » (surpasser) vs « bur- » ! Le crochet « ɓ » est indispensable."
+            },
+            {
+              "code": "b1-l32-ex5",
+              "order": 5,
+              "concept_code": "pandial:morph:vrais-adjectifs",
+              "concept_granularity": "MORPH_RULE",
+              "concept_title": "Vrais adjectifs vs participes verbaux",
+              "modality": "recognition_qcm",
+              "phonological_focus": "",
+              "prompt_fr": "Dans « Pullo boɗeejo » (*Puɗɗirka Maasina* p. 11) et « Beeli tati mawɗi » (p. 6), quels mots sont des vrais adjectifs accordés en classe ?",
+              "expected_canonical": "« boɗeejo » (classe o) et « mawɗi » (classe ɗi)",
+              "payload": {
+                "choices": [
+                  "« boɗeejo » (classe o) et « mawɗi » (classe ɗi)",
+                  "« Pullo » et « tati »",
+                  "« beeli » et « Pullo »",
+                  "Aucun des deux"
+                ]
+              },
+              "explanation_fr": "« boɗeejo » s'accorde avec « Pullo » (classe o) et « mawɗi » s'accorde avec « beeli » (classe ɗi, pluriel de weendu)."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "level": "B1",
+      "slug": "b1-u12-complexe-verbal-diallo",
+      "order": 3,
+      "title_fr": "Unité 12 — Architecture du complexe verbal (thèse M. S. Diallo)",
+      "title_en": "Unit 12 — Architecture of the verbal complex (M. S. Diallo thesis)",
+      "theme_summary_fr": "Comprendre les 3 zones du verbe peul (racine + extensions + flexion) et les règles d'ordonnancement des suffixes.",
+      "lessons": [
+        {
+          "slug": "b1-l33-trois-zones-du-verbe",
+          "order": 1,
+          "title_fr": "Les trois zones du verbe peul : A (dérivation), B (flexion), C (clitiques)",
+          "title_en": "The three zones of the Fula verb: A (derivation), B (inflection), C (clitics)",
+          "title_fuc": "Diiwanuuji tati gollal pulaar",
+          "objective_fr": "Décomposer un verbe peul complexe en ses trois zones morphologiques documentées par M. S. Diallo (1992).",
+          "estimated_minutes": 8,
+          "max_new_lexemes": 5,
+          "competency": "GRAMMAR_MORPHOLOGY",
+          "source_code": "diallo-1992-suffixation",
+          "source_locator": "Introduction p. 22 (Niveaux A, B, C) & Chapitre IV",
+          "learner_grammar_card_fr": "Un verbe peul long n'est jamais arbitraire : il obéit à 3 zones strictement ordonnées (M. S. Diallo, 1992, p. 22) : • Zone A (Dérivation radicale) : Racine lexicale + Extensions facultatives (-t-, -n-, -d-, -r-, -an-, -oy-) → forme le radical verbal ; • Zone B (Flexion lexicale) : Voix (actif/moyen/passif) + Aspect (accompli/inaccompli) + Polarité (affirmatif/négatif) + Antériorité (-no-) ; • Zone C (Flexion non lexicale) : Pronoms sujets inversés (-mi, -ɗaa, -en) ou pronoms objets clitiques.",
+          "linguist_grammar_card_fr": "Modèle morphophonologique stratifié de M. S. Diallo (1992, p. 22) : [Niveau A : Racine + (Extensions)] + [Niveau B : Voix/Aspect/Polarité/Prétérit] + [Niveau C : Clitiques]. Permet de décoder des formes longues comme « yar-n-ee », « kirs-oy-t-ee », « yi'-at-aa-no ».",
+          "exercises": [
+            {
+              "code": "b1-l33-ex1",
+              "order": 1,
+              "concept_code": "pandial:morph:3-zones-verbales",
+              "concept_granularity": "MORPH_RULE",
+              "concept_title": "Architecture à 3 zones du verbe peul (Diallo 1992)",
+              "modality": "recognition_qcm",
+              "phonological_focus": "",
+              "prompt_fr": "Dans le modèle de M. S. Diallo (1992, p. 22), que contient la Zone A (dérivation radicale) ?",
+              "expected_canonical": "La racine lexicale et la zone facultative d'extensions verbales",
+              "payload": {
+                "choices": [
+                  "La racine lexicale et la zone facultative d'extensions verbales",
+                  "Uniquement les pronoms sujets",
+                  "Les articles de classes nominales",
+                  "Uniquement le marqueur du passé -no-"
+                ]
+              },
+              "explanation_fr": "La Zone A combine la racine fournie par le lexique et les extensions (-t-, -n-, -d-, -r-, -an-, -oy-) pour former le radical."
+            },
+            {
+              "code": "b1-l33-ex2",
+              "order": 2,
+              "concept_code": "pandial:morph:3-zones-verbales",
+              "concept_granularity": "MORPH_RULE",
+              "concept_title": "Architecture à 3 zones du verbe peul (Diallo 1992)",
+              "modality": "recognition_qcm",
+              "phonological_focus": "",
+              "prompt_fr": "Dans la forme « mi yi'ataano ma » (je ne t'aurais pas vu), à quelle zone appartient « -ataa-no » ?",
+              "expected_canonical": "La Zone B (flexion d'aspect, polarité négative et antériorité)",
+              "payload": {
+                "choices": [
+                  "La Zone B (flexion d'aspect, polarité négative et antériorité)",
+                  "La Zone A (racine lexicale)",
+                  "Une classe nominale",
+                  "Une particule de focus"
+                ]
+              },
+              "explanation_fr": "« yi'- » = racine (Zone A) ; « -ataa- » (négatif inaccompli) + « -no » (prétérit) = Zone B ; « ma » = objet (Zone C)."
+            },
+            {
+              "code": "b1-l33-ex3",
+              "order": 3,
+              "concept_code": "pandial:morph:3-zones-verbales",
+              "concept_granularity": "MORPH_RULE",
+              "concept_title": "Architecture à 3 zones du verbe peul (Diallo 1992)",
+              "modality": "recognition_qcm",
+              "phonological_focus": "",
+              "prompt_fr": "Décompose la forme attestée « kirsoytee » (*Puɗɗirka Maasina* p. 46 : seront égorgés là-bas) : racine + extension + flexion.",
+              "expected_canonical": "hirs-/kirs- (égorger) + -oy- (distal) + -t-ee (passif)",
+              "payload": {
+                "choices": [
+                  "hirs-/kirs- (égorger) + -oy- (distal) + -t-ee (passif)",
+                  "kir- + -soy- + -tee",
+                  "ki- + -rsoy- + -tee",
+                  "hirs- + -no- + -mi"
+                ]
+              },
+              "explanation_fr": "On reconnaît la racine « hirs- » (mutée en « kirs- » au pluriel), l'extension distale « -oy- » (Zone A) et la flexion passive (Zone B)."
+            },
+            {
+              "code": "b1-l33-ex4",
+              "order": 4,
+              "concept_code": "pandial:morph:3-zones-verbales",
+              "concept_granularity": "MORPH_RULE",
+              "concept_title": "Architecture à 3 zones du verbe peul (Diallo 1992)",
+              "modality": "guided_morphology",
+              "phonological_focus": "",
+              "prompt_fr": "Dans « Mbiyetee-mi » (Je m'appelle), quel élément relève de la Zone C (pronom sujet inversé) ?",
+              "expected_canonical": "-mi",
+              "payload": {
+                "hint": "Le pronom 'je' en fin de verbe",
+                "variants": [
+                  {
+                    "form": "mi",
+                    "kind": "hyphen_omitted",
+                    "accept_without_penalty": true
+                  }
+                ]
+              },
+              "explanation_fr": "« wiy-/mbiy- » (racine) + « -etee » (passif inaccompli, Zone B) + « -mi » (pronom sujet 1sg inversé, Zone C)."
+            },
+            {
+              "code": "b1-l33-ex5",
+              "order": 5,
+              "concept_code": "pandial:morph:3-zones-verbales",
+              "concept_granularity": "MORPH_RULE",
+              "concept_title": "Architecture à 3 zones du verbe peul (Diallo 1992)",
+              "modality": "recognition_qcm",
+              "phonological_focus": "",
+              "prompt_fr": "Pourquoi le pulaar recourt-il parfois à l'épenthèse consonantique dans la flexion (M. S. Diallo, p. 8) ?",
+              "expected_canonical": "Pour réparer la rencontre interdite de deux noyaux vocaliques adjacents",
+              "payload": {
+                "choices": [
+                  "Pour réparer la rencontre interdite de deux noyaux vocaliques adjacents",
+                  "Pour imiter la prononciation du français",
+                  "Pour transformer un nom en verbe",
+                  "Pour supprimer les consonnes implosives"
+                ]
+              },
+              "explanation_fr": "Diallo (1992, p. 8) démontre que l'épenthèse consonantique est une stratégie phonologique de réparation pour éviter l'hiatus vocalique."
+            }
+          ]
+        },
+        {
+          "slug": "b1-l34-ordonnancement-contraintes-affixes",
+          "order": 2,
+          "title_fr": "Ordonnancement des extensions et contraintes de combinaison",
+          "title_en": "Extension ordering and co-occurrence constraints",
+          "title_fuc": "Doggol jokke e kaɗe hawrugol",
+          "objective_fr": "Comprendre pourquoi on ne peut pas empiler les extensions verbales dans n'importe quel ordre.",
+          "estimated_minutes": 8,
+          "max_new_lexemes": 4,
+          "competency": "GRAMMAR_MORPHOLOGY",
+          "source_code": "diallo-1992-suffixation",
+          "source_locator": "Chapitre III.3.1-III.3.3 (pp. 141-155 : incompatibilités, ordonnancement, surcharge)",
+          "learner_grammar_card_fr": "Dans la thèse de M. S. Diallo (chap. III, pp. 141-155), trois règles gouvernent la combinaison des extensions : 1) **Incompatibilité de même rang** : deux extensions occupant la même position fonctionnelle ne peuvent pas cohabiter ; 2) **Tableau d'ordonnancement (C.O.A.)** : les extensions s'enchaînent dans un ordre hiérarchique fixe (par exemple les dérivations proches du sens lexical comme -t-/-n- précèdent les extensions externes comme -an- ou -oy-) ; 3) **Limite de surcharge** : la zone de dérivation verbale ne peut pas dépasser un nombre maximal d'affixes sous peine de devenir agrammaticale.",
+          "linguist_grammar_card_fr": "Contraintes morphotactiques de M. S. Diallo (1992, pp. 141-155) : Contrainte d'Ordonnancement des Affixes (C.O.A.), incompatibilité intra-rang (III.3.1.2) et contrainte anti-surcharge de la zone de dérivation (III.3.3).",
+          "exercises": [
+            {
+              "code": "b1-l34-ex1",
+              "order": 1,
+              "concept_code": "pandial:morph:coa-affixes",
+              "concept_granularity": "MORPH_RULE",
+              "concept_title": "Ordonnancement des affixes (C.O.A., Diallo 1992)",
+              "modality": "recognition_qcm",
+              "phonological_focus": "",
+              "prompt_fr": "Que désigne le sigle C.O.A. dans la thèse de Mamadou Saliou Diallo (p. vi & p. 144) ?",
+              "expected_canonical": "Contrainte d'ordonnancement des affixes",
+              "payload": {
+                "choices": [
+                  "Contrainte d'ordonnancement des affixes",
+                  "Classe obligatoire des adjectifs",
+                  "Conjugaison orale de l'Adamawa",
+                  "Code orthographique africain"
+                ]
+              },
+              "explanation_fr": "La C.O.A. impose un ordre strict lorsque plusieurs extensions verbales se succèdent sur une même racine."
+            },
+            {
+              "code": "b1-l34-ex2",
+              "order": 2,
+              "concept_code": "pandial:morph:coa-affixes",
+              "concept_granularity": "MORPH_RULE",
+              "concept_title": "Ordonnancement des affixes (C.O.A., Diallo 1992)",
+              "modality": "recognition_qcm",
+              "phonological_focus": "",
+              "prompt_fr": "Dans *Puɗɗirka Maasina* (p. 81), « ndewondiron » (suivez-vous / respectez-vous mutuellement) contient le suffixe réciproque « -ondir- ». Quelle est sa racine ?",
+              "expected_canonical": "rew- (suivre / obéir, mutée en ndew- au pluriel)",
+              "payload": {
+                "choices": [
+                  "rew- (suivre / obéir, mutée en ndew- au pluriel)",
+                  "dew- (femme)",
+                  "ron- (hériter)",
+                  "dir- (tirer)"
+                ]
+              },
+              "explanation_fr": "Racine « rew- » (suivre/obéir, mutée r → nd au pluriel) + réciproque « -ondir- » (l'un l'autre) + pronom « -on » (vous)."
+            },
+            {
+              "code": "b1-l34-ex3",
+              "order": 3,
+              "concept_code": "pandial:morph:coa-affixes",
+              "concept_granularity": "MORPH_RULE",
+              "concept_title": "Ordonnancement des affixes (C.O.A., Diallo 1992)",
+              "modality": "recognition_qcm",
+              "phonological_focus": "",
+              "prompt_fr": "Pourquoi une forme accumulant 5 ou 6 extensions à la suite est-elle rejetée en pulaar (Diallo 1992, III.3.3) ?",
+              "expected_canonical": "À cause de la contrainte de surcharge de la zone de dérivation verbale",
+              "payload": {
+                "choices": [
+                  "À cause de la contrainte de surcharge de la zone de dérivation verbale",
+                  "Parce que le pulaar interdit plus d'une extension",
+                  "Parce que les voyelles longues sont interdites",
+                  "Uniquement pour des raisons d'orthographe"
+                ]
+              },
+              "explanation_fr": "Même si chaque extension est valide isolément, la zone de dérivation possède une capacité maximale stricte."
+            },
+            {
+              "code": "b1-l34-ex4",
+              "order": 4,
+              "concept_code": "pandial:morph:coa-affixes",
+              "concept_granularity": "MORPH_RULE",
+              "concept_title": "Ordonnancement des affixes (C.O.A., Diallo 1992)",
+              "modality": "recognition_qcm",
+              "phonological_focus": "",
+              "prompt_fr": "Dans « ƴeewee ko wifata koo so taƴindirtaa » (p. 11), que signifie le suffixe « -indir- / -ondir- » ?",
+              "expected_canonical": "La réciprocité (l'un l'autre / entre eux)",
+              "payload": {
+                "choices": [
+                  "La réciprocité (l'un l'autre / entre eux)",
+                  "L'action faite au loin",
+                  "Le passé antérieur",
+                  "La voix passive"
+                ]
+              },
+              "explanation_fr": "L'extension réciproque « -indir- / -ondir- » indique une action mutuelle (« ndiiwondira » se pourchasser mutuellement, p. 21)."
+            },
+            {
+              "code": "b1-l34-ex5",
+              "order": 5,
+              "concept_code": "pandial:morph:coa-affixes",
+              "concept_granularity": "MORPH_RULE",
+              "concept_title": "Ordonnancement des affixes (C.O.A., Diallo 1992)",
+              "modality": "free_written_recall",
+              "phonological_focus": "",
+              "prompt_fr": "Écris le suffixe réciproque attesté dans « ndewondiron » (suivez-vous mutuellement).",
+              "expected_canonical": "ondir",
+              "payload": {
+                "hint": "ond...",
+                "variants": [
+                  {
+                    "form": "-ondir-",
+                    "kind": "hyphens",
+                    "accept_without_penalty": true
+                  },
+                  {
+                    "form": "indir",
+                    "kind": "allomorph",
+                    "accept_without_penalty": true,
+                    "guidance": "Allomorphe « -indir- » également attesté."
+                  }
+                ]
+              },
+              "explanation_fr": "Le suffixe réciproque « -ondir- » (ou « -indir- ») s'insère dans la zone de dérivation (Zone A)."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "level": "B1",
+      "slug": "b1-u13-societe-sanakuyaagal-pulaaku",
+      "order": 4,
+      "title_fr": "Unité 13 — Parenté à plaisanterie et valeurs du Pulaaku en contexte",
+      "title_en": "Unit 13 — Joking kinship and Pulaaku values in context",
+      "theme_summary_fr": "Maîtriser les codes pragmatiques de la communication peule : noms de clan, humour social et nuances régionales du Pulaaku.",
+      "lessons": [
+        {
+          "slug": "b1-l35-sanakuyaagal-clans-humour",
+          "order": 1,
+          "title_fr": "Sanakuyaagal / Dendiraagal : la parenté à plaisanterie entre clans",
+          "title_en": "Sanakuyaagal / Dendiraagal: joking kinship between clans",
+          "title_fuc": "Dendiraagal e sanakuyaagal hakkunde yettooɗe",
+          "objective_fr": "Comprendre les paires de patronymes peuls (Diallo/Bah-Baldé, Sow/Barry) et le rôle pacificateur de la plaisanterie.",
+          "estimated_minutes": 6,
+          "max_new_lexemes": 5,
+          "competency": "CULTURAL_PRAGMATICS",
+          "source_code": "pc-gn-pular-2000",
+          "source_locator": "Competence 2 [INTRODUCTIONS], p. 11 (Cultural Notes: Last name games)",
+          "learner_grammar_card_fr": "Lors des présentations (« Hol yettoode maa ? » Quel est ton nom de famille ?), connaître le « sanakuyaagal » (ou « dendiraagal » au Fuuta Tooro) est une clé sociale majeure. Entre les quatre grands patronymes peuls (yettooɗe) : les **Diallo (Jallo)** plaisantent avec les **Bah / Baldé (Baa)**, et les **Sow (Soo)** plaisantent avec les **Barry (Bari)**. Des taquineries exagérées (qui seraient graves hors contexte) servent ici à briser la glace, désamorcer les conflits et affirmer la fraternité.",
+          "linguist_grammar_card_fr": "Pragmatique interculturelle documentée dans Caudill & Diallo (2000, p. 11) : institution du sanakuyaagal (cousinage / parenté à plaisanterie) et lexique des patronymes (yettoode, pl. yettooɗe).",
+          "exercises": [
+            {
+              "code": "b1-l35-ex1",
+              "order": 1,
+              "concept_code": "pandial:cult:sanakuyaagal",
+              "concept_granularity": "CULTURAL_PRAGMATICS",
+              "concept_title": "Parenté à plaisanterie (sanakuyaagal/dendiraagal)",
+              "modality": "recognition_qcm",
+              "phonological_focus": "",
+              "prompt_fr": "Dans le « sanakuyaagal » attesté dans *Miɗo Waawi Pular!* (p. 11), avec quel patronyme les Diallo (Jallo) plaisantent-ils traditionnellement ?",
+              "expected_canonical": "Les Bah / Baldé",
+              "payload": {
+                "choices": [
+                  "Les Bah / Baldé",
+                  "Les Sow uniquement",
+                  "Aucun autre clan",
+                  "Uniquement les anciens"
+                ]
+              },
+              "explanation_fr": "Les deux paires classiques sont Diallo ↔ Bah/Baldé et Sow ↔ Barry."
+            },
+            {
+              "code": "b1-l35-ex2",
+              "order": 2,
+              "concept_code": "pandial:cult:sanakuyaagal",
+              "concept_granularity": "CULTURAL_PRAGMATICS",
+              "concept_title": "Parenté à plaisanterie (sanakuyaagal/dendiraagal)",
+              "modality": "recognition_qcm",
+              "phonological_focus": "",
+              "prompt_fr": "Quel est le rôle social profond de la parenté à plaisanterie (« sanakuyaagal / dendiraagal ») ?",
+              "expected_canonical": "Créer la convivialité, désamorcer les tensions et rappeler la solidarité communautaire",
+              "payload": {
+                "choices": [
+                  "Créer la convivialité, désamorcer les tensions et rappeler la solidarité communautaire",
+                  "Insulter sérieusement un étranger",
+                  "Déterminer la conjugaison des verbes",
+                  "Remplacer les salutations du matin"
+                ]
+              },
+              "explanation_fr": "L'humour codifié entre clans partenaires agit comme un pacte de non-agression et de solidarité immédiate."
+            },
+            {
+              "code": "b1-l35-ex3",
+              "order": 3,
+              "concept_code": "fuc:lex:yettoode",
+              "concept_granularity": "LEXEME",
+              "concept_title": "Nom de famille (yettoode)",
+              "modality": "free_written_recall",
+              "phonological_focus": "",
+              "prompt_fr": "Écris le mot pulaar pour « le nom de famille / patronyme » (PC Mauritania Lesson 8).",
+              "expected_canonical": "yettoode",
+              "payload": {
+                "hint": "yett + oode",
+                "variants": [
+                  {
+                    "form": "Yettoode",
+                    "kind": "case",
+                    "accept_without_penalty": true
+                  }
+                ]
+              },
+              "explanation_fr": "« Yettoode » (patronyme, classe nde) : « Hol yettoode maa ? » → « Yettoode am ko Sall »."
+            },
+            {
+              "code": "b1-l35-ex4",
+              "order": 4,
+              "concept_code": "pandial:cult:sanakuyaagal",
+              "concept_granularity": "CULTURAL_PRAGMATICS",
+              "concept_title": "Parenté à plaisanterie (sanakuyaagal/dendiraagal)",
+              "modality": "recognition_qcm",
+              "phonological_focus": "",
+              "prompt_fr": "Dans *Miɗo Waawi Pular!* (p. 11), quel est le clan partenaire de plaisanterie des Barry ?",
+              "expected_canonical": "Les Sow",
+              "payload": {
+                "choices": [
+                  "Les Sow",
+                  "Les Diallo",
+                  "Les Baldé",
+                  "Les Sall"
+                ]
+              },
+              "explanation_fr": "Barry ↔ Sow et Diallo ↔ Bah/Baldé forment les paires attestées."
+            },
+            {
+              "code": "b1-l35-ex5",
+              "order": 5,
+              "concept_code": "fuc:lex:yettoode",
+              "concept_granularity": "LEXEME",
+              "concept_title": "Nom de famille (yettoode)",
+              "modality": "recognition_qcm",
+              "phonological_focus": "",
+              "prompt_fr": "Comment demander « Quel est son nom de famille ? » en Pulaar du Fuuta Tooro (fuc) ?",
+              "expected_canonical": "Hol yettoode makko ?",
+              "payload": {
+                "choices": [
+                  "Hol yettoode makko ?",
+                  "Holto o jeyaa ?",
+                  "Innde makko ko John",
+                  "No mbaɗ-ɗaa ?"
+                ]
+              },
+              "explanation_fr": "« Hol » (quel) + « yettoode » (patronyme) + « makko » (son/sa) = « Hol yettoode makko ? »."
+            }
+          ]
+        },
+        {
+          "slug": "b1-l36-pulaaku-munyal-hakkiilo-semteende",
+          "order": 2,
+          "title_fr": "Le Pulaaku en contexte : munyal, hakkiilo et semteende",
+          "title_en": "Pulaaku in context: munyal, hakkiilo and semteende",
+          "title_fuc": "Pulaaku : muñal, hakkiilo e semteende",
+          "objective_fr": "Comprendre les trois notions clés du Pulaaku à travers leurs usages attestés sans caricature essentialiste.",
+          "estimated_minutes": 7,
+          "max_new_lexemes": 5,
+          "competency": "CULTURAL_PRAGMATICS",
+          "source_code": "puddirka-maasina",
+          "source_locator": "Puɗɗirka Maasina p. 11 (muñde tampere) & spécification culturelle",
+          "learner_grammar_card_fr": "Les notions du *Pulaaku* ne sont pas un stéréotype figé : elles varient selon les régions, les générations et les situations. Trois termes reviennent dans toute l'aire peule : • **muñal / munyal** (endurance sereine, patience active) — attesté dans *Puɗɗirka Maasina* p. 11 : « omo waawi muñde tampere, omo waawi muñde ko muusi » (il sait endurer la fatigue et ce qui fait mal) ; • **hakkiilo / hakkille** (discernement, mesure, intelligence sociale) ; • **semteende** (pudeur, retenue, sens de la dignité devant autrui — jamais réductible à une simple « honte »).",
+          "linguist_grammar_card_fr": "Analyse pragmatique et lexicale de muñal (< muñ-de endurer), hakkiilo/hakkille (discernement) et semteende (< semt-ude). Citation attestée en ffm : Puɗɗirka Maasina p. 11 (épreuve d'endurance du jeune homme avant le mariage).",
+          "exercises": [
+            {
+              "code": "b1-l36-ex1",
+              "order": 1,
+              "concept_code": "pandial:cult:pulaaku-triade",
+              "concept_granularity": "CULTURAL_PRAGMATICS",
+              "concept_title": "Notions du Pulaaku (munyal, hakkiilo, semteende)",
+              "modality": "recognition_qcm",
+              "phonological_focus": "",
+              "prompt_fr": "Dans *Puɗɗirka Maasina* (p. 11), que signifie l'expression attestée « omo waawi muñde tampere » ?",
+              "expected_canonical": "Il est capable d'endurer la fatigue / l'épreuve avec patience",
+              "payload": {
+                "choices": [
+                  "Il est capable d'endurer la fatigue / l'épreuve avec patience",
+                  "Il fuit toujours le travail",
+                  "Il a oublié son chemin",
+                  "Il parle très fort en public"
+                ]
+              },
+              "explanation_fr": "Le verbe « muñde » (d'où « muñal / munyal ») désigne la patience active et l'endurance face à l'adversité."
+            },
+            {
+              "code": "b1-l36-ex2",
+              "order": 2,
+              "concept_code": "pandial:cult:pulaaku-triade",
+              "concept_granularity": "CULTURAL_PRAGMATICS",
+              "concept_title": "Notions du Pulaaku (munyal, hakkiilo, semteende)",
+              "modality": "recognition_qcm",
+              "phonological_focus": "",
+              "prompt_fr": "Pourquoi ne faut-il pas traduire « semteende » uniquement par « honte » en français ?",
+              "expected_canonical": "Parce que « semteende » recouvre surtout la pudeur, la retenue et le sens de la dignité sociale",
+              "payload": {
+                "choices": [
+                  "Parce que « semteende » recouvre surtout la pudeur, la retenue et le sens de la dignité sociale",
+                  "Parce que « semteende » signifie « colère »",
+                  "Parce que le mot ne s'emploie qu'au Fuuta Jaloo",
+                  "Parce que c'est un nom de repas"
+                ]
+              },
+              "explanation_fr": "La traduction réductrice « honte » masque la valeur positive de réserve respectueuse que porte « semteende »."
+            },
+            {
+              "code": "b1-l36-ex3",
+              "order": 3,
+              "concept_code": "pandial:cult:pulaaku-triade",
+              "concept_granularity": "CULTURAL_PRAGMATICS",
+              "concept_title": "Notions du Pulaaku (munyal, hakkiilo, semteende)",
+              "modality": "recognition_qcm",
+              "phonological_focus": "",
+              "prompt_fr": "Quel terme du Pulaaku désigne le discernement, la prudence et l'intelligence des situations ?",
+              "expected_canonical": "hakkiilo (ou hakkille)",
+              "payload": {
+                "choices": [
+                  "hakkiilo (ou hakkille)",
+                  "tampere",
+                  "heege",
+                  "ɗomka"
+                ]
+              },
+              "explanation_fr": "« Hakkiilo » (et « hakkille ») renvoie à la présence d'esprit, au tact et au jugement réfléchi."
+            },
+            {
+              "code": "b1-l36-ex4",
+              "order": 4,
+              "concept_code": "pandial:cult:pulaaku-triade",
+              "concept_granularity": "CULTURAL_PRAGMATICS",
+              "concept_title": "Notions du Pulaaku (munyal, hakkiilo, semteende)",
+              "modality": "free_written_recall",
+              "phonological_focus": "hooked_consonant",
+              "prompt_fr": "Écris le mot pulaar pour « la patience / l'endurance » (avec ñ ou ny).",
+              "expected_canonical": "muñal",
+              "payload": {
+                "hint": "mu + ñ + al",
+                "variants": [
+                  {
+                    "form": "munyal",
+                    "kind": "pre_2005_ny",
+                    "accept_without_penalty": true,
+                    "guidance": "Variante « munyal » acceptée ; en norme SN-2005 : muñal."
+                  },
+                  {
+                    "form": "Muñal",
+                    "kind": "case",
+                    "accept_without_penalty": true
+                  }
+                ]
+              },
+              "explanation_fr": "« Muñal » (graphie SN-2005) ou « munyal » (graphie fréquente) dérive du verbe « muñde »."
+            },
+            {
+              "code": "b1-l36-ex5",
+              "order": 5,
+              "concept_code": "pandial:cult:pulaaku-triade",
+              "concept_granularity": "CULTURAL_PRAGMATICS",
+              "concept_title": "Notions du Pulaaku (munyal, hakkiilo, semteende)",
+              "modality": "recognition_qcm",
+              "phonological_focus": "",
+              "prompt_fr": "Dans l'extrait p. 11 de *Puɗɗirka Maasina*, quelles épreuves le jeune pasteur doit-il endurer (« heege, ɗomka, kolndam ») ?",
+              "expected_canonical": "La faim, la soif et le froid/dénuement",
+              "payload": {
+                "choices": [
+                  "La faim, la soif et le froid/dénuement",
+                  "La pluie, le vent et le fleuve",
+                  "Le rire, le chant et la danse",
+                  "Le marché, le voyage et l'école"
+                ]
+              },
+              "explanation_fr": "« heege » (faim), « ɗomka » (soif), « kolndam » (froid/dénuement) : vocabulaire pan-peul attesté."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "level": "B1_PLUS",
+      "slug": "b1plus-u14-lectures-authentiques-maasina",
+      "order": 2,
+      "title_fr": "Unité 14 — Lectures authentiques du Maasina : Dewgal & Ɓesngu",
+      "title_en": "Unit 14 — Authentic Maasina readings: Dewgal & Ɓesngu",
+      "theme_summary_fr": "Lire des textes ethnographiques authentiques en Fulfulde du Maasina (ffm) et analyser leurs formes verbales et nominales.",
+      "lessons": [
+        {
+          "slug": "b1plus-l37-dewgal-mariage-maasina",
+          "order": 1,
+          "title_fr": "Lecture ffm : « Dewgal » — Le mariage et la solidarité de la classe d'âge",
+          "title_en": "ffm Reading: 'Dewgal' — Marriage and age-grade solidarity",
+          "title_fuc": "Taragol (ffm) : Dewgal e fedde to Maasina",
+          "objective_fr": "Comprendre un récit ethnographique sur le « kuurtungu » et la « fedde » (classe d'âge) dans Puɗɗirka Maasina.",
+          "estimated_minutes": 9,
+          "max_new_lexemes": 7,
+          "competency": "READING",
+          "source_code": "puddirka-maasina",
+          "source_locator": "Puɗɗirka Maasina, I. DEWGAL, pp. 21, 31, 46",
+          "learner_grammar_card_fr": "Extrait authentique de *Puɗɗirka Maasina* (p. 21) : « Jamma pineteeɗo haa kuurtungu nguu yottoo oo, fijirde waalat ina hoɓɓita haa naange fuɗa. Worɓe ɓee ndottanee le'e tati, njoowanee gorooje cappanɗe nayi ; rewɓe ɓee njahda e le'e ɗiɗi. » (La nuit de veille avant l'arrivée du cortège nuptial, la fête bat son plein jusqu'au lever du soleil. On sert aux hommes trois calebasses et quarante noix de cola ; les femmes partagent deux calebasses.) Observe les passifs bénéfactifs « ndottanee » et « njoowanee » (mutation plurielle + -an- + passif -ee) et l'associatif « njahda » (aller ensemble).",
+          "linguist_grammar_card_fr": "Analyse de texte authentique ffm (Puɗɗirka Maasina pp. 21, 31, 46) : participe passif inaccompli « pineteeɗo » (veillée), passifs applicatifs à mutation plurielle « ndottanee / njoowanee », associatif « njahda » (< yah-d-a), vocabulaire social : kuurtungu (cortège nuptial), jommbaajo (jeune marié·e), fedde (classe d'âge).",
+          "exercises": [
+            {
+              "code": "b1plus-l37-ex1",
+              "order": 1,
+              "concept_code": "ffm:read:dewgal-kuurtungu",
+              "concept_granularity": "LEXEME",
+              "concept_title": "Vocabulaire du mariage (Dewgal, ffm)",
+              "modality": "recognition_qcm",
+              "phonological_focus": "",
+              "prompt_fr": "Dans l'extrait de *Puɗɗirka Maasina* (p. 21), que signifie « haa naange fuɗa » ?",
+              "expected_canonical": "Jusqu'au lever du soleil",
+              "payload": {
+                "choices": [
+                  "Jusqu'au lever du soleil",
+                  "Avant la tombée de la nuit",
+                  "Pendant la saison des pluies",
+                  "Après trois semaines"
+                ]
+              },
+              "explanation_fr": "« haa » (jusqu'à) + « naange » (soleil) + « fuɗa » (se lever / pousser) = jusqu'au lever du soleil."
+            },
+            {
+              "code": "b1plus-l37-ex2",
+              "order": 2,
+              "concept_code": "ffm:read:dewgal-kuurtungu",
+              "concept_granularity": "LEXEME",
+              "concept_title": "Vocabulaire du mariage (Dewgal, ffm)",
+              "modality": "recognition_qcm",
+              "phonological_focus": "",
+              "prompt_fr": "Dans « gorooje cappanɗe nayi » (p. 21), combien de noix de cola offre-t-on aux hommes ?",
+              "expected_canonical": "40 (quarante)",
+              "payload": {
+                "choices": [
+                  "40 (quarante)",
+                  "4 (quatre)",
+                  "14 (quatorze)",
+                  "20 (vingt)"
+                ]
+              },
+              "explanation_fr": "« cappanɗe » (dizaines, pluriel de sappo) + « nayi » (quatre) = 40 noix de cola (« gorooje »)."
+            },
+            {
+              "code": "b1plus-l37-ex3",
+              "order": 3,
+              "concept_code": "ffm:read:dewgal-kuurtungu",
+              "concept_granularity": "LEXEME",
+              "concept_title": "Vocabulaire du mariage (Dewgal, ffm)",
+              "modality": "recognition_qcm",
+              "phonological_focus": "",
+              "prompt_fr": "Quel terme désigne la « classe d'âge / association de pairs » très active lors du mariage (pp. 21, 46) ?",
+              "expected_canonical": "fedde (fedde ndee)",
+              "payload": {
+                "choices": [
+                  "fedde (fedde ndee)",
+                  "le'e",
+                  "mbaggu",
+                  "dingiral"
+                ]
+              },
+              "explanation_fr": "La « fedde » (classe nde) organise l'entraide, les repas et les rassemblements de jeunesse."
+            },
+            {
+              "code": "b1plus-l37-ex4",
+              "order": 4,
+              "concept_code": "ffm:read:dewgal-kuurtungu",
+              "concept_granularity": "LEXEME",
+              "concept_title": "Vocabulaire du mariage (Dewgal, ffm)",
+              "modality": "recognition_qcm",
+              "phonological_focus": "",
+              "prompt_fr": "Dans « worɓe ɓee ndottanee le'e tati », pourquoi le verbe « ndottanee » commence-t-il par « nd- » ?",
+              "expected_canonical": "Mutation consonantique plurielle (r → nd) accordée au sujet pluriel « worɓe ɓee »",
+              "payload": {
+                "choices": [
+                  "Mutation consonantique plurielle (r → nd) accordée au sujet pluriel « worɓe ɓee »",
+                  "C'est un diminutif",
+                  "C'est un emprunt au français",
+                  "C'est une négation"
+                ]
+              },
+              "explanation_fr": "Tout comme le fuc, le Fulfulde du Maasina (ffm) applique la mutation consonantique initiale au pluriel."
+            },
+            {
+              "code": "b1plus-l37-ex5",
+              "order": 5,
+              "concept_code": "ffm:read:dewgal-kuurtungu",
+              "concept_granularity": "LEXEME",
+              "concept_title": "Vocabulaire du mariage (Dewgal, ffm)",
+              "modality": "free_written_recall",
+              "phonological_focus": "",
+              "prompt_fr": "Écris le mot pan-peul pour « le mariage » (titre du chapitre I de Puɗɗirka Maasina).",
+              "expected_canonical": "dewgal",
+              "payload": {
+                "hint": "dew + gal",
+                "variants": [
+                  {
+                    "form": "Dewgal",
+                    "kind": "case",
+                    "accept_without_penalty": true
+                  }
+                ]
+              },
+              "explanation_fr": "« Dewgal » (mariage, classe ngal) est partagé par le Fuuta Tooro, le Fuuta Jaloo et le Maasina."
+            }
+          ]
+        },
+        {
+          "slug": "b1plus-l38-besngu-dation-nom",
+          "order": 2,
+          "title_fr": "Lecture ffm : « Ɓesngu » — La dation du nom (laɓagol / innde)",
+          "title_en": "ffm Reading: 'Ɓesngu' — Naming ceremony (laɓagol / innde)",
+          "title_fuc": "Taragol (ffm) : Ɓesngu e laɓagol suka",
+          "objective_fr": "Lire le récit de la cérémonie du baptême (p. 61) et repérer les diminutifs de classe ngel.",
+          "estimated_minutes": 9,
+          "max_new_lexemes": 6,
+          "competency": "READING",
+          "source_code": "puddirka-maasina",
+          "source_locator": "Puɗɗirka Maasina, II. ƁESNGU, p. 61",
+          "learner_grammar_card_fr": "Extrait authentique de *Puɗɗirka Maasina* (p. 61, cérémonie du 7e jour) : « Baaba mum suka oo salminii Almaami e arduɓe makko. O adda goro koo sara Almaami, ko wonata innde cukalel ngel koo. Banngal rewɓe too, suka oo femmbetee. So ko gorko noon, cukalel gorel rokketee adda to mawɓe too. Kono so ko ngel dewel, cukalel dewel rokketee naɓa sukundu nduu to worɓe too. » Observe la beauté de la classe diminutive « ngel » : « cukalel ngel » (le petit enfant), « cukalel gorel » (petit garçon), « cukalel dewel » (petite fille) !",
+          "linguist_grammar_card_fr": "Accord intégral de la classe diminutive ngel en ffm (Puɗɗirka Maasina p. 61) : cukalel ngel, gorel (< gorko), dewel (< debbo), pronom de reprise « ngel ». Passifs rituels : femmbetee (est rasé), rokketee (reçoit / se voit remettre).",
+          "exercises": [
+            {
+              "code": "b1plus-l38-ex1",
+              "order": 1,
+              "concept_code": "ffm:morph:diminutif-ngel",
+              "concept_granularity": "NOUN_CLASS",
+              "concept_title": "Classe diminutive ngel (cukalel, gorel, dewel)",
+              "modality": "recognition_qcm",
+              "phonological_focus": "",
+              "prompt_fr": "Dans l'extrait p. 61, que désignent « cukalel gorel » et « cukalel dewel » ?",
+              "expected_canonical": "Un petit garçon et une petite fille",
+              "payload": {
+                "choices": [
+                  "Un petit garçon et une petite fille",
+                  "Un grand-père et une grand-mère",
+                  "L'imam et ses adjoints",
+                  "Le père et la mère"
+                ]
+              },
+              "explanation_fr": "La classe « ngel » forme le diminutif affectueux : « gorko » → « gorel », « debbo » → « dewel », « suka » → « cukalel »."
+            },
+            {
+              "code": "b1plus-l38-ex2",
+              "order": 2,
+              "concept_code": "ffm:morph:diminutif-ngel",
+              "concept_granularity": "NOUN_CLASS",
+              "concept_title": "Classe diminutive ngel (cukalel, gorel, dewel)",
+              "modality": "recognition_qcm",
+              "phonological_focus": "",
+              "prompt_fr": "Dans « suka oo femmbetee » (p. 61), quel geste rituel de la dation du nom est décrit ?",
+              "expected_canonical": "On rase les cheveux du nouveau-né",
+              "payload": {
+                "choices": [
+                  "On rase les cheveux du nouveau-né",
+                  "On construit une maison",
+                  "On part en voyage",
+                  "On récolte le mil"
+                ]
+              },
+              "explanation_fr": "« femmbeede » (être rasé) + « sukundu nduu » (les cheveux, classe ndu) : le rasage rituel accompagne la dation du nom (« innde »)."
+            },
+            {
+              "code": "b1plus-l38-ex3",
+              "order": 3,
+              "concept_code": "ffm:morph:diminutif-ngel",
+              "concept_granularity": "NOUN_CLASS",
+              "concept_title": "Classe diminutive ngel (cukalel, gorel, dewel)",
+              "modality": "recognition_qcm",
+              "phonological_focus": "",
+              "prompt_fr": "Qui remet le van / panier (« mbeɗu wolla ñorgo ») dans la cérémonie décrite p. 61 (« goggiraaɗo suka oo ») ?",
+              "expected_canonical": "La tante paternelle de l'enfant",
+              "payload": {
+                "choices": [
+                  "La tante paternelle de l'enfant",
+                  "Le voisin du village",
+                  "L'oncle maternel",
+                  "Le chef de canton"
+                ]
+              },
+              "explanation_fr": "« goggiraaɗo / goggo » désigne la tante paternelle, figure centrale des cérémonies familiales peules."
+            },
+            {
+              "code": "b1plus-l38-ex4",
+              "order": 4,
+              "concept_code": "ffm:morph:diminutif-ngel",
+              "concept_granularity": "NOUN_CLASS",
+              "concept_title": "Classe diminutive ngel (cukalel, gorel, dewel)",
+              "modality": "guided_morphology",
+              "phonological_focus": "",
+              "prompt_fr": "Quel article de classe suit le diminutif « cukalel ... » ?",
+              "expected_canonical": "ngel",
+              "payload": {
+                "hint": "4 lettres : ng...",
+                "variants": [
+                  {
+                    "form": "Ngel",
+                    "kind": "case",
+                    "accept_without_penalty": true
+                  }
+                ]
+              },
+              "explanation_fr": "Les diminutifs singuliers en « -el » s'accordent avec la marque de classe « ngel » : « cukalel ngel »."
+            },
+            {
+              "code": "b1plus-l38-ex5",
+              "order": 5,
+              "concept_code": "ffm:read:besngu",
+              "concept_granularity": "LEXEME",
+              "concept_title": "Famille et descendance (ɓesngu)",
+              "modality": "free_written_recall",
+              "phonological_focus": "hooked_consonant",
+              "prompt_fr": "Écris le mot pan-peul pour « la famille » (titre du chapitre II, attention au ɓ).",
+              "expected_canonical": "ɓesngu",
+              "payload": {
+                "hint": "ɓes + ngu",
+                "variants": [
+                  {
+                    "form": "Ɓesngu",
+                    "kind": "case",
+                    "accept_without_penalty": true
+                  }
+                ]
+              },
+              "explanation_fr": "« Ɓesngu » (famille / descendance, classe ngu) s'écrit avec le « ɓ » implosif."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "level": "B1_PLUS",
+      "slug": "b1plus-u15-ethique-orale-comparatisme-4-varietes",
+      "order": 3,
+      "title_fr": "Unité 15 — Éthique orale et atelier comparatif 4 variétés",
+      "title_en": "Unit 15 — Oral ethics and 4-variety comparative workshop",
+      "theme_summary_fr": "Analyser un discours moral traditionnel en ffm et naviguer avec aisance entre fuc, fuf, ffm et fub.",
+      "lessons": [
+        {
+          "slug": "b1plus-l39-ethique-orale-naafigi-gujjo-jinnaabe",
+          "order": 1,
+          "title_fr": "Discours moral du Maasina : choisir ses fréquentations et honorer les parents",
+          "title_en": "Maasina moral discourse: choosing companions and honoring parents",
+          "title_fuc": "Waaju Maasina : sehilaaɓe e teddinde jinnaaɓe",
+          "objective_fr": "Analyser un enseignement moral traditionnel (p. 81) et ses structures conditionnelles « so ... ».",
+          "estimated_minutes": 9,
+          "max_new_lexemes": 6,
+          "competency": "READING",
+          "source_code": "puddirka-maasina",
+          "source_locator": "Puɗɗirka Maasina, p. 81 (conseils aux jeunes sur naafigi, gujjo, sukuña)",
+          "learner_grammar_card_fr": "Extrait moral authentique de *Puɗɗirka Maasina* (p. 81) : « Gujjo, so a rewii e mum, a nanngete ko a gujjo hono makko, onon ɗiɗo ɓee fof sawru wooturu piyrete ɗon. Sukaaɓe tinno ɗon ndewon, ndewondiron. Tinno ɗon ndewon jinnaaɓe mon. » (Le voleur, si tu le fréquentes, tu seras pris pour un voleur comme lui, vous deux serez frappés d'un même bâton. Jeunes gens, efforcez-vous d'obéir et de vous respecter mutuellement. Efforcez-vous d'honorer vos parents.) Remarque l'usage du conditionnel « so + accompli » (« so a rewii ») et de l'exhortation « tinno ɗon ».",
+          "linguist_grammar_card_fr": "Rhétorique parémiologique ffm (Puɗɗirka Maasina p. 81) : protase conditionnelle « so + accompli », apodose au passif inaccompli (« nanngete », « piyrete »), impératif exhortatif « tinno ɗon » + subjonctif pluriel à mutation (« ndewon », « ndewondiron »).",
+          "exercises": [
+            {
+              "code": "b1plus-l39-ex1",
+              "order": 1,
+              "concept_code": "ffm:read:ethique-p81",
+              "concept_granularity": "READING",
+              "concept_title": "Compréhension de discours moral (ffm)",
+              "modality": "recognition_qcm",
+              "phonological_focus": "",
+              "prompt_fr": "Dans l'extrait p. 81, quels sont les trois profils que l'aîné met en garde de fréquenter (« Naafigi, gujjo e sukuña ») ?",
+              "expected_canonical": "L'hypocrite/semeur de discorde, le voleur et le sorcier/malfaisant",
+              "payload": {
+                "choices": [
+                  "L'hypocrite/semeur de discorde, le voleur et le sorcier/malfaisant",
+                  "Le berger, le pêcheur et le forgeron",
+                  "L'imam, le juge et le maître d'école",
+                  "Le père, la mère et l'oncle"
+                ]
+              },
+              "explanation_fr": "Le texte explique que le « naafigi » divise les gens, le « gujjo » (voleur) fait condamner ses compagnons, et le « sukuña » ruine la réputation (« bonnat innde »)."
+            },
+            {
+              "code": "b1plus-l39-ex2",
+              "order": 2,
+              "concept_code": "ffm:read:ethique-p81",
+              "concept_granularity": "READING",
+              "concept_title": "Compréhension de discours moral (ffm)",
+              "modality": "recognition_qcm",
+              "phonological_focus": "",
+              "prompt_fr": "Que signifie la phrase finale « Tinno ɗon ndewon jinnaaɓe mon » ?",
+              "expected_canonical": "Efforcez-vous d'honorer / obéir à vos parents",
+              "payload": {
+                "choices": [
+                  "Efforcez-vous d'honorer / obéir à vos parents",
+                  "Partez loin de vos parents",
+                  "Ne parlez jamais à vos amis",
+                  "Achetez des livres pour l'école"
+                ]
+              },
+              "explanation_fr": "« Tinno ɗon » (efforcez-vous) + « ndewon » (que vous suiviez/respectiez) + « jinnaaɓe mon » (vos parents)."
+            },
+            {
+              "code": "b1plus-l39-ex3",
+              "order": 3,
+              "concept_code": "ffm:read:ethique-p81",
+              "concept_granularity": "READING",
+              "concept_title": "Compréhension de discours moral (ffm)",
+              "modality": "recognition_qcm",
+              "phonological_focus": "",
+              "prompt_fr": "Dans « a nanngete ko a gujjo hono makko », quelle est la voix du verbe « nanngete » ?",
+              "expected_canonical": "Voix passive inaccomplie (tu seras pris / attrapé)",
+              "payload": {
+                "choices": [
+                  "Voix passive inaccomplie (tu seras pris / attrapé)",
+                  "Voix active accomplie",
+                  "Voix moyenne négative",
+                  "Impératif singulier"
+                ]
+              },
+              "explanation_fr": "Racine « nanng- » (attraper/saisir) + terminaison passive inaccomplie « -ete » = « nanngete »."
+            },
+            {
+              "code": "b1plus-l39-ex4",
+              "order": 4,
+              "concept_code": "ffm:read:ethique-p81",
+              "concept_granularity": "READING",
+              "concept_title": "Compréhension de discours moral (ffm)",
+              "modality": "recognition_qcm",
+              "phonological_focus": "",
+              "prompt_fr": "Que signifie « bonnat innde, bonnat lasli neɗɗo » ?",
+              "expected_canonical": "Cela détruit la réputation (le nom) et l'honneur de la lignée d'une personne",
+              "payload": {
+                "choices": [
+                  "Cela détruit la réputation (le nom) et l'honneur de la lignée d'une personne",
+                  "Cela donne un beau nom à un enfant",
+                  "Cela construit une grande maison",
+                  "Cela enrichit tout le village"
+                ]
+              },
+              "explanation_fr": "« bonn- » (gâter/détruire) + « innde » (nom/réputation) + « lasli » (origine/lignée) + « neɗɗo » (personne)."
+            },
+            {
+              "code": "b1plus-l39-ex5",
+              "order": 5,
+              "concept_code": "ffm:lex:jinnaabe",
+              "concept_granularity": "LEXEME",
+              "concept_title": "Parents (jinnaaɓe)",
+              "modality": "free_written_recall",
+              "phonological_focus": "hooked_consonant",
+              "prompt_fr": "Écris le mot pan-peul pour « les parents » (attention au ɓ).",
+              "expected_canonical": "jinnaaɓe",
+              "payload": {
+                "hint": "jinnaa + ɓe",
+                "variants": [
+                  {
+                    "form": "Jinnaaɓe",
+                    "kind": "case",
+                    "accept_without_penalty": true
+                  }
+                ]
+              },
+              "explanation_fr": "« Jinnaaɓe » (les parents, classe ɓe) s'écrit avec « aa » long et « ɓ » implosif."
+            }
+          ]
+        },
+        {
+          "slug": "b1plus-l40-atelier-pandialectal-4-varietes",
+          "order": 2,
+          "title_fr": "Atelier final : intercompréhension active fuc · fuf · ffm · fub",
+          "title_en": "Final workshop: active intercomprehension fuc · fuf · ffm · fub",
+          "title_fuc": "Nandondiral hakkunde calɗi nay pulaar/fulfulde",
+          "objective_fr": "Mobiliser tous les réflexes pandialectaux (phonologie, classes, verbes, lexique) sur les 4 variétés actives.",
+          "estimated_minutes": 9,
+          "max_new_lexemes": 6,
+          "competency": "DIALECT_COMPARISON",
+          "source_code": "bah-sih-align",
+          "source_locator": "Synthèse 4 variétés (lot3_corpus.json + lot5_multivariety.json, 1 206 capsules)",
+          "learner_grammar_card_fr": "Bravo ! À ce stade B1+, tu disposes de la carte mentale complète du continuum peul : • **Fuuta Tooro (`fuc`)** : référence du parcours, 22 classes, infinitifs `-de/-aade/-eede`, mutation verbale plurielle active, finale `-m` (classe `ɗam`) ; • **Fuuta Jaloo (`fuf`)** : 24 classes (`kun/koy`, `ɗan`), infinitifs `-ugol/-agol/-egol`, pas de mutation verbale plurielle, finale `-n` ; • **Maasina (`ffm`)** : très proche de `fuc` sur la mutation plurielle et les classes, riche corpus écrit (*Puɗɗirka Maasina*), ponctué d'emprunts et lexèmes propres au delta intérieur du Niger ; • **Adamawa (`fub`)** : pôle oriental (Cameroun/Nigeria), 378 correspondances attestées dans notre module *Comparer*, variations lexicales et phonétiques documentées.",
+          "linguist_grammar_card_fr": "Synthèse dialectologique B1+ couvrant l'axe ouest-est : fuc (Sénégal/Mauritanie) — fuf (Guinée) — ffm (Mali) — fub (Cameroun/Nigeria). Vérification de l'intercompréhension active sans nivellement ni présomption d'uniformité.",
+          "exercises": [
+            {
+              "code": "b1plus-l40-ex1",
+              "order": 1,
+              "concept_code": "pandial:synth:continuum-4-varietes",
+              "concept_granularity": "DIALECT_RULE",
+              "concept_title": "Synthèse dialectologique 4 variétés (fuc/fuf/ffm/fub)",
+              "modality": "recognition_qcm",
+              "phonological_focus": "",
+              "prompt_fr": "Laquelle de ces quatre variétés peules a neutralisé la mutation consonantique initiale des verbes au pluriel ?",
+              "expected_canonical": "Le Pular du Fuuta Jaloo (fuf)",
+              "payload": {
+                "choices": [
+                  "Le Pular du Fuuta Jaloo (fuf)",
+                  "Le Pulaar du Fuuta Tooro (fuc)",
+                  "Le Fulfulde du Maasina (ffm)",
+                  "Toutes les variétés l'ont perdue"
+                ]
+              },
+              "explanation_fr": "Seul le Pular du Fuuta Jaloo (fuf) dit « Ɓe yahii » sans mutation ; fuc, ffm et fub conservent la mutation plurielle (« Ɓe njahi »)."
+            },
+            {
+              "code": "b1plus-l40-ex2",
+              "order": 2,
+              "concept_code": "pandial:synth:continuum-4-varietes",
+              "concept_granularity": "DIALECT_RULE",
+              "concept_title": "Synthèse dialectologique 4 variétés (fuc/fuf/ffm/fub)",
+              "modality": "recognition_qcm",
+              "phonological_focus": "",
+              "prompt_fr": "Quel code ISO 639-3 correspond au Fulfulde de l'Adamawa (Cameroun / Nigeria) ?",
+              "expected_canonical": "fub",
+              "payload": {
+                "choices": [
+                  "fub",
+                  "ffm",
+                  "fuf",
+                  "fuc"
+                ]
+              },
+              "explanation_fr": "Les 4 codes ISO actifs sur Pulaar Pandialectal : fuc (Fuuta Tooro), fuf (Fuuta Jaloo), ffm (Maasina), fub (Adamawa)."
+            },
+            {
+              "code": "b1plus-l40-ex3",
+              "order": 3,
+              "concept_code": "pandial:synth:continuum-4-varietes",
+              "concept_granularity": "DIALECT_RULE",
+              "concept_title": "Synthèse dialectologique 4 variétés (fuc/fuf/ffm/fub)",
+              "modality": "recognition_qcm",
+              "phonological_focus": "",
+              "prompt_fr": "Quelle affirmation respecte le principe déontologique fondamental de Pulaar Pandialectal ?",
+              "expected_canonical": "Aucune variété n'est supérieure aux autres ; chaque correspondance est documentée et validée par des locuteurs natifs",
+              "payload": {
+                "choices": [
+                  "Aucune variété n'est supérieure aux autres ; chaque correspondance est documentée et validée par des locuteurs natifs",
+                  "Toutes les variétés ont exactement la même grammaire",
+                  "Les formes du Fuuta Jaloo doivent être corrigées en formes du Fuuta Tooro",
+                  "Un algorithme ASR suffit à valider une phrase sans relecteur natif"
+                ]
+              },
+              "explanation_fr": "Le Fuuta Tooro (fuc) est un choix pédagogique d'ancrage initial, jamais une norme hiérarchique au-dessus des autres variétés."
+            },
+            {
+              "code": "b1plus-l40-ex4",
+              "order": 4,
+              "concept_code": "pandial:synth:continuum-4-varietes",
+              "concept_granularity": "DIALECT_RULE",
+              "concept_title": "Synthèse dialectologique 4 variétés (fuc/fuf/ffm/fub)",
+              "modality": "recognition_qcm",
+              "phonological_focus": "",
+              "prompt_fr": "Tu rencontres un texte où apparaissent « ndewondiron », « cukalel ngel » et « Gimmballa ». Quelle variété reconnais-tu ?",
+              "expected_canonical": "Le Fulfulde du Maasina (ffm)",
+              "payload": {
+                "choices": [
+                  "Le Fulfulde du Maasina (ffm)",
+                  "Le Pular du Fuuta Jaloo (fuf)",
+                  "Le Wolof",
+                  "Le Fulfulde du Niger uniquement"
+                ]
+              },
+              "explanation_fr": "« Gimmballa » est la région du delta intérieur du Niger (Mali) décrite dans *Puɗɗirka Maasina* (ffm)."
+            },
+            {
+              "code": "b1plus-l40-ex5",
+              "order": 5,
+              "concept_code": "pandial:synth:continuum-4-varietes",
+              "concept_granularity": "DIALECT_RULE",
+              "concept_title": "Synthèse dialectologique 4 variétés (fuc/fuf/ffm/fub)",
+              "modality": "free_written_recall",
+              "phonological_focus": "hooked_consonant",
+              "prompt_fr": "Écris les 5 consonnes spéciales de l'alphabet peul Unicode séparées par des espaces (dans l'ordre : b, d, n vélaire, n palatal, y).",
+              "expected_canonical": "ɓ ɗ ŋ ñ ƴ",
+              "payload": {
+                "hint": "Utilise la barre clavier Pulaar : ɓ ɗ ŋ ñ ƴ",
+                "variants": [
+                  {
+                    "form": "ɓ ɗ ŋ ñ ƴ",
+                    "kind": "exact",
+                    "accept_without_penalty": true
+                  },
+                  {
+                    "form": "ɓ, ɗ, ŋ, ñ, ƴ",
+                    "kind": "commas",
+                    "accept_without_penalty": true
+                  }
+                ]
+              },
+              "explanation_fr": "Félicitations ! Tu maîtrises les 5 graphèmes emblématiques du pulaar/fulfulde : ɓ, ɗ, ŋ, ñ, ƴ."
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "cultural_nodes": [
+    {
+      "slug": "hospitalite-kacitaari-bottaari-hiraande",
+      "variety_code": "fuc",
+      "genre": "social_practice",
+      "level": "PRE_A1",
+      "title_fr": "L'hospitalité autour du bol partagé (kacitaari, bottaari, hiraande)",
+      "title_fuc": "Koɗaagu e ñaamdu renndundu",
+      "source_code": "pc-mr-pulaar",
+      "source_locator": "Lessons 2 & 5 (repas et boissons, pp. 5, 9)",
+      "required_concepts": [
+        "fuc:lex:moments-repas",
+        "fuc:lex:aliments-base"
+      ],
+      "min_r": 0.8,
+      "min_s": 2.0,
+      "contextual_note_fr": "Au Fuuta Tooro, inviter un passant à partager le « bottaari » (déjeuner) ou « ataaye » (les trois thés) est un geste quotidien d'hospitalité. Connaître les noms des repas et des boissons ouvre immédiatement la porte des échanges."
+    },
+    {
+      "slug": "art-du-marche-luumo-jeere",
+      "variety_code": "fuc",
+      "genre": "dialogue",
+      "level": "A1",
+      "title_fr": "Le « luumo » hebdomadaire : lieu de commerce et de nouvelles",
+      "title_fuc": "Luumo e jeere : njeeygu e kumpa",
+      "source_code": "pc-gn-pular-2000",
+      "source_locator": "Competence 7 [SHOPPING], p. 61 & PC Mauritania p. 10",
+      "required_concepts": [
+        "fuc:lex:marche-sood-yeey",
+        "fuf:gram:possession-nuances"
+      ],
+      "min_r": 0.82,
+      "min_s": 2.5,
+      "contextual_note_fr": "Dans toute l'aire peule, le marché hebdomadaire (« luumo ») n'est pas qu'un lieu d'achat : on y salue longuement les familles venues des villages voisins, on y échange des nouvelles et on y pratique la négociation polie."
+    },
+    {
+      "slug": "sanakuyaagal-dendiraagal-paix-sociale",
+      "variety_code": "fuf",
+      "genre": "social_practice",
+      "level": "A2",
+      "title_fr": "Sanakuyaagal & Dendiraagal : la parenté à plaisanterie",
+      "title_fuc": "Dendiraagal e sanakuyaagal",
+      "source_code": "pc-gn-pular-2000",
+      "source_locator": "Competence 2 [INTRODUCTIONS], p. 11 (Last name games)",
+      "required_concepts": [
+        "pandial:tokoraaje:principes",
+        "pandial:morph:mutation-pluriel-fuc-fuf"
+      ],
+      "min_r": 0.84,
+      "min_s": 3.0,
+      "contextual_note_fr": "Institution vivante du Sénégal au Cameroun : les Diallo taquinent les Bah/Baldé et les Sow taquinent les Barry. Cette joute codifiée transforme un inconnu portant un patronyme partenaire en allié immédiat."
+    },
+    {
+      "slug": "dewgal-fedde-solidarite-maasina",
+      "variety_code": "ffm",
+      "genre": "oral_history",
+      "level": "B1",
+      "title_fr": "Dewgal & Fedde : le mariage communautaire dans le Maasina",
+      "title_fuc": "Dewgal e fedde nder Maasina",
+      "source_code": "puddirka-maasina",
+      "source_locator": "Puɗɗirka Maasina, I. DEWGAL, pp. 21, 31, 46",
+      "required_concepts": [
+        "pandial:gram:verbes-modaux",
+        "pandial:morph:3-zones-verbales"
+      ],
+      "min_r": 0.85,
+      "min_s": 3.5,
+      "contextual_note_fr": "Dans *Puɗɗirka Maasina*, le mariage mobilise toute la « fedde » (classe d'âge) autour du « kuurtungu », des veillées musicales jusqu'au lever du soleil et de l'entraide matérielle (« mballudi »)."
+    },
+    {
+      "slug": "waaju-maasina-conseils-aux-jeunes",
+      "variety_code": "ffm",
+      "genre": "proverb",
+      "level": "B1_PLUS",
+      "title_fr": "Waaju Maasina : paroles d'aînés sur l'honneur et la lignée",
+      "title_fuc": "Waaju mawɓe : innde, lasli e jinnaaɓe",
+      "source_code": "puddirka-maasina",
+      "source_locator": "Puɗɗirka Maasina, p. 81",
+      "required_concepts": [
+        "ffm:read:ethique-p81",
+        "pandial:synth:continuum-4-varietes"
+      ],
+      "min_r": 0.85,
+      "min_s": 4.0,
+      "contextual_note_fr": "Discours sapientiel transmis aux jeunes du Maasina : préserver son « innde » (réputation) et son « lasli » (lignée), se méfier du « naafigi » et du « gujjo », et honorer ses « jinnaaɓe » (parents)."
+    }
+  ]
+}
