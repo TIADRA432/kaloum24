@@ -23,6 +23,7 @@ from django.views.decorators.http import require_GET, require_POST
 from .core.fsrs import ALGORITHM_VERSION, ReviewEventRecord, replay_review_events, retrievability
 from .core.orthography import cle_recherche_tolerante, evaluer_saisie_pulaar
 from .core.telemetry import TelemetryValidationError
+from .i18n import SUPPORTED_UI_LANGS, UI_LANGUAGES, get_ui_strings
 from .models import (
     PdlAnonymousTelemetryEvent,
     PdlCourse,
@@ -324,8 +325,24 @@ def telemetry_ingest_view(request: HttpRequest) -> JsonResponse:
 # ==============================================================================
 
 def _ui_lang(request: HttpRequest) -> str:
-    lang = (request.GET.get("lang") or "fr").strip().lower()
-    return lang if lang in ("fr", "ff") else "fr"
+    raw = (request.GET.get("lang") or request.COOKIES.get("pdl_ui_lang") or "fr").strip().lower()
+    return raw if raw in SUPPORTED_UI_LANGS else "fr"
+
+
+def _render_pdl(request: HttpRequest, template_name: str, context: dict) -> HttpResponse:
+    lang = _ui_lang(request)
+    ctx = {
+        **context,
+        "langue_ui": lang,
+        "ui": get_ui_strings(lang),
+        "ui_languages": UI_LANGUAGES,
+        "section": "pandialectal",
+    }
+    resp = render(request, template_name, ctx)
+    explicit = (request.GET.get("lang") or "").strip().lower()
+    if explicit in SUPPORTED_UI_LANGS:
+        resp.set_cookie("pdl_ui_lang", explicit, max_age=86400 * 90, samesite="Lax")
+    return resp
 
 
 def _serialize_exercise(ex: PdlExercise) -> dict:
@@ -475,12 +492,10 @@ def dashboard_view(request: HttpRequest) -> HttpResponse:
     tokoraaje_count = PdlCrossVarietyAlignment.objects.filter(capsule_code__startswith="tokoraaje-").count()
     culture_count = PdlCulturalNode.objects.count()
 
-    return render(
+    return _render_pdl(
         request,
         "pandialectal/dashboard.html",
         {
-            "langue_ui": _ui_lang(request),
-            "section": "pandialectal",
             "course": course,
             "varieties": varieties,
             "levels": levels,
@@ -510,12 +525,10 @@ def lesson_detail_view(request: HttpRequest, slug: str) -> HttpResponse:
             next_lesson = sibling_lessons[idx + 1]
             break
 
-    return render(
+    return _render_pdl(
         request,
         "pandialectal/lesson.html",
         {
-            "langue_ui": _ui_lang(request),
-            "section": "pandialectal",
             "lesson": lesson,
             "exercises": exercises,
             "exercises_json": json.dumps(exercises_payload, ensure_ascii=False),
@@ -574,12 +587,10 @@ def compare_view(request: HttpRequest) -> HttpResponse:
         filtered_count = len(capsules)
         page_obj = Paginator(capsules, 24).get_page(page_num)
 
-    return render(
+    return _render_pdl(
         request,
         "pandialectal/comparer.html",
         {
-            "langue_ui": _ui_lang(request),
-            "section": "pandialectal",
             "mode": mode,
             "variety_filter": variety_filter,
             "variety_counts": variety_counts,
@@ -610,12 +621,10 @@ def culture_view(request: HttpRequest) -> HttpResponse:
         }
         for n in nodes
     ]
-    return render(
+    return _render_pdl(
         request,
         "pandialectal/culture.html",
         {
-            "langue_ui": _ui_lang(request),
-            "section": "pandialectal",
             "nodes": nodes,
             "nodes_json": json.dumps(nodes_payload, ensure_ascii=False),
         },

@@ -834,6 +834,44 @@ class Lot6MassiveCurriculumTests(TestCase):
             self.assertEqual(resp.status_code, 200, f"Échec route leçon Lot 6 : {slug}")
 
 
+class Lot7MultilingualUiTests(TestCase):
+    @classmethod
+    def setUpTestData(cls):
+        call_command("init_pandialectal")
+        call_command("seed_pandialectal_lot2")
+
+    def test_four_ui_languages_fr_en_wo_ff_and_cookie_persistence(self):
+        dash = reverse("pandialectal:dashboard")
+        checks = {
+            "fr": "Commencer la leçon",
+            "en": "Start lesson",
+            "wo": "Tàmbali njàng mi",
+            "ff": "Fuɗɗo jaŋde ndee",
+        }
+        for code, marker in checks.items():
+            r = self.client.get(f"{dash}?lang={code}")
+            self.assertEqual(r.status_code, 200)
+            self.assertContains(r, marker)
+            self.assertEqual(r.cookies["pdl_ui_lang"].value, code)
+
+        # Persistance via cookie sans ?lang= explicite (dernière langue = ff)
+        r_cookie = self.client.get(reverse("pandialectal:culture"))
+        self.assertEqual(r_cookie.status_code, 200)
+        self.assertContains(r_cookie, "Lekki pinal")
+
+        # Bascule EN sur Comparer et Leçon
+        r_cmp = self.client.get(f"{reverse('pandialectal:comparer')}?lang=en")
+        self.assertEqual(r_cmp.status_code, 200)
+        self.assertContains(r_cmp, "All varieties")
+
+        r_les = self.client.get(
+            f"{reverse('pandialectal:lesson_detail', kwargs={'slug': 'pre-a1-l1-alphabet-crochets'})}?lang=wo"
+        )
+        self.assertEqual(r_les.status_code, 200)
+        self.assertContains(r_les, "Gisug jàngkat bi")
+
+
+
 
 
 

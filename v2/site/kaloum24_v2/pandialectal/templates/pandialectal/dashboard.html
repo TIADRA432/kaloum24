@@ -8,18 +8,16 @@
 {% endblock %}
 
 {% block entete %}
-<h1>Pulaar Pandialectal</h1>
-<p class="tc-chapeau">
-  Apprendre le <strong>Pulaar du Fuuta Tooro</strong> pas à pas, comprendre les correspondances avec le
-  <strong>Pular du Fuuta Jaloo</strong>, pratiquer avec clavier spécial <code>ɓ ɗ ŋ ñ ƴ</code> et réviser hors-ligne.
-</p>
+{% include "pandialectal/_lang_switcher.html" %}
+<h1>{{ ui.site_title }}</h1>
+<p class="tc-chapeau">{{ ui.dashboard_lead }}</p>
 <nav class="pdl-nav" aria-label="Navigation Pandialectal">
-  <a href="{% url 'pandialectal:dashboard' %}?lang={{ langue_ui }}" aria-current="page">Parcours</a>
-  <a href="{% url 'pandialectal:comparer' %}?lang={{ langue_ui }}">Comparer ({{ comparison_count }})</a>
-  <a href="{% url 'pandialectal:comparer' %}?mode=tokoraaje&amp;lang={{ langue_ui }}">Faux-amis Tokoraaje ({{ tokoraaje_count }})</a>
-  <a href="{% url 'pandialectal:culture' %}?lang={{ langue_ui }}">Arbre culturel ({{ culture_count }})</a>
+  <a href="{% url 'pandialectal:dashboard' %}?lang={{ langue_ui }}" aria-current="page">{{ ui.nav_track }}</a>
+  <a href="{% url 'pandialectal:comparer' %}?lang={{ langue_ui }}">{{ ui.nav_compare }} ({{ comparison_count }})</a>
+  <a href="{% url 'pandialectal:comparer' %}?mode=tokoraaje&amp;lang={{ langue_ui }}">{{ ui.nav_tokoraaje }} ({{ tokoraaje_count }})</a>
+  <a href="{% url 'pandialectal:culture' %}?lang={{ langue_ui }}">{{ ui.nav_culture }} ({{ culture_count }})</a>
   {% if request.user.is_authenticated %}
-  <a href="{% url 'pandialectal:relecture' %}?lang={{ langue_ui }}">Relecture &amp; FPIC</a>
+  <a href="{% url 'pandialectal:relecture' %}?lang={{ langue_ui }}">{{ ui.nav_review }}</a>
   {% endif %}
 </nav>
 {% endblock %}
@@ -36,94 +34,91 @@
   <div id="pdl-net-banner" class="pdl-banner" hidden aria-live="polite"></div>
 
   <div class="pdl-banner">
-    <strong>Transparence linguistique :</strong> les contenus de ce lot sont sourcés dans des manuels et dictionnaires attestés
-    (Peace Corps Mauritanie, Caudill &amp; Diallo, Oumar Bah, Abuu Sih, Tokoraaje) et portent le statut
-    <span class="pdl-badge pdl-badge--review">En cours de relecture native</span> tant que la double validation humaine n'est pas finalisée.
+    <strong>{{ ui.transparency_title }}</strong> {{ ui.transparency_body }}
+    <span class="pdl-badge pdl-badge--review">{{ ui.badge_in_review }}</span>.
   </div>
 
-  <section class="pdl-stats" aria-label="Votre progression locale">
+  <section class="pdl-stats" aria-label="Progression">
     <div class="pdl-stat">
       <span class="pdl-stat__val" id="pdl-stat-mastered">0</span>
-      <span class="pdl-stat__lbl">Concepts consolidés (FSRS)</span>
+      <span class="pdl-stat__lbl">{{ ui.stat_mastered }}</span>
     </div>
     <div class="pdl-stat">
       <span class="pdl-stat__val" id="pdl-stat-due">0</span>
-      <span class="pdl-stat__lbl">Révisions à faire</span>
+      <span class="pdl-stat__lbl">{{ ui.stat_due }}</span>
     </div>
     <div class="pdl-stat">
       <span class="pdl-stat__val">{{ lesson_count }}</span>
-      <span class="pdl-stat__lbl">Leçons Pré-A1 &amp; A1 disponibles</span>
+      <span class="pdl-stat__lbl">{{ ui.stat_lessons }}</span>
     </div>
     <div class="pdl-stat">
-      <span class="pdl-stat__val" id="pdl-stat-offline">Non téléchargé</span>
-      <span class="pdl-stat__lbl">Mode hors-ligne</span>
+      <span class="pdl-stat__val" id="pdl-stat-offline">{{ ui.stat_offline_not_downloaded }}</span>
+      <span class="pdl-stat__lbl">{{ ui.stat_offline }}</span>
     </div>
   </section>
 
   <section class="pdl-card pdl-card--accent" style="margin-bottom:1.5rem;">
     <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:.75rem;">
       <div>
-        <h2 style="margin:0;">Mode hors-ligne (faible connectivité)</h2>
-        <p class="pdl-meta" style="margin:.25rem 0 0;">Téléchargez les leçons Pré-A1/A1, les capsules Comparer et l'Arbre culturel pour réviser sans réseau.</p>
+        <h2 style="margin:0;">{{ ui.offline_title }}</h2>
+        <p class="pdl-meta" style="margin:.25rem 0 0;">{{ ui.offline_desc }}</p>
       </div>
-      <button type="button" id="pdl-offline-download" class="pdl-btn">Télécharger le parcours hors-ligne</button>
+      <button type="button" id="pdl-offline-download" class="pdl-btn">{{ ui.offline_btn }}</button>
     </div>
     <p id="pdl-offline-status" class="pdl-meta" aria-live="polite" style="margin:0;"></p>
   </section>
 
-  <section aria-label="Variétés peules">
-    <h2>Variétés peules configurées</h2>
+  <section aria-label="{{ ui.varieties_title }}">
+    <h2>{{ ui.varieties_title }}</h2>
     <div class="pdl-grid">
       {% for v in varieties %}
       <article class="pdl-card">
         <div style="display:flex;justify-content:space-between;align-items:center;gap:.5rem;">
-          <strong>{{ v.name_fr }}</strong>
+          <strong>{% if langue_ui == 'en' and v.name_en %}{{ v.name_en }}{% else %}{{ v.name_fr }}{% endif %}</strong>
           {% if v.is_reference_track %}
-            <span class="pdl-badge pdl-badge--ok">Parcours principal</span>
+            <span class="pdl-badge pdl-badge--ok">{{ ui.variety_reference }}</span>
           {% elif v.is_comparison_enabled %}
-            <span class="pdl-badge pdl-badge--platform">Module Comparer</span>
+            <span class="pdl-badge pdl-badge--platform">{{ ui.variety_compare }}</span>
           {% else %}
-            <span class="pdl-badge">Phase ultérieure</span>
+            <span class="pdl-badge">{{ ui.variety_later }}</span>
           {% endif %}
         </div>
-        <span class="pdl-meta">Code ISO : <code>{{ v.code }}</code> · Norme : {{ v.orthography_standard_code }} · {{ v.geographic_area_fr }}</span>
+        <span class="pdl-meta">ISO : <code>{{ v.code }}</code> · {{ v.orthography_standard_code }} · {{ v.geographic_area_fr }}</span>
       </article>
       {% endfor %}
     </div>
   </section>
 
-  <section aria-label="Parcours par niveaux">
-    <h2>Parcours progressif — Fuuta Tooro (<code>fuc</code>)</h2>
+  <section aria-label="{{ ui.track_title }}">
+    <h2>{{ ui.track_title }}</h2>
     {% for lvl in levels %}
     <div style="margin:1.25rem 0;">
       <h3 style="display:flex;align-items:center;gap:.6rem;flex-wrap:wrap;">
-        <span>{{ lvl.title_fr }}</span>
+        <span>{% if langue_ui == 'en' and lvl.title_en %}{{ lvl.title_en }}{% else %}{{ lvl.title_fr }}{% endif %}</span>
         {% if not lvl.is_cefr_official_level %}
-          <span class="pdl-badge pdl-badge--platform">Palier opérationnel plateforme</span>
+          <span class="pdl-badge pdl-badge--platform">{{ ui.level_platform }}</span>
         {% else %}
-          <span class="pdl-badge">CECRL</span>
+          <span class="pdl-badge">{{ ui.level_cefr }}</span>
         {% endif %}
       </h3>
       {% if lvl.units.all %}
         {% for unit in lvl.units.all %}
-        <p class="pdl-meta" style="margin:.6rem 0 .4rem;"><strong>{{ unit.title_fr }}</strong> — {{ unit.theme_summary_fr }}</p>
+        <p class="pdl-meta" style="margin:.6rem 0 .4rem;"><strong>{% if langue_ui == 'en' and unit.title_en %}{{ unit.title_en }}{% else %}{{ unit.title_fr }}{% endif %}</strong> — {{ unit.theme_summary_fr }}</p>
         <div class="pdl-grid">
           {% for lesson in unit.lessons.all %}
           <article class="pdl-card pdl-card--accent">
             <div style="display:flex;justify-content:space-between;gap:.4rem;flex-wrap:wrap;">
-              <span class="pdl-badge pdl-badge--review">Relecture native</span>
+              <span class="pdl-badge pdl-badge--review">{{ ui.badge_in_review }}</span>
               <span class="pdl-meta">~{{ lesson.estimated_minutes }} min · {{ lesson.exercises.count }} ex.</span>
             </div>
-            <h4 style="margin:.2rem 0;font-size:1rem;">{{ lesson.title_fr }}</h4>
-            {% if lesson.title_fuc %}<div lang="ff" class="pdl-meta">{{ lesson.title_fuc }}</div>{% endif %}
+            <h4 style="margin:.2rem 0;font-size:1rem;">{% if langue_ui == 'ff' and lesson.title_fuc %}{{ lesson.title_fuc }}{% elif langue_ui == 'en' and lesson.title_en %}{{ lesson.title_en }}{% else %}{{ lesson.title_fr }}{% endif %}</h4>
+            {% if langue_ui == 'ff' %}<div class="pdl-meta">{{ lesson.title_fr }}</div>{% elif lesson.title_fuc %}<div lang="ff" class="pdl-meta">{{ lesson.title_fuc }}</div>{% endif %}
             <p style="margin:.25rem 0 .6rem;font-size:.88rem;">{{ lesson.objective_fr }}</p>
-            <a class="pdl-btn" href="{% url 'pandialectal:lesson_detail' lesson.slug %}?lang={{ langue_ui }}">Commencer la leçon</a>
+            <a class="pdl-btn" href="{% url 'pandialectal:lesson_detail' lesson.slug %}?lang={{ langue_ui }}">{{ ui.start_lesson }}</a>
           </article>
           {% endfor %}
         </div>
         {% endfor %}
-      {% else %}
-        <p class="pdl-meta">Unités de ce niveau planifiées dans les lots suivants (A2 / B1 / B1+).</p>
       {% endif %}
     </div>
     {% endfor %}
