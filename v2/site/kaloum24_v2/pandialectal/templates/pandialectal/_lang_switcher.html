@@ -1,0 +1,10 @@
+<div style="display:flex;gap:.35rem;align-items:center;flex-wrap:wrap;margin-bottom:.6rem;" role="group" aria-label="{{ ui.lang_switcher_label }}">
+  <span class="pdl-meta" style="margin-right:.25rem;">{{ ui.lang_switcher_label }} :</span>
+  {% for item in ui_languages %}
+    <a class="pdl-btn {% if langue_ui != item.code %}pdl-btn--secondary{% endif %}"
+       style="padding:.25rem .55rem;font-size:.82rem;"
+       href="?lang={{ item.code }}{% if mode %}&amp;mode={{ mode }}{% endif %}{% if variety_filter %}&amp;variety={{ variety_filter }}{% endif %}{% if query %}&amp;q={{ query|urlencode }}{% endif %}"
+       hreflang="{{ item.code }}"
+       {% if langue_ui == item.code %}aria-current="true"{% endif %}>{{ item.label }}</a>
+  {% endfor %}
+</div>

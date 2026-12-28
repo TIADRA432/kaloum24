@@ -8,14 +8,15 @@
 {% endblock %}
 
 {% block entete %}
+{% include "pandialectal/_lang_switcher.html" %}
 <p class="pdl-meta" style="margin:0 0 .35rem;">
-  <a href="{% url 'pandialectal:dashboard' %}?lang={{ langue_ui }}">← Retour au parcours</a> · {{ lesson.unit.level.title_fr }} · {{ lesson.unit.title_fr }}
+  <a href="{% url 'pandialectal:dashboard' %}?lang={{ langue_ui }}">{{ ui.back_to_track }}</a> · {{ lesson.unit.level.title_fr }} · {{ lesson.unit.title_fr }}
 </p>
-<h1>{{ lesson.title_fr }}</h1>
-{% if lesson.title_fuc %}<p lang="ff" class="pdl-pulaar-lg" style="margin:.25rem 0 .5rem;">{{ lesson.title_fuc }}</p>{% endif %}
+<h1>{% if langue_ui == 'ff' and lesson.title_fuc %}{{ lesson.title_fuc }}{% elif langue_ui == 'en' and lesson.title_en %}{{ lesson.title_en }}{% else %}{{ lesson.title_fr }}{% endif %}</h1>
+{% if langue_ui == 'ff' %}<p class="pdl-meta" style="margin:.25rem 0 .5rem;">{{ lesson.title_fr }}</p>{% elif lesson.title_fuc %}<p lang="ff" class="pdl-pulaar-lg" style="margin:.25rem 0 .5rem;">{{ lesson.title_fuc }}</p>{% endif %}
 <p class="tc-chapeau">{{ lesson.objective_fr }}</p>
 <p class="pdl-meta">
-  <span class="pdl-badge pdl-badge--review">Statut : {{ lesson.get_linguistic_validation_status_display }}</span>
+  <span class="pdl-badge pdl-badge--review">{{ ui.badge_in_review }} ({{ lesson.get_linguistic_validation_status_display }})</span>
   · Source : {{ lesson.source.title }} ({{ lesson.source_locator }})
 </p>
 {% endblock %}
@@ -32,8 +33,8 @@
 
   <section aria-label="Carte grammaticale">
     <div class="pdl-tabs" role="tablist">
-      <button type="button" role="tab" aria-selected="true" data-pdl-tab="learner">Vue Apprenant</button>
-      <button type="button" role="tab" aria-selected="false" data-pdl-tab="linguist">Vue Linguiste (sourcée)</button>
+      <button type="button" role="tab" aria-selected="true" data-pdl-tab="learner">{{ ui.tab_learner }}</button>
+      <button type="button" role="tab" aria-selected="false" data-pdl-tab="linguist">{{ ui.tab_linguist }}</button>
     </div>
     <div class="pdl-grammar-box" data-pdl-panel="learner">
       <p style="margin:0;">{{ lesson.learner_grammar_card_fr }}</p>
@@ -44,21 +45,20 @@
   </section>
 
   <div id="pdl-fatigue-alert" class="pdl-banner pdl-banner--offline" hidden aria-live="polite">
-    <strong>Pause conseillée (mode anti-fatigue) :</strong> plusieurs erreurs consécutives détectées.
-    Prenez 30 secondes pour relire la carte grammaticale ci-dessus ou explorez le module
-    <a href="{% url 'pandialectal:comparer' %}?lang={{ langue_ui }}">Comparer</a> sans aucune pénalité.
+    <strong>{{ ui.fatigue_title }}</strong> {{ ui.fatigue_body }}
+    <a href="{% url 'pandialectal:comparer' %}?lang={{ langue_ui }}">{{ ui.nav_compare }}</a>
   </div>
 
   <section class="pdl-exercise" aria-label="Exercices interactifs">
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:.4rem;">
-      <strong id="pdl-counter">Chargement des exercices…</strong>
-      <span class="pdl-meta">Clavier Pulaar NFC intégré · Moteur FSRS v5</span>
+      <strong id="pdl-counter">{{ ui.loading_exercises }}</strong>
+      <span class="pdl-meta">{{ ui.keyboard_fsrs_note }}</span>
     </div>
     <div class="pdl-progress" aria-hidden="true">
       <div id="pdl-progress-bar" class="pdl-progress__bar"></div>
     </div>
     <div id="pdl-runner">
-      <noscript>JavaScript est requis pour les exercices interactifs hors-ligne.</noscript>
+      <noscript>{{ ui.noscript_warning }}</noscript>
     </div>
   </section>
 </div>
