@@ -721,4 +721,67 @@ class Lot4GovernanceAndFpicTests(TestCase):
         self.assertTrue(PdlWithdrawalTombstone.objects.filter(target_uuid=rec.uuid).exists())
 
 
+class Lot5MultiVarietyAndB1Tests(TestCase):
+    @classmethod
+    def setUpTestData(cls):
+        call_command("init_pandialectal")
+        call_command("seed_pandialectal_lot2")
+        call_command("seed_pandialectal_lot3")
+        call_command("seed_pandialectal_lot5")
+
+    def test_lot5_idempotent_all_five_levels_and_four_varieties(self):
+        from .models import PdlCrossVarietyAlignment, PdlLesson, PdlUnit
+
+        call_command("seed_pandialectal_lot5")
+
+        ffm = PdlVariety.objects.get(code="ffm")
+        fub = PdlVariety.objects.get(code="fub")
+        self.assertTrue(ffm.is_comparison_enabled)
+        self.assertTrue(fub.is_comparison_enabled)
+
+        # Les 5 niveaux (Pré-A1 -> B1+) disposent chacun d'au moins une unité et une leçon
+        for lvl_code in (
+            PedagogicalLevelCode.PRE_A1,
+            PedagogicalLevelCode.A1,
+            PedagogicalLevelCode.A2,
+            PedagogicalLevelCode.B1,
+            PedagogicalLevelCode.B1_PLUS,
+        ):
+            self.assertTrue(
+                PdlUnit.objects.filter(level__code=lvl_code).exists(),
+                f"Aucune unité pour le niveau {lvl_code}",
+            )
+            self.assertTrue(
+                PdlLesson.objects.filter(unit__level__code=lvl_code).exists(),
+                f"Aucune leçon pour le niveau {lvl_code}",
+            )
+
+        self.assertGreaterEqual(PdlCrossVarietyAlignment.objects.count(), 1190)
+        self.assertGreaterEqual(PdlCrossVarietyAlignment.objects.filter(variety__code="ffm").count(), 230)
+        self.assertGreaterEqual(PdlCrossVarietyAlignment.objects.filter(variety__code="fub").count(), 370)
+        self.assertEqual(PdlCulturalNode.objects.count(), 7)
+        self.assertFalse(
+            PdlCrossVarietyAlignment.objects.filter(linguistic_validation_status=ValidationStatus.PUBLISHED).exists()
+        )
+        self.assertFalse(
+            PdlLesson.objects.filter(linguistic_validation_status=ValidationStatus.PUBLISHED).exists()
+        )
+
+    def test_comparer_variety_filters_and_b1_b1plus_lesson_routes(self):
+        r_ffm = self.client.get(f"{reverse('pandialectal:comparer')}?variety=ffm")
+        self.assertEqual(r_ffm.status_code, 200)
+        self.assertContains(r_ffm, "Maasina")
+        self.assertContains(r_ffm, "ffm")
+
+        r_fub = self.client.get(f"{reverse('pandialectal:comparer')}?variety=fub")
+        self.assertEqual(r_fub.status_code, 200)
+        self.assertContains(r_fub, "Adamawa")
+        self.assertContains(r_fub, "fub")
+
+        for slug in ("b1-l11-passe-anterieur-participes", "b1plus-l13-lecture-puddirka-maasina"):
+            resp = self.client.get(reverse("pandialectal:lesson_detail", kwargs={"slug": slug}))
+            self.assertEqual(resp.status_code, 200, f"Échec route leçon {slug}")
+
+
+
 
