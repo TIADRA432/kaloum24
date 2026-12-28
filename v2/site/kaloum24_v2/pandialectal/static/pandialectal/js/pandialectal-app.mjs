@@ -9,7 +9,39 @@ const STORAGE_UUID = "pdl_pseudo_learner_uuid_v1";
 const STORAGE_CARDS = "pdl_fsrs_cards_v1";
 const STORAGE_QUEUE = "pdl_sync_queue_v1";
 const STORAGE_CURRICULUM = "pdl_offline_curriculum_v1";
-const CACHE_NAME = "pandialectal-offline-v1";
+const STORAGE_PACKS = "pdl_offline_packs_v2";
+const STORAGE_TOMBSTONE_SEQ = "pdl_tombstone_seq_v1";
+const CACHE_NAME = "pandialectal-offline-v2";
+
+async function registerPwaServiceWorker(swUrl) {
+  if (!swUrl || !("serviceWorker" in navigator)) return null;
+  try {
+    return await navigator.serviceWorker.register(swUrl, { scope: "/pulaar/pandialectal/" });
+  } catch {
+    return null;
+  }
+}
+
+async function applyWithdrawalTombstones(manifestUrl) {
+  if (!navigator.onLine || !manifestUrl) return;
+  const sinceSeq = Number(localStorage.getItem(STORAGE_TOMBSTONE_SEQ) || "0") || 0;
+  try {
+    const resp = await fetch(`${manifestUrl}?since_tombstone_seq=${sinceSeq}`);
+    if (!resp.ok) return;
+    const data = await resp.json();
+    const stones = data.withdrawal_tombstones || [];
+    if (!stones.length) return;
+    const maxSeq = Math.max(sinceSeq, ...stones.map((t) => Number(t.server_seq) || 0));
+    localStorage.setItem(STORAGE_TOMBSTONE_SEQ, String(maxSeq));
+    // Purger le cache hors-ligne si un audio a été retiré (FPIC révoqué)
+    if (stones.some((t) => t.target_type === "audio_recording") && "caches" in window) {
+      await caches.delete(CACHE_NAME);
+      localStorage.removeItem(STORAGE_PACKS);
+    }
+  } catch {
+    // Hors-ligne ou erreur réseau : on réessaiera à la prochaine connexion
+  }
+}
 
 function getOrCreateLearnerUuid() {
   let id = localStorage.getItem(STORAGE_UUID);
@@ -102,43 +134,82 @@ async function initDashboard(root, core) {
   if (elMastered) elMastered.textContent = String(mastered);
   if (elDue) elDue.textContent = String(due);
   const cached = loadJson(STORAGE_CURRICULUM, null);
-  if (elOffline) elOffline.textContent = cached ? "Téléchargé" : "Non téléchargé";
+  const savedPacks = loadJson(STORAGE_PACKS, {});
+  const packKeys = Object.keys(savedPacks);
+  if (elOffline) {
+    elOffline.textContent = packKeys.length ? `${packKeys.length} pack(s)` : (cached ? "Téléchargé" : "Non téléchargé");
+  }
 
-  const dlBtn = document.getElementById("pdl-offline-download");
   const dlMsg = document.getElementById("pdl-offline-status");
-  if (dlBtn) {
-    dlBtn.addEventListener("click", async () => {
-      const url = root.dataset.curriculumUrl;
-      dlBtn.disabled = true;
-      if (dlMsg) dlMsg.textContent = "Téléchargement du parcours en cours…";
-      try {
-        const resp = await fetch(url);
-        if (!resp.ok) throw new Error("HTTP " + resp.status);
-        const data = await resp.json();
-        saveJson(STORAGE_CURRICULUM, data);
-        if ("caches" in window) {
-          const cache = await caches.open(CACHE_NAME);
-          const toCache = [
-            url,
-            window.location.pathname,
-            root.dataset.coreUrl,
-            root.dataset.comparerUrl,
-            root.dataset.cultureUrl,
-          ].filter(Boolean);
-          await Promise.allSettled(toCache.map((u) => cache.add(u)));
+  const progWrap = document.getElementById("pdl-offline-progress-wrap");
+  const progBar = document.getElementById("pdl-offline-progress-bar");
+  const packBtns = document.querySelectorAll("[data-pdl-pack-level]");
+
+  async function downloadPack(levelCode) {
+    const baseUrl = root.dataset.curriculumUrl;
+    const url = levelCode && levelCode !== "ALL" ? `${baseUrl}?level=${encodeURIComponent(levelCode)}` : baseUrl;
+    packBtns.forEach((b) => { b.disabled = true; });
+    if (progWrap) progWrap.hidden = false;
+    if (progBar) progBar.style.width = "15%";
+    if (dlMsg) dlMsg.textContent = `Téléchargement du pack ${levelCode} en cours…`;
+    try {
+      const resp = await fetch(url);
+      if (!resp.ok) throw new Error("HTTP " + resp.status);
+      const data = await resp.json();
+      if (levelCode === "ALL") saveJson(STORAGE_CURRICULUM, data);
+      const urlsToCache = [
+        url,
+        window.location.pathname,
+        root.dataset.coreUrl,
+        root.dataset.comparerUrl,
+        root.dataset.cultureUrl,
+        ...(data.lesson_urls || []),
+        ...(data.audio_urls || []),
+      ].filter(Boolean);
+
+      if ("caches" in window) {
+        const cache = await caches.open(CACHE_NAME);
+        let done = 0;
+        for (const u of urlsToCache) {
+          try { await cache.add(u); } catch { /* ignore individual asset failure */ }
+          done += 1;
+          if (progBar) progBar.style.width = `${Math.min(100, Math.round(20 + (done / Math.max(1, urlsToCache.length)) * 80))}%`;
         }
-        if (elOffline) elOffline.textContent = "Téléchargé";
-        if (dlMsg) {
-          dlMsg.textContent = `Parcours Pré-A1/A1, Comparer et Culture mis en cache hors-ligne (${data.levels.length} niveaux, ${data.comparisons.length} capsules).`;
-        }
-      } catch {
-        if (dlMsg) dlMsg.textContent = "Impossible de télécharger hors connexion. Réessayez avec une connexion active.";
-      } finally {
-        dlBtn.disabled = false;
+      } else if (progBar) {
+        progBar.style.width = "100%";
       }
+
+      const packs = loadJson(STORAGE_PACKS, {});
+      packs[levelCode] = { kb: data.estimated_kb || 1, lessons: (data.lesson_urls || []).length, at: new Date().toISOString() };
+      saveJson(STORAGE_PACKS, packs);
+      if (elOffline) elOffline.textContent = `${Object.keys(packs).length} pack(s)`;
+      if (dlMsg) {
+        dlMsg.textContent = `Pack ${levelCode} prêt hors-ligne (~${data.estimated_kb || 1} Ko, ${(data.lesson_urls || []).length} leçons, ${(data.comparisons || []).length} capsules).`;
+      }
+    } catch {
+      if (dlMsg) dlMsg.textContent = "Impossible de télécharger hors connexion. Réessayez avec une connexion active.";
+    } finally {
+      packBtns.forEach((b) => { b.disabled = false; });
+    }
+  }
+
+  packBtns.forEach((btn) => {
+    btn.addEventListener("click", () => downloadPack(btn.dataset.pdlPackLevel || "ALL"));
+  });
+
+  const clearBtn = document.getElementById("pdl-offline-clear");
+  if (clearBtn) {
+    clearBtn.addEventListener("click", async () => {
+      if ("caches" in window) await caches.delete(CACHE_NAME);
+      localStorage.removeItem(STORAGE_PACKS);
+      localStorage.removeItem(STORAGE_CURRICULUM);
+      if (elOffline) elOffline.textContent = "Non téléchargé";
+      if (progWrap) progWrap.hidden = true;
+      if (dlMsg) dlMsg.textContent = "Cache hors-ligne vidé (votre progression FSRS locale est conservée).";
     });
   }
 
+  await applyWithdrawalTombstones(root.dataset.manifestUrl);
   await flushSyncQueue(root.dataset.syncPushUrl);
   updateNetworkBanner();
 }
@@ -392,6 +463,9 @@ async function boot() {
   const root = document.getElementById("pdl-app-root");
   if (!root || !root.dataset.coreUrl) return;
   const core = await import(root.dataset.coreUrl);
+  if (root.dataset.swUrl) {
+    registerPwaServiceWorker(root.dataset.swUrl);
+  }
   window.addEventListener("online", () => {
     flushSyncQueue(root.dataset.syncPushUrl).then(updateNetworkBanner);
   });
