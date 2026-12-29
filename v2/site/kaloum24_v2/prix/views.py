@@ -18,14 +18,24 @@ from kaloum24_v2.utils.suivi import nouveau_code_suivi
 
 from . import change, services
 from .models import (
+    CATEGORIES_PRODUIT,
     CODES_ETAT_PRODUIT,
+    CODES_NIVEAU_PRIX,
     CODES_TYPE_PRIX,
     ETATS_PRODUIT_CITOYEN,
+    NIVEAUX_PRIX,
     TYPES_PRIX_CITOYEN,
     Lieu,
+    Observation,
+    Pays,
     Produit,
     ReleveCitoyen,
+    SourceDonnee,
 )
+from .normalisation import convertir_historique
+
+DEVISES_COMPARAISON = ("USD", "EUR", "XOF", "GNF", "SLE")
+COULEURS_COURBES = ("#1E2B63", "#B8862D", "#1F7A54", "#B9382C", "#6B4C9A")
 
 RELEVES_PAR_JOUR = 10
 RELEVES_PAR_JOUR_GLOBAL = 500
@@ -48,20 +58,52 @@ def _compter_jour(cle):
         return 1
 
 
+def rediriger_horus(request):
+    """Alias /horus/ -> /prix/ pour préserver le SEO et les liens existants."""
+    return redirect("prix")
+
+
+def _niveau_param(request, defaut="detail"):
+    n = (request.GET.get("niveau") or defaut).strip().lower()
+    return n if n in CODES_NIVEAU_PRIX else defaut
+
+
+def _devise_param(request, defaut="USD", autoriser_locale=False):
+    d = (request.GET.get("devise") or defaut).strip().upper()
+    if autoriser_locale and d == "LOCALE":
+        return "LOCALE"
+    return d if d in DEVISES_COMPARAISON else defaut
+
+
 def accueil(request):
-    lignes = []
-    lignes_citoyens = []
-    for p in Produit.objects.all():
-        r = services.resume(p)
-        cit = services.resume_citoyen(p)
-        if r:
-            lignes.append({"produit": p, **r, "citoyen": cit})
-        elif cit and cit.get("nb_releves"):
-            lignes_citoyens.append({"produit": p, **cit})
+    pays_code = (request.GET.get("pays") or "GIN").strip().upper()
+    niveau = _niveau_param(request, defaut="detail")
+    devise = _devise_param(request, defaut="LOCALE", autoriser_locale=True)
+    categorie = (request.GET.get("categorie") or "").strip().lower()
+    categories_codes = {c for c, _ in CATEGORIES_PRODUIT}
+    if categorie not in categories_codes:
+        categorie = ""
+
+    pays_actifs = list(Pays.objects.filter(actif=True).exclude(iso3="WLD").order_by("vague", "nom"))
+    codes_actifs = {p.iso3 for p in pays_actifs}
+    if niveau != "international" and pays_code not in codes_actifs:
+        pays_code = "GIN"
+
+    tb = services.tableau_bord_horus(
+        pays_iso3=pays_code,
+        devise_cible=devise,
+        niveau_prix=niveau,
+        categorie=categorie or None,
+    )
     return render(request, "pages/prix.html", {
-        "lignes": lignes,
-        "lignes_citoyens": lignes_citoyens,
-        "mois": lignes[0]["date"] if lignes else None,
+        **tb,
+        "onglet_horus": "dashboard",
+        "pays_actifs": pays_actifs,
+        "categories": CATEGORIES_PRODUIT,
+        "categorie_active": categorie,
+        "niveaux": NIVEAUX_PRIX,
+        "devises_dispo": DEVISES_COMPARAISON,
+        "devise_sel": devise,
     })
 
 
@@ -70,17 +112,211 @@ def produit(request, pk):
         p = Produit.objects.get(pk=pk)
     except Produit.DoesNotExist:
         raise Http404
-    r = services.resume(p)
-    cit = services.resume_citoyen(p)
+
+    pays_actifs = list(Pays.objects.filter(actif=True).exclude(iso3="WLD").order_by("vague", "nom"))
+    codes_actifs = [x.iso3 for x in pays_actifs]
+    pays_demande = (request.GET.get("pays") or "").strip().upper()
+    niveau_demande = _niveau_param(request, defaut=p.niveau_defaut or "detail")
+    devise = _devise_param(request, defaut="USD")
+
+    if niveau_demande == "international" or p.niveau_defaut == "international":
+        pays_code = "WLD"
+        niveau = "international"
+    else:
+        niveau = niveau_demande
+        if pays_demande in codes_actifs:
+            pays_code = pays_demande
+        else:
+            pays_code = next(
+                (c for c in ["GIN", *codes_actifs] if services.resume(p, pays_iso3=c, niveau_prix=niveau)),
+                "GIN",
+            )
+
+    r = services.resume(p, pays_iso3=pays_code, niveau_prix=niveau)
+    cit = services.resume_citoyen(p) if (pays_code == "GIN" and niveau == "detail") else None
+
+    # Si aucun relevé sur le couple pays/niveau demandé, tenter l'autre niveau national
+    if not r and niveau != "international":
+        autre = "gros" if niveau == "detail" else "detail"
+        r_autre = services.resume(p, pays_iso3=pays_code, niveau_prix=autre)
+        if r_autre:
+            niveau = autre
+            r = r_autre
+
     if not r and not cit:
         raise Http404
+
+    pays_obj = Pays.objects.filter(iso3=pays_code).first()
+    obs_last = None
+    devise_obs = pays_obj.devise_defaut if pays_obj else ("USD" if pays_code == "WLD" else "GNF")
+    if r:
+        obs_last = (
+            services._filtre_pays_obs(
+                Observation.objects.filter(produit=p, niveau_prix=niveau, date=r["date"]),
+                pays_code,
+            )
+            .select_related("source_donnee")
+            .first()
+        )
+        if obs_last:
+            devise_obs = obs_last.devise
+
+    niveaux_dispo = [
+        niv for niv in ("detail", "gros", "international")
+        if services.mois_recent(p, pays_iso3="WLD" if niv == "international" else pays_code, niveau_prix=niv)
+    ]
+    pays_dispo = [
+        x for x in pays_actifs
+        if services.mois_recent(p, pays_iso3=x.iso3, niveau_prix="detail")
+        or services.mois_recent(p, pays_iso3=x.iso3, niveau_prix="gros")
+    ]
+    comparaison = None
+    if niveau != "international":
+        comparaison = services.comparer_pays(p, devise_cible=devise, niveau_prix=niveau)
+
     return render(request, "pages/prix_produit.html", {
+        "onglet_horus": "dashboard",
         "produit": p,
+        "pays": pays_obj,
+        "pays_iso3": pays_code,
+        "niveau_prix": niveau,
+        "niveaux_dispo": niveaux_dispo,
+        "pays_dispo": pays_dispo,
+        "devise_obs": devise_obs,
+        "devise_sel": devise,
+        "devises_dispo": DEVISES_COMPARAISON,
+        "obs_last": obs_last,
+        "fraicheur": services._classe_fraicheur(r["date"]) if r else "",
         "r": r,
         "courbe": services.courbe_svg(r["serie"]) if r else "",
-        "marches": services.par_marche(p) if r else [],
+        "marches": services.par_marche(p, pays_iso3=pays_code, niveau_prix=niveau) if r else [],
+        "comparaison": comparaison,
         "citoyen": cit,
         "marches_citoyens": services.par_marche_citoyen(p) if (cit and cit.get("nb_releves")) else [],
+    })
+
+
+def comparateur(request):
+    """Comparateur régional multi-pays, multi-devises (conversions historiques) et multi-courbes SVG."""
+    pays_actifs = list(Pays.objects.filter(actif=True).exclude(iso3="WLD").order_by("vague", "nom"))
+    codes_actifs = [p.iso3 for p in pays_actifs]
+    produits_comp = list(
+        Produit.objects.exclude(niveau_defaut="international").order_by("ordre", "nom")
+    )
+    prod_id = _produit_id_filtre(request)
+    prod = next((x for x in produits_comp if x.pk == prod_id), None)
+    if not prod:
+        prod = next(
+            (x for x in produits_comp if Observation.objects.filter(produit=x).exclude(niveau_prix="international").exists()),
+            produits_comp[0] if produits_comp else None,
+        )
+
+    niveau = _niveau_param(request, defaut="detail")
+    if niveau == "international":
+        niveau = "detail"
+    devise = _devise_param(request, defaut="USD")
+    pays_sel = [c.upper() for c in request.GET.getlist("pays") if c.upper() in codes_actifs]
+    if not pays_sel:
+        pays_sel = codes_actifs
+
+    comparaison = None
+    courbe_multi = ""
+    legende_courbes = []
+    min_converti = None
+    if prod:
+        comparaison = services.comparer_pays(prod, pays_iso3_list=pays_sel, devise_cible=devise, niveau_prix=niveau)
+        convertis = [l["prix_converti"] for l in comparaison["lignes"] if l["prix_converti"] is not None]
+        if convertis:
+            min_converti = min(convertis)
+        for l in comparaison["lignes"]:
+            if min_converti and l["prix_converti"] is not None and min_converti > 0:
+                l["ecart_pct"] = round((l["prix_converti"] - min_converti) / min_converti * 100, 1)
+            else:
+                l["ecart_pct"] = None
+
+        series = []
+        for idx, code in enumerate(pays_sel):
+            pays_obj = next((x for x in pays_actifs if x.iso3 == code), None)
+            if not pays_obj:
+                continue
+            brut_serie = services.serie_nationale(prod, nb_mois=18, pays_iso3=code, niveau_prix=niveau)
+            pts = []
+            for d_mois, val, _ in brut_serie:
+                if pays_obj.devise_defaut == devise:
+                    pts.append((d_mois, float(val)))
+                else:
+                    conv = convertir_historique(val, pays_obj.devise_defaut, devise, d_mois)
+                    if conv:
+                        pts.append((d_mois, float(conv[0])))
+            if pts:
+                couleur = COULEURS_COURBES[idx % len(COULEURS_COURBES)]
+                series.append({"code": code, "nom": pays_obj.nom, "couleur": couleur, "points": pts})
+                legende_courbes.append({"code": code, "nom": pays_obj.nom, "couleur": couleur})
+        courbe_multi = services.courbe_multi_svg(series)
+
+    return render(request, "pages/prix_comparateur.html", {
+        "onglet_horus": "comparateur",
+        "produits": produits_comp,
+        "produit_sel": prod,
+        "pays_actifs": pays_actifs,
+        "pays_sel": pays_sel,
+        "niveau_prix": niveau,
+        "devise_sel": devise,
+        "devises_dispo": DEVISES_COMPARAISON,
+        "comparaison": comparaison,
+        "courbe_multi": courbe_multi,
+        "legende_courbes": legende_courbes,
+        "min_converti": min_converti,
+    })
+
+
+def carte_regionale(request):
+    """Carte interactive SVG Afrique de l'Ouest : 5 pays pilotes actifs + 11 extensions planifiées."""
+    produits_comp = list(
+        Produit.objects.exclude(niveau_defaut="international").order_by("ordre", "nom")
+    )
+    prod_id = _produit_id_filtre(request)
+    prod = next((x for x in produits_comp if x.pk == prod_id), None)
+    if not prod:
+        prod = next(
+            (x for x in produits_comp if Observation.objects.filter(produit=x).exclude(niveau_prix="international").exists()),
+            produits_comp[0] if produits_comp else None,
+        )
+    devise = _devise_param(request, defaut="USD")
+    comparaison = services.comparer_pays(prod, devise_cible=devise, niveau_prix="detail") if prod else None
+    valeurs = {}
+    if comparaison:
+        for l in comparaison["lignes"]:
+            valeurs[l["pays"]] = l["prix_converti"]
+    carte_svg = services.carte_afrique_ouest_svg(
+        valeurs,
+        devise=devise,
+        unite=prod.unite if prod else "",
+        url_base=reverse("prix"),
+    )
+    pays_extension = list(Pays.objects.filter(actif=False).order_by("vague", "nom"))
+    return render(request, "pages/prix_carte.html", {
+        "onglet_horus": "carte",
+        "produits": produits_comp,
+        "produit_sel": prod,
+        "devise_sel": devise,
+        "devises_dispo": DEVISES_COMPARAISON,
+        "comparaison": comparaison,
+        "carte_svg": carte_svg,
+        "pays_extension": pays_extension,
+    })
+
+
+def methodologie(request):
+    """Transparence méthodologique HORUS : sources, licences, 3 niveaux, unités et limites."""
+    sources = list(SourceDonnee.objects.all().order_by("nature", "nom"))
+    pays_actifs = list(Pays.objects.filter(actif=True).order_by("vague", "nom"))
+    pays_extension = list(Pays.objects.filter(actif=False).order_by("vague", "nom"))
+    return render(request, "pages/prix_methodologie.html", {
+        "onglet_horus": "methodologie",
+        "sources": sources,
+        "pays_actifs": pays_actifs,
+        "pays_extension": pays_extension,
     })
 
 
@@ -220,11 +456,15 @@ def _produit_id_filtre(request):
 def export_json(request):
     """Export ouvert JSON des prix agrégés (PAM + relevés citoyens confirmés, avec attribution)."""
     pid = _produit_id_filtre(request)
-    lignes = services.donnees_ouvertes(produit_id=pid)
+    pays_code = (request.GET.get("pays") or "").strip().upper() or None
+    niveau = _niveau_param(request, defaut="detail")
+    lignes = services.donnees_ouvertes(produit_id=pid, pays_iso3=pays_code, niveau_prix=niveau)
     payload = {
         "attribution": services.ATTRIBUTION_OUVERTE,
         "genere_le": timezone.now().isoformat(),
         "licence": "CC BY-IGO (PAM/HDX) ; CC BY 4.0 (agrégats citoyens Kaloum24)",
+        "pays": pays_code or "GIN",
+        "niveau_prix": niveau,
         "nb_lignes": len(lignes),
         "donnees": lignes,
     }
@@ -237,7 +477,9 @@ def export_json(request):
 def export_csv(request):
     """Export ouvert CSV (UTF-8 BOM) des prix agrégés, protégé contre l'injection de formules."""
     pid = _produit_id_filtre(request)
-    lignes = services.donnees_ouvertes(produit_id=pid)
+    pays_code = (request.GET.get("pays") or "").strip().upper() or None
+    niveau = _niveau_param(request, defaut="detail")
+    lignes = services.donnees_ouvertes(produit_id=pid, pays_iso3=pays_code, niveau_prix=niveau)
     colonnes = [
         "produit_id",
         "produit",
@@ -250,6 +492,10 @@ def export_csv(request):
         "nb_releves",
         "confiance",
         "source",
+        "pays",
+        "devise",
+        "niveau_prix",
+        "prix_median",
     ]
     buf = io.StringIO()
     buf.write("\ufeff")

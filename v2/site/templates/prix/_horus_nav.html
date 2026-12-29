@@ -1,0 +1,24 @@
+<header class="horus-bandeau">
+    <div class="horus-brand">
+        <div class="horus-brand-id">
+            <svg viewBox="0 0 48 48" class="horus-logo-svg" role="img" aria-label="Monogramme HORUS">
+                <path d="M4 24C10 13 17 10 24 10C31 10 38 13 44 24C38 35 31 38 24 38C17 38 10 35 4 24Z" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/>
+                <circle cx="24" cy="24" r="7" fill="none" stroke="currentColor" stroke-width="2.2"/>
+                <circle cx="24" cy="24" r="2.8" fill="currentColor"/>
+                <path d="M2 24H11M37 24H46" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+            </svg>
+            <div>
+                <h1 class="horus-titre">HORUS — L’Œil des Marchés</h1>
+                <p class="horus-sous">Observatoire régional des prix, des marchés et du coût de la vie en Afrique de l’Ouest</p>
+            </div>
+        </div>
+        <span class="horus-sig">Observer · Comparer · Comprendre</span>
+    </div>
+    <nav class="horus-tabs" aria-label="Navigation HORUS">
+        <a href="{% url 'prix' %}" class="horus-tab {% if onglet_horus == 'dashboard' %}horus-tab--actif{% endif %}" {% if onglet_horus == 'dashboard' %}aria-current="page"{% endif %}>Vue d’ensemble</a>
+        <a href="{% url 'prix_comparateur' %}" class="horus-tab {% if onglet_horus == 'comparateur' %}horus-tab--actif{% endif %}" {% if onglet_horus == 'comparateur' %}aria-current="page"{% endif %}>Comparateur régional</a>
+        <a href="{% url 'prix_carte' %}" class="horus-tab {% if onglet_horus == 'carte' %}horus-tab--actif{% endif %}" {% if onglet_horus == 'carte' %}aria-current="page"{% endif %}>Carte</a>
+        <a href="{% url 'prix_methodologie' %}" class="horus-tab {% if onglet_horus == 'methodologie' %}horus-tab--actif{% endif %}" {% if onglet_horus == 'methodologie' %}aria-current="page"{% endif %}>Sources &amp; méthode</a>
+        <a href="{% url 'prix_signaler' %}" class="horus-tab horus-tab--cta">+ Signaler un prix</a>
+    </nav>
+</header>

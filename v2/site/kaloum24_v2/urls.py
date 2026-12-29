@@ -57,6 +57,7 @@ urlpatterns = [
     path("edition/", include("kaloum24_v2.edition.urls")),
     path("meteo/", home_views.meteo_page, name="meteo"),
     path("convertisseur/", prix_views.convertisseur, name="convertisseur"),
+    path("horus/", prix_views.rediriger_horus, name="horus_alias"),
     path("prix/", include("kaloum24_v2.prix.urls")),
     path("revue-de-presse/", presse_views.revue, name="revue_de_presse"),
     path("alertes/", include("kaloum24_v2.alertes.urls")),
