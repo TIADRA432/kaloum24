@@ -1,0 +1,135 @@
+{% extends "base_page.html" %}
+{% load static %}
+{% block extra_css %}<link rel="stylesheet" type="text/css" href="{% static 'prix/horus.css' %}">{% endblock %}
+{% block og_title %}PEOA — Panier Essentiel Ouest-Africain — HORUS{% endblock %}
+{% block title %}PEOA — HORUS{% endblock title %}
+{% block content %}
+<div class="horus-shell">
+    {% include "prix/_horus_nav.html" %}
+
+    <form method="get" action="{% url 'prix_peoa' %}" class="horus-filtres" aria-label="Paramètres PEOA">
+        <div class="horus-champ">
+            <label for="p-type">Type de panier</label>
+            <select id="p-type" name="type">
+                {% for code, lib in types_panier %}
+                <option value="{{ code }}" {% if type_panier == code %}selected{% endif %}>{{ lib }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="horus-champ">
+            <label for="p-devise">Affichage</label>
+            <select id="p-devise" name="devise">
+                <option value="USD" {% if devise_sel == "USD" %}selected{% endif %}>USD</option>
+                <option value="XOF" {% if devise_sel == "XOF" %}selected{% endif %}>XOF</option>
+                <option value="LOCALE" {% if devise_sel == "LOCALE" %}selected{% endif %}>Monnaie locale</option>
+            </select>
+        </div>
+        <div class="horus-champ">
+            <label for="p-pays">Détail du panier</label>
+            <select id="p-pays" name="pays">
+                {% for pa in pays_actifs %}
+                <option value="{{ pa.iso3 }}" {% if pays_focus_code == pa.iso3 %}selected{% endif %}>{{ pa.nom }} ({{ pa.iso3 }})</option>
+                {% endfor %}
+            </select>
+        </div>
+        <button type="submit" class="horus-btn horus-btn--or">Actualiser</button>
+    </form>
+
+    <h2 class="horus-sec-titre">
+        <span>
+            {% if type_panier == "national" %}PEOA-N — Panier National Représentatif{% else %}PEOA-S — Panier Standardisé Régional{% endif %}
+        </span>
+        <span class="horus-badge horus-badge--detail">Ménage 5 pers. / mois</span>
+    </h2>
+
+    {% if courbe_peoa %}
+    <div class="horus-chart-box">
+        <p class="horus-kpi-label">Évolution de l’indice (base 100)</p>
+        {{ courbe_peoa|safe }}
+        <div class="horus-legende">
+            {% for lg in legende %}
+            <span class="horus-legende-item"><span class="horus-swatch" style="background:{{ lg.couleur }};"></span>{{ lg.nom }} ({{ lg.code }})</span>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+
+    {% if classables %}
+    <div class="horus-table-wrap">
+        <table class="horus-table" aria-label="Classement PEOA">
+            <thead>
+                <tr>
+                    <th>Pays</th>
+                    <th class="horus-num">Coût local</th>
+                    <th class="horus-num">Éq. USD</th>
+                    <th class="horus-num">Éq. XOF</th>
+                    <th class="horus-num">Indice (100)</th>
+                    <th class="horus-num">Δ 1 mois</th>
+                    <th class="horus-num">Ratio SMIG</th>
+                    <th>Complétude</th>
+                    <th>Mois</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for idx in classables %}
+                <tr>
+                    <td><a href="?type={{ type_panier }}&amp;devise={{ devise_sel }}&amp;pays={{ idx.pays.iso3 }}" class="horus-prod-link">{{ idx.pays.nom }} ({{ idx.pays.iso3 }})</a></td>
+                    <td class="horus-num"><strong>{{ idx.cout_local|floatformat:"0g" }}</strong> <small>{{ idx.devise }}</small></td>
+                    <td class="horus-num">{% if idx.cout_usd is not None %}{{ idx.cout_usd|floatformat:"2" }} ${% else %}—{% endif %}</td>
+                    <td class="horus-num">{% if idx.cout_xof is not None %}{{ idx.cout_xof|floatformat:"0g" }}{% else %}—{% endif %}</td>
+                    <td class="horus-num">{{ idx.indice_base_100|default:"—" }}</td>
+                    <td class="horus-num">{% if idx.variation_1m_pct is not None %}{% if idx.variation_1m_pct > 0 %}+{% endif %}{{ idx.variation_1m_pct }} %{% else %}—{% endif %}</td>
+                    <td class="horus-num">{% if idx.ratio_smig_pct is not None %}{{ idx.ratio_smig_pct }} %{% else %}—{% endif %}</td>
+                    <td><span class="horus-badge {% if idx.statut_completude == 'complet' %}horus-badge--detail{% else %}horus-badge--gros{% endif %}">{{ idx.completude_pct }} % ({{ idx.nb_postes_actualises }}/{{ idx.nb_postes_total }})</span></td>
+                    <td>{{ idx.mois|date:"m/Y" }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <p class="horus-note">Aucun indice PEOA classable (complétude ≥ 80 %) n’est encore calculé pour ce panier.</p>
+    {% endif %}
+
+    {% if insuffisants %}
+    <div class="horus-alert">
+        <strong>Pays non classés (données insuffisantes &lt; 80 %) :</strong>
+        {% for x in insuffisants %}{{ x.pays.nom }} ({{ x.completude_pct }} %, {{ x.mois|date:"m/Y" }}){% if not forloop.last %} · {% endif %}{% endfor %}.
+    </div>
+    {% endif %}
+
+    {% if detail_focus and detail_focus.detail_json %}
+    <h3 class="horus-sec-titre"><span>Décomposition poste par poste — {{ detail_focus.pays.nom }} ({{ detail_focus.mois|date:"m/Y" }})</span></h3>
+    <div class="horus-table-wrap">
+        <table class="horus-table" aria-label="Décomposition du panier">
+            <thead>
+                <tr>
+                    <th>Produit</th>
+                    <th class="horus-num">Quantité</th>
+                    <th class="horus-num">Prix unitaire</th>
+                    <th class="horus-num">Sous-total ({{ detail_focus.devise }})</th>
+                    <th>Statut</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for row in detail_focus.detail_json %}
+                <tr>
+                    <td>{{ row.produit }}</td>
+                    <td class="horus-num">{{ row.quantite }} {{ row.unite }}</td>
+                    <td class="horus-num">{% if row.prix_unitaire is not None %}{{ row.prix_unitaire|floatformat:"0g" }}{% else %}—{% endif %}</td>
+                    <td class="horus-num">{% if row.sous_total is not None %}<strong>{{ row.sous_total|floatformat:"0g" }}</strong>{% else %}—{% endif %}</td>
+                    <td>
+                        {% if row.manquant %}<span class="horus-badge horus-badge--estimation">Manquant</span>
+                        {% elif row.reporte %}<span class="horus-badge horus-badge--gros">Report {{ row.mois_obs }}</span>
+                        {% else %}<span class="horus-badge horus-badge--detail">Actualisé</span>{% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% endif %}
+
+    <p class="horus-note"><strong>Méthode &amp; limites :</strong> le PEOA-S compare exactement les mêmes produits entre pays ; le PEOA-N reflète les habitudes alimentaires nationales. Les reports sont strictement bornés à 2 mois. Le ratio PEOA / SMIG légal n’est affiché que lorsque le SMIG officiel sourcé est renseigné et ne remplace pas un revenu médian réel (poids du secteur informel).</p>
+</div>
+{% endblock %}

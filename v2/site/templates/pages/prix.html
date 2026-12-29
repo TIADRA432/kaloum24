@@ -191,6 +191,37 @@
     </div>
     {% endif %}
 
+    {% if peoa_apercu or alertes_recentes %}
+    <div class="horus-grid-2">
+        {% if peoa_apercu %}
+        <div class="horus-card">
+            <p class="horus-kpi-label">PEOA Standardisé (ménage 5 pers.)</p>
+            <ul class="horus-mini-list">
+                {% for idx in peoa_apercu %}
+                <li>
+                    <a href="{% url 'prix_peoa' %}?pays={{ idx.pays.iso3 }}" class="horus-prod-link">{{ idx.pays.nom }}</a>
+                    <strong>{% if idx.cout_usd is not None %}{{ idx.cout_usd|floatformat:"2" }} USD{% else %}{{ idx.cout_local|floatformat:"0g" }} {{ idx.devise }}{% endif %}</strong>
+                </li>
+                {% endfor %}
+            </ul>
+        </div>
+        {% endif %}
+        {% if alertes_recentes %}
+        <div class="horus-card">
+            <p class="horus-kpi-label">Alertes de marché récentes</p>
+            <ul class="horus-mini-list">
+                {% for al in alertes_recentes %}
+                <li>
+                    <a href="{% url 'prix_analyses' %}" class="horus-prod-link">{{ al.titre }}</a>
+                    <span class="horus-badge horus-badge--gros">{{ al.date_reference|date:"m/Y" }}</span>
+                </li>
+                {% endfor %}
+            </ul>
+        </div>
+        {% endif %}
+    </div>
+    {% endif %}
+
     {% if lignes_citoyens %}
     <h2 class="horus-sec-titre">
         <span>Baromètre citoyen (relevés recoupés, séparés de l’officiel)</span>

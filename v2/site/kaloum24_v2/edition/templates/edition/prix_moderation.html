@@ -128,6 +128,37 @@
 </section>
 {% endif %}
 
+{% if alertes_a_examiner %}
+<section class="k24-cpt-bloc">
+    <h2>Alertes de marché à valider ({{ alertes_a_examiner|length }})</h2>
+    <table class="k24-ed-table">
+        <thead>
+            <tr>
+                <th>Alerte</th>
+                <th>Faits mesurés</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for a in alertes_a_examiner %}
+            <tr>
+                <td><strong>{{ a.titre }}</strong><br><small>{{ a.get_type_alerte_display }} · {{ a.date_reference|date:"d/m/Y" }}</small></td>
+                <td><small>{{ a.faits_mesures }}</small></td>
+                <td>
+                    <form method="post" action="{% url 'edition:prix_alerte_moderer' %}" class="k24-ed-actions">
+                        {% csrf_token %}
+                        <input type="hidden" name="alerte_id" value="{{ a.pk }}">
+                        <button type="submit" name="decision" value="publier" class="k24-cpt-btn-sec">Publier</button>
+                        <button type="submit" name="decision" value="ecarter" class="k24-cpt-btn-danger">Écarter</button>
+                    </form>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</section>
+{% endif %}
+
 {% if corrections %}
 <section class="k24-cpt-bloc">
     <h2>Journal des corrections HORUS ({{ corrections|length }})</h2>

@@ -1,0 +1,51 @@
+{% extends "base_page.html" %}
+{% load static %}
+{% block extra_css %}<link rel="stylesheet" type="text/css" href="{% static 'prix/horus.css' %}">{% endblock %}
+{% block og_title %}Alertes &amp; analyses économiques — HORUS{% endblock %}
+{% block title %}Alertes &amp; analyses — HORUS{% endblock title %}
+{% block content %}
+<div class="horus-shell">
+    {% include "prix/_horus_nav.html" %}
+
+    <form method="get" action="{% url 'prix_analyses' %}" class="horus-filtres" aria-label="Filtrer les alertes">
+        <div class="horus-champ">
+            <label for="a-type">Type d’alerte</label>
+            <select id="a-type" name="type">
+                <option value="">Tous les types</option>
+                {% for code, lib in types_alerte %}
+                <option value="{{ code }}" {% if type_filtre == code %}selected{% endif %}>{{ lib }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="horus-champ">
+            <label for="a-pays">Pays</label>
+            <select id="a-pays" name="pays">
+                <option value="">Tous les pays</option>
+                {% for pa in pays_actifs %}
+                <option value="{{ pa.iso3 }}" {% if pays_filtre == pa.iso3 %}selected{% endif %}>{{ pa.nom }} ({{ pa.iso3 }})</option>
+                {% endfor %}
+            </select>
+        </div>
+        <button type="submit" class="horus-btn">Filtrer</button>
+    </form>
+
+    <h2 class="horus-sec-titre"><span>Alertes de marché publiées ({{ alertes|length }})</span></h2>
+
+    {% for a in alertes %}
+    <article class="horus-card" style="margin-bottom:1rem;">
+        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:0.5rem;margin-bottom:0.5rem;">
+            <span class="horus-badge {% if a.severite == 'elevee' %}horus-var--hausse{% elif a.severite == 'moderee' %}horus-badge--gros{% else %}horus-badge--detail{% endif %}">{{ a.get_type_alerte_display }}</span>
+            <span class="horus-kpi-sub">{{ a.date_reference|date:"d/m/Y" }}{% if a.pays %} · {{ a.pays.nom }}{% endif %}{% if a.zone %} · {{ a.zone }}{% endif %}</span>
+        </div>
+        <h3 style="margin:0 0 0.6rem;font-size:1.05rem;">{{ a.titre }}</h3>
+        <p style="margin:0 0 0.45rem;font-size:0.9rem;"><strong>Données mesurées :</strong> {{ a.faits_mesures }}</p>
+        {% if a.facteurs_verifies %}<p style="margin:0 0 0.45rem;font-size:0.9rem;"><strong>Facteurs vérifiés :</strong> {{ a.facteurs_verifies }}</p>{% endif %}
+        {% if a.hypotheses %}<p class="horus-kpi-sub" style="margin:0;"><strong>Hypothèse analytique :</strong> {{ a.hypotheses }}</p>{% endif %}
+    </article>
+    {% empty %}
+    <p class="horus-note">Aucune alerte publiée pour ces filtres.</p>
+    {% endfor %}
+
+    <p class="horus-note">Règle éditoriale HORUS : toute alerte sépare strictement les <strong>données mesurées</strong>, les <strong>facteurs vérifiés</strong> et les <strong>hypothèses analytiques</strong>.</p>
+</div>
+{% endblock %}

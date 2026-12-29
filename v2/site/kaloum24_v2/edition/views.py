@@ -20,6 +20,7 @@ from kaloum24_v2.interaction.models import CommentaireArticle
 from kaloum24_v2.news.models import ArticlePage
 from kaloum24_v2.prix import services as prix_services
 from kaloum24_v2.prix.models import (
+    AlerteMarche,
     JournalCorrection,
     Lieu,
     Observation,
@@ -623,6 +624,9 @@ def prix_moderation(request):
     produits = list(Produit.objects.exclude(niveau_defaut="international").order_by("ordre", "nom"))
     sources_officielles = list(SourceDonnee.objects.filter(nature="officielle").order_by("nom"))
     corrections = list(JournalCorrection.objects.select_related("auteur")[:15])
+    alertes_a_examiner = list(
+        AlerteMarche.objects.filter(statut="detectee").select_related("pays", "produit")[:30]
+    )
     return render(request, "edition/prix_moderation.html", {
         "a_examiner": a_examiner,
         "recents": recents,
@@ -632,9 +636,35 @@ def prix_moderation(request):
         "regimes_prix": REGIMES_PRIX,
         "statuts_disponibilite": STATUTS_DISPONIBILITE,
         "corrections": corrections,
+        "alertes_a_examiner": alertes_a_examiner,
         "date_defaut": timezone.localdate().isoformat(),
         "est_editeur": True,
     })
+
+
+@never_cache
+@editeur_requis
+@require_POST
+def prix_alerte_moderer(request):
+    """Publie ou écarte une alerte de marché détectée automatiquement par HORUS."""
+    alerte = get_object_or_404(AlerteMarche, pk=request.POST.get("alerte_id"))
+    decision = request.POST.get("decision")
+    ancien = alerte.statut
+    if decision == "publier":
+        alerte.statut = "publiee"
+        alerte.save(update_fields=["statut", "modifie_le"])
+        prix_services.enregistrer_correction(
+            alerte, "statut", ancien, "publiee", "Validation éditoriale alerte HORUS.", auteur=request.user
+        )
+        messages.success(request, f"Alerte publiée : {alerte.titre}")
+    elif decision == "ecarter":
+        alerte.statut = "ecartee"
+        alerte.save(update_fields=["statut", "modifie_le"])
+        prix_services.enregistrer_correction(
+            alerte, "statut", ancien, "ecartee", "Alerte écartée après vérification.", auteur=request.user
+        )
+        messages.success(request, "Alerte écartée.")
+    return redirect("edition:prix_moderation")
 
 
 @never_cache
