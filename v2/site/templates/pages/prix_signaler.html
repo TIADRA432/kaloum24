@@ -1,0 +1,101 @@
+{% extends "base_page.html" %}
+{% load static %}
+
+{% block og_title %}Signaler un prix — Baromètre Kaloum24{% endblock %}
+{% block title %}Signaler un prix{% endblock title %}
+
+{% block extra_css %}
+    <meta name="robots" content="noindex, nofollow">
+    <link rel="stylesheet" type="text/css" href="{% static 'home/accueil.css' %}">
+    <link rel="stylesheet" type="text/css" href="{% static 'compte/compte.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="site-padding site-container acc k24-cpt-wrap">
+    <p class="rp-credit"><a href="{% url 'prix' %}">← Retour au baromètre des prix</a></p>
+    <h1 class="rp-titre">Signaler un prix sur ton marché</h1>
+    <p class="rp-intro">En moins de 20 secondes, partage un prix réel constaté aujourd'hui. Les relevés sont agrégés par marché ou commune (<strong>ne nomme jamais un commerçant ni une boutique</strong>) et recoupés avant d'apparaître dans l'indicateur public.</p>
+
+    {% if envoye %}
+    <div class="k24-cpt-ok" role="status">
+        {% if statut_recu == "publie" %}
+        <p style="margin:0 0 0.4rem;"><strong>Merci !</strong> Ton relevé a été confirmé par recoupement et intégré au baromètre citoyen.</p>
+        {% elif statut_recu == "aberrant" %}
+        <p style="margin:0 0 0.4rem;"><strong>Relevé enregistré mais écarté automatiquement :</strong> l'écart avec le prix de référence est trop important ; un éditeur pourra le vérifier.</p>
+        {% else %}
+        <p style="margin:0 0 0.4rem;"><strong>Merci !</strong> Ton relevé est enregistré <strong>« à confirmer »</strong> : il rejoindra le baromètre dès recoupement par d'autres contributeurs ou vérification éditoriale.</p>
+        {% endif %}
+        {% if code_recu %}
+        <p style="margin:0;">Code de suivi : <strong><code>{{ code_recu }}</code></strong> · <a class="k24-cpt-lien" href="{% url 'compte:suivi_code' code_recu %}">Suivre l'état de ce relevé</a></p>
+        {% endif %}
+    </div>
+    {% endif %}
+
+    {% if erreur %}<p class="k24-cpt-erreur" role="alert">{{ erreur }}</p>{% endif %}
+
+    <form method="post" class="k24-cpt-form">
+        {% csrf_token %}
+        <div hidden aria-hidden="true"><input type="text" name="site_web" tabindex="-1" autocomplete="off"></div>
+
+        <div class="k24-cpt-champ">
+            <label for="id_produit">Produit</label>
+            <select id="id_produit" name="produit_id" required>
+                <option value="">— Choisir un produit —</option>
+                {% for p in produits %}
+                <option value="{{ p.pk }}"{% if valeurs.produit_id == p.pk|stringformat:"s" %} selected{% endif %}>{{ p.nom }} (par {{ p.unite }})</option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="k24-cpt-grille">
+            <div class="k24-cpt-champ">
+                <label for="id_prix">Prix constaté (en GNF)</label>
+                <input type="text" inputmode="numeric" id="id_prix" name="prix" required placeholder="ex. 12000 ou 325000" value="{{ valeurs.prix }}">
+            </div>
+            <div class="k24-cpt-champ">
+                <label for="id_date_releve">Date du relevé</label>
+                <input type="date" id="id_date_releve" name="date_releve" required value="{{ valeurs.date_releve }}">
+            </div>
+        </div>
+
+        <div class="k24-cpt-grille">
+            <div class="k24-cpt-champ">
+                <label for="id_lieu">Marché référencé</label>
+                <select id="id_lieu" name="lieu_id">
+                    <option value="">— Autre marché ou commune ci-contre —</option>
+                    {% for l in lieux %}
+                    <option value="{{ l.pk }}"{% if valeurs.lieu_id == l.pk|stringformat:"s" %} selected{% endif %}>{{ l.nom }}{% if l.region %} ({{ l.region }}){% endif %}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="k24-cpt-champ">
+                <label for="id_lieu_libre">Ou marché / commune</label>
+                <input type="text" id="id_lieu_libre" name="lieu_libre" maxlength="120" placeholder="ex. Madina, Matam, Labé centre" value="{{ valeurs.lieu_libre }}">
+            </div>
+        </div>
+
+        <div class="k24-cpt-grille">
+            <div class="k24-cpt-champ">
+                <label for="id_type_prix">Type de prix</label>
+                <select id="id_type_prix" name="type_prix">
+                    {% for code, lib in types_prix %}
+                    <option value="{{ code }}"{% if valeurs.type_prix == code %} selected{% endif %}>{{ lib }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="k24-cpt-champ">
+                <label for="id_etat_produit">État du produit</label>
+                <select id="id_etat_produit" name="etat_produit">
+                    {% for code, lib in etats_produit %}
+                    <option value="{{ code }}"{% if valeurs.etat_produit == code %} selected{% endif %}>{{ lib }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+        </div>
+
+        <button type="submit" class="k24-cpt-btn">Envoyer ce relevé de prix</button>
+    </form>
+
+    <p class="rp-credit" style="margin-top:1.5rem;">Aucune donnée personnelle exigée. Si tu es connecté, le relevé est rattaché à ton espace <a class="k24-cpt-lien" href="{% url 'compte:tableau' %}">/compte/</a>. Indicateur citoyen non contractuel.</p>
+</div>
+{% endblock %}

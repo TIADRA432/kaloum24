@@ -1,0 +1,56 @@
+{% extends "edition/base_edition.html" %}
+
+{% block og_title %}Modération prix citoyens — Espace éditorial Kaloum24{% endblock %}
+{% block title %}Modération des prix citoyens{% endblock title %}
+
+{% block edition_content %}
+<h1 class="rp-titre">Modération des relevés de prix citoyens</h1>
+<p class="rp-intro">Les relevés payés cohérents de 3 contributeurs distincts se confirment automatiquement. Ici, les éditeurs peuvent valider ou rejeter les relevés isolés, les prix demandés ou les valeurs signalées comme aberrantes.</p>
+
+<h2>À examiner ({{ a_examiner|length }})</h2>
+{% if a_examiner %}
+<table class="k24-ed-table">
+    <thead>
+        <tr>
+            <th>Produit & marché</th>
+            <th>Prix & type</th>
+            <th>Statut & contrôle</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for r in a_examiner %}
+        <tr>
+            <td>
+                <strong>{{ r.produit.nom }}</strong> ({{ r.produit.unite }})<br>
+                <small>{{ r.nom_lieu }} · {{ r.date_releve|date:"d/m/Y" }}{% if r.code_suivi %} · <code>{{ r.code_suivi }}</code>{% endif %}</small>
+            </td>
+            <td><strong>{{ r.prix|floatformat:"0g" }} GNF</strong><br><small>{{ r.get_type_prix_display }} · {{ r.get_etat_produit_display }}</small></td>
+            <td>{{ r.get_statut_display }}{% if r.motif_controle %}<br><small>{{ r.motif_controle }}</small>{% endif %}</td>
+            <td>
+                <form method="post" class="k24-ed-actions">
+                    {% csrf_token %}
+                    <input type="hidden" name="releve_id" value="{{ r.pk }}">
+                    <button type="submit" name="decision" value="confirmer" class="k24-cpt-btn-sec">Confirmer</button>
+                    <button type="submit" name="decision" value="rejeter" class="k24-cpt-btn-danger">Rejeter</button>
+                </form>
+            </td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% else %}
+<p>Aucun relevé en attente d'examen.</p>
+{% endif %}
+
+{% if recents %}
+<section class="k24-cpt-bloc">
+    <h2>Récemment traités ({{ recents|length }})</h2>
+    <ul style="padding-left:1.1rem;display:grid;gap:0.35rem;">
+        {% for r in recents %}
+        <li><strong>{{ r.produit.nom }}</strong> — {{ r.prix|floatformat:"0g" }} GNF ({{ r.nom_lieu }}) · {{ r.get_statut_display }}</li>
+        {% endfor %}
+    </ul>
+</section>
+{% endif %}
+{% endblock %}

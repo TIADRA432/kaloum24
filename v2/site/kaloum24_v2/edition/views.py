@@ -18,6 +18,7 @@ from kaloum24_v2.galerie.models import PhotoGeo
 from kaloum24_v2.galerie.traitement import PhotoRefusee
 from kaloum24_v2.interaction.models import CommentaireArticle
 from kaloum24_v2.news.models import ArticlePage
+from kaloum24_v2.prix.models import ReleveCitoyen
 from kaloum24_v2.utils.avis import avertir_equipe
 from kaloum24_v2.utils.models import ArticleTopic, AuthorSnippet
 
@@ -144,6 +145,7 @@ def tableau_bord(request):
     nb_medias = medias_accessibles(request.user).count()
     nb_signalements = SignalementArticle.objects.filter(statut="ouvert").count() if editeur else 0
     nb_commentaires_attente = CommentaireArticle.objects.filter(statut="en_attente").count() if editeur else 0
+    nb_prix_attente = ReleveCitoyen.objects.filter(statut__in=("a_confirmer", "aberrant")).count() if editeur else 0
     photos_recentes = list(
         PhotoGeo.objects.filter(auteur=request.user).order_by("-cree_le")[:5]
     )
@@ -157,6 +159,7 @@ def tableau_bord(request):
         "nb_medias": nb_medias,
         "nb_signalements": nb_signalements,
         "nb_commentaires_attente": nb_commentaires_attente,
+        "nb_prix_attente": nb_prix_attente,
         "photos_recentes": photos_recentes,
         "est_editeur": editeur,
         "nom_public": nom_public_utilisateur(request.user),
@@ -553,6 +556,43 @@ def commentaires(request):
     return render(request, "edition/commentaires.html", {
         "a_examiner": a_examiner,
         "signales": signales,
+        "recents": recents,
+        "est_editeur": True,
+    })
+
+
+@never_cache
+@editeur_requis
+@require_http_methods(["GET", "POST"])
+def prix_moderation(request):
+    """Modération des relevés de prix citoyens (P2) dans /edition/prix/ (hors /admin/)."""
+    if request.method == "POST":
+        releve = get_object_or_404(ReleveCitoyen.objects.select_related("produit"), pk=request.POST.get("releve_id"))
+        decision = request.POST.get("decision")
+        if decision == "confirmer":
+            releve.statut = "publie"
+            releve.motif_controle = "Confirmé par un éditeur."
+            releve.save(update_fields=["statut", "motif_controle", "modifie_le"])
+            messages.success(request, f"Relevé confirmé : {releve.produit.nom} ({int(releve.prix)} GNF).")
+        elif decision == "rejeter":
+            releve.statut = "rejete"
+            releve.motif_controle = "Rejeté par un éditeur."
+            releve.save(update_fields=["statut", "motif_controle", "modifie_le"])
+            messages.success(request, "Relevé rejeté.")
+        return redirect("edition:prix_moderation")
+
+    a_examiner = list(
+        ReleveCitoyen.objects.filter(statut__in=("a_confirmer", "aberrant"))
+        .select_related("produit", "lieu", "auteur")
+        .order_by("-cree_le")[:60]
+    )
+    recents = list(
+        ReleveCitoyen.objects.filter(statut__in=("publie", "rejete"))
+        .select_related("produit", "lieu")
+        .order_by("-modifie_le")[:30]
+    )
+    return render(request, "edition/prix_moderation.html", {
+        "a_examiner": a_examiner,
         "recents": recents,
         "est_editeur": True,
     })

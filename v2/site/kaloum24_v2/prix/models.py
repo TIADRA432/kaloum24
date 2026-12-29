@@ -1,4 +1,26 @@
+from django.conf import settings
 from django.db import models
+from django.utils import timezone
+
+TYPES_PRIX_CITOYEN = [
+    ("paye", "Prix réellement payé"),
+    ("demande", "Prix demandé / affiché"),
+]
+CODES_TYPE_PRIX = {code for code, _ in TYPES_PRIX_CITOYEN}
+
+ETATS_PRODUIT_CITOYEN = [
+    ("standard", "Standard / courant"),
+    ("neuf", "Neuf"),
+    ("occasion", "Occasion"),
+]
+CODES_ETAT_PRODUIT = {code for code, _ in ETATS_PRODUIT_CITOYEN}
+
+STATUTS_RELEVE_CITOYEN = [
+    ("a_confirmer", "À confirmer"),
+    ("publie", "Confirmé / publié"),
+    ("rejete", "Rejeté"),
+    ("aberrant", "Écarté (valeur aberrante)"),
+]
 
 
 class Produit(models.Model):
@@ -67,3 +89,64 @@ class TauxChange(models.Model):
 
     def __str__(self):
         return f"{self.devise} {self.date} : {self.cours}"
+
+
+class ReleveCitoyen(models.Model):
+    """Relevé de prix soumis par un lecteur (P2) : contrôle qualité, recoupement et modération."""
+
+    produit = models.ForeignKey(Produit, on_delete=models.CASCADE, related_name="releves_citoyens")
+    lieu = models.ForeignKey(
+        Lieu,
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name="releves_citoyens",
+        verbose_name="marché référencé",
+    )
+    lieu_libre = models.CharField(
+        "marché ou commune",
+        max_length=120,
+        blank=True,
+        help_text="Agrégé par marché ou commune (jamais de nom de commerçant ni de boutique).",
+    )
+    date_releve = models.DateField("date du relevé", default=timezone.localdate)
+    prix = models.DecimalField("prix (GNF)", max_digits=12, decimal_places=2)
+    type_prix = models.CharField("type de prix", max_length=12, choices=TYPES_PRIX_CITOYEN, default="paye")
+    etat_produit = models.CharField("état", max_length=12, choices=ETATS_PRODUIT_CITOYEN, default="standard")
+    statut = models.CharField(
+        "statut",
+        max_length=16,
+        choices=STATUTS_RELEVE_CITOYEN,
+        default="a_confirmer",
+        db_index=True,
+    )
+    motif_controle = models.CharField("contrôle qualité", max_length=200, blank=True)
+    auteur = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name="releves_prix",
+        editable=False,
+    )
+    code_suivi = models.CharField("code de suivi", max_length=20, unique=True, null=True, blank=True, editable=False)
+    ip_hash = models.CharField(max_length=32, blank=True, editable=False)
+    cree_le = models.DateTimeField(auto_now_add=True)
+    modifie_le = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ["-cree_le"]
+        verbose_name = "relevé citoyen"
+        verbose_name_plural = "relevés citoyens"
+        indexes = [
+            models.Index(fields=["produit", "statut", "-date_releve"], name="prix_cit_prod_stat_idx"),
+        ]
+
+    @property
+    def nom_lieu(self):
+        if self.lieu_id:
+            return self.lieu.nom
+        return self.lieu_libre or "Lieu non précisé"
+
+    def __str__(self):
+        return f"{self.produit} · {self.nom_lieu} · {self.prix} GNF ({self.get_statut_display()})"

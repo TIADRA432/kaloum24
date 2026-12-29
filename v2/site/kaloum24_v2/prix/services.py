@@ -1,7 +1,17 @@
 """Calculs des prix affichés. Médiane des marchés (jamais la moyenne) ; aucune valeur sans effectif affiché."""
+from datetime import timedelta
+from decimal import Decimal
 from statistics import median
 
-from .models import Observation
+from django.db import transaction
+from django.utils import timezone
+
+from .models import Observation, ReleveCitoyen
+
+SEUIL_RECOUPEMENT = 3
+FACTEUR_ABERRANT_MIN = Decimal("0.35")
+FACTEUR_ABERRANT_MAX = Decimal("3.0")
+PRIX_MAX_GNF = Decimal("1000000000")
 
 
 def mois_recent(produit):
@@ -63,3 +73,185 @@ def courbe_svg(serie, largeur=640, hauteur=200):
     return (f'<svg viewBox="0 0 {largeur} {hauteur}" role="img" aria-label="Courbe du prix sur {len(serie)} mois" class="px-courbe">'
             f'<polyline points="{" ".join(pts)}" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>'
             f'<circle cx="{pts[-1].split(",")[0]}" cy="{pts[-1].split(",")[1]}" r="5" fill="currentColor"/></svg>')
+
+
+# ---- P2 : Baromètre citoyen (contrôle qualité, recoupement, confiance) ---------------------
+
+def prix_reference_produit(produit):
+    """Prix de référence pour détecter les valeurs aberrantes (médiane PAM, sinon médiane citoyenne publiée)."""
+    r = resume(produit)
+    if r and r["prix"]:
+        return Decimal(str(r["prix"]))
+    depuis = timezone.localdate() - timedelta(days=90)
+    vals = [
+        float(p)
+        for p in ReleveCitoyen.objects.filter(
+            produit=produit, statut="publie", date_releve__gte=depuis
+        ).values_list("prix", flat=True)
+    ]
+    if len(vals) >= SEUIL_RECOUPEMENT:
+        return Decimal(str(median(vals)))
+    return None
+
+
+def _cle_contributeur(releve):
+    if releve.auteur_id:
+        return f"u:{releve.auteur_id}"
+    return f"ip:{releve.ip_hash or releve.pk}"
+
+
+def enregistrer_releve_citoyen(
+    *,
+    produit,
+    prix,
+    lieu=None,
+    lieu_libre="",
+    date_releve=None,
+    type_prix="paye",
+    etat_produit="standard",
+    auteur=None,
+    ip_hash="",
+    code_suivi="",
+):
+    """Contrôle qualité (§6) + enregistrement + recoupement automatique à partir de 3 contributeurs distincts."""
+    if prix is None or prix <= 0 or prix > PRIX_MAX_GNF:
+        raise ValueError("Indique un prix valide en GNF (strictement positif).")
+
+    date_val = date_releve or timezone.localdate()
+    aujourd_hui = timezone.localdate()
+    if date_val > aujourd_hui or date_val < aujourd_hui - timedelta(days=30):
+        raise ValueError("La date du relevé doit se situer dans les 30 derniers jours.")
+
+    # Détection des répétitions identiques par le même contributeur sur 7 jours (§6.3).
+    fenetre_rep = timezone.now() - timedelta(days=7)
+    rep_qs = ReleveCitoyen.objects.filter(produit=produit, prix=prix, cree_le__gte=fenetre_rep)
+    if auteur is not None:
+        rep_qs = rep_qs.filter(auteur=auteur)
+    elif ip_hash:
+        rep_qs = rep_qs.filter(ip_hash=ip_hash)
+    else:
+        rep_qs = rep_qs.none()
+    if rep_qs.exists():
+        raise ValueError("Tu as déjà envoyé ce même prix pour ce produit ces 7 derniers jours.")
+
+    statut = "a_confirmer"
+    motif = ""
+    ref = prix_reference_produit(produit)
+    if ref and ref > 0:
+        if prix < ref * FACTEUR_ABERRANT_MIN or prix > ref * FACTEUR_ABERRANT_MAX:
+            statut = "aberrant"
+            motif = f"Écart trop fort par rapport à la référence ({int(ref)} GNF)."
+
+    if statut == "a_confirmer" and type_prix == "demande":
+        motif = "Prix demandé (non payé) : en attente de confirmation."
+
+    with transaction.atomic():
+        releve = ReleveCitoyen.objects.create(
+            produit=produit,
+            lieu=lieu,
+            lieu_libre=lieu_libre,
+            date_releve=date_val,
+            prix=prix,
+            type_prix=type_prix,
+            etat_produit=etat_produit,
+            statut=statut,
+            motif_controle=motif,
+            auteur=auteur,
+            ip_hash=ip_hash,
+            code_suivi=code_suivi or None,
+        )
+
+        # Recoupement automatique : au moins 3 contributeurs indépendants sur 30 jours avec prix payés cohérents.
+        if releve.statut == "a_confirmer" and releve.type_prix == "paye":
+            depuis = aujourd_hui - timedelta(days=30)
+            candidats = list(
+                ReleveCitoyen.objects.filter(
+                    produit=produit,
+                    type_prix="paye",
+                    statut__in=("a_confirmer", "publie"),
+                    date_releve__gte=depuis,
+                ).only("id", "prix", "statut", "auteur_id", "ip_hash")
+            )
+            med_groupe = Decimal(str(median(float(c.prix) for c in candidats)))
+            coherents = [
+                c for c in candidats
+                if med_groupe * FACTEUR_ABERRANT_MIN <= c.prix <= med_groupe * FACTEUR_ABERRANT_MAX
+            ]
+            contributeurs_distincts = {_cle_contributeur(c) for c in coherents}
+            if len(contributeurs_distincts) >= SEUIL_RECOUPEMENT:
+                ids_a_publier = [c.pk for c in coherents if c.statut == "a_confirmer"]
+                if ids_a_publier:
+                    ReleveCitoyen.objects.filter(pk__in=ids_a_publier).update(
+                        statut="publie",
+                        motif_controle="Confirmé par recoupement de contributeurs indépendants.",
+                    )
+                    releve.refresh_from_db(fields=["statut", "motif_controle"])
+
+    return releve
+
+
+def resume_citoyen(produit, jours=30):
+    """Indicateur citoyen agrégé : médiane, fourchette, effectif, confiance (jamais de moyenne)."""
+    aujourd_hui = timezone.localdate()
+    depuis = aujourd_hui - timedelta(days=jours)
+    qs_pub = ReleveCitoyen.objects.filter(produit=produit, statut="publie", date_releve__gte=depuis)
+    releves = list(qs_pub.only("id", "prix", "date_releve", "auteur_id", "ip_hash"))
+    if not releves:
+        # Repli sur 90 jours si aucun relevé dans les 30 derniers jours
+        depuis_90 = aujourd_hui - timedelta(days=90)
+        releves = list(
+            ReleveCitoyen.objects.filter(produit=produit, statut="publie", date_releve__gte=depuis_90)
+            .only("id", "prix", "date_releve", "auteur_id", "ip_hash")
+        )
+        fenetre = 90
+    else:
+        fenetre = jours
+
+    nb_a_confirmer = ReleveCitoyen.objects.filter(
+        produit=produit, statut="a_confirmer", date_releve__gte=aujourd_hui - timedelta(days=30)
+    ).count()
+
+    if not releves:
+        return {"nb_releves": 0, "nb_a_confirmer": nb_a_confirmer} if nb_a_confirmer else None
+
+    valeurs = [float(r.prix) for r in releves]
+    nb_contrib = len({_cle_contributeur(r) for r in releves})
+    n = len(valeurs)
+    if n >= 6 and nb_contrib >= 3:
+        confiance, lib_confiance = "elevee", "Confiance élevée"
+    elif n >= 3 and nb_contrib >= 2:
+        confiance, lib_confiance = "moyenne", "Confiance moyenne"
+    else:
+        confiance, lib_confiance = "faible", "Faible confiance"
+
+    return {
+        "prix": median(valeurs),
+        "min": min(valeurs),
+        "max": max(valeurs),
+        "nb_releves": n,
+        "nb_contributeurs": nb_contrib,
+        "date": max(r.date_releve for r in releves),
+        "fenetre_jours": fenetre,
+        "confiance": confiance,
+        "libelle_confiance": lib_confiance,
+        "nb_a_confirmer": nb_a_confirmer,
+    }
+
+
+def par_marche_citoyen(produit, jours=90):
+    """Médiane citoyenne agrégée par marché / commune (jamais par commerçant)."""
+    depuis = timezone.localdate() - timedelta(days=jours)
+    qs = (
+        ReleveCitoyen.objects.filter(produit=produit, statut="publie", date_releve__gte=depuis)
+        .select_related("lieu")
+    )
+    groupes = {}
+    for r in qs:
+        nom = r.nom_lieu
+        groupes.setdefault(nom, []).append(float(r.prix))
+    lignes = [
+        {"lieu": nom, "prix": median(vals), "nb": len(vals)}
+        for nom, vals in groupes.items()
+    ]
+    lignes.sort(key=lambda x: x["prix"])
+    return lignes
