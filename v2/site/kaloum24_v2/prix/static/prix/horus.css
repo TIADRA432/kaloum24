@@ -1,0 +1,537 @@
+/* HORUS — L'Œil des Marchés (Observatoire régional Kaloum24).
+   Esthétique financière contemporaine, chiffres tabulaires, clair/sombre WCAG AA, mobile-first, zéro CDN. */
+
+:root {
+  --horus-nuit: #0E1A2B;
+  --horus-surface: #FFFFFF;
+  --horus-papier: #F8F7F4;
+  --horus-bord: #D7DCE4;
+  --horus-texte: #101B2D;
+  --horus-doux: #4E5B70;
+  --horus-or: #B8862D;
+  --horus-or-clair: #F7EFE0;
+  --horus-hausse: #B9382C;
+  --horus-hausse-bg: #FCECEB;
+  --horus-baisse: #1F7A54;
+  --horus-baisse-bg: #E7F4EE;
+  --horus-stable: #4E5B70;
+  --horus-officiel: #1E3A6E;
+  --horus-officiel-bg: #EAF0FA;
+  --horus-alerte-bg: #FFF5E6;
+  --horus-alerte-bord: #C9821E;
+}
+
+.dark {
+  --horus-nuit: #070E18;
+  --horus-surface: #132033;
+  --horus-papier: #0D1726;
+  --horus-bord: #2A3A54;
+  --horus-texte: #EDF1F6;
+  --horus-doux: #AAB6C8;
+  --horus-or: #D8A84E;
+  --horus-or-clair: #2B2314;
+  --horus-hausse: #F27E72;
+  --horus-hausse-bg: #3A1D1B;
+  --horus-baisse: #5ED09E;
+  --horus-baisse-bg: #123326;
+  --horus-stable: #AAB6C8;
+  --horus-officiel: #9CC0FF;
+  --horus-officiel-bg: #172B4D;
+  --horus-alerte-bg: #332612;
+  --horus-alerte-bord: #D8A84E;
+}
+
+.horus-shell {
+  font-family: var(--k24-ui, system-ui, -apple-system, "Segoe UI", sans-serif);
+  color: var(--horus-texte);
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 1.25rem 1rem 3rem;
+}
+
+/* ---- En-tête identitaire HORUS ---- */
+.horus-bandeau {
+  background: var(--horus-nuit);
+  color: #F4F6F9;
+  border-radius: 6px;
+  border-bottom: 3px solid var(--horus-or);
+  padding: 1.25rem 1.25rem 0;
+  margin-bottom: 1.5rem;
+}
+.horus-brand {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem 1.25rem;
+  padding-bottom: 1rem;
+}
+.horus-brand-id {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+}
+.horus-logo-svg {
+  width: 44px;
+  height: 44px;
+  flex-shrink: 0;
+  color: var(--horus-or);
+}
+.horus-titre {
+  margin: 0;
+  font-size: clamp(1.2rem, 2.5vw, 1.55rem);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  line-height: 1.15;
+  color: #FFFFFF;
+}
+.horus-sous {
+  margin: 0.15rem 0 0;
+  font-size: 0.86rem;
+  color: #C8D2E2;
+}
+.horus-sig {
+  font-size: 0.78rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--horus-or);
+  font-weight: 600;
+}
+.horus-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.12);
+  padding-top: 0.25rem;
+}
+.horus-tab {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.65rem 0.9rem;
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: #D2DAE6;
+  text-decoration: none;
+  border-bottom: 3px solid transparent;
+  white-space: nowrap;
+}
+.horus-tab:hover,
+.horus-tab:focus-visible {
+  color: #FFFFFF;
+  border-bottom-color: rgba(216, 168, 78, 0.6);
+  outline: none;
+}
+.horus-tab--actif {
+  color: #FFFFFF;
+  border-bottom-color: var(--horus-or);
+}
+.horus-tab--cta {
+  margin-left: auto;
+  color: var(--horus-or);
+}
+
+/* ---- Filtres ---- */
+.horus-filtres {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 1rem;
+  align-items: flex-end;
+  background: var(--horus-papier);
+  border: 1px solid var(--horus-bord);
+  border-radius: 6px;
+  padding: 0.9rem 1rem;
+  margin-bottom: 1.25rem;
+}
+.horus-champ {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  min-width: 140px;
+}
+.horus-champ label {
+  font-size: 0.74rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--horus-doux);
+}
+.horus-champ select,
+.horus-champ input[type="text"] {
+  min-height: 38px;
+  padding: 0.35rem 0.6rem;
+  font-size: 0.9rem;
+  color: var(--horus-texte);
+  background: var(--horus-surface);
+  border: 1px solid var(--horus-bord);
+  border-radius: 4px;
+}
+.horus-pays-checks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 0.75rem;
+  align-items: center;
+  min-height: 38px;
+}
+.horus-pays-checks label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  font-size: 0.85rem;
+  font-weight: 600;
+  text-transform: none;
+  letter-spacing: 0;
+  color: var(--horus-texte);
+  cursor: pointer;
+}
+.horus-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  min-height: 38px;
+  padding: 0.45rem 0.95rem;
+  font-size: 0.88rem;
+  font-weight: 600;
+  border-radius: 4px;
+  border: 1px solid var(--horus-nuit);
+  background: var(--horus-nuit);
+  color: #FFFFFF;
+  text-decoration: none;
+  cursor: pointer;
+}
+.horus-btn--or {
+  background: var(--horus-or);
+  border-color: var(--horus-or);
+  color: #0E1A2B;
+}
+.horus-btn--ghost {
+  background: transparent;
+  border-color: var(--horus-bord);
+  color: var(--horus-texte);
+}
+
+/* ---- Grille KPI ---- */
+.horus-kpis {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 0.9rem;
+  margin-bottom: 1.5rem;
+}
+.horus-kpi {
+  background: var(--horus-surface);
+  border: 1px solid var(--horus-bord);
+  border-top: 3px solid var(--horus-or);
+  border-radius: 6px;
+  padding: 0.9rem 1rem;
+}
+.horus-kpi-label {
+  font-size: 0.74rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--horus-doux);
+  margin: 0 0 0.35rem;
+}
+.horus-kpi-val {
+  font-size: 1.45rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.15;
+  margin: 0;
+}
+.horus-kpi-sub {
+  font-size: 0.82rem;
+  color: var(--horus-doux);
+  margin: 0.25rem 0 0;
+}
+
+/* ---- Alertes & Notes ---- */
+.horus-alert {
+  background: var(--horus-alerte-bg);
+  border-left: 4px solid var(--horus-alerte-bord);
+  border-radius: 4px;
+  padding: 0.75rem 1rem;
+  margin: 1rem 0;
+  font-size: 0.9rem;
+}
+.horus-note {
+  background: var(--horus-papier);
+  border: 1px solid var(--horus-bord);
+  border-radius: 4px;
+  padding: 0.75rem 1rem;
+  margin: 1rem 0;
+  font-size: 0.86rem;
+  color: var(--horus-doux);
+}
+
+/* ---- Badges ---- */
+.horus-badge {
+  display: inline-block;
+  padding: 0.15rem 0.5rem;
+  border-radius: 3px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  vertical-align: middle;
+}
+.horus-badge--officielle,
+.horus-badge--institutionnelle {
+  background: var(--horus-officiel-bg);
+  color: var(--horus-officiel);
+}
+.horus-badge--participative {
+  background: var(--horus-or-clair);
+  color: var(--horus-or);
+}
+.horus-badge--commerciale {
+  background: #F0ECF8;
+  color: #5B3E96;
+}
+.horus-badge--estimation {
+  border: 1px dashed var(--horus-bord);
+  color: var(--horus-doux);
+}
+.horus-badge--gros {
+  background: var(--horus-or-clair);
+  color: #7D5411;
+}
+.horus-badge--detail {
+  background: var(--horus-officiel-bg);
+  color: var(--horus-officiel);
+}
+.horus-badge--international {
+  background: var(--horus-nuit);
+  color: #FFFFFF;
+}
+
+.horus-fresh {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  font-size: 0.78rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.horus-fresh::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  display: inline-block;
+}
+.horus-fresh--frais::before { background: var(--horus-baisse); }
+.horus-fresh--anterieur::before { background: var(--horus-or); }
+.horus-fresh--perime::before { background: var(--horus-stable); }
+
+/* ---- Variations ---- */
+.horus-var {
+  display: inline-block;
+  padding: 0.15rem 0.45rem;
+  border-radius: 3px;
+  font-size: 0.82rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.horus-var--hausse {
+  color: var(--horus-hausse);
+  background: var(--horus-hausse-bg);
+}
+.horus-var--baisse {
+  color: var(--horus-baisse);
+  background: var(--horus-baisse-bg);
+}
+.horus-var--stable {
+  color: var(--horus-stable);
+}
+
+/* ---- Tableaux de données ---- */
+.horus-table-wrap {
+  width: 100%;
+  overflow-x: auto;
+  border: 1px solid var(--horus-bord);
+  border-radius: 6px;
+  background: var(--horus-surface);
+  margin: 1rem 0 1.5rem;
+}
+.horus-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+}
+.horus-table th {
+  text-align: left;
+  padding: 0.65rem 0.75rem;
+  font-size: 0.73rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--horus-doux);
+  background: var(--horus-papier);
+  border-bottom: 1px solid var(--horus-bord);
+  white-space: nowrap;
+}
+.horus-table td {
+  padding: 0.65rem 0.75rem;
+  border-bottom: 1px solid var(--horus-bord);
+  vertical-align: middle;
+}
+.horus-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+.horus-table tbody tr:hover {
+  background: var(--horus-papier);
+}
+.horus-num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.horus-prod-link {
+  color: var(--horus-texte);
+  font-weight: 600;
+  text-decoration: none;
+}
+.horus-prod-link:hover {
+  text-decoration: underline;
+  color: var(--horus-or);
+}
+
+/* ---- Sections & grilles ---- */
+.horus-sec-titre {
+  font-size: 1.12rem;
+  font-weight: 700;
+  margin: 1.75rem 0 0.75rem;
+  padding-bottom: 0.4rem;
+  border-bottom: 2px solid var(--horus-bord);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+.horus-grid-2 {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 1rem;
+  margin: 1rem 0 1.5rem;
+}
+.horus-card {
+  background: var(--horus-surface);
+  border: 1px solid var(--horus-bord);
+  border-radius: 6px;
+  padding: 1rem;
+}
+.horus-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.65rem 1rem;
+  align-items: center;
+  margin: 0.75rem 0 1.25rem;
+}
+.horus-lien-texte {
+  font-size: 0.88rem;
+  color: var(--horus-texte);
+  text-decoration: underline;
+}
+
+/* ---- Graphiques & Carte SVG ---- */
+.horus-chart-box {
+  background: var(--horus-surface);
+  border: 1px solid var(--horus-bord);
+  border-radius: 6px;
+  padding: 1rem;
+  margin: 1rem 0 1.5rem;
+}
+.horus-multicourbe,
+.horus-carte-svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+.horus-carte-actif {
+  transition: opacity 0.15s ease;
+  cursor: pointer;
+}
+.horus-carte-actif:hover {
+  opacity: 0.85;
+}
+.horus-legende {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem 1.1rem;
+  margin-top: 0.65rem;
+  font-size: 0.83rem;
+}
+.horus-legende-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+.horus-swatch {
+  width: 12px;
+  height: 12px;
+  border-radius: 2px;
+  display: inline-block;
+}
+.horus-rampe {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.8rem;
+  color: var(--horus-doux);
+  margin-top: 0.6rem;
+}
+.horus-rampe-bar {
+  display: inline-flex;
+  width: 96px;
+  height: 10px;
+  border-radius: 2px;
+  overflow: hidden;
+  border: 1px solid var(--horus-bord);
+}
+.horus-rampe-bar span { flex: 1; }
+.horus-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  margin: 0.5rem 0 1rem;
+}
+.horus-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.3rem 0.65rem;
+  border-radius: 4px;
+  border: 1px solid var(--horus-bord);
+  background: var(--horus-surface);
+  color: var(--horus-texte);
+  font-size: 0.82rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+.horus-pill--actif {
+  background: var(--horus-nuit);
+  border-color: var(--horus-nuit);
+  color: #FFFFFF;
+}
+.horus-credit {
+  font-size: 0.82rem;
+  color: var(--horus-doux);
+  margin-top: 1.5rem;
+  padding-top: 0.9rem;
+  border-top: 1px solid var(--horus-bord);
+}
+.horus-mini-list {
+  list-style: none;
+  padding: 0;
+  margin: 0.4rem 0 0;
+}
+.horus-mini-list li {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.38rem 0;
+  border-bottom: 1px solid var(--horus-bord);
+  font-size: 0.88rem;
+}
+.horus-mini-list li:last-child { border-bottom: 0; }

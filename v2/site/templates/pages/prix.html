@@ -1,39 +1,225 @@
 {% extends "base_page.html" %}
 {% load static vie_site %}
-{% block og_title %}Prix des denrées{% endblock %}
-{% block title %}Prix des denrées{% endblock title %}
+{% block extra_css %}<link rel="stylesheet" type="text/css" href="{% static 'prix/horus.css' %}">{% endblock %}
+{% block og_title %}HORUS — L’Œil des Marchés : prix en Afrique de l’Ouest{% endblock %}
+{% block title %}HORUS — Prix des marchés{% endblock title %}
 {% block content %}
-<div class="k24-rub k24-rub--1" aria-hidden="true"><span>Prix</span></div>
-<div class="site-padding site-container acc">
-    <h1 class="rp-titre">Baromètre des prix en Guinée</h1>
-    <p class="rp-intro">Prix de détail relevés sur les marchés guinéens par le Programme alimentaire mondial (PAM) et complétés par les relevés citoyens recoupés. Chaque chiffre est une <strong>médiane</strong>{% if mois %} (dernier mois PAM : {{ mois|date:"F Y" }}){% endif %}. Indicateurs non contractuels.</p>
-    <p style="margin:1rem 0 1.5rem;display:flex;flex-wrap:wrap;gap:1rem;align-items:center;">
-        <a href="{% url 'prix_signaler' %}" style="padding:0.6rem 1.15rem;background:var(--k24-ocre, #d19f5e);color:#1b1b2f;border:2px solid var(--k24-indigo, #1e2b63);font-weight:700;text-decoration:none;">Signaler un prix sur ton marché</a>
-        <a href="{% url 'compte:suivi' %}" style="text-decoration:underline;font-size:0.94rem;">Suivre un relevé avec son code</a>
-        <a href="{% url 'prix_export_csv' %}" style="text-decoration:underline;font-size:0.92rem;">Données ouvertes (CSV)</a>
-        <a href="{% url 'prix_export_json' %}" style="text-decoration:underline;font-size:0.92rem;">Données ouvertes (JSON)</a>
-    </p>
-    <div class="px-tableau" role="table" aria-label="Prix des denrées">
-        {% for l in lignes %}
-        <a class="px-ligne" href="{% url 'prix_produit' l.produit.pk %}">
-            <span class="px-nom px-nom--ico">{% icone_produit l.produit %}{{ l.produit.nom }}</span>
-            <b class="px-valeur">{{ l.prix|floatformat:"0g" }} <small>GNF/{{ l.produit.unite }}</small></b>
-            <span class="px-var {% if l.v12 and l.v12 > 0 %}px-hausse{% elif l.v12 and l.v12 < 0 %}px-baisse{% endif %}">{% if l.v12 is not None %}{% if l.v12 > 0 %}+{% endif %}{{ l.v12 }} % sur 1 an{% else %}—{% endif %}{% if l.citoyen and l.citoyen.nb_releves %} · Citoyen : {{ l.citoyen.prix|floatformat:"0g" }} GNF ({{ l.citoyen.nb_releves }}){% endif %}</span>
-        </a>
-        {% empty %}{% if not lignes_citoyens %}<p class="rp-vide">Aucun prix pour le moment.</p>{% endif %}{% endfor %}
+<div class="horus-shell">
+    {% include "prix/_horus_nav.html" %}
+
+    <form method="get" action="{% url 'prix' %}" class="horus-filtres" aria-label="Filtres de l’observatoire HORUS">
+        <div class="horus-champ">
+            <label for="f-niveau">Niveau de prix</label>
+            <select id="f-niveau" name="niveau">
+                {% for code, libelle in niveaux %}
+                <option value="{{ code }}" {% if niveau_prix == code %}selected{% endif %}>{{ libelle }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        {% if niveau_prix != "international" %}
+        <div class="horus-champ">
+            <label for="f-pays">Pays</label>
+            <select id="f-pays" name="pays">
+                {% for p in pays_actifs %}
+                <option value="{{ p.iso3 }}" {% if pays_iso3 == p.iso3 %}selected{% endif %}>{{ p.nom }} ({{ p.devise_defaut }})</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="horus-champ">
+            <label for="f-devise">Affichage monétaire</label>
+            <select id="f-devise" name="devise">
+                <option value="LOCALE" {% if devise_sel == "LOCALE" %}selected{% endif %}>Monnaie locale ({{ devise_pays }})</option>
+                {% for d in devises_dispo %}
+                <option value="{{ d }}" {% if devise_sel == d %}selected{% endif %}>Converti en {{ d }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        {% endif %}
+        <div class="horus-champ">
+            <label for="f-cat">Catégorie</label>
+            <select id="f-cat" name="categorie">
+                <option value="">Toutes les catégories</option>
+                {% for code, lib in categories %}
+                <option value="{{ code }}" {% if categorie_active == code %}selected{% endif %}>{{ lib }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <button type="submit" class="horus-btn">Actualiser</button>
+    </form>
+
+    <section class="horus-kpis" aria-label="Indicateurs de synthèse">
+        <div class="horus-kpi">
+            <p class="horus-kpi-label">Périmètre observé</p>
+            <p class="horus-kpi-val">{% if pays %}{{ pays.nom }}{% else %}{{ pays_iso3 }}{% endif %}</p>
+            <p class="horus-kpi-sub">
+                {% if niveau_prix == "international" %}Niveau 1 — Marchés mondiaux
+                {% elif niveau_prix == "gros" %}Niveau 2 — Prix de gros
+                {% else %}Niveau 3 — Prix de détail{% endif %}
+            </p>
+        </div>
+        <div class="horus-kpi">
+            <p class="horus-kpi-label">Séries suivies</p>
+            <p class="horus-kpi-val">{{ stats.nb_produits }}</p>
+            <p class="horus-kpi-sub">{{ stats.nb_marches_actifs }} marché{{ stats.nb_marches_actifs|pluralize }} actif{{ stats.nb_marches_actifs|pluralize }} · {{ stats.nb_pays_actifs }} pays pilotes</p>
+        </div>
+        <div class="horus-kpi">
+            <p class="horus-kpi-label">Fraîcheur des données</p>
+            <p class="horus-kpi-val">{{ stats.pct_fraiches }} %</p>
+            <p class="horus-kpi-sub">{% if mois %}Dernier mois : {{ mois|date:"F Y" }}{% else %}Aucune série récente{% endif %}</p>
+        </div>
+        <div class="horus-kpi">
+            <p class="horus-kpi-label">Participation citoyenne</p>
+            <p class="horus-kpi-val"><a href="{% url 'prix_signaler' %}" class="horus-prod-link">Déclarer</a></p>
+            <p class="horus-kpi-sub"><a href="{% url 'compte:suivi' %}" class="horus-lien-texte">Suivre un code K24-</a></p>
+        </div>
+    </section>
+
+    {% if top_hausses or top_baisses %}
+    <div class="horus-grid-2">
+        <div class="horus-card">
+            <p class="horus-kpi-label">Produits en hausse</p>
+            <ul class="horus-mini-list">
+                {% for h in top_hausses %}
+                <li>
+                    <a href="{% url 'prix_produit' h.produit.pk %}?pays={{ pays_iso3 }}&amp;niveau={{ niveau_prix }}" class="horus-prod-link">{{ h.produit.nom }}</a>
+                    <span class="horus-var horus-var--hausse">▲ +{{ h.var_active }} % ({{ h.var_label }})</span>
+                </li>
+                {% empty %}
+                <li><span>Aucune hausse récente sur cette vue.</span></li>
+                {% endfor %}
+            </ul>
+        </div>
+        <div class="horus-card">
+            <p class="horus-kpi-label">Produits en baisse</p>
+            <ul class="horus-mini-list">
+                {% for b in top_baisses %}
+                <li>
+                    <a href="{% url 'prix_produit' b.produit.pk %}?pays={{ pays_iso3 }}&amp;niveau={{ niveau_prix }}" class="horus-prod-link">{{ b.produit.nom }}</a>
+                    <span class="horus-var horus-var--baisse">▼ {{ b.var_active }} % ({{ b.var_label }})</span>
+                </li>
+                {% empty %}
+                <li><span>Aucune baisse récente sur cette vue.</span></li>
+                {% endfor %}
+            </ul>
+        </div>
     </div>
-    {% if lignes_citoyens %}
-    <h2 class="acc-titre" style="margin-top:2rem;">Baromètre citoyen (relevés recoupés)</h2>
-    <div class="px-tableau" role="table" aria-label="Baromètre citoyen">
-        {% for c in lignes_citoyens %}
-        <a class="px-ligne" href="{% url 'prix_produit' c.produit.pk %}">
-            <span class="px-nom">{{ c.produit.nom }}</span>
-            <b class="px-valeur">{{ c.prix|floatformat:"0g" }} <small>GNF/{{ c.produit.unite }}</small></b>
-            <span class="px-var">{{ c.nb_releves }} relevé{{ c.nb_releves|pluralize }} · {{ c.libelle_confiance }}</span>
+    {% endif %}
+
+    <div class="horus-actions">
+        <a href="{% url 'prix_signaler' %}" class="horus-btn horus-btn--or">Signaler un prix sur ton marché</a>
+        <a href="{% url 'prix_comparateur' %}" class="horus-btn horus-btn--ghost">Comparer les 5 pays</a>
+        <a href="{% url 'prix_export_csv' %}?pays={{ pays_iso3 }}&amp;niveau={{ niveau_prix }}" class="horus-lien-texte">Données ouvertes (CSV)</a>
+        <a href="{% url 'prix_export_json' %}?pays={{ pays_iso3 }}&amp;niveau={{ niveau_prix }}" class="horus-lien-texte">Données ouvertes (JSON)</a>
+    </div>
+
+    <h2 class="horus-sec-titre">
+        <span>Produits essentiels — médiane {% if niveau_prix == "international" %}internationale{% elif niveau_prix == "gros" %}de gros{% else %}de détail{% endif %}</span>
+        <span class="horus-badge horus-badge--{{ niveau_prix }}">
+            {% if niveau_prix == "international" %}Niveau 1 · International{% elif niveau_prix == "gros" %}Niveau 2 · Gros{% else %}Niveau 3 · Détail{% endif %}
+        </span>
+    </h2>
+
+    {% if lignes %}
+    <div class="horus-table-wrap">
+        <table class="horus-table" aria-label="Prix des denrées">
+            <thead>
+                <tr>
+                    <th>Produit</th>
+                    <th class="horus-num">Prix médian ({{ devise_pays }})</th>
+                    {% if conversion_active %}<th class="horus-num">Éq. {{ devise_demandee }}</th>{% endif %}
+                    <th class="horus-num">1 mois</th>
+                    <th class="horus-num">1 an</th>
+                    <th>Marchés</th>
+                    <th>Fraîcheur</th>
+                    <th>Source</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for l in lignes %}
+                <tr>
+                    <td>
+                        <a href="{% url 'prix_produit' l.produit.pk %}?pays={{ pays_iso3 }}&amp;niveau={{ niveau_prix }}" class="horus-prod-link">{{ l.produit.nom }}</a>
+                        {% if l.est_conversion_volume %}<div><span class="horus-badge horus-badge--estimation">Issu d’un conditionnement volume</span></div>{% endif %}
+                        {% if l.citoyen and l.citoyen.nb_releves %}<div class="horus-kpi-sub">Citoyen : {{ l.citoyen.prix|floatformat:"0g" }} GNF ({{ l.citoyen.nb_releves }})</div>{% endif %}
+                    </td>
+                    <td class="horus-num"><strong>{{ l.prix|floatformat:"0g" }}</strong> <small>{{ l.devise }}/{{ l.produit.unite }}</small></td>
+                    {% if conversion_active %}
+                    <td class="horus-num">
+                        {% if l.prix_converti is not None %}{{ l.prix_converti|floatformat:"2" }} <small>{{ l.devise_cible }}</small>
+                        <div class="horus-kpi-sub">taux {{ l.date_taux|date:"d/m/Y" }}</div>
+                        {% else %}<span class="horus-kpi-sub">Taux indispo.</span>{% endif %}
+                    </td>
+                    {% endif %}
+                    <td class="horus-num">
+                        {% if l.v1 is not None %}
+                        <span class="horus-var {% if l.v1 > 0 %}horus-var--hausse{% elif l.v1 < 0 %}horus-var--baisse{% else %}horus-var--stable{% endif %}">{% if l.v1 > 0 %}▲ +{% elif l.v1 < 0 %}▼ {% endif %}{{ l.v1 }} %</span>
+                        {% else %}—{% endif %}
+                    </td>
+                    <td class="horus-num">
+                        {% if l.v12 is not None %}
+                        <span class="horus-var {% if l.v12 > 0 %}horus-var--hausse{% elif l.v12 < 0 %}horus-var--baisse{% else %}horus-var--stable{% endif %}">{% if l.v12 > 0 %}▲ +{% elif l.v12 < 0 %}▼ {% endif %}{{ l.v12 }} %</span>
+                        {% else %}—{% endif %}
+                    </td>
+                    <td>{{ l.marches }}</td>
+                    <td><span class="horus-fresh horus-fresh--{{ l.fraicheur }}">{{ l.date|date:"m/Y" }}</span></td>
+                    <td><span class="horus-badge horus-badge--{{ l.source_nature }}">{{ l.source_nature|capfirst }}</span></td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% if conversion_active %}
+    <p class="horus-note">Avertissement : la conversion au taux de change nominal historique permet de comparer les prix faciaux entre pays ; elle ne mesure pas directement le pouvoir d’achat local.</p>
+    {% endif %}
+    {% elif not lignes_citoyens %}
+    <p class="horus-note">Aucune observation disponible pour cette combinaison de filtres. Les données manquantes ne sont jamais remplacées par des estimations inventées.</p>
+    {% endif %}
+
+    {% if references_mondiales %}
+    <h2 class="horus-sec-titre">
+        <span>Références mondiales (Niveau 1)</span>
+        <a href="{% url 'prix' %}?niveau=international" class="horus-lien-texte">Voir tout le Niveau 1 →</a>
+    </h2>
+    <div class="horus-kpis">
+        {% for rm in references_mondiales %}
+        <a href="{% url 'prix_produit' rm.produit.pk %}?niveau=international" class="horus-kpi" style="text-decoration:none;color:inherit;">
+            <p class="horus-kpi-label">{{ rm.produit.nom }}</p>
+            <p class="horus-kpi-val">{{ rm.prix|floatformat:"2" }} <small>{{ rm.devise }}</small></p>
+            <p class="horus-kpi-sub">{{ rm.date|date:"F Y" }} · Niveau 1</p>
         </a>
         {% endfor %}
     </div>
     {% endif %}
-    <p class="rp-credit">Source : Programme alimentaire mondial (PAM), jeu de données « Guinea – Food Prices » publié sur HDX (licence CC BY-IGO). Données retraitées par Kaloum24 (médiane des marchés). Le PAM ne cautionne pas ce site.</p>
+
+    {% if lignes_citoyens %}
+    <h2 class="horus-sec-titre">
+        <span>Baromètre citoyen (relevés recoupés, séparés de l’officiel)</span>
+        <span class="horus-badge horus-badge--participative">Participative</span>
+    </h2>
+    <div class="horus-table-wrap">
+        <table class="horus-table" aria-label="Baromètre citoyen">
+            <thead>
+                <tr>
+                    <th>Produit</th>
+                    <th class="horus-num">Médiane citoyenne</th>
+                    <th>Relevés</th>
+                    <th>Confiance</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for c in lignes_citoyens %}
+                <tr>
+                    <td><a href="{% url 'prix_produit' c.produit.pk %}" class="horus-prod-link">{{ c.produit.nom }}</a></td>
+                    <td class="horus-num"><strong>{{ c.prix|floatformat:"0g" }}</strong> <small>GNF/{{ c.produit.unite }}</small></td>
+                    <td>{{ c.nb_releves }} relevé{{ c.nb_releves|pluralize }}</td>
+                    <td><span class="horus-badge horus-badge--participative">{{ c.libelle_confiance }}</span></td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% endif %}
+
+    <p class="horus-credit">Sources : Programme alimentaire mondial (PAM), via HDX (licence CC BY-IGO), Banque mondiale (Pink Sheet, CC BY 4.0), FAO (FFPI), banques centrales (BCRG, BCEAO, BSL) et relevés citoyens agrégés par marché/commune. Données retraitées par Kaloum24 (médiane des marchés). Indicateurs non contractuels.</p>
 </div>
 {% endblock %}

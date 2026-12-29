@@ -1,0 +1,83 @@
+{% extends "base_page.html" %}
+{% load static %}
+{% block extra_css %}<link rel="stylesheet" type="text/css" href="{% static 'prix/horus.css' %}">{% endblock %}
+{% block og_title %}Carte des marchés — Afrique de l’Ouest — HORUS{% endblock %}
+{% block title %}Carte régionale — HORUS{% endblock title %}
+{% block content %}
+<div class="horus-shell">
+    {% include "prix/_horus_nav.html" %}
+
+    <form method="get" action="{% url 'prix_carte' %}" class="horus-filtres" aria-label="Paramètres de la carte régionale">
+        <div class="horus-champ">
+            <label for="m-produit">Produit affiché</label>
+            <select id="m-produit" name="produit">
+                {% for p in produits %}
+                <option value="{{ p.pk }}" {% if produit_sel and p.pk == produit_sel.pk %}selected{% endif %}>{{ p.nom }} ({{ p.unite }})</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="horus-champ">
+            <label for="m-devise">Devise</label>
+            <select id="m-devise" name="devise">
+                {% for d in devises_dispo %}
+                <option value="{{ d }}" {% if devise_sel == d %}selected{% endif %}>{{ d }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <button type="submit" class="horus-btn horus-btn--or">Afficher</button>
+    </form>
+
+    <div class="horus-chart-box">
+        <h2 class="horus-sec-titre" style="margin-top:0;">
+            <span>Afrique de l’Ouest — {% if produit_sel %}{{ produit_sel.nom }} ({{ devise_sel }}/{{ produit_sel.unite }}){% else %}Couverture HORUS{% endif %}</span>
+            <span class="horus-badge horus-badge--detail">5 pays pilotes actifs</span>
+        </h2>
+        {{ carte_svg|safe }}
+        <div class="horus-rampe">
+            <span>Prix bas</span>
+            <span class="horus-rampe-bar" aria-hidden="true">
+                <span style="background:#2E7D5B;"></span>
+                <span style="background:#D19A36;"></span>
+                <span style="background:#B9382C;"></span>
+            </span>
+            <span>Prix élevé</span>
+            <span>·</span>
+            <span>Gris : couverture planifiée ou donnée manquante</span>
+        </div>
+    </div>
+
+    {% if comparaison and comparaison.lignes %}
+    <div class="horus-table-wrap">
+        <table class="horus-table" aria-label="Détail des pays sur la carte">
+            <thead>
+                <tr>
+                    <th>Pays</th>
+                    <th class="horus-num">Médiane locale</th>
+                    <th class="horus-num">Éq. {{ devise_sel }}</th>
+                    <th>Marchés</th>
+                    <th>Date réf.</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for l in comparaison.lignes %}
+                <tr>
+                    <td><a href="{% url 'prix' %}?pays={{ l.pays }}" class="horus-prod-link">{{ l.nom_pays }} ({{ l.pays }})</a></td>
+                    <td class="horus-num">{{ l.prix_local|floatformat:"0g" }} {{ l.devise_locale }}</td>
+                    <td class="horus-num">{% if l.prix_converti is not None %}<strong>{{ l.prix_converti|floatformat:"2" }} {{ l.devise_cible }}</strong>{% else %}Taux indispo.{% endif %}</td>
+                    <td>{{ l.marches }}</td>
+                    <td>{{ l.date_reference|date:"m/Y" }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% endif %}
+
+    <div class="horus-card">
+        <h3 class="horus-sec-titre" style="margin-top:0;"><span>Extension progressive (11 pays planifiés)</span></h3>
+        <p class="horus-kpi-sub">
+            {% for pe in pays_extension %}{{ pe.nom }} ({{ pe.iso3 }}){% if not forloop.last %} · {% endif %}{% endfor %}
+        </p>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,110 @@
+{% extends "base_page.html" %}
+{% load static %}
+{% block extra_css %}<link rel="stylesheet" type="text/css" href="{% static 'prix/horus.css' %}">{% endblock %}
+{% block og_title %}Comparateur régional — HORUS{% endblock %}
+{% block title %}Comparateur régional — HORUS{% endblock title %}
+{% block content %}
+<div class="horus-shell">
+    {% include "prix/_horus_nav.html" %}
+
+    <form method="get" action="{% url 'prix_comparateur' %}" class="horus-filtres" aria-label="Paramètres du comparateur régional">
+        <div class="horus-champ">
+            <label for="c-produit">Produit</label>
+            <select id="c-produit" name="produit">
+                {% for p in produits %}
+                <option value="{{ p.pk }}" {% if produit_sel and p.pk == produit_sel.pk %}selected{% endif %}>{{ p.nom }} ({{ p.unite }})</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="horus-champ">
+            <label for="c-niveau">Niveau de prix</label>
+            <select id="c-niveau" name="niveau">
+                <option value="detail" {% if niveau_prix == "detail" %}selected{% endif %}>Niveau 3 — Détail</option>
+                <option value="gros" {% if niveau_prix == "gros" %}selected{% endif %}>Niveau 2 — Gros</option>
+            </select>
+        </div>
+        <div class="horus-champ">
+            <label for="c-devise">Devise de comparaison</label>
+            <select id="c-devise" name="devise">
+                {% for d in devises_dispo %}
+                <option value="{{ d }}" {% if devise_sel == d %}selected{% endif %}>{{ d }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="horus-champ">
+            <label>Pays à comparer</label>
+            <div class="horus-pays-checks">
+                {% for pa in pays_actifs %}
+                <label>
+                    <input type="checkbox" name="pays" value="{{ pa.iso3 }}" {% if pa.iso3 in pays_sel %}checked{% endif %}>
+                    {{ pa.iso3 }}
+                </label>
+                {% endfor %}
+            </div>
+        </div>
+        <button type="submit" class="horus-btn horus-btn--or">Comparer</button>
+    </form>
+
+    {% if comparaison %}
+    <h2 class="horus-sec-titre">
+        <span>{% if produit_sel %}{{ produit_sel.nom }} ({{ produit_sel.unite }}){% endif %} — comparaison en {{ devise_sel }}</span>
+        <span class="horus-badge horus-badge--{{ niveau_prix }}">{{ niveau_prix|capfirst }}</span>
+    </h2>
+
+    {% if comparaison.alerte_dates_decalees %}
+    <div class="horus-alert">Attention : écart de {{ comparaison.ecart_dates_jours }} jours entre les dates de référence des pays comparés.</div>
+    {% endif %}
+
+    {% if courbe_multi %}
+    <div class="horus-chart-box">
+        {{ courbe_multi|safe }}
+        <div class="horus-legende">
+            {% for lg in legende_courbes %}
+            <span class="horus-legende-item"><span class="horus-swatch" style="background:{{ lg.couleur }};"></span>{{ lg.nom }} ({{ lg.code }})</span>
+            {% endfor %}
+        </div>
+        <p class="horus-kpi-sub">Chaque point mensuel est converti en {{ devise_sel }} avec le taux historique de son mois d’observation (jamais le taux du jour appliqué à une date ancienne).</p>
+    </div>
+    {% endif %}
+
+    {% if comparaison.lignes %}
+    <div class="horus-table-wrap">
+        <table class="horus-table" aria-label="Classement comparatif des pays">
+            <thead>
+                <tr>
+                    <th>Pays</th>
+                    <th class="horus-num">Médiane locale</th>
+                    <th class="horus-num">Éq. {{ devise_sel }}</th>
+                    <th class="horus-num">Écart vs moins cher</th>
+                    <th>Marchés</th>
+                    <th>Date réf.</th>
+                    <th>Taux historique</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for l in comparaison.lignes %}
+                <tr>
+                    <td><a href="{% url 'prix_produit' produit_sel.pk %}?pays={{ l.pays }}&amp;niveau={{ niveau_prix }}" class="horus-prod-link">{{ l.nom_pays }} ({{ l.pays }})</a></td>
+                    <td class="horus-num">{{ l.prix_local|floatformat:"0g" }} <small>{{ l.devise_locale }}</small></td>
+                    <td class="horus-num">{% if l.prix_converti is not None %}<strong>{{ l.prix_converti|floatformat:"2" }}</strong> <small>{{ l.devise_cible }}</small>{% else %}Taux indispo.{% endif %}</td>
+                    <td class="horus-num">{% if l.ecart_pct is not None %}{% if l.ecart_pct == 0 %}Référence{% else %}+{{ l.ecart_pct }} %{% endif %}{% else %}—{% endif %}</td>
+                    <td>{{ l.marches }}</td>
+                    <td><span class="horus-fresh horus-fresh--{{ l.fraicheur }}">{{ l.date_reference|date:"m/Y" }}</span></td>
+                    <td>{% if l.date_taux %}{{ l.date_taux|date:"d/m/Y" }}{% else %}—{% endif %}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <p class="horus-note">Aucune donnée disponible pour ce produit et ce niveau sur les pays sélectionnés.</p>
+    {% endif %}
+
+    {% if comparaison.pays_manquants %}
+    <p class="horus-note">Données manquantes pour ce produit (non estimées) : <strong>{{ comparaison.pays_manquants|join:", " }}</strong>.</p>
+    {% endif %}
+    {% endif %}
+
+    <p class="horus-note"><strong>Limite méthodologique :</strong> la conversion nominale en {{ devise_sel }} ne mesure pas le pouvoir d’achat local (un produit peut paraître moins cher en devises tout en pesant plus lourd dans un revenu local). Utilisez les taux et dates affichés pour toute citation.</p>
+</div>
+{% endblock %}

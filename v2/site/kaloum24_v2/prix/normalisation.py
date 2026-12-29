@@ -182,8 +182,8 @@ def _taux_direct_ou_inverse(devise_source, devise_cible, date_obs, fenetre_jours
 def taux_historique(devise_source, devise_cible, date_obs, fenetre_jours=45):
     """Retourne `(taux, date_taux, source_ref)` pour convertir 1 `devise_source` en `devise_cible` à `date_obs`.
 
-    Gère les pivots via `GNF`, `EUR`, `USD`, `XOF`. Retourne `None` si aucun taux n'est disponible
-    dans la fenêtre historique (jamais d'utilisation du taux du jour pour une date ancienne).
+    Gère les chemins directs puis les pivots historiques (jusqu'à 2 pivots : ex. `XOF → EUR → GNF → USD`).
+    Retourne `None` si aucun taux n'est disponible dans la fenêtre historique (jamais le taux du jour).
     """
     src = (devise_source or "").upper()
     dst = (devise_cible or "").upper()
@@ -196,7 +196,9 @@ def taux_historique(devise_source, devise_cible, date_obs, fenetre_jours=45):
     if direct:
         return direct
 
-    for pivot in ("GNF", "EUR", "USD", "XOF"):
+    pivots = ("GNF", "EUR", "USD", "XOF")
+    # 1 pivot : src -> p -> dst
+    for pivot in pivots:
         if pivot in (src, dst):
             continue
         etape1 = _taux_direct_ou_inverse(src, pivot, date_obs, fenetre_jours)
@@ -206,6 +208,24 @@ def taux_historique(devise_source, devise_cible, date_obs, fenetre_jours=45):
             date_ref = min(etape1[1], etape2[1])
             src_ref = f"pivot {pivot} ({etape1[2]} ; {etape2[2]})"
             return taux, date_ref, src_ref
+
+    # 2 pivots : src -> p1 -> p2 -> dst (ex. XOF -> EUR -> GNF -> USD)
+    for p1 in pivots:
+        if p1 in (src, dst):
+            continue
+        e1 = _taux_direct_ou_inverse(src, p1, date_obs, fenetre_jours)
+        if not e1:
+            continue
+        for p2 in pivots:
+            if p2 in (src, dst, p1):
+                continue
+            e2 = _taux_direct_ou_inverse(p1, p2, date_obs, fenetre_jours)
+            e3 = _taux_direct_ou_inverse(p2, dst, date_obs, fenetre_jours)
+            if e2 and e3:
+                taux = e1[0] * e2[0] * e3[0]
+                date_ref = min(e1[1], e2[1], e3[1])
+                src_ref = f"pivots {p1}→{p2} ({e1[2]} ; {e2[2]} ; {e3[2]})"
+                return taux, date_ref, src_ref
 
     return None
 

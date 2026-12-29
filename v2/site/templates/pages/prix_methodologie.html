@@ -1,0 +1,74 @@
+{% extends "base_page.html" %}
+{% load static %}
+{% block extra_css %}<link rel="stylesheet" type="text/css" href="{% static 'prix/horus.css' %}">{% endblock %}
+{% block og_title %}Sources &amp; méthodologie — HORUS{% endblock %}
+{% block title %}Méthodologie — HORUS{% endblock title %}
+{% block content %}
+<div class="horus-shell">
+    {% include "prix/_horus_nav.html" %}
+
+    <h2 class="horus-sec-titre"><span>Principes non négociables</span></h2>
+    <div class="horus-grid-2">
+        <div class="horus-card">
+            <p class="horus-kpi-label">Trois niveaux strictement séparés</p>
+            <ul class="horus-mini-list">
+                <li><span><span class="horus-badge horus-badge--international">Niveau 1</span> International</span><span>FOB/CIF, indices mondiaux</span></li>
+                <li><span><span class="horus-badge horus-badge--gros">Niveau 2</span> Gros</span><span>Grossistes &amp; importateurs</span></li>
+                <li><span><span class="horus-badge horus-badge--detail">Niveau 3</span> Détail</span><span>Consommateur final</span></li>
+            </ul>
+        </div>
+        <div class="horus-card">
+            <p class="horus-kpi-label">Règles statistiques &amp; conversions</p>
+            <p class="horus-kpi-sub">Chaque prix national affiché est une <strong>médiane</strong> (jamais une moyenne) accompagnée de son effectif de marchés et de sa date de référence.</p>
+            <p class="horus-kpi-sub">Les unités locales non étalonnées ne sont jamais converties arbitrairement. En Sierra Leone, les relevés antérieurs en ancien Leone (<strong>SLL</strong>) sont convertis en nouveau Leone (<strong>SLE</strong>) au ratio légal <code>1 SLE = 1 000 SLL</code> avec traçabilité de la valeur brute.</p>
+            <p class="horus-kpi-sub">Toute conversion monétaire utilise le <strong>taux historique</strong> du mois d’observation (parité fixe BCEAO <code>1 EUR = 655,957 XOF</code>, cours BCRG pour <code>GNF</code>, BSL pour <code>SLE</code>). La conversion nominale ne mesure pas le pouvoir d’achat.</p>
+        </div>
+    </div>
+
+    <h2 class="horus-sec-titre"><span>Seuils de fraîcheur</span></h2>
+    <div class="horus-card">
+        <p class="horus-actions" style="margin:0;">
+            <span class="horus-fresh horus-fresh--frais">Frais (≤ 45 jours)</span>
+            <span class="horus-fresh horus-fresh--anterieur">Donnée antérieure (46–90 jours)</span>
+            <span class="horus-fresh horus-fresh--perime">Archive (&gt; 90 jours)</span>
+        </p>
+    </div>
+
+    <h2 class="horus-sec-titre"><span>Inventaire des sources enregistrées ({{ sources|length }})</span></h2>
+    <div class="horus-table-wrap">
+        <table class="horus-table" aria-label="Sources HORUS">
+            <thead>
+                <tr>
+                    <th>Source</th>
+                    <th>Organisme</th>
+                    <th>Nature</th>
+                    <th>Fréquence</th>
+                    <th>Licence</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for s in sources %}
+                <tr>
+                    <td>{% if s.url %}<a href="{{ s.url }}" rel="noopener noreferrer" class="horus-prod-link">{{ s.nom }}</a>{% else %}<strong>{{ s.nom }}</strong>{% endif %}</td>
+                    <td>{{ s.organisme }}</td>
+                    <td><span class="horus-badge horus-badge--{{ s.nature }}">{{ s.get_nature_display }}</span></td>
+                    <td>{{ s.frequence|default:"—" }}</td>
+                    <td>{{ s.licence|default:"—" }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <div class="horus-grid-2">
+        <div class="horus-card">
+            <p class="horus-kpi-label">Périmètre actif (Vague 1)</p>
+            <p class="horus-kpi-sub">{% for p in pays_actifs %}{{ p.nom }} ({{ p.iso3 }} · {{ p.devise_defaut }}){% if not forloop.last %}, {% endif %}{% endfor %}</p>
+        </div>
+        <div class="horus-card">
+            <p class="horus-kpi-label">Extension planifiée (Vagues 2–3)</p>
+            <p class="horus-kpi-sub">{% for p in pays_extension %}{{ p.nom }} ({{ p.iso3 }}){% if not forloop.last %}, {% endif %}{% endfor %}</p>
+        </div>
+    </div>
+</div>
+{% endblock %}
