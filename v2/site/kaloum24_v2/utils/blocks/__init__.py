@@ -1,4 +1,4 @@
-from .article import ArticleBody, ArticleBoxBlock, ArticleImageBlock, ArticleQuoteBlock
+from .article import ArticleBody, ArticleBoxBlock, ArticleImageBlock, ArticlePriceChartBlock, ArticleQuoteBlock
 from .content import (
     AccordionBlock,
     AccordionItemBlock,
@@ -30,6 +30,7 @@ __all__ = [
     "ArticleBody",
     "ArticleBoxBlock",
     "ArticleImageBlock",
+    "ArticlePriceChartBlock",
     "ArticleQuoteBlock",
     "AccordionBlock",
     "AccordionItemBlock",

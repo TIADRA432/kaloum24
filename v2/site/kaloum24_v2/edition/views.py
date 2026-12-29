@@ -18,7 +18,8 @@ from kaloum24_v2.galerie.models import PhotoGeo
 from kaloum24_v2.galerie.traitement import PhotoRefusee
 from kaloum24_v2.interaction.models import CommentaireArticle
 from kaloum24_v2.news.models import ArticlePage
-from kaloum24_v2.prix.models import ReleveCitoyen
+from kaloum24_v2.prix import services as prix_services
+from kaloum24_v2.prix.models import Produit, ReleveCitoyen
 from kaloum24_v2.utils.avis import avertir_equipe
 from kaloum24_v2.utils.models import ArticleTopic, AuthorSnippet
 
@@ -189,6 +190,10 @@ def editer_article(request, article_id=None):
         {"id": m.pk, "title": m.title, "url": m.get_rendition("fill-240x160").url}
         for m in medias_list
     ]
+    produits_prix_json = [
+        {"id": p.pk, "nom": p.nom, "unite": p.unite}
+        for p in Produit.objects.order_by("ordre", "nom")
+    ]
 
     if article is not None:
         brouillon = article.get_latest_revision_as_object()
@@ -358,6 +363,7 @@ def editer_article(request, article_id=None):
         "langues": LANGUES_ARTICLE,
         "medias": medias_list,
         "medias_json": medias_json,
+        "produits_prix_json": produits_prix_json,
         "est_editeur": editeur,
         "erreur": erreur,
     }, status=400 if erreur else 200)
@@ -596,6 +602,49 @@ def prix_moderation(request):
         "recents": recents,
         "est_editeur": True,
     })
+
+
+@never_cache
+@editeur_requis
+@require_POST
+def generer_panier(request):
+    """Génère un brouillon « Panier de la ménagère » (live=False, à relire avant publication)."""
+    try:
+        donnees = prix_services.construire_brouillon_panier()
+    except ValueError as exc:
+        messages.error(request, str(exc))
+        return redirect("edition:prix_moderation")
+
+    rubrique = (
+        ArticleTopic.objects.filter(slug__icontains="econom").first()
+        or ArticleTopic.objects.filter(title__icontains="économ").first()
+        or ArticleTopic.objects.order_by("title").first()
+    )
+    if rubrique is None:
+        rubrique = ArticleTopic.objects.create(title="Économie")
+
+    try:
+        article, _ = enregistrer_article(
+            user=request.user,
+            titre=donnees["titre"],
+            topic=rubrique,
+            dateline=donnees["dateline"],
+            introduction=donnees["introduction"],
+            blocs_bruts=donnees["blocs"],
+            sources_brut=donnees["sources_brut"],
+            langue="fr",
+            etiquettes=donnees["etiquettes"],
+            publier=False,
+        )
+    except (ValueError, RuntimeError) as exc:
+        messages.error(request, str(exc))
+        return redirect("edition:prix_moderation")
+
+    messages.success(
+        request,
+        "Brouillon « Panier de la ménagère » créé à partir des derniers chiffres. Relis-le avant toute publication.",
+    )
+    return redirect("edition:editer_article", article_id=article.pk)
 
 
 @require_POST

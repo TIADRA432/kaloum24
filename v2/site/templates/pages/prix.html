@@ -10,6 +10,8 @@
     <p style="margin:1rem 0 1.5rem;display:flex;flex-wrap:wrap;gap:1rem;align-items:center;">
         <a href="{% url 'prix_signaler' %}" style="padding:0.6rem 1.15rem;background:var(--k24-ocre, #d19f5e);color:#1b1b2f;border:2px solid var(--k24-indigo, #1e2b63);font-weight:700;text-decoration:none;">Signaler un prix sur ton marché</a>
         <a href="{% url 'compte:suivi' %}" style="text-decoration:underline;font-size:0.94rem;">Suivre un relevé avec son code</a>
+        <a href="{% url 'prix_export_csv' %}" style="text-decoration:underline;font-size:0.92rem;">Données ouvertes (CSV)</a>
+        <a href="{% url 'prix_export_json' %}" style="text-decoration:underline;font-size:0.92rem;">Données ouvertes (JSON)</a>
     </p>
     <div class="px-tableau" role="table" aria-label="Prix des denrées">
         {% for l in lignes %}

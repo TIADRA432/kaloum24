@@ -4,8 +4,16 @@
 {% block title %}Modération des prix citoyens{% endblock title %}
 
 {% block edition_content %}
-<h1 class="rp-titre">Modération des relevés de prix citoyens</h1>
-<p class="rp-intro">Les relevés payés cohérents de 3 contributeurs distincts se confirment automatiquement. Ici, les éditeurs peuvent valider ou rejeter les relevés isolés, les prix demandés ou les valeurs signalées comme aberrantes.</p>
+<div class="k24-cpt-entete">
+    <div>
+        <h1 class="rp-titre" style="margin-bottom:0.2rem;">Modération des relevés de prix citoyens</h1>
+        <p class="rp-intro" style="margin:0;">Les relevés payés cohérents de 3 contributeurs distincts se confirment automatiquement. Ici, les éditeurs peuvent valider ou rejeter les relevés isolés, les prix demandés ou les valeurs signalées comme aberrantes.</p>
+    </div>
+    <form method="post" action="{% url 'edition:generer_panier' %}">
+        {% csrf_token %}
+        <button type="submit" class="k24-cpt-btn">Générer le brouillon « Panier de la ménagère »</button>
+    </form>
+</div>
 
 <h2>À examiner ({{ a_examiner|length }})</h2>
 {% if a_examiner %}

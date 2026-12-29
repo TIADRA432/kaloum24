@@ -121,6 +121,7 @@
                 <button type="button" class="k24-cpt-btn-sec" data-ed-ajout="quote">+ Citation</button>
                 <button type="button" class="k24-cpt-btn-sec" data-ed-ajout="box">+ Encadré</button>
                 <button type="button" class="k24-cpt-btn-sec" data-ed-ajout="image">+ Image</button>
+                <button type="button" class="k24-cpt-btn-sec" data-ed-ajout="price_chart">+ Graphique prix</button>
             </div>
         </div>
     </section>
@@ -158,5 +159,6 @@
 
 {{ blocs_init|json_script:"k24-ed-blocs-init" }}
 {{ medias_json|json_script:"k24-ed-medias-json" }}
+{{ produits_prix_json|json_script:"k24-ed-produits-json" }}
 <script src="{% static 'edition/edition.js' %}" defer></script>
 {% endblock %}

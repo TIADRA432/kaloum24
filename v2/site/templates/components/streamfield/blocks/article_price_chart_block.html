@@ -1,0 +1,34 @@
+{% if produit and resume or produit and citoyen %}
+<figure class="art-prix-bloc" style="margin:1.75rem 0;padding:1.15rem 1.25rem;border:1px solid color-mix(in srgb, currentColor 22%, transparent);border-left:4px solid var(--k24-ocre, #d19f5e);">
+    <figcaption style="font-weight:700;font-size:1.05rem;margin-bottom:0.45rem;">
+        {{ value.titre|default:produit.nom }}
+    </figcaption>
+    {% if resume %}
+    <p style="margin:0 0 0.5rem;font-size:1.15rem;">
+        <strong>{{ resume.prix|floatformat:"0g" }} GNF</strong> <small>/ {{ produit.unite }}</small>
+        <span style="font-size:0.88rem;opacity:0.8;">
+            · Médiane PAM ({{ resume.marches }} marché{{ resume.marches|pluralize }}, {{ resume.date|date:"F Y" }})
+            {% if resume.v12 is not None %} · {% if resume.v12 > 0 %}+{% endif %}{{ resume.v12 }} % sur 1 an{% endif %}
+        </span>
+    </p>
+    {% if courbe %}
+    <div class="px-courbe-bloc" style="margin:0.75rem 0;">
+        {{ courbe|safe }}
+        {% if serie_debut and serie_fin %}
+        <p style="margin:0.25rem 0 0;font-size:0.82rem;opacity:0.75;">{{ serie_debut|date:"F Y" }} → {{ serie_fin|date:"F Y" }}</p>
+        {% endif %}
+    </div>
+    {% endif %}
+    {% endif %}
+    {% if citoyen and citoyen.nb_releves %}
+    <p style="margin:0.4rem 0 0;font-size:0.9rem;">
+        <strong>Baromètre citoyen :</strong> {{ citoyen.prix|floatformat:"0g" }} GNF / {{ produit.unite }}
+        ({{ citoyen.nb_releves }} relevé{{ citoyen.nb_releves|pluralize }}, {{ citoyen.libelle_confiance|lower }}).
+    </p>
+    {% endif %}
+    <p style="margin:0.65rem 0 0;font-size:0.82rem;opacity:0.8;">
+        Source : PAM / HDX (CC BY-IGO) &amp; Baromètre citoyen Kaloum24 — indicatif, non contractuel.
+        <a href="{% url 'prix_produit' produit.pk %}" style="text-decoration:underline;">Voir la fiche complète</a>
+    </p>
+</figure>
+{% endif %}
