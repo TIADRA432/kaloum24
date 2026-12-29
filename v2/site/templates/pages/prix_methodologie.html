@@ -60,6 +60,19 @@
         </table>
     </div>
 
+    <h2 class="horus-sec-titre"><span>API publique JSON v1</span></h2>
+    <div class="horus-card">
+        <p class="horus-kpi-sub">Accès ouvert en lecture seule (cache HTTP 5 min, attribution &amp; licence incluses) : <a href="{% url 'horus_api_index' %}" class="horus-prod-link"><code>/api/horus/v1/</code></a></p>
+        <ul class="horus-mini-list">
+            <li><span><code>/api/horus/v1/pays/</code></span><span>Pays suivis &amp; statut d’activation</span></li>
+            <li><span><code>/api/horus/v1/sources/</code></span><span>Inventaire des sources &amp; licences</span></li>
+            <li><span><code>/api/horus/v1/prix/</code></span><span>Séries agrégées paginées</span></li>
+            <li><span><code>/api/horus/v1/comparer/?produit=&lt;id&gt;</code></span><span>Comparaison régionale à taux historiques</span></li>
+            <li><span><code>/api/horus/v1/peoa/</code></span><span>Indices PEOA-S / PEOA-N (classables vs insuffisants)</span></li>
+            <li><span><code>/api/horus/v1/alertes/</code></span><span>Alertes publiées (faits / facteurs / hypothèses)</span></li>
+        </ul>
+    </div>
+
     <div class="horus-grid-2">
         <div class="horus-card">
             <p class="horus-kpi-label">Périmètre actif (Vague 1)</p>
