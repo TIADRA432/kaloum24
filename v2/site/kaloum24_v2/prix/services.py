@@ -14,23 +14,29 @@ FACTEUR_ABERRANT_MAX = Decimal("3.0")
 PRIX_MAX_GNF = Decimal("1000000000")
 
 
-def mois_recent(produit):
-    o = Observation.objects.filter(produit=produit).order_by("-date").first()
+def mois_recent(produit, pays_iso3=None, niveau_prix="detail"):
+    qs = Observation.objects.filter(produit=produit, niveau_prix=niveau_prix)
+    if pays_iso3:
+        qs = qs.filter(pays__iso3=pays_iso3.upper())
+    o = qs.order_by("-date").first()
     return o.date if o else None
 
 
-def serie_nationale(produit, nb_mois=24):
-    """[(date, médiane, nb_marchés)] par mois, du plus ancien au plus récent."""
+def serie_nationale(produit, nb_mois=24, pays_iso3=None, niveau_prix="detail"):
+    """[(date, médiane, nb_marchés)] par mois, isolé par niveau de prix et optionnellement par pays."""
+    qs = Observation.objects.filter(produit=produit, niveau_prix=niveau_prix)
+    if pays_iso3:
+        qs = qs.filter(pays__iso3=pays_iso3.upper())
     par_mois = {}
-    for d, p in Observation.objects.filter(produit=produit).values_list("date", "prix"):
+    for d, p in qs.values_list("date", "prix"):
         par_mois.setdefault(d, []).append(float(p))
     mois = sorted(par_mois)[-nb_mois:]
     return [(m, median(par_mois[m]), len(par_mois[m])) for m in mois]
 
 
-def resume(produit):
+def resume(produit, pays_iso3=None, niveau_prix="detail"):
     """Dernier prix médian, effectif, variation sur 1 et 12 mois (en %), ou None si pas de données."""
-    s = serie_nationale(produit, 24)
+    s = serie_nationale(produit, 24, pays_iso3=pays_iso3, niveau_prix=niveau_prix)
     if not s:
         return None
     dernier = s[-1]
@@ -49,12 +55,93 @@ def _moins_mois(d, n):
     return d.replace(year=a, month=m + 1, day=d.day)
 
 
-def par_marche(produit):
-    """Dernier relevé de chaque marché pour le mois le plus récent."""
-    mois = mois_recent(produit)
+def par_marche(produit, pays_iso3=None, niveau_prix="detail"):
+    """Dernier relevé de chaque marché pour le mois le plus récent, isolé par niveau de prix."""
+    mois = mois_recent(produit, pays_iso3=pays_iso3, niveau_prix=niveau_prix)
     if not mois:
         return []
-    return list(Observation.objects.filter(produit=produit, date=mois).select_related("lieu").order_by("prix"))
+    qs = Observation.objects.filter(produit=produit, date=mois, niveau_prix=niveau_prix)
+    if pays_iso3:
+        qs = qs.filter(pays__iso3=pays_iso3.upper())
+    return list(qs.select_related("lieu", "pays").order_by("prix"))
+
+
+def _classe_fraicheur(date_obs, reference=None):
+    ref = reference or timezone.localdate()
+    age = (ref - date_obs).days
+    if age <= 45:
+        return "frais"
+    if age <= 90:
+        return "anterieur"
+    return "perime"
+
+
+def comparer_pays(produit, pays_iso3_list=None, devise_cible="USD", niveau_prix="detail"):
+    """Compare un produit entre pays actifs (conversion historique uniquement, alerte si dates décalées > 60 j)."""
+    from .models import Pays
+    from .normalisation import convertir_historique
+
+    qs_pays = Pays.objects.filter(actif=True).exclude(iso3="WLD").order_by("vague", "nom")
+    if pays_iso3_list:
+        codes = [c.upper() for c in pays_iso3_list]
+        qs_pays = qs_pays.filter(iso3__in=codes)
+
+    lignes = []
+    manquants = []
+    dates_obs = []
+    aujourd_hui = timezone.localdate()
+
+    for pays in qs_pays:
+        r = resume(produit, pays_iso3=pays.iso3, niveau_prix=niveau_prix)
+        if not r:
+            manquants.append(pays.iso3)
+            continue
+        date_ref = r["date"]
+        dates_obs.append(date_ref)
+        conv = convertir_historique(r["prix"], pays.devise_defaut, devise_cible, date_ref)
+        lignes.append({
+            "pays": pays.iso3,
+            "nom_pays": pays.nom,
+            "devise_locale": pays.devise_defaut,
+            "prix_local": round(float(r["prix"]), 2),
+            "marches": r["marches"],
+            "date_reference": date_ref,
+            "fraicheur": _classe_fraicheur(date_ref, aujourd_hui),
+            "v1": r["v1"],
+            "v12": r["v12"],
+            "devise_cible": devise_cible.upper(),
+            "prix_converti": float(conv[0]) if conv else None,
+            "taux_utilise": float(conv[1]) if conv else None,
+            "date_taux": conv[2] if conv else None,
+            "source_taux": conv[3] if conv else "",
+        })
+
+    lignes.sort(key=lambda x: (x["prix_converti"] is None, x["prix_converti"] or 0))
+    ecart_jours = (max(dates_obs) - min(dates_obs)).days if len(dates_obs) >= 2 else 0
+    return {
+        "produit": produit,
+        "niveau_prix": niveau_prix,
+        "devise_cible": devise_cible.upper(),
+        "lignes": lignes,
+        "pays_manquants": manquants,
+        "ecart_dates_jours": ecart_jours,
+        "alerte_dates_decalees": ecart_jours > 60,
+    }
+
+
+def enregistrer_correction(objet, champ, ancienne_valeur, nouvelle_valeur, motif, auteur=None):
+    """Enregistre une entrée immuable dans JournalCorrection."""
+    from .models import JournalCorrection
+
+    return JournalCorrection.objects.create(
+        objet_type=objet.__class__.__name__,
+        objet_id=objet.pk,
+        champ=champ,
+        ancienne_valeur="" if ancienne_valeur is None else str(ancienne_valeur),
+        nouvelle_valeur="" if nouvelle_valeur is None else str(nouvelle_valeur),
+        motif=motif[:240],
+        auteur=auteur,
+    )
 
 
 def courbe_svg(serie, largeur=640, hauteur=200):

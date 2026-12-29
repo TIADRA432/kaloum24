@@ -97,7 +97,7 @@ def rafraichir_si_perime():
     if not getattr(settings, "REVUE_PRESSE_AUTO", True) or cache.get("change:recent"):
         return
     cache.set("change:recent", 1, 3600)
-    dernier = TauxChange.objects.values_list("date", flat=True).first()
+    dernier = TauxChange.objects.filter(devise_base="GNF").values_list("date", flat=True).first()
     if dernier == date.today():
         return
     import threading
@@ -112,11 +112,11 @@ def rafraichir_si_perime():
 
 
 def derniers_cours():
-    """(date, {code: Decimal}, source_url) du cours le plus récent, ou (None, {}, "")."""
-    jour = TauxChange.objects.values_list("date", flat=True).first()
+    """(date, {code: Decimal}, source_url) du cours le plus récent en GNF, ou (None, {}, "")."""
+    jour = TauxChange.objects.filter(devise_base="GNF").values_list("date", flat=True).first()
     if not jour:
         return None, {}, ""
-    lignes = list(TauxChange.objects.filter(date=jour))
+    lignes = list(TauxChange.objects.filter(date=jour, devise_base="GNF"))
     return jour, {t.devise: t.cours for t in lignes}, lignes[0].source_url
 
 
