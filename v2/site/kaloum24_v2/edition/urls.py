@@ -18,6 +18,7 @@ urlpatterns = [
     path("horus/", views.prix_moderation, name="horus_moderation"),
     path("prix/", views.prix_moderation, name="prix_moderation"),
     path("prix/officiel/", views.prix_officiel_saisir, name="prix_officiel_saisir"),
+    path("prix/alerte/", views.prix_alerte_moderer, name="prix_alerte_moderer"),
     path("prix/panier/", views.generer_panier, name="generer_panier"),
     path("signaler/<int:article_id>/", views.signaler_article, name="signaler_article"),
 ]

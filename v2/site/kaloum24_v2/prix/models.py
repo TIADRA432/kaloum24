@@ -410,3 +410,142 @@ class ReleveCitoyen(models.Model):
 
     def __str__(self):
         return f"{self.produit} · {self.nom_lieu} · {self.prix} {self.devise} ({self.get_statut_display()})"
+
+
+# ---- HORUS H4 : Indicateur PEOA (Standardisé & National) + Alertes de marché ---------------
+
+TYPES_PANIER_PEOA = [
+    ("standard", "PEOA-S — Panier Standardisé Régional"),
+    ("national", "PEOA-N — Panier National Représentatif"),
+]
+
+STATUTS_COMPLETUDE_PEOA = [
+    ("complet", "Complet (100 %)"),
+    ("partiel", "Partiel (80–99 %)"),
+    ("insuffisant", "Données insuffisantes (< 80 %)"),
+]
+
+TYPES_ALERTE_MARCHE = [
+    ("hausse", "Hausse inhabituelle"),
+    ("baisse", "Baisse importante"),
+    ("ecart_pays", "Écart anormal entre pays"),
+    ("rupture", "Tension / rupture d’approvisionnement"),
+    ("change", "Variation monétaire importante"),
+]
+
+SEVERITES_ALERTE = [
+    ("info", "Information"),
+    ("moderee", "Modérée"),
+    ("elevee", "Élevée"),
+]
+
+STATUTS_ALERTE = [
+    ("detectee", "Détectée"),
+    ("validee", "Validée"),
+    ("publiee", "Publiée"),
+    ("ecartee", "Écartée"),
+]
+
+
+class CompositionPanierPEOA(models.Model):
+    """Poste de composition du Panier Essentiel Ouest-Africain (standardisé ou national)."""
+
+    type_panier = models.CharField("type de panier", max_length=12, choices=TYPES_PANIER_PEOA)
+    pays = models.ForeignKey(
+        Pays,
+        null=True,
+        blank=True,
+        on_delete=models.CASCADE,
+        related_name="compositions_peoa",
+        verbose_name="pays (vide pour PEOA-S commun)",
+    )
+    produit = models.ForeignKey(Produit, on_delete=models.CASCADE, related_name="postes_peoa")
+    quantite_mensuelle = models.DecimalField("quantité mensuelle (ménage 5 pers.)", max_digits=10, decimal_places=3)
+    unite = models.CharField("unité", max_length=20)
+    ordre = models.PositiveSmallIntegerField("ordre", default=10)
+    actif = models.BooleanField("actif", default=True)
+
+    class Meta:
+        ordering = ["type_panier", "ordre", "produit"]
+        verbose_name = "poste PEOA"
+        verbose_name_plural = "compositions PEOA"
+        constraints = [
+            models.UniqueConstraint(
+                fields=["type_panier", "pays", "produit"],
+                condition=models.Q(pays__isnull=False),
+                name="prix_peoa_compo_pays_uniq",
+            ),
+            models.UniqueConstraint(
+                fields=["type_panier", "produit"],
+                condition=models.Q(pays__isnull=True),
+                name="prix_peoa_compo_std_uniq",
+            ),
+        ]
+
+    def __str__(self):
+        cible = self.pays.iso3 if self.pays_id else "STD"
+        return f"{self.type_panier}:{cible} · {self.produit.nom} ({self.quantite_mensuelle} {self.unite})"
+
+
+class IndicePEOA(models.Model):
+    """Valeur mensuelle pré-calculée et auditable du Panier Essentiel Ouest-Africain."""
+
+    type_panier = models.CharField("type de panier", max_length=12, choices=TYPES_PANIER_PEOA)
+    pays = models.ForeignKey(Pays, on_delete=models.CASCADE, related_name="indices_peoa")
+    mois = models.DateField("mois de référence")
+    devise = models.CharField("devise locale", max_length=5)
+    cout_local = models.DecimalField("coût mensuel local", max_digits=14, decimal_places=2, null=True, blank=True)
+    cout_usd = models.DecimalField("coût mensuel USD", max_digits=12, decimal_places=2, null=True, blank=True)
+    cout_xof = models.DecimalField("coût mensuel XOF", max_digits=14, decimal_places=2, null=True, blank=True)
+    indice_base_100 = models.DecimalField("indice base 100", max_digits=8, decimal_places=2, null=True, blank=True)
+    variation_1m_pct = models.DecimalField("variation 1 mois (%)", max_digits=7, decimal_places=2, null=True, blank=True)
+    variation_12m_pct = models.DecimalField("variation 12 mois (%)", max_digits=7, decimal_places=2, null=True, blank=True)
+    completude_pct = models.PositiveSmallIntegerField("complétude (%)", default=0)
+    statut_completude = models.CharField(
+        "statut de complétude", max_length=16, choices=STATUTS_COMPLETUDE_PEOA, default="insuffisant"
+    )
+    nb_postes_total = models.PositiveSmallIntegerField("postes total", default=0)
+    nb_postes_actualises = models.PositiveSmallIntegerField("postes actualisés", default=0)
+    nb_postes_reportes = models.PositiveSmallIntegerField("postes reportés (≤ 2 mois)", default=0)
+    ratio_smig_pct = models.DecimalField("ratio PEOA / SMIG (%)", max_digits=8, decimal_places=2, null=True, blank=True)
+    detail_json = models.JSONField("détail poste par poste", default=list, blank=True)
+    calcule_le = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ["-mois", "type_panier", "pays"]
+        verbose_name = "indice PEOA"
+        verbose_name_plural = "indices PEOA"
+        constraints = [
+            models.UniqueConstraint(fields=["type_panier", "pays", "mois"], name="prix_peoa_indice_uniq"),
+        ]
+
+    def __str__(self):
+        return f"PEOA-{self.type_panier[0].upper()} · {self.pays.iso3} · {self.mois:%m/%Y} ({self.completude_pct} %)"
+
+
+class AlerteMarche(models.Model):
+    """Alerte économique détectée automatiquement (séparation stricte faits / facteurs / hypothèses)."""
+
+    type_alerte = models.CharField("type d'alerte", max_length=16, choices=TYPES_ALERTE_MARCHE, db_index=True)
+    severite = models.CharField("sévérité", max_length=10, choices=SEVERITES_ALERTE, default="moderee")
+    pays = models.ForeignKey(Pays, null=True, blank=True, on_delete=models.SET_NULL, related_name="alertes_marche")
+    produit = models.ForeignKey(Produit, null=True, blank=True, on_delete=models.SET_NULL, related_name="alertes_marche")
+    zone = models.CharField("zone / marché", max_length=120, blank=True)
+    date_reference = models.DateField("date de référence")
+    titre = models.CharField("titre", max_length=180)
+    faits_mesures = models.TextField("faits mesurés")
+    facteurs_verifies = models.TextField("facteurs vérifiés", blank=True)
+    hypotheses = models.TextField("hypothèses analytiques", blank=True)
+    metrique_json = models.JSONField("métriques", default=dict, blank=True)
+    statut = models.CharField("statut", max_length=16, choices=STATUTS_ALERTE, default="detectee", db_index=True)
+    cle_dedup = models.CharField("clé de déduplication", max_length=120, unique=True)
+    cree_le = models.DateTimeField(auto_now_add=True)
+    modifie_le = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ["-date_reference", "-cree_le"]
+        verbose_name = "alerte de marché"
+        verbose_name_plural = "alertes de marché"
+
+    def __str__(self):
+        return f"[{self.get_type_alerte_display()}] {self.titre}"

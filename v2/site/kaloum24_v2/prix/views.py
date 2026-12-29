@@ -18,13 +18,17 @@ from kaloum24_v2.utils.suivi import nouveau_code_suivi
 
 from . import change, services
 from .models import (
+    AlerteMarche,
     CATEGORIES_PRODUIT,
     CODES_ETAT_PRODUIT,
     CODES_NIVEAU_PRIX,
     CODES_TYPE_PRIX,
     ETATS_PRODUIT_CITOYEN,
+    IndicePEOA,
     NIVEAUX_PRIX,
     STATUTS_DISPONIBILITE,
+    TYPES_ALERTE_MARCHE,
+    TYPES_PANIER_PEOA,
     TYPES_PRIX_CITOYEN,
     Lieu,
     Observation,
@@ -96,6 +100,19 @@ def accueil(request):
         niveau_prix=niveau,
         categorie=categorie or None,
     )
+    peoa_apercu = []
+    for p_act in pays_actifs:
+        idx = (
+            IndicePEOA.objects.filter(type_panier="standard", pays=p_act, cout_local__isnull=False)
+            .order_by("-mois")
+            .first()
+        )
+        if idx:
+            peoa_apercu.append(idx)
+    alertes_recentes = list(
+        AlerteMarche.objects.filter(statut__in=("publiee", "validee"))
+        .select_related("pays", "produit")[:4]
+    )
     return render(request, "pages/prix.html", {
         **tb,
         "onglet_horus": "dashboard",
@@ -105,6 +122,8 @@ def accueil(request):
         "niveaux": NIVEAUX_PRIX,
         "devises_dispo": DEVISES_COMPARAISON,
         "devise_sel": devise,
+        "peoa_apercu": peoa_apercu,
+        "alertes_recentes": alertes_recentes,
     })
 
 
@@ -310,6 +329,93 @@ def carte_regionale(request):
         "comparaison": comparaison,
         "carte_svg": carte_svg,
         "pays_extension": pays_extension,
+    })
+
+
+def peoa_observatoire(request):
+    """Observatoire du Panier Essentiel Ouest-Africain (PEOA-S standardisé & PEOA-N national)."""
+    type_panier = (request.GET.get("type") or "standard").strip().lower()
+    if type_panier not in ("standard", "national"):
+        type_panier = "standard"
+    devise_sel = (request.GET.get("devise") or "USD").strip().upper()
+    if devise_sel not in ("USD", "XOF", "LOCALE"):
+        devise_sel = "USD"
+    pays_actifs = list(Pays.objects.filter(actif=True).exclude(iso3="WLD").order_by("vague", "nom"))
+    pays_focus_code = (request.GET.get("pays") or "GIN").strip().upper()
+    if pays_focus_code not in {p.iso3 for p in pays_actifs}:
+        pays_focus_code = pays_actifs[0].iso3 if pays_actifs else "GIN"
+
+    classables = []
+    insuffisants = []
+    series_indice = []
+    legende = []
+    detail_focus = None
+
+    for i, p_act in enumerate(pays_actifs):
+        dernier = IndicePEOA.objects.filter(type_panier=type_panier, pays=p_act).order_by("-mois").first()
+        if not dernier:
+            continue
+        if dernier.cout_local is not None:
+            classables.append(dernier)
+        else:
+            insuffisants.append(dernier)
+        if p_act.iso3 == pays_focus_code:
+            detail_focus = dernier
+
+        hist = list(
+            IndicePEOA.objects.filter(type_panier=type_panier, pays=p_act, indice_base_100__isnull=False)
+            .order_by("mois")
+        )[-18:]
+        if hist:
+            couleur = COULEURS_COURBES[i % len(COULEURS_COURBES)]
+            series_indice.append({
+                "code": p_act.iso3,
+                "nom": p_act.nom,
+                "couleur": couleur,
+                "points": [(x.mois, float(x.indice_base_100)) for x in hist],
+            })
+            legende.append({"code": p_act.iso3, "nom": p_act.nom, "couleur": couleur})
+
+    if devise_sel == "XOF":
+        classables.sort(key=lambda x: (x.cout_xof is None, x.cout_xof or 0))
+    else:
+        classables.sort(key=lambda x: (x.cout_usd is None, x.cout_usd or 0))
+
+    courbe_peoa = services.courbe_multi_svg(series_indice)
+    return render(request, "pages/prix_peoa.html", {
+        "onglet_horus": "peoa",
+        "types_panier": TYPES_PANIER_PEOA,
+        "type_panier": type_panier,
+        "devise_sel": devise_sel,
+        "pays_actifs": pays_actifs,
+        "pays_focus_code": pays_focus_code,
+        "classables": classables,
+        "insuffisants": insuffisants,
+        "detail_focus": detail_focus,
+        "courbe_peoa": courbe_peoa,
+        "legende": legende,
+    })
+
+
+def analyses_alertes(request):
+    """Alertes économiques publiées/validées (séparation faits mesurés / facteurs / hypothèses)."""
+    type_filtre = (request.GET.get("type") or "").strip().lower()
+    pays_filtre = (request.GET.get("pays") or "").strip().upper()
+    qs = AlerteMarche.objects.filter(statut__in=("publiee", "validee")).select_related("pays", "produit")
+    if type_filtre in {c for c, _ in TYPES_ALERTE_MARCHE}:
+        qs = qs.filter(type_alerte=type_filtre)
+    else:
+        type_filtre = ""
+    if pays_filtre:
+        qs = qs.filter(pays__iso3=pays_filtre)
+    pays_actifs = list(Pays.objects.filter(actif=True).exclude(iso3="WLD").order_by("vague", "nom"))
+    return render(request, "pages/prix_analyses.html", {
+        "onglet_horus": "analyses",
+        "alertes": list(qs[:50]),
+        "types_alerte": TYPES_ALERTE_MARCHE,
+        "type_filtre": type_filtre,
+        "pays_actifs": pays_actifs,
+        "pays_filtre": pays_filtre,
     })
 
 
