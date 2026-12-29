@@ -51,8 +51,7 @@ header.site-container::after{content:"";position:absolute;left:0;right:0;bottom:
 
 @media (prefers-reduced-motion:reduce){.header-logo::before{animation:none}}
 
-/* Hero d'accueil : indigo, médaillon ocre, titre en Unbounded */
-  -webkit-mask:url("medaillon.svg") center/contain no-repeat;mask:url("medaillon.svg") center/contain no-repeat;animation:k24-tourne 90s linear infinite}
+/* Hero d'accueil : animations et repères */
 .acc > *{animation-fill-mode:both}
 
 /* Pages article */
