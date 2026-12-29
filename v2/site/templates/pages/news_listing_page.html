@@ -1,4 +1,3 @@
-
 {% extends "base_page.html" %}
 {% load wagtailcore_tags wagtailimages_tags static vie_site %}
 
@@ -7,124 +6,36 @@
         {% include "navigation/breadcrumbs.html" %}
     {% endblock %}
     <div class="k24-rub k24-rub--{{ matching_topic|ambiance }}" aria-hidden="true"><span>{% if matching_topic %}{% for topic in topics %}{% if matching_topic == topic.slug %}{{ topic.title }}{% endif %}{% endfor %}{% else %}{{ page.title }}{% endif %}</span></div>
-    <div class="site-padding site-container">
 
-
-        <div class="flex flex-col md:flex-row md:items-center py-14">
-            <h1 class="font-serif4 [word-spacing:-6px] font-bold text-8xl lg:text-10xl
-            md:pr-16
-            lg:pr-20
+    <div class="k24-container">
+        <header class="k24-listing-head">
+            <h1>{{ page.title }}</h1>
             {% if page.introduction %}
-                md:border-r-[1px]
-                md:basis-2/6
-                border-grey-200
-            {% endif %}
-            ">
-                {{ page.title }}
-            </h1>
-
-            <div class="
-                max-w-[636px]
-                pt-5
-                md:w-2/3
-                md:pl-16
-                lg:pl-20
-                flex
-                flex-col
-                gap-2.5
-            ">
-                {% if page.introduction %}
-                    <div class="rich-text">
-                        {{ page.introduction|richtext }}
-                    </div>
-                {% endif %}
-
-                {% if topics %}
-                    <div class="
-                    flex
-                    flex-row
-                    pt-7
-                    gap-2.5
-                    ">
-                    <a href="{% pageurl page %}"
-                        class="
-                        py-2.5 px-5
-                        text-sm
-                        uppercase
-                        font-codepro
-                        font-medium
-                        border-[1px]
-                        rounded-[85px]
-
-                        {% if matching_topic %}
-                        bg-white dark:bg-mackerel-400
-                        text-mackerel-300 dark:text-white
-                        border-mackerel-300 dark:border-white
-                        hover:bg-mackerel-300 hover:dark:bg-white
-                        hover:text-white hover:dark:text-mackerel-400
-                        hover:border-mackerel-300 hover:dark:border-white
-                        {% else %}
-                        bg-mackerel-300 dark:bg-white
-                        text-white dark:text-mackerel-400
-                        border-mackerel-300 dark:border-white
-                        hover:bg-white hover:dark:bg-mackerel-400
-                        hover:text-mackerel-300 hover:dark:text-white
-                        hover:border-mackerel-300 hover:dark:border-white
-                        {% endif %}
-
-                        "
-                    >
-                        Tout
-                    </a>
-                    {% for topic in topics %}
-                        <a
-                            href="{% pageurl page %}?topic={{ topic.slug }}"
-                            class="
-                            py-2.5 px-5
-                            text-sm
-                            uppercase
-                            font-codepro
-                            font-medium
-                            {% if matching_topic == topic.slug %}
-                            bg-mackerel-300 dark:bg-white
-                            text-white dark:text-mackerel-400
-                            border-mackerel-300 dark:border-white
-                            hover:bg-white hover:dark:bg-mackerel-400
-                            hover:text-mackerel-300 hover:dark:text-white
-                            hover:border-mackerel-300 hover:dark:border-white
-                            active:
-                            {% else %}
-                            bg-white dark:bg-mackerel-400
-                            text-mackerel-300 dark:text-white
-                            border-mackerel-300 dark:border-white
-                            hover:bg-mackerel-300 hover:dark:bg-white
-                            hover:text-white hover:dark:text-mackerel-400
-                            hover:border-mackerel-300 hover:dark:border-white
-                            {% endif %}
-
-                            border-[1px]
-                            rounded-[85px]
-                            ">
-                            {{ topic.title }}
-                        </a>
-                    {% endfor %}
-                    </div>
-                {% endif %}
+            <div class="rich-text" style="max-width:44rem;">
+                {{ page.introduction|richtext }}
             </div>
-        </div>
+            {% endif %}
 
+            {% if topics %}
+            <nav class="k24-topics" aria-label="Filtrer par rubrique">
+                <a href="{% pageurl page %}" class="k24-topic-pill{% if not matching_topic %} k24-topic-pill--actif{% endif %}">Tout</a>
+                {% for topic in topics %}
+                <a href="{% pageurl page %}?topic={{ topic.slug }}" class="k24-topic-pill{% if matching_topic == topic.slug %} k24-topic-pill--actif{% endif %}">{{ topic.title }}</a>
+                {% endfor %}
+            </nav>
+            {% endif %}
+        </header>
 
         {% if paginator_page %}
-            <section class="grid grid-cols-1 gap-8 lg:gap-10 pb-20 md:pb-40">
-                {% for subpage in paginator_page %}
-                    {% include "components/card--article.html" with page=subpage.specific %}
-                {% endfor %}
+        <section style="padding-bottom:3rem;">
+            {% for subpage in paginator_page %}
+                {% include "components/card--article.html" with page=subpage.specific %}
+            {% endfor %}
 
-
-                {% if paginator %}
-                    {% include "components/pagination.html" with paginator_page=paginator_page %}
-                {% endif %}
-            </section>
+            {% if paginator %}
+                {% include "components/pagination.html" with paginator_page=paginator_page %}
+            {% endif %}
+        </section>
         {% endif %}
     </div>
 
@@ -133,4 +44,3 @@
     {% include "components/guinee-images.html" %}
 
 {% endblock %}
-

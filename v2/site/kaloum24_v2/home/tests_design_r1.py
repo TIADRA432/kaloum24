@@ -60,3 +60,60 @@ class RefonteFrontR1Tests(TestCase):
         self.assertEqual(r_sw.status_code, 200)
         self.assertContains(r_sw, "k24-ds.css")
         self.assertContains(r_sw, "inter-400.woff2")
+
+
+class RefontePresseR2Tests(TestCase):
+    def setUp(self):
+        from kaloum24_v2.home.models import HomePage
+        from kaloum24_v2.news.models import ArticlePage, NewsListingPage
+        from kaloum24_v2.utils.models import ArticleTopic, AuthorSnippet
+
+        self.accueil = HomePage.objects.first()
+        self.listing = NewsListingPage.objects.first()
+        if not self.listing:
+            self.listing = NewsListingPage(title="Actualités", slug="actualites-r2", introduction="Actus")
+            self.accueil.add_child(instance=self.listing)
+            self.listing.save_revision().publish()
+        self.rubrique, _ = ArticleTopic.objects.get_or_create(slug="societe-r2", defaults={"title": "Société"})
+        self.auteur, _ = AuthorSnippet.objects.get_or_create(title="Rédaction Kaloum24")
+        self.article = ArticlePage(
+            title="Conakry : nouvel aménagement portuaire",
+            slug="conakry-amenagement-portuaire-r2",
+            dateline="Conakry",
+            introduction="Les travaux avancent sur la presqu'île de Kaloum.",
+            body=[],
+            author=self.auteur,
+            topic=self.rubrique,
+            live=True,
+        )
+        self.listing.add_child(instance=self.article)
+        self.article.save_revision().publish()
+
+    def test_une_immediate_sans_hero_bloquant_et_quatre_piliers(self):
+        r = self.client.get(self.accueil.url)
+        self.assertEqual(r.status_code, 200)
+        self.assertContains(r, "k24-masthead")
+        self.assertContains(r, "k24-piliers")
+        self.assertContains(r, "k24-pulaar-band")
+        self.assertContains(r, "Conakry : nouvel aménagement portuaire")
+        self.assertNotContains(r, "immersif.js")
+        self.assertNotContains(r, "Faites défiler")
+
+    def test_listing_et_cartes_articles_refondus(self):
+        r = self.client.get(self.listing.url)
+        self.assertEqual(r.status_code, 200)
+        self.assertContains(r, "k24-listing-head")
+        self.assertContains(r, "k24-topic-pill")
+        self.assertContains(r, "k24-artcard")
+        self.assertContains(r, "Conakry : nouvel aménagement portuaire")
+        self.assertNotContains(r, "bg-mackerel-300")
+
+    def test_page_article_entete_editorial_propre(self):
+        r = self.client.get(self.article.url)
+        self.assertEqual(r.status_code, 200)
+        self.assertContains(r, "k24-arthead")
+        self.assertContains(r, "k24-arthead__title")
+        self.assertContains(r, "Conakry : nouvel aménagement portuaire")
+        self.assertContains(r, 'id="art-corps"')
+        self.assertContains(r, 'id="commentaires"')
+        self.assertNotContains(r, "bg-mackerel-300")
