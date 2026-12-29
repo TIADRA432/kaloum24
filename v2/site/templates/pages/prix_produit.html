@@ -6,15 +6,47 @@
 <div class="site-padding site-container acc">
     <p class="rp-credit"><a href="{% url 'prix' %}">← Tous les prix</a></p>
     <h1 class="rp-titre">{{ produit.nom }}</h1>
+    <p style="margin:0.75rem 0 1.25rem;">
+        <a href="{% url 'prix_signaler' %}?produit={{ produit.pk }}" style="padding:0.55rem 1.05rem;background:var(--k24-ocre, #d19f5e);color:#1b1b2f;border:2px solid var(--k24-indigo, #1e2b63);font-weight:700;text-decoration:none;">Signaler le prix réel de ce produit</a>
+    </p>
+
+    {% if r %}
     <p class="px-gros">{{ r.prix|floatformat:"0g" }} <small>GNF par {{ produit.unite }}</small></p>
-    <p class="rp-intro">Médiane de {{ r.marches }} marché{{ r.marches|pluralize }}, {{ r.date|date:"F Y" }}.
+    <p class="rp-intro">Source officielle PAM — médiane de {{ r.marches }} marché{{ r.marches|pluralize }}, {{ r.date|date:"F Y" }}.
         {% if r.v1 is not None %}Sur un mois : {% if r.v1 > 0 %}+{% endif %}{{ r.v1 }} %.{% endif %}
         {% if r.v12 is not None %}Sur un an : {% if r.v12 > 0 %}+{% endif %}{{ r.v12 }} %.{% endif %}</p>
     {% if courbe %}<div class="px-courbe-bloc">{{ courbe|safe }}<p class="px-legende">{{ r.serie.0.0|date:"F Y" }} → {{ r.date|date:"F Y" }}</p></div>{% endif %}
-    <h2 class="acc-titre">Par marché, {{ r.date|date:"F Y" }}</h2>
+    <h2 class="acc-titre">Par marché (PAM), {{ r.date|date:"F Y" }}</h2>
     <ul class="px-marches">
         {% for o in marches %}<li><span>{{ o.lieu.nom }}</span><b>{{ o.prix|floatformat:"0g" }} GNF</b></li>{% endfor %}
     </ul>
-    <p class="rp-credit">Source : Programme alimentaire mondial (PAM), via HDX, licence CC BY-IGO. Données retraitées par Kaloum24. Les prix peuvent différer des prix plafonds officiels et de ceux payés ailleurs ; indicatif, non contractuel.</p>
+    {% endif %}
+
+    {% if citoyen %}
+    <section style="margin-top:2rem;padding-top:1.5rem;border-top:1px solid color-mix(in srgb, currentColor 20%, transparent);">
+        <h2 class="acc-titre">Baromètre citoyen (relevés de terrain)</h2>
+        {% if citoyen.nb_releves %}
+        <p class="px-gros">{{ citoyen.prix|floatformat:"0g" }} <small>GNF par {{ produit.unite }}</small></p>
+        <p class="rp-intro">
+            Médiane sur {{ citoyen.fenetre_jours }} jours : <strong>{{ citoyen.nb_releves }} relevé{{ citoyen.nb_releves|pluralize }}</strong>
+            ({{ citoyen.nb_contributeurs }} contributeur{{ citoyen.nb_contributeurs|pluralize }} indépendant{{ citoyen.nb_contributeurs|pluralize }}, <strong>{{ citoyen.libelle_confiance }}</strong>).
+            Fourchette : {{ citoyen.min|floatformat:"0g" }} – {{ citoyen.max|floatformat:"0g" }} GNF.
+            Dernier relevé : {{ citoyen.date|date:"d/m/Y" }}.
+        </p>
+        {% if marches_citoyens %}
+        <ul class="px-marches">
+            {% for m in marches_citoyens %}<li><span>{{ m.lieu }} ({{ m.nb }} relevé{{ m.nb|pluralize }})</span><b>{{ m.prix|floatformat:"0g" }} GNF</b></li>{% endfor %}
+        </ul>
+        {% endif %}
+        {% else %}
+        <p class="rp-intro">{{ citoyen.nb_a_confirmer }} relevé{{ citoyen.nb_a_confirmer|pluralize }} récent{{ citoyen.nb_a_confirmer|pluralize }} en attente de recoupement (au moins 3 contributeurs indépendants ou validation éditoriale avant publication).</p>
+        {% endif %}
+        {% if citoyen.nb_releves and citoyen.nb_a_confirmer %}
+        <p class="rp-credit">{{ citoyen.nb_a_confirmer }} relevé{{ citoyen.nb_a_confirmer|pluralize }} supplémentaire{{ citoyen.nb_a_confirmer|pluralize }} en attente de confirmation.</p>
+        {% endif %}
+    </section>
+    {% endif %}
+
+    <p class="rp-credit">Sources : Programme alimentaire mondial (PAM), via HDX (CC BY-IGO) et relevés citoyens agrégés par marché/commune (sans nommer de commerçant). Données indicatives, non contractuelles.</p>
 </div>
 {% endblock %}

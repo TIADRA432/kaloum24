@@ -16,6 +16,7 @@ PREFIXES_EXCLUS = (
     "/audience/",
     "/compte/",
     "/edition/",
+    "/prix/signaler/",
     "/interaction/",
     "/alertes/",
     "/healthz",

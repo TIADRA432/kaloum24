@@ -20,6 +20,7 @@
     {% if est_editeur %}
     <div class="k24-ed-kpi"><strong>{{ nb_signalements }}</strong><span><a class="k24-cpt-lien" href="{% url 'edition:signalements' %}">Signalements ouverts</a></span></div>
     <div class="k24-ed-kpi"><strong>{{ nb_commentaires_attente }}</strong><span><a class="k24-cpt-lien" href="{% url 'edition:commentaires' %}">Commentaires à examiner</a></span></div>
+    <div class="k24-ed-kpi"><strong>{{ nb_prix_attente }}</strong><span><a class="k24-cpt-lien" href="{% url 'edition:prix_moderation' %}">Prix à confirmer</a></span></div>
     {% endif %}
 </div>
 

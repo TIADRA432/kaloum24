@@ -20,6 +20,7 @@ from django.views.decorators.http import require_GET, require_POST, require_http
 from kaloum24_v2.edition.models import ArticleEditorial
 from kaloum24_v2.galerie.models import PhotoGeo
 from kaloum24_v2.interaction.models import CommentaireArticle, InformationLecteur
+from kaloum24_v2.prix.models import ReleveCitoyen
 from kaloum24_v2.pulaar.models import PulaarProposal
 from kaloum24_v2.utils.avis import avertir_equipe
 
@@ -413,6 +414,11 @@ def tableau(request):
         .select_related("article")
         .order_by("-cree_le")[:25]
     )
+    mes_releves_prix = list(
+        ReleveCitoyen.objects.filter(auteur=request.user)
+        .select_related("produit", "lieu")
+        .order_by("-cree_le")[:25]
+    )
 
     return render(request, "compte/tableau.html", {
         "profil": profil,
@@ -423,6 +429,7 @@ def tableau(request):
         "mes_propositions": mes_propositions,
         "mes_infos": mes_infos,
         "mes_commentaires": mes_commentaires,
+        "mes_releves_prix": mes_releves_prix,
     }, status=400 if erreur else 200)
 
 
@@ -545,6 +552,17 @@ def _chercher_par_code(code):
             "date": info.cree_le,
             "statut": info.get_statut_display(),
             "lien_public": "",
+        }
+
+    releve = ReleveCitoyen.objects.select_related("produit", "lieu").filter(code_suivi=propre).first()
+    if releve:
+        return {
+            "code": propre,
+            "type": "Relevé de prix citoyen",
+            "titre": f"{releve.produit.nom} — {int(releve.prix)} GNF ({releve.nom_lieu})",
+            "date": releve.cree_le,
+            "statut": releve.get_statut_display(),
+            "lien_public": reverse("prix_produit", args=[releve.produit_id]) if releve.statut == "publie" else "",
         }
     return None
 

@@ -27,6 +27,7 @@ const EXCLUS = [
   /^\/audience\//,
   /^\/compte\//,
   /^\/edition\//,
+  /^\/prix\/signaler\//,
   /^\/pulaar\/cours\/studio\//,
   /^\/pulaar\/proposer\//,
   /^\/pulaar\/api\//,

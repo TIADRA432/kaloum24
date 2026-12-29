@@ -5,17 +5,33 @@
 {% block content %}
 <div class="k24-rub k24-rub--1" aria-hidden="true"><span>Prix</span></div>
 <div class="site-padding site-container acc">
-    <h1 class="rp-titre">Les prix des denrées en Guinée</h1>
-    <p class="rp-intro">Prix de détail relevés sur les marchés guinéens par le Programme alimentaire mondial (PAM). Chaque chiffre est la <strong>médiane</strong> des marchés pour le dernier mois connu{% if mois %} ({{ mois|date:"F Y" }}){% endif %}. Ce sont des indicateurs, pas des prix garantis.</p>
+    <h1 class="rp-titre">Baromètre des prix en Guinée</h1>
+    <p class="rp-intro">Prix de détail relevés sur les marchés guinéens par le Programme alimentaire mondial (PAM) et complétés par les relevés citoyens recoupés. Chaque chiffre est une <strong>médiane</strong>{% if mois %} (dernier mois PAM : {{ mois|date:"F Y" }}){% endif %}. Indicateurs non contractuels.</p>
+    <p style="margin:1rem 0 1.5rem;display:flex;flex-wrap:wrap;gap:1rem;align-items:center;">
+        <a href="{% url 'prix_signaler' %}" style="padding:0.6rem 1.15rem;background:var(--k24-ocre, #d19f5e);color:#1b1b2f;border:2px solid var(--k24-indigo, #1e2b63);font-weight:700;text-decoration:none;">Signaler un prix sur ton marché</a>
+        <a href="{% url 'compte:suivi' %}" style="text-decoration:underline;font-size:0.94rem;">Suivre un relevé avec son code</a>
+    </p>
     <div class="px-tableau" role="table" aria-label="Prix des denrées">
         {% for l in lignes %}
         <a class="px-ligne" href="{% url 'prix_produit' l.produit.pk %}">
             <span class="px-nom px-nom--ico">{% icone_produit l.produit %}{{ l.produit.nom }}</span>
             <b class="px-valeur">{{ l.prix|floatformat:"0g" }} <small>GNF/{{ l.produit.unite }}</small></b>
-            <span class="px-var {% if l.v12 and l.v12 > 0 %}px-hausse{% elif l.v12 and l.v12 < 0 %}px-baisse{% endif %}">{% if l.v12 is not None %}{% if l.v12 > 0 %}+{% endif %}{{ l.v12 }} % sur 1 an{% else %}—{% endif %}</span>
+            <span class="px-var {% if l.v12 and l.v12 > 0 %}px-hausse{% elif l.v12 and l.v12 < 0 %}px-baisse{% endif %}">{% if l.v12 is not None %}{% if l.v12 > 0 %}+{% endif %}{{ l.v12 }} % sur 1 an{% else %}—{% endif %}{% if l.citoyen and l.citoyen.nb_releves %} · Citoyen : {{ l.citoyen.prix|floatformat:"0g" }} GNF ({{ l.citoyen.nb_releves }}){% endif %}</span>
         </a>
-        {% empty %}<p class="rp-vide">Aucun prix pour le moment.</p>{% endfor %}
+        {% empty %}{% if not lignes_citoyens %}<p class="rp-vide">Aucun prix pour le moment.</p>{% endif %}{% endfor %}
     </div>
+    {% if lignes_citoyens %}
+    <h2 class="acc-titre" style="margin-top:2rem;">Baromètre citoyen (relevés recoupés)</h2>
+    <div class="px-tableau" role="table" aria-label="Baromètre citoyen">
+        {% for c in lignes_citoyens %}
+        <a class="px-ligne" href="{% url 'prix_produit' c.produit.pk %}">
+            <span class="px-nom">{{ c.produit.nom }}</span>
+            <b class="px-valeur">{{ c.prix|floatformat:"0g" }} <small>GNF/{{ c.produit.unite }}</small></b>
+            <span class="px-var">{{ c.nb_releves }} relevé{{ c.nb_releves|pluralize }} · {{ c.libelle_confiance }}</span>
+        </a>
+        {% endfor %}
+    </div>
+    {% endif %}
     <p class="rp-credit">Source : Programme alimentaire mondial (PAM), jeu de données « Guinea – Food Prices » publié sur HDX (licence CC BY-IGO). Données retraitées par Kaloum24 (médiane des marchés). Le PAM ne cautionne pas ce site.</p>
 </div>
 {% endblock %}
