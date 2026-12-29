@@ -26,11 +26,24 @@ AGENT = {"User-Agent": "Kaloum24-HORUS/1.0 (+https://kaloum24.onrender.com)"}
 HAPI_BASE = "https://hapi.humdata.org/api/v2/food-security-nutrition-poverty/food-prices-market-monitor"
 
 PAQUETS_CKAN = {
+    # 5 pays pilotes (Vague 1)
     "GIN": ("wfp-food-prices-for-guinea", "guinea - food prices"),
     "SEN": ("wfp-food-prices-for-senegal", "senegal - food prices"),
     "MLI": ("wfp-food-prices-for-mali", "mali - food prices"),
     "CIV": ("wfp-food-prices-for-cote-divoire", "cote d'ivoire - food prices"),
     "SLE": ("wfp-food-prices-for-sierra-leone", "sierra leone - food prices"),
+    # 11 pays d'extension Afrique de l'Ouest (Vagues 2–3)
+    "BFA": ("wfp-food-prices-for-burkina-faso", "burkina faso - food prices"),
+    "GMB": ("wfp-food-prices-for-gambia", "gambia - food prices"),
+    "GNB": ("wfp-food-prices-for-guinea-bissau", "guinea-bissau - food prices"),
+    "NER": ("wfp-food-prices-for-niger", "niger - food prices"),
+    "LBR": ("wfp-food-prices-for-liberia", "liberia - food prices"),
+    "GHA": ("wfp-food-prices-for-ghana", "ghana - food prices"),
+    "BEN": ("wfp-food-prices-for-benin", "benin - food prices"),
+    "TGO": ("wfp-food-prices-for-togo", "togo - food prices"),
+    "NGA": ("wfp-food-prices-for-nigeria", "nigeria - food prices"),
+    "MRT": ("wfp-food-prices-for-mauritania", "mauritania - food prices"),
+    "CPV": ("wfp-food-prices-for-cabo-verde", "cabo verde - food prices"),
 }
 
 # Catalogue Vague 1 : code WFP -> (nom FR, unité canonique, catégorie, origine, ordre, a_la_une, est_peoa_standard)
@@ -62,6 +75,15 @@ PRODUITS_WFP = {
     "Fuel (petrol-gasoline)": ("Essence (station)", "litre", "energie", "importe", 30, False, True),
     "Fuel (diesel)": ("Gasoil (station)", "litre", "energie", "importe", 31, False, False),
     "Fuel (kerosene)": ("Pétrole lampant", "litre", "energie", "importe", 32, False, False),
+    # Denrées complémentaires Vague 2
+    "Charcoal": ("Charbon de bois", "kg", "energie", "local", 33, False, False),
+    "Fuel (gas)": ("Gaz domestique", "kg", "energie", "importe", 34, False, False),
+    "Meat (chicken)": ("Poulet", "kg", "alimentation", "indiff", 40, False, False),
+    "Meat (mutton)": ("Viande de mouton", "kg", "alimentation", "local", 41, False, False),
+    "Eggs": ("Œufs", "unite", "alimentation", "local", 42, False, False),
+    "Milk (powder)": ("Lait en poudre", "kg", "alimentation", "importe", 43, False, False),
+    "Plantains": ("Banane plantain", "kg", "alimentation", "local", 44, False, False),
+    "Cassava": ("Manioc frais", "kg", "alimentation", "local", 45, False, False),
 }
 
 NIVEAUX_WFP = {

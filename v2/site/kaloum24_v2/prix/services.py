@@ -347,23 +347,21 @@ def courbe_multi_svg(series_par_pays, largeur=680, hauteur=240):
 
 # Polygones schématiques légers (projection lon [-18..16], lat [4..27] vers 640x340)
 _CARTE_AO_PAYS = [
-    # 11 pays d'extension (fond neutre, couverture planifiée)
-    ("MRT", "Mauritanie", False, "42,18 242,18 246,162 118,162 46,154", None, ""),
-    ("GMB", "Gambie", False, "34,193 80,193 80,201 34,201", None, ""),
-    ("GNB", "Guinée-Bissau", False, "40,213 94,213 94,232 50,236", None, ""),
-    ("BFA", "Burkina Faso", False, "232,202 278,198 348,184 372,216 332,240 232,240", None, ""),
-    ("LBR", "Liberia", False, "126,288 152,274 196,280 196,318 150,305", None, ""),
-    ("GHA", "Ghana", False, "285,240 348,240 352,306 290,310", None, ""),
-    ("TGO", "Togo", False, "348,240 366,240 366,304 352,306", None, ""),
-    ("BEN", "Bénin", False, "366,232 398,225 396,302 366,304", None, ""),
-    ("NER", "Niger", False, "348,184 360,92 485,62 590,118 570,192 442,200 372,216", None, ""),
-    ("NGA", "Nigeria", False, "398,225 442,200 570,192 592,235 545,305 465,318 396,302", None, ""),
-    # 5 pays pilotes actifs (couleurs data + capitales)
-    ("SEN", "Sénégal", True, "28,168 128,158 136,210 42,212 28,186", (82, 184), "Dakar"),
-    ("MLI", "Mali", True, "128,158 245,158 245,42 360,92 402,155 355,205 278,200 220,232 175,230 136,210", (245, 165), "Bamako"),
-    ("GIN", "Guinée", True, "62,232 95,214 175,216 200,248 198,278 152,272 115,256 72,250", (134, 242), "Conakry"),
-    ("SLE", "Sierra Leone", True, "95,252 145,254 152,274 126,288 100,270", (124, 268), "Freetown"),
-    ("CIV", "Côte d'Ivoire", True, "198,242 285,240 290,310 250,320 196,318 196,278", (243, 282), "Abidjan"),
+    ("MRT", "Mauritanie", "42,18 242,18 246,162 118,162 46,154", (145, 96), "Nouakchott"),
+    ("GMB", "Gambie", "34,193 80,193 80,201 34,201", (57, 199), "Banjul"),
+    ("GNB", "Guinée-Bissau", "40,213 94,213 94,232 50,236", (69, 224), "Bissau"),
+    ("BFA", "Burkina Faso", "232,202 278,198 348,184 372,216 332,240 232,240", (302, 218), "Ouagadougou"),
+    ("LBR", "Liberia", "126,288 152,274 196,280 196,318 150,305", (166, 297), "Monrovia"),
+    ("GHA", "Ghana", "285,240 348,240 352,306 290,310", (319, 276), "Accra"),
+    ("TGO", "Togo", "348,240 366,240 366,304 352,306", (358, 276), "Lomé"),
+    ("BEN", "Bénin", "366,232 398,225 396,302 366,304", (382, 270), "Porto-Novo"),
+    ("NER", "Niger", "348,184 360,92 485,62 590,118 570,192 442,200 372,216", (468, 146), "Niamey"),
+    ("NGA", "Nigeria", "398,225 442,200 570,192 592,235 545,305 465,318 396,302", (492, 256), "Abuja"),
+    ("SEN", "Sénégal", "28,168 128,158 136,210 42,212 28,186", (82, 184), "Dakar"),
+    ("MLI", "Mali", "128,158 245,158 245,42 360,92 402,155 355,205 278,200 220,232 175,230 136,210", (245, 165), "Bamako"),
+    ("GIN", "Guinée", "62,232 95,214 175,216 200,248 198,278 152,272 115,256 72,250", (134, 242), "Conakry"),
+    ("SLE", "Sierra Leone", "95,252 145,254 152,274 126,288 100,270", (124, 268), "Freetown"),
+    ("CIV", "Côte d'Ivoire", "198,242 285,240 290,310 250,320 196,318 196,278", (243, 282), "Abidjan"),
 ]
 
 
@@ -380,9 +378,16 @@ def _couleur_rampe_horus(valeur, lo, hi):
     return "#B9382C"  # élevé (tension)
 
 
-def carte_afrique_ouest_svg(valeurs_par_iso3, devise="", unite="", url_base="/prix/"):
-    """Carte SVG légère Afrique de l'Ouest : 5 pays pilotes actifs + 11 extensions planifiées."""
-    vals = [v for v in valeurs_par_iso3.values() if v is not None]
+def carte_afrique_ouest_svg(valeurs_par_iso3, devise="", unite="", url_base="/prix/", pays_actifs_iso3=None):
+    """Carte SVG dynamique Afrique de l'Ouest : pays actifs cliquables + extensions planifiées."""
+    from .models import Pays
+
+    if pays_actifs_iso3 is None:
+        actifs = set(Pays.objects.filter(actif=True).exclude(iso3="WLD").values_list("iso3", flat=True))
+    else:
+        actifs = {c.upper() for c in pays_actifs_iso3}
+
+    vals = [v for k, v in valeurs_par_iso3.items() if k in actifs and v is not None]
     lo = min(vals) if vals else 0
     hi = max(vals) if vals else 0
 
@@ -393,16 +398,19 @@ def carte_afrique_ouest_svg(valeurs_par_iso3, devise="", unite="", url_base="/pr
     ]
 
     # Cap-Vert (îles)
+    cpv_actif = "CPV" in actifs
+    cpv_fill = _couleur_rampe_horus(valeurs_par_iso3.get("CPV"), lo, hi) if cpv_actif else "#CBD2DC"
+    cpv_title = "CPV — Cap-Vert (actif)" if cpv_actif else "CPV — Cap-Vert (couverture planifiée)"
     parts.append(
         '<g class="horus-carte-planifie">'
-        '<circle cx="16" cy="128" r="3" fill="#CBD2DC" stroke="#8C97A8" stroke-width="0.8"/>'
-        '<circle cx="24" cy="134" r="2.5" fill="#CBD2DC" stroke="#8C97A8" stroke-width="0.8"/>'
-        '<title>CPV — Cap-Vert (couverture planifiée)</title>'
+        f'<circle cx="16" cy="128" r="3.5" fill="{cpv_fill}" stroke="#0E1A2B" stroke-width="0.9"/>'
+        f'<circle cx="24" cy="134" r="3" fill="{cpv_fill}" stroke="#0E1A2B" stroke-width="0.9"/>'
+        f'<title>{escape(cpv_title)}</title>'
         '</g>'
     )
 
-    for iso3, nom, actif, pts, centre, capitale in _CARTE_AO_PAYS:
-        if not actif:
+    for iso3, nom, pts, centre, capitale in _CARTE_AO_PAYS:
+        if iso3 not in actifs:
             parts.append(
                 f'<polygon points="{pts}" fill="#E6E9EF" fill-opacity="0.7" '
                 f'stroke="#9AA4B2" stroke-width="1" stroke-linejoin="round">'

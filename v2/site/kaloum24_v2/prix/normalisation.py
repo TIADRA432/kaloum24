@@ -15,6 +15,7 @@ from .models import TauxChange
 DATE_REDENOMINATION_SLE = date(2022, 7, 1)
 FACTEUR_SLL_VERS_SLE = Decimal("0.001")
 PARITE_XOF_PAR_EUR = Decimal("655.957")  # parité fixe légale BCEAO
+PARITE_CVE_PAR_EUR = Decimal("110.265")  # parité fixe légale Escudo cap-verdien / EUR
 
 _RE_QTE_UNITE = re.compile(r"^\s*(\d+(?:[.,]\d+)?)\s*([a-zA-Zéèê_]+)\s*$")
 
@@ -153,6 +154,10 @@ def _taux_direct_ou_inverse(devise_source, devise_cible, date_obs, fenetre_jours
         return PARITE_XOF_PAR_EUR, date_obs, "BCEAO (parité fixe légale)"
     if src == "XOF" and dst == "EUR":
         return (Decimal("1") / PARITE_XOF_PAR_EUR), date_obs, "BCEAO (parité fixe légale)"
+    if src == "EUR" and dst == "CVE":
+        return PARITE_CVE_PAR_EUR, date_obs, "Parité fixe légale CVE/EUR"
+    if src == "CVE" and dst == "EUR":
+        return (Decimal("1") / PARITE_CVE_PAR_EUR), date_obs, "Parité fixe légale CVE/EUR"
 
     date_min = date_obs - timedelta(days=fenetre_jours)
     # Stockage TauxChange : `cours` unités de `devise_base` pour 1 unité de `devise`.
