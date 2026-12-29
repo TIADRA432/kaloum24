@@ -1,13 +1,13 @@
 {% extends "edition/base_edition.html" %}
 
-{% block og_title %}Modération prix citoyens — Espace éditorial Kaloum24{% endblock %}
-{% block title %}Modération des prix citoyens{% endblock title %}
+{% block og_title %}Supervision HORUS &amp; modération prix — Espace éditorial Kaloum24{% endblock %}
+{% block title %}Supervision HORUS &amp; modération prix{% endblock title %}
 
 {% block edition_content %}
 <div class="k24-cpt-entete">
     <div>
-        <h1 class="rp-titre" style="margin-bottom:0.2rem;">Modération des relevés de prix citoyens</h1>
-        <p class="rp-intro" style="margin:0;">Les relevés payés cohérents de 3 contributeurs distincts se confirment automatiquement. Ici, les éditeurs peuvent valider ou rejeter les relevés isolés, les prix demandés ou les valeurs signalées comme aberrantes.</p>
+        <h1 class="rp-titre" style="margin-bottom:0.2rem;">Supervision HORUS &amp; modération des prix</h1>
+        <p class="rp-intro" style="margin:0;">Les relevés payés cohérents de 3 contributeurs distincts d’un même pays se confirment automatiquement. Ici, les éditeurs valident ou rejettent les relevés isolés, consultent les photos justificatives et enregistrent les arrêtés officiels.</p>
     </div>
     <form method="post" action="{% url 'edition:generer_panier' %}">
         {% csrf_token %}
@@ -20,9 +20,9 @@
 <table class="k24-ed-table">
     <thead>
         <tr>
-            <th>Produit & marché</th>
-            <th>Prix & type</th>
-            <th>Statut & contrôle</th>
+            <th>Produit, pays &amp; marché</th>
+            <th>Prix &amp; disponibilité</th>
+            <th>Confiance &amp; contrôle</th>
             <th>Actions</th>
         </tr>
     </thead>
@@ -31,10 +31,18 @@
         <tr>
             <td>
                 <strong>{{ r.produit.nom }}</strong> ({{ r.produit.unite }})<br>
-                <small>{{ r.nom_lieu }} · {{ r.date_releve|date:"d/m/Y" }}{% if r.code_suivi %} · <code>{{ r.code_suivi }}</code>{% endif %}</small>
+                <small>{% if r.pays %}{{ r.pays.iso3 }} · {% endif %}{{ r.nom_lieu }} · {{ r.date_releve|date:"d/m/Y" }}{% if r.code_suivi %} · <code>{{ r.code_suivi }}</code>{% endif %}</small>
+                {% if r.photo %}<br><a href="{{ r.photo.url }}" target="_blank" rel="noopener">Voir photo justificative</a>{% endif %}
             </td>
-            <td><strong>{{ r.prix|floatformat:"0g" }} GNF</strong><br><small>{{ r.get_type_prix_display }} · {{ r.get_etat_produit_display }}</small></td>
-            <td>{{ r.get_statut_display }}{% if r.motif_controle %}<br><small>{{ r.motif_controle }}</small>{% endif %}</td>
+            <td>
+                <strong>{{ r.prix|floatformat:"0g" }} {{ r.devise }}</strong>
+                {% if r.unite_saisie %}<br><small>Saisi : {{ r.prix_brut|floatformat:"0g" }} / {{ r.unite_saisie }}</small>{% endif %}
+                <br><small>{{ r.get_type_prix_display }} · {{ r.get_statut_disponibilite_display }}</small>
+            </td>
+            <td>
+                <strong>{{ r.score_confiance }}/100</strong> · {{ r.get_statut_display }}
+                {% if r.motif_controle %}<br><small>{{ r.motif_controle }}</small>{% endif %}
+            </td>
             <td>
                 <form method="post" class="k24-ed-actions">
                     {% csrf_token %}
@@ -48,15 +56,84 @@
     </tbody>
 </table>
 {% else %}
-<p>Aucun relevé en attente d'examen.</p>
+<p>Aucun relevé en attente d’examen.</p>
 {% endif %}
+
+<section class="k24-cpt-bloc">
+    <h2>Enregistrer un prix officiel (arrêté / régulateur)</h2>
+    <form method="post" action="{% url 'edition:prix_officiel_saisir' %}" class="k24-cpt-form">
+        {% csrf_token %}
+        <div class="k24-cpt-grille">
+            <div class="k24-cpt-champ">
+                <label for="off-pays">Pays</label>
+                <select id="off-pays" name="pays_iso3" required>
+                    {% for pa in pays_actifs %}
+                    <option value="{{ pa.iso3 }}">{{ pa.nom }} ({{ pa.devise_defaut }})</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="k24-cpt-champ">
+                <label for="off-prod">Produit</label>
+                <select id="off-prod" name="produit_id" required>
+                    {% for p in produits %}
+                    <option value="{{ p.pk }}">{{ p.nom }} ({{ p.unite }})</option>
+                    {% endfor %}
+                </select>
+            </div>
+        </div>
+        <div class="k24-cpt-grille">
+            <div class="k24-cpt-champ">
+                <label for="off-src">Source officielle</label>
+                <select id="off-src" name="source_code" required>
+                    {% for s in sources_officielles %}
+                    <option value="{{ s.code }}">{{ s.nom }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="k24-cpt-champ">
+                <label for="off-prix">Prix officiel (devise locale)</label>
+                <input id="off-prix" name="prix" type="text" inputmode="decimal" required placeholder="ex. 12000">
+            </div>
+        </div>
+        <div class="k24-cpt-grille">
+            <div class="k24-cpt-champ">
+                <label for="off-date">Date d’application</label>
+                <input id="off-date" name="date_obs" type="date" required value="{{ date_defaut }}">
+            </div>
+            <div class="k24-cpt-champ">
+                <label for="off-regime">Régime de prix</label>
+                <select id="off-regime" name="regime_prix">
+                    {% for code, lib in regimes_prix %}
+                    <option value="{{ code }}"{% if code == "plafonne" %} selected{% endif %}>{{ lib }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+        </div>
+        <div class="k24-cpt-champ">
+            <label for="off-ref">Référence de l’arrêté / communiqué</label>
+            <input id="off-ref" name="reference" type="text" maxlength="200" placeholder="ex. Arrêté SONAP n°.../2026">
+        </div>
+        <button type="submit" class="k24-cpt-btn">Enregistrer le prix officiel</button>
+    </form>
+</section>
 
 {% if recents %}
 <section class="k24-cpt-bloc">
     <h2>Récemment traités ({{ recents|length }})</h2>
     <ul style="padding-left:1.1rem;display:grid;gap:0.35rem;">
         {% for r in recents %}
-        <li><strong>{{ r.produit.nom }}</strong> — {{ r.prix|floatformat:"0g" }} GNF ({{ r.nom_lieu }}) · {{ r.get_statut_display }}</li>
+        <li><strong>{{ r.produit.nom }}</strong> — {{ r.prix|floatformat:"0g" }} {{ r.devise }} ({% if r.pays %}{{ r.pays.iso3 }} · {% endif %}{{ r.nom_lieu }}) · {{ r.get_statut_display }} · {{ r.score_confiance }}/100</li>
+        {% endfor %}
+    </ul>
+</section>
+{% endif %}
+
+{% if corrections %}
+<section class="k24-cpt-bloc">
+    <h2>Journal des corrections HORUS ({{ corrections|length }})</h2>
+    <ul style="padding-left:1.1rem;display:grid;gap:0.3rem;font-size:0.88rem;">
+        {% for c in corrections %}
+        <li><code>{{ c.objet_type }}#{{ c.objet_id }}.{{ c.champ }}</code> : {{ c.ancienne_valeur|default:"∅" }} → <strong>{{ c.nouvelle_valeur }}</strong> — {{ c.motif }} ({{ c.cree_le|date:"d/m/Y H:i" }})</li>
         {% endfor %}
     </ul>
 </section>
