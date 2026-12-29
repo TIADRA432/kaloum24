@@ -1,0 +1,517 @@
+/* Kaloum24 — Design System S0b+ (« Presse de Conakry : Indigo, Terre & Papier coton »).
+   Polices auto-hébergées (OFL), contrastes WCAG AA (clair & sombre), mobile-first 320px+, zéro CDN. */
+
+@font-face {
+  font-family: "K24 UI";
+  src: url("fonts/inter-400.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "K24 UI";
+  src: url("fonts/inter-ext-400.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0300-036F, U+1E00-1EFF;
+}
+@font-face {
+  font-family: "K24 UI";
+  src: url("fonts/inter-600.woff2") format("woff2");
+  font-weight: 600 700;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "K24 UI";
+  src: url("fonts/inter-ext-600.woff2") format("woff2");
+  font-weight: 600 700;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0300-036F, U+1E00-1EFF;
+}
+
+:root {
+  --k24-indigo: #1E2B63;
+  --k24-nuit: #0E1433;
+  --k24-ocre: #E08A2E;
+  --k24-ocre-fonce: #9A4F0B;
+  --k24-or: #D19F5E;
+  --k24-creme: #F6EEDF;
+  --k24-papier: #F7F3EA;
+  --k24-sable: #E8DAC0;
+  --k24-laterite: #A3442A;
+  --k24-rouille: #A3442A;
+  --k24-fouta: #1F5E43;
+  --k24-encre: #141A33;
+  --k24-bord: #D9D0BE;
+  --k24-fond: #FFFFFF;
+  --k24-surface: #F7F3EA;
+  --k24-texte: #141A33;
+  --k24-texte-doux: #47506B;
+  --k24-lien: #1E2B63;
+  --k24-display: "K24 Display", "Arial Black", system-ui, sans-serif;
+  --k24-corps: "K24 Texte", Georgia, "Times New Roman", serif;
+  --k24-ui: "K24 UI", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --k24-rayon: 4px;
+  --k24-trame: repeating-linear-gradient(
+    90deg,
+    var(--k24-ocre) 0 12px,
+    var(--k24-creme) 12px 15px,
+    var(--k24-indigo) 15px 27px,
+    var(--k24-creme) 27px 30px
+  );
+}
+
+.dark {
+  --k24-fond: #0E1433;
+  --k24-surface: #161F4A;
+  --k24-bord: #2D3B7A;
+  --k24-texte: #EFE6D2;
+  --k24-texte-doux: #C6BEAA;
+  --k24-lien: #F2B36B;
+}
+
+/* ---- Composants Design System réutilisables ---- */
+.k24-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  min-height: 44px;
+  padding: 0.55rem 1.1rem;
+  font-family: var(--k24-ui);
+  font-size: 0.92rem;
+  font-weight: 600;
+  line-height: 1.2;
+  text-decoration: none;
+  border-radius: var(--k24-rayon);
+  border: 2px solid var(--k24-indigo);
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+.k24-btn--primary {
+  background: var(--k24-ocre);
+  color: var(--k24-nuit);
+  border-color: var(--k24-indigo);
+}
+.k24-btn--primary:hover {
+  background: var(--k24-indigo);
+  color: var(--k24-creme);
+}
+.k24-btn--secondary {
+  background: transparent;
+  color: var(--k24-texte);
+  border-color: var(--k24-bord);
+}
+.k24-btn--secondary:hover {
+  border-color: var(--k24-ocre);
+  color: var(--k24-lien);
+}
+.k24-btn--danger {
+  background: #991B1B;
+  color: #FFFFFF;
+  border-color: #7F1D1D;
+}
+
+.k24-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.2rem 0.6rem;
+  font-family: var(--k24-ui);
+  font-size: 0.78rem;
+  font-weight: 600;
+  border-radius: 999px;
+  background: var(--k24-indigo);
+  color: var(--k24-creme);
+}
+.k24-badge--laterite { background: var(--k24-laterite); color: #FFFFFF; }
+.k24-badge--fouta { background: var(--k24-fouta); color: #FFFFFF; }
+.k24-badge--or { background: var(--k24-ocre); color: var(--k24-nuit); }
+
+.k24-card {
+  background: var(--k24-surface);
+  border: 1px solid var(--k24-bord);
+  border-left: 4px solid var(--k24-indigo);
+  border-radius: var(--k24-rayon);
+  padding: 1.15rem 1.25rem;
+}
+.k24-card--laterite { border-left-color: var(--k24-laterite); }
+.k24-card--fouta { border-left-color: var(--k24-fouta); }
+.k24-card--ocre { border-left-color: var(--k24-ocre); }
+
+.k24-table-wrap {
+  width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+/* ---- En-tête éditorial Kaloum24 (R1) ---- */
+.k24-hdr {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  background: var(--k24-indigo);
+  color: var(--k24-creme);
+  border-bottom: 3px solid var(--k24-ocre);
+  font-family: var(--k24-ui);
+}
+.k24-hdr::after {
+  content: "";
+  display: block;
+  height: 6px;
+  width: 100%;
+  background: var(--k24-trame);
+}
+.k24-hdr__inner {
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 0.7rem clamp(1rem, 3vw, 2.5rem);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+.k24-hdr__brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-family: var(--k24-display);
+  font-size: clamp(1.25rem, 2.3vw, 1.65rem);
+  font-weight: 600;
+  letter-spacing: 0.015em;
+  color: var(--k24-creme);
+  text-decoration: none;
+  z-index: 60;
+  flex-shrink: 0;
+}
+.k24-hdr__brand::before {
+  content: "";
+  width: 2rem;
+  height: 2rem;
+  flex: none;
+  background: var(--k24-ocre);
+  -webkit-mask: url("medaillon.svg") center/contain no-repeat;
+  mask: url("medaillon.svg") center/contain no-repeat;
+  animation: k24-tourne 50s linear infinite;
+}
+.k24-hdr__nav {
+  display: none;
+  align-items: center;
+  gap: 0.25rem;
+}
+.k24-hdr__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+.k24-hdr__link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+  padding: 0.35rem 0.7rem;
+  color: var(--k24-creme);
+  text-decoration: none;
+  font-size: 0.92rem;
+  font-weight: 600;
+  border-radius: var(--k24-rayon);
+  border-bottom: 2px solid transparent;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+.k24-hdr__link:hover,
+.k24-hdr__link[aria-current="page"] {
+  background: rgba(255, 255, 255, 0.1);
+  border-bottom-color: var(--k24-ocre);
+}
+.k24-hdr__actions {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  z-index: 60;
+}
+.k24-hdr__cta {
+  display: none;
+  align-items: center;
+  min-height: 38px;
+  padding: 0.35rem 0.85rem;
+  border-radius: 999px;
+  font-size: 0.84rem;
+  font-weight: 600;
+  text-decoration: none;
+  background: var(--k24-ocre);
+  color: var(--k24-nuit);
+}
+.k24-hdr__cta:hover {
+  background: var(--k24-creme);
+  color: var(--k24-nuit);
+}
+.k24-hdr__compte {
+  display: none;
+  align-items: center;
+  min-height: 38px;
+  padding: 0.35rem 0.8rem;
+  border-radius: 999px;
+  border: 1px solid rgba(246, 238, 223, 0.45);
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: var(--k24-creme);
+  text-decoration: none;
+}
+.k24-hdr__compte:hover {
+  border-color: var(--k24-ocre);
+  background: rgba(255, 255, 255, 0.1);
+}
+.k24-hdr__iconbtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border: 1px solid rgba(246, 238, 223, 0.3);
+  border-radius: var(--k24-rayon);
+  background: transparent;
+  color: var(--k24-creme);
+  cursor: pointer;
+}
+.k24-hdr__iconbtn:hover {
+  border-color: var(--k24-ocre);
+  background: rgba(255, 255, 255, 0.1);
+}
+.k24-hdr__theme {
+  display: none;
+  align-items: center;
+}
+.k24-hdr__burger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  background: transparent;
+  border: 1px solid rgba(246, 238, 223, 0.35);
+  border-radius: var(--k24-rayon);
+  cursor: pointer;
+}
+
+@media (min-width: 960px) {
+  .k24-hdr__nav,
+  .k24-hdr__cta,
+  .k24-hdr__compte,
+  .k24-hdr__theme {
+    display: inline-flex;
+  }
+  .k24-hdr__burger {
+    display: none;
+  }
+}
+
+/* Ruban d'accès rapide mobile (6 univers en un geste) */
+.k24-ribbon {
+  background: var(--k24-nuit);
+  border-bottom: 1px solid rgba(246, 238, 223, 0.14);
+  overflow-x: auto;
+  scrollbar-width: none;
+  font-family: var(--k24-ui);
+}
+.k24-ribbon::-webkit-scrollbar { display: none; }
+.k24-ribbon__list {
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 0.4rem clamp(0.75rem, 3vw, 2.5rem);
+  list-style: none;
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  white-space: nowrap;
+}
+.k24-ribbon__list a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
+  padding: 0.2rem 0.7rem;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--k24-creme);
+  text-decoration: none;
+  background: rgba(255, 255, 255, 0.08);
+}
+.k24-ribbon__list a:hover {
+  background: var(--k24-ocre);
+  color: var(--k24-nuit);
+}
+@media (min-width: 960px) {
+  .k24-ribbon { display: none; }
+}
+
+/* Tiroir mobile structuré par univers */
+.k24-drawer {
+  position: fixed;
+  inset: 0;
+  z-index: 55;
+  background: var(--k24-nuit);
+  color: var(--k24-creme);
+  overflow-y: auto;
+  padding: 5.5rem 1.25rem 2.5rem;
+  font-family: var(--k24-ui);
+  transition: transform 0.35s ease, visibility 0.35s ease;
+}
+.k24-drawer__inner {
+  max-width: 34rem;
+  margin: 0 auto;
+  display: grid;
+  gap: 1.4rem;
+}
+.k24-drawer__group h2 {
+  font-family: var(--k24-ui);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--k24-ocre);
+  margin: 0 0 0.5rem;
+}
+.k24-drawer__links {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.5rem;
+}
+.k24-drawer__links a {
+  display: flex;
+  align-items: center;
+  min-height: 46px;
+  padding: 0.5rem 0.75rem;
+  border-radius: var(--k24-rayon);
+  background: rgba(255, 255, 255, 0.07);
+  border: 1px solid rgba(246, 238, 223, 0.14);
+  color: var(--k24-creme);
+  font-size: 0.92rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+.k24-drawer__links a:hover {
+  border-color: var(--k24-ocre);
+  background: rgba(224, 138, 46, 0.18);
+}
+.k24-drawer__footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-top: 1rem;
+  border-top: 1px solid rgba(246, 238, 223, 0.18);
+}
+
+/* Panneau de recherche desktop */
+.k24-searchpanel {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 100%;
+  z-index: 45;
+  background: rgba(14, 20, 51, 0.96);
+  padding: 1.25rem clamp(1rem, 3vw, 2.5rem);
+  border-bottom: 3px solid var(--k24-ocre);
+}
+
+/* ---- Pied de page 4 colonnes (R1) ---- */
+.k24-ftr-trame {
+  height: 8px;
+  width: 100%;
+  background: var(--k24-trame);
+  margin-top: 3rem;
+}
+.k24-ftr {
+  background: var(--k24-indigo);
+  color: var(--k24-creme);
+  font-family: var(--k24-ui);
+}
+.k24-ftr__inner {
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 3rem clamp(1rem, 3vw, 2.5rem) 2rem;
+}
+.k24-ftr__grid {
+  display: grid;
+  grid-template-columns: 1.4fr 1fr 1fr 1fr;
+  gap: 2.25rem;
+}
+@media (max-width: 900px) {
+  .k24-ftr__grid {
+    grid-template-columns: 1fr 1fr;
+  }
+  .k24-ftr__brandcol {
+    grid-column: 1 / -1;
+  }
+}
+@media (max-width: 540px) {
+  .k24-ftr__grid {
+    grid-template-columns: 1fr;
+    gap: 1.75rem;
+  }
+}
+.k24-ftr__nom {
+  font-family: var(--k24-display);
+  font-size: 1.55rem;
+  font-weight: 600;
+  margin: 0 0 0.55rem;
+  color: var(--k24-creme);
+}
+.k24-ftr__desc {
+  margin: 0 0 1.1rem;
+  line-height: 1.6;
+  font-size: 0.94rem;
+  color: var(--k24-sable);
+  max-width: 24rem;
+}
+.k24-ftr h2 {
+  font-family: var(--k24-ui);
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--k24-ocre);
+  margin: 0 0 0.85rem;
+}
+.k24-ftr ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.5rem;
+}
+.k24-ftr a {
+  color: var(--k24-creme);
+  text-decoration: none;
+  font-size: 0.92rem;
+}
+.k24-ftr a:hover {
+  color: var(--k24-ocre);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.k24-ftr__bottom {
+  margin-top: 2.5rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid rgba(246, 238, 223, 0.2);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  font-size: 0.85rem;
+  color: var(--k24-sable);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .k24-hdr__brand::before { animation: none; }
+}
