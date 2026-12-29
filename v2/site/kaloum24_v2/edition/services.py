@@ -17,7 +17,7 @@ from kaloum24_v2.utils.models import AuthorSnippet
 from .models import ArticleEditorial, HistoriqueEditorial
 
 COLLECTION_EDITION = "Contributions éditoriales"
-TYPES_BLOC = {"paragraph", "subheading", "quote", "box", "image"}
+TYPES_BLOC = {"paragraph", "subheading", "quote", "box", "image", "price_chart"}
 
 
 def nom_public_utilisateur(user):
@@ -208,6 +208,31 @@ def compiler_blocs(blocs_bruts, user):
                 },
             ))
 
+        elif btype == "price_chart":
+            from kaloum24_v2.prix.models import Produit
+
+            try:
+                prod_id = int(brut.get("produit_id") or 0)
+            except (TypeError, ValueError):
+                continue
+            if not Produit.objects.filter(pk=prod_id).exists():
+                continue
+            titre = " ".join((brut.get("titre") or "").split())[:160]
+            try:
+                nb_mois = max(3, min(24, int(brut.get("nb_mois") or 12)))
+            except (TypeError, ValueError):
+                nb_mois = 12
+            blocs_propres.append({
+                "type": "price_chart",
+                "produit_id": prod_id,
+                "titre": titre,
+                "nb_mois": nb_mois,
+            })
+            stream_data.append((
+                "price_chart",
+                {"produit_id": prod_id, "titre": titre, "nb_mois": nb_mois},
+            ))
+
     return blocs_propres, stream_data
 
 
@@ -244,6 +269,13 @@ def extraire_blocs_depuis_article(article):
                 "alt": str(bloc.value.get("image_alt_text", "")),
                 "caption": str(bloc.value.get("caption", "")),
                 "credit": str(bloc.value.get("credit", "")),
+            })
+        elif bloc.block_type == "price_chart" and bloc.value.get("produit_id"):
+            blocs.append({
+                "type": "price_chart",
+                "produit_id": int(bloc.value["produit_id"]),
+                "titre": str(bloc.value.get("titre", "")),
+                "nb_mois": int(bloc.value.get("nb_mois") or 12),
             })
     return blocs or [{"type": "paragraph", "text": ""}]
 

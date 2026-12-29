@@ -255,3 +255,146 @@ def par_marche_citoyen(produit, jours=90):
     ]
     lignes.sort(key=lambda x: x["prix"])
     return lignes
+
+
+# ---- P3 : Données ouvertes (CSV/JSON) & brouillon « Panier de la ménagère » ----------------
+
+ATTRIBUTION_OUVERTE = (
+    "Kaloum24 — Baromètre des prix (sources : Programme alimentaire mondial via HDX, CC BY-IGO, "
+    "et relevés citoyens agrégés par marché/commune). Indicateurs non contractuels."
+)
+
+
+def donnees_ouvertes(produit_id=None):
+    """Construit le jeu de données ouvertes agrégé (aucune donnée personnelle ni commerçant)."""
+    from .models import Produit
+
+    qs = Produit.objects.all()
+    if produit_id is not None:
+        qs = qs.filter(pk=produit_id)
+
+    lignes = []
+    for p in qs:
+        r = resume(p)
+        if r:
+            for mois_d, val, nb in r["serie"]:
+                lignes.append({
+                    "produit_id": p.pk,
+                    "produit": p.nom,
+                    "unite": p.unite,
+                    "type_source": "officiel_pam",
+                    "periode": mois_d.isoformat(),
+                    "prix_median_gnf": round(float(val), 2),
+                    "prix_min_gnf": None,
+                    "prix_max_gnf": None,
+                    "nb_releves": nb,
+                    "confiance": "officiel",
+                    "source": "Programme alimentaire mondial (PAM), via HDX — CC BY-IGO",
+                })
+        cit = resume_citoyen(p)
+        if cit and cit.get("nb_releves"):
+            lignes.append({
+                "produit_id": p.pk,
+                "produit": p.nom,
+                "unite": p.unite,
+                "type_source": "citoyen_recoupe",
+                "periode": cit["date"].isoformat(),
+                "prix_median_gnf": round(float(cit["prix"]), 2),
+                "prix_min_gnf": round(float(cit["min"]), 2),
+                "prix_max_gnf": round(float(cit["max"]), 2),
+                "nb_releves": cit["nb_releves"],
+                "confiance": cit["confiance"],
+                "source": "Relevés citoyens Kaloum24 (agrégés par marché/commune)",
+            })
+    return lignes
+
+
+def construire_brouillon_panier():
+    """Construit les champs factuels d'un brouillon « Panier de la ménagère » (toujours relu par un humain)."""
+    from .models import Produit
+
+    aujourd_hui = timezone.localdate()
+    officiels = []
+    citoyens = []
+    for p in Produit.objects.all():
+        r = resume(p)
+        if r:
+            officiels.append((p, r))
+        cit = resume_citoyen(p)
+        if cit and cit.get("nb_releves"):
+            citoyens.append((p, cit))
+
+    if not officiels and not citoyens:
+        raise ValueError("Aucune donnée de prix disponible pour générer le brouillon du Panier de la ménagère.")
+
+    titre = f"Panier de la ménagère — point des prix au {aujourd_hui:%d/%m/%Y}"
+    intro = (
+        f"Synthèse factuelle des derniers prix relevés sur les marchés guinéens au {aujourd_hui:%d/%m/%Y} "
+        "(données PAM et relevés citoyens recoupés). Brouillon généré automatiquement à relire et enrichir avant publication."
+    )
+
+    blocs = []
+    if officiels:
+        blocs.append({"type": "subheading", "text": "Tendances des denrées suivies (données PAM)"})
+        lignes_txt = []
+        for p, r in officiels[:12]:
+            var = ""
+            if r["v12"] is not None:
+                signe = "+" if r["v12"] > 0 else ""
+                var = f" ({signe}{r['v12']} % sur un an)"
+            elif r["v1"] is not None:
+                signe = "+" if r["v1"] > 0 else ""
+                var = f" ({signe}{r['v1']} % sur un mois)"
+            lignes_txt.append(
+                f"• {p.nom} : {int(round(r['prix']))} GNF / {p.unite} "
+                f"(médiane de {r['marches']} marché(s), {r['date']:%m/%Y}){var}."
+            )
+        blocs.append({"type": "paragraph", "text": "\n".join(lignes_txt)})
+
+        # Insérer jusqu'à 3 blocs graphiques pour les produits qui disposent d'une courbe
+        nb_graph = 0
+        for p, r in officiels:
+            if len(r["serie"]) >= 2:
+                blocs.append({
+                    "type": "price_chart",
+                    "produit_id": p.pk,
+                    "titre": f"Évolution du prix — {p.nom}",
+                    "nb_mois": 12,
+                })
+                nb_graph += 1
+                if nb_graph >= 3:
+                    break
+
+    if citoyens:
+        blocs.append({"type": "subheading", "text": "Prix constatés sur le terrain (baromètre citoyen)"})
+        lignes_cit = []
+        for p, cit in citoyens[:12]:
+            lignes_cit.append(
+                f"• {p.nom} : médiane citoyenne à {int(round(cit['prix']))} GNF / {p.unite} "
+                f"(fourchette {int(round(cit['min']))} – {int(round(cit['max']))} GNF, "
+                f"{cit['nb_releves']} relevé(s), {cit['libelle_confiance'].lower()})."
+            )
+        blocs.append({"type": "paragraph", "text": "\n".join(lignes_cit)})
+
+    blocs.append({
+        "type": "box",
+        "title": "Méthode et avertissement",
+        "text": (
+            "Chaque chiffre correspond à une médiane (jamais une moyenne). "
+            "Les relevés citoyens sont agrégés par marché ou commune sans nommer de commerçant. "
+            "Ces données sont indicatives et non contractuelles."
+        ),
+    })
+
+    sources = (
+        "Programme alimentaire mondial (PAM), jeu de données « Guinea – Food Prices » via HDX (CC BY-IGO)\n"
+        "Baromètre citoyen des prix Kaloum24 (relevés recoupés et agrégés)"
+    )
+    return {
+        "titre": titre,
+        "introduction": intro,
+        "blocs": blocs,
+        "sources_brut": sources,
+        "etiquettes": "prix, panier de la ménagère, économie, marchés",
+        "dateline": "Conakry",
+    }

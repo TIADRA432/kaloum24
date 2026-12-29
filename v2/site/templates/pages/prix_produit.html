@@ -6,8 +6,10 @@
 <div class="site-padding site-container acc">
     <p class="rp-credit"><a href="{% url 'prix' %}">← Tous les prix</a></p>
     <h1 class="rp-titre">{{ produit.nom }}</h1>
-    <p style="margin:0.75rem 0 1.25rem;">
+    <p style="margin:0.75rem 0 1.25rem;display:flex;flex-wrap:wrap;gap:1rem;align-items:center;">
         <a href="{% url 'prix_signaler' %}?produit={{ produit.pk }}" style="padding:0.55rem 1.05rem;background:var(--k24-ocre, #d19f5e);color:#1b1b2f;border:2px solid var(--k24-indigo, #1e2b63);font-weight:700;text-decoration:none;">Signaler le prix réel de ce produit</a>
+        <a href="{% url 'prix_export_csv' %}?produit={{ produit.pk }}" style="text-decoration:underline;font-size:0.92rem;">Exporter CSV</a>
+        <a href="{% url 'prix_export_json' %}?produit={{ produit.pk }}" style="text-decoration:underline;font-size:0.92rem;">Exporter JSON</a>
     </p>
 
     {% if r %}

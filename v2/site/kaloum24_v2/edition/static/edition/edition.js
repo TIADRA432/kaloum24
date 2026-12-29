@@ -7,12 +7,15 @@
   var blocSimple = document.getElementById("k24-ed-simple-wrap");
   var initEl = document.getElementById("k24-ed-blocs-init");
   var mediasEl = document.getElementById("k24-ed-medias-json");
+  var produitsEl = document.getElementById("k24-ed-produits-json");
   if (!form || !conteneur || !champJson || !initEl) return;
 
   var blocs = [];
   var medias = [];
+  var produits = [];
   try { blocs = JSON.parse(initEl.textContent) || []; } catch (_) { blocs = []; }
   try { medias = mediasEl ? JSON.parse(mediasEl.textContent) || [] : []; } catch (_) { medias = []; }
+  try { produits = produitsEl ? JSON.parse(produitsEl.textContent) || [] : []; } catch (_) { produits = []; }
   if (!blocs.length) blocs = [{ type: "paragraph", text: "" }];
 
   if (blocSimple) blocSimple.hidden = true;
@@ -24,6 +27,7 @@
     quote: "Citation",
     box: "Encadré",
     image: "Image de la médiathèque",
+    price_chart: "Graphique de prix",
   };
 
   function el(tag, attrs, texte) {
@@ -124,6 +128,24 @@
         carte.appendChild(champ("Image", sel));
         carte.appendChild(champ("Légende", il));
         carte.appendChild(champ("Crédit photo", ic));
+      } else if (b.type === "price_chart") {
+        var sp = el("select");
+        sp.appendChild(el("option", { value: "" }, "— Choisir un produit du baromètre —"));
+        produits.forEach(function (p) {
+          var opt = el("option", { value: String(p.id) }, p.nom + " (" + p.unite + ")");
+          if (String(b.produit_id || "") === String(p.id)) opt.selected = true;
+          sp.appendChild(opt);
+        });
+        sp.addEventListener("change", function () { b.produit_id = sp.value ? Number(sp.value) : ""; synchroniser(); });
+        var itp = el("input", { type: "text", maxlength: "160", placeholder: "Titre du graphique (facultatif)" });
+        itp.value = b.titre || "";
+        itp.addEventListener("input", function () { b.titre = itp.value; synchroniser(); });
+        var inm = el("input", { type: "number", min: "3", max: "24" });
+        inm.value = String(b.nb_mois || 12);
+        inm.addEventListener("input", function () { b.nb_mois = Number(inm.value) || 12; synchroniser(); });
+        carte.appendChild(champ("Produit", sp));
+        carte.appendChild(champ("Titre personnalisé", itp));
+        carte.appendChild(champ("Nombre de mois (3 à 24)", inm));
       }
 
       conteneur.appendChild(carte);
@@ -137,6 +159,7 @@
       if (type === "quote") blocs.push({ type: "quote", quote: "", attribution: "" });
       else if (type === "box") blocs.push({ type: "box", title: "", text: "" });
       else if (type === "image") blocs.push({ type: "image", image_id: "", alt: "", caption: "", credit: "" });
+      else if (type === "price_chart") blocs.push({ type: "price_chart", produit_id: "", titre: "", nb_mois: 12 });
       else blocs.push({ type: type, text: "" });
       dessiner();
     });

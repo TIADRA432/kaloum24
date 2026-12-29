@@ -1,15 +1,17 @@
+import csv
 from datetime import date as date_cls
 from decimal import Decimal, InvalidOperation
 import hashlib
+import io
 from urllib.parse import urlencode
 
 from django.core.cache import cache
-from django.http import Http404
+from django.http import Http404, HttpResponse, JsonResponse
 from django.shortcuts import redirect, render
 from django.urls import reverse
 from django.utils import timezone
 from django.views.decorators.cache import never_cache
-from django.views.decorators.http import require_http_methods
+from django.views.decorators.http import require_GET, require_http_methods
 
 from kaloum24_v2.utils.avis import avertir_equipe
 from kaloum24_v2.utils.suivi import nouveau_code_suivi
@@ -200,6 +202,64 @@ def signaler(request):
         "statut_recu": statut_recu,
         "releve_recu": releve_recu,
     }, status=400 if erreur else 200)
+
+
+def _cellule_csv_sure(val):
+    s = "" if val is None else str(val)
+    if s and s[0] in ("=", "+", "-", "@", "\t", "\r"):
+        return "'" + s
+    return s
+
+
+def _produit_id_filtre(request):
+    brut = (request.GET.get("produit") or "").strip()
+    return int(brut) if brut.isdigit() else None
+
+
+@require_GET
+def export_json(request):
+    """Export ouvert JSON des prix agrégés (PAM + relevés citoyens confirmés, avec attribution)."""
+    pid = _produit_id_filtre(request)
+    lignes = services.donnees_ouvertes(produit_id=pid)
+    payload = {
+        "attribution": services.ATTRIBUTION_OUVERTE,
+        "genere_le": timezone.now().isoformat(),
+        "licence": "CC BY-IGO (PAM/HDX) ; CC BY 4.0 (agrégats citoyens Kaloum24)",
+        "nb_lignes": len(lignes),
+        "donnees": lignes,
+    }
+    resp = JsonResponse(payload, json_dumps_params={"ensure_ascii": False})
+    resp["Content-Disposition"] = 'inline; filename="kaloum24-prix.json"'
+    return resp
+
+
+@require_GET
+def export_csv(request):
+    """Export ouvert CSV (UTF-8 BOM) des prix agrégés, protégé contre l'injection de formules."""
+    pid = _produit_id_filtre(request)
+    lignes = services.donnees_ouvertes(produit_id=pid)
+    colonnes = [
+        "produit_id",
+        "produit",
+        "unite",
+        "type_source",
+        "periode",
+        "prix_median_gnf",
+        "prix_min_gnf",
+        "prix_max_gnf",
+        "nb_releves",
+        "confiance",
+        "source",
+    ]
+    buf = io.StringIO()
+    buf.write("\ufeff")
+    writer = csv.writer(buf)
+    writer.writerow(colonnes)
+    for row in lignes:
+        writer.writerow([_cellule_csv_sure(row.get(c)) for c in colonnes])
+    resp = HttpResponse(buf.getvalue(), content_type="text/csv; charset=utf-8")
+    resp["Content-Disposition"] = 'attachment; filename="kaloum24-prix.csv"'
+    return resp
 
 
 def convertisseur(request):

@@ -49,6 +49,42 @@ class ArticleBoxBlock(blocks.StructBlock):
         template = "components/streamfield/blocks/article_box_block.html"
 
 
+class ArticlePriceChartBlock(blocks.StructBlock):
+    produit_id = blocks.IntegerBlock(label="Identifiant du produit (Baromètre des prix)", min_value=1)
+    titre = blocks.CharBlock(required=False, label="Titre personnalisé (facultatif)")
+    nb_mois = blocks.IntegerBlock(
+        default=12,
+        min_value=3,
+        max_value=24,
+        label="Nombre de mois affichés",
+    )
+
+    def get_context(self, value, parent_context=None):
+        ctx = super().get_context(value, parent_context=parent_context)
+        from kaloum24_v2.prix import services as prix_services
+        from kaloum24_v2.prix.models import Produit
+
+        produit = Produit.objects.filter(pk=value.get("produit_id")).first()
+        r = prix_services.resume(produit) if produit else None
+        cit = prix_services.resume_citoyen(produit) if produit else None
+        nb_mois = value.get("nb_mois") or 12
+        serie = r["serie"][-nb_mois:] if (r and r.get("serie")) else []
+        ctx.update({
+            "produit": produit,
+            "resume": r,
+            "citoyen": cit,
+            "courbe": prix_services.courbe_svg(serie) if len(serie) >= 2 else "",
+            "serie_debut": serie[0][0] if serie else None,
+            "serie_fin": serie[-1][0] if serie else None,
+        })
+        return ctx
+
+    class Meta:
+        icon = "pick"
+        label = "Graphique de prix"
+        template = "components/streamfield/blocks/article_price_chart_block.html"
+
+
 class ArticleBody(blocks.StreamBlock):
     paragraph = blocks.RichTextBlock(
         features=["bold", "italic", "link", "ol", "ul"],
@@ -64,6 +100,7 @@ class ArticleBody(blocks.StreamBlock):
     quote = ArticleQuoteBlock()
     image = ArticleImageBlock()
     box = ArticleBoxBlock()
+    price_chart = ArticlePriceChartBlock()
     video = EmbedBlock(
         label="Vidéo ou publication (YouTube, Facebook, X…)",
         help_text="Collez l'adresse (URL) de la vidéo ou de la publication.",
