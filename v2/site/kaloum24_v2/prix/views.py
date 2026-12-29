@@ -24,6 +24,7 @@ from .models import (
     CODES_TYPE_PRIX,
     ETATS_PRODUIT_CITOYEN,
     NIVEAUX_PRIX,
+    STATUTS_DISPONIBILITE,
     TYPES_PRIX_CITOYEN,
     Lieu,
     Observation,
@@ -133,7 +134,7 @@ def produit(request, pk):
             )
 
     r = services.resume(p, pays_iso3=pays_code, niveau_prix=niveau)
-    cit = services.resume_citoyen(p) if (pays_code == "GIN" and niveau == "detail") else None
+    cit = services.resume_citoyen(p, pays_iso3=pays_code) if (pays_code != "WLD" and niveau == "detail") else None
 
     # Si aucun relevé sur le couple pays/niveau demandé, tenter l'autre niveau national
     if not r and niveau != "international":
@@ -174,6 +175,10 @@ def produit(request, pk):
     if niveau != "international":
         comparaison = services.comparer_pays(p, devise_cible=devise, niveau_prix=niveau)
 
+    disponibilite = None
+    if niveau != "international":
+        disponibilite = services.resume_disponibilite(p, pays_iso3=pays_code)
+
     return render(request, "pages/prix_produit.html", {
         "onglet_horus": "dashboard",
         "produit": p,
@@ -191,8 +196,9 @@ def produit(request, pk):
         "courbe": services.courbe_svg(r["serie"]) if r else "",
         "marches": services.par_marche(p, pays_iso3=pays_code, niveau_prix=niveau) if r else [],
         "comparaison": comparaison,
+        "disponibilite": disponibilite,
         "citoyen": cit,
-        "marches_citoyens": services.par_marche_citoyen(p) if (cit and cit.get("nb_releves")) else [],
+        "marches_citoyens": services.par_marche_citoyen(p, pays_iso3=pays_code) if (cit and cit.get("nb_releves")) else [],
     })
 
 
@@ -320,19 +326,34 @@ def methodologie(request):
     })
 
 
+UNITES_SAISIE_CITOYEN = [
+    ("", "Unité par défaut du produit"),
+    ("kg", "Kilogramme (kg)"),
+    ("sac_25kg", "Sac de 25 kg"),
+    ("sac_50kg", "Sac de 50 kg"),
+    ("litre", "Litre (L)"),
+    ("bidon_20l", "Bidon de 20 L"),
+]
+
+
 @never_cache
 @require_http_methods(["GET", "POST"])
 def signaler(request):
-    """Formulaire rapide « Signaler un prix » (P2) : contrôle qualité automatique + code de suivi K24-."""
-    produits = list(Produit.objects.order_by("ordre", "nom"))
-    lieux = list(Lieu.objects.order_by("nom"))
+    """Formulaire rapide « Signaler un prix » (HORUS H3) : multi-pays, disponibilité, photo WebP, code K24-."""
+    produits = list(Produit.objects.exclude(niveau_defaut="international").order_by("ordre", "nom"))
+    pays_actifs = list(Pays.objects.filter(actif=True).exclude(iso3="WLD").order_by("vague", "nom"))
+    lieux = list(Lieu.objects.select_related("pays").exclude(pays__iso3="WLD").order_by("nom"))
+    codes_dispo = {c for c, _ in STATUTS_DISPONIBILITE}
     aujourd_hui = timezone.localdate()
 
     valeurs = {
+        "pays_iso3": (request.GET.get("pays") or "GIN").strip().upper(),
         "produit_id": (request.GET.get("produit") or "").strip(),
         "lieu_id": "",
         "lieu_libre": "",
         "prix": "",
+        "unite_saisie": "",
+        "statut_disponibilite": "disponible",
         "type_prix": "paye",
         "etat_produit": "standard",
         "date_releve": aujourd_hui.isoformat(),
@@ -344,10 +365,13 @@ def signaler(request):
             return redirect("prix")
 
         valeurs = {
+            "pays_iso3": (request.POST.get("pays_iso3") or "GIN").strip().upper(),
             "produit_id": (request.POST.get("produit_id") or "").strip(),
             "lieu_id": (request.POST.get("lieu_id") or "").strip(),
             "lieu_libre": " ".join((request.POST.get("lieu_libre") or "").split())[:120],
             "prix": (request.POST.get("prix") or "").strip(),
+            "unite_saisie": (request.POST.get("unite_saisie") or "").strip(),
+            "statut_disponibilite": (request.POST.get("statut_disponibilite") or "disponible").strip(),
             "type_prix": (request.POST.get("type_prix") or "paye").strip(),
             "etat_produit": (request.POST.get("etat_produit") or "standard").strip(),
             "date_releve": (request.POST.get("date_releve") or aujourd_hui.isoformat()).strip(),
@@ -356,11 +380,17 @@ def signaler(request):
             valeurs["type_prix"] = "paye"
         if valeurs["etat_produit"] not in CODES_ETAT_PRODUIT:
             valeurs["etat_produit"] = "standard"
+        if valeurs["statut_disponibilite"] not in codes_dispo:
+            valeurs["statut_disponibilite"] = "disponible"
 
         h = _ip_hash(request)
         cle_quota = f"k24-prix-u:{request.user.pk}" if request.user.is_authenticated else f"k24-prix-ip:{h}"
         prod = Produit.objects.filter(pk=valeurs["produit_id"]).first() if valeurs["produit_id"].isdigit() else None
         lieu_obj = Lieu.objects.filter(pk=valeurs["lieu_id"]).first() if valeurs["lieu_id"].isdigit() else None
+        pays_obj = Pays.objects.filter(iso3=valeurs["pays_iso3"], actif=True).exclude(iso3="WLD").first()
+        if pays_obj is None:
+            pays_obj = (lieu_obj.pays if (lieu_obj and lieu_obj.pays_id) else Pays.objects.filter(iso3="GIN").first())
+        photo_fichier = request.FILES.get("photo")
 
         prix_dec = None
         brut_prix = valeurs["prix"].replace(" ", "").replace("\u00a0", "").replace(",", ".")
@@ -385,7 +415,7 @@ def signaler(request):
         elif lieu_obj is None and len(valeurs["lieu_libre"]) < 2:
             erreur = "Choisis un marché ou indique ta commune / ton marché (sans nommer de commerçant)."
         elif prix_dec is None or prix_dec <= 0:
-            erreur = "Indique un prix en GNF (ex. 12000 ou 325000)."
+            erreur = "Indique un prix valide (ex. 12000 ou 650)."
         elif date_val is None:
             erreur = "Date invalide."
 
@@ -396,6 +426,10 @@ def signaler(request):
                     prix=prix_dec,
                     lieu=lieu_obj,
                     lieu_libre="" if lieu_obj else valeurs["lieu_libre"],
+                    pays=pays_obj,
+                    unite_saisie=valeurs["unite_saisie"],
+                    statut_disponibilite=valeurs["statut_disponibilite"],
+                    photo_fichier=photo_fichier,
                     date_releve=date_val,
                     type_prix=valeurs["type_prix"],
                     etat_produit=valeurs["etat_produit"],
@@ -411,12 +445,15 @@ def signaler(request):
                 avertir_equipe(
                     f"Relevé prix citoyen ({releve.get_statut_display()}) : {prod.nom}",
                     "\n".join([
+                        f"Pays : {pays_obj.nom if pays_obj else 'Guinée'}",
                         f"Produit : {prod.nom} ({prod.unite})",
                         f"Lieu : {releve.nom_lieu}",
-                        f"Prix : {int(releve.prix)} GNF ({releve.get_type_prix_display()})",
+                        f"Prix : {int(releve.prix)} {releve.devise} ({releve.get_type_prix_display()})",
+                        f"Disponibilité : {releve.get_statut_disponibilite_display()}",
+                        f"Confiance : {releve.score_confiance}/100",
                         f"Statut : {releve.get_statut_display()}",
                         f"Code de suivi : {releve.code_suivi}",
-                        f"Modération /edition/prix/ : {request.build_absolute_uri(reverse('edition:prix_moderation'))}",
+                        f"Modération /edition/horus/ : {request.build_absolute_uri(reverse('edition:prix_moderation'))}",
                     ]),
                 )
                 params = urlencode({"envoye": "1", "code": releve.code_suivi, "statut": releve.statut})
@@ -424,11 +461,15 @@ def signaler(request):
 
     code_recu = (request.GET.get("code") or "").strip()[:20]
     statut_recu = (request.GET.get("statut") or "").strip()[:20]
-    releve_recu = ReleveCitoyen.objects.select_related("produit").filter(code_suivi=code_recu).first() if code_recu else None
+    releve_recu = ReleveCitoyen.objects.select_related("produit", "pays").filter(code_suivi=code_recu).first() if code_recu else None
 
     return render(request, "pages/prix_signaler.html", {
+        "onglet_horus": "signaler",
+        "pays_actifs": pays_actifs,
         "produits": produits,
         "lieux": lieux,
+        "unites_saisie": UNITES_SAISIE_CITOYEN,
+        "statuts_disponibilite": [s for s in STATUTS_DISPONIBILITE if s[0] != "non_verifie"],
         "types_prix": TYPES_PRIX_CITOYEN,
         "etats_produit": ETATS_PRODUIT_CITOYEN,
         "valeurs": valeurs,

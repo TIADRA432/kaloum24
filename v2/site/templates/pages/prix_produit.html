@@ -139,6 +139,36 @@
     {% endif %}
     {% endif %}
 
+    {% if disponibilite and disponibilite.nb_observations %}
+    <section class="horus-card" aria-label="Disponibilité et tensions">
+        <h3 class="horus-sec-titre" style="margin-top:0;">
+            <span>Disponibilité &amp; tensions d’approvisionnement</span>
+            <span class="horus-badge {% if disponibilite.statut_global == 'rupture' %}horus-var--hausse{% elif disponibilite.statut_global == 'limitee' %}horus-badge--gros{% else %}horus-badge--detail{% endif %}">
+                {% if disponibilite.statut_global == "rupture" %}Rupture signalée
+                {% elif disponibilite.statut_global == "limitee" %}Disponibilité limitée
+                {% else %}Disponible{% endif %}
+                ({{ disponibilite.portee }})
+            </span>
+        </h3>
+        {% if disponibilite.avertissement_portee %}
+        <div class="horus-alert">{{ disponibilite.avertissement_portee }}</div>
+        {% endif %}
+        <ul class="horus-mini-list">
+            {% for z in disponibilite.zones %}
+            <li>
+                <span>{{ z.zone }} ({{ z.nb_total }} relevé{{ z.nb_total|pluralize }})</span>
+                <span>
+                    {% if z.statut == "rupture" %}<span class="horus-var horus-var--hausse">Rupture locale ({{ z.nb_contributeurs_tension }} ind.)</span>
+                    {% elif z.statut == "limitee" %}<span class="horus-badge horus-badge--gros">Limitée ({{ z.nb_contributeurs_tension }} ind.)</span>
+                    {% elif z.statut == "a_verifier" %}<span class="horus-badge horus-badge--estimation">Signalement isolé à vérifier</span>
+                    {% else %}<span class="horus-var horus-var--baisse">Disponible</span>{% endif %}
+                </span>
+            </li>
+            {% endfor %}
+        </ul>
+    </section>
+    {% endif %}
+
     {% if citoyen %}
     <section class="horus-card" style="margin-top:1.75rem;">
         <h3 class="horus-sec-titre" style="margin-top:0;">
@@ -146,17 +176,17 @@
             <span class="horus-badge horus-badge--participative">Participative</span>
         </h3>
         {% if citoyen.nb_releves %}
-        <p class="horus-kpi-val">{{ citoyen.prix|floatformat:"0g" }} <small>GNF / {{ produit.unite }}</small></p>
+        <p class="horus-kpi-val">{{ citoyen.prix|floatformat:"0g" }} <small>{{ citoyen.devise|default:"GNF" }} / {{ produit.unite }}</small></p>
         <p class="horus-kpi-sub">
             Médiane sur {{ citoyen.fenetre_jours }} jours : <strong>{{ citoyen.nb_releves }} relevé{{ citoyen.nb_releves|pluralize }}</strong>
             ({{ citoyen.nb_contributeurs }} contributeur{{ citoyen.nb_contributeurs|pluralize }} indépendant{{ citoyen.nb_contributeurs|pluralize }},
-            <strong>{{ citoyen.libelle_confiance }}</strong>).
-            Fourchette : {{ citoyen.min|floatformat:"0g" }} – {{ citoyen.max|floatformat:"0g" }} GNF.
+            <strong>{{ citoyen.libelle_confiance }}</strong>, score {{ citoyen.score_confiance }}/100).
+            Fourchette : {{ citoyen.min|floatformat:"0g" }} – {{ citoyen.max|floatformat:"0g" }} {{ citoyen.devise|default:"GNF" }}.
             Dernier relevé : {{ citoyen.date|date:"d/m/Y" }}.
         </p>
         {% if marches_citoyens %}
         <ul class="horus-mini-list">
-            {% for m in marches_citoyens %}<li><span>{{ m.lieu }} ({{ m.nb }} relevé{{ m.nb|pluralize }})</span><strong>{{ m.prix|floatformat:"0g" }} GNF</strong></li>{% endfor %}
+            {% for m in marches_citoyens %}<li><span>{{ m.lieu }} ({{ m.nb }} relevé{{ m.nb|pluralize }})</span><strong>{{ m.prix|floatformat:"0g" }} {{ citoyen.devise|default:"GNF" }}</strong></li>{% endfor %}
         </ul>
         {% endif %}
         {% else %}

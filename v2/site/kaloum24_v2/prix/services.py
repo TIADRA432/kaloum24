@@ -177,7 +177,7 @@ def tableau_bord_horus(pays_iso3="GIN", devise_cible=None, niveau_prix="detail",
 
     for p in qs_prod:
         r = resume(p, pays_iso3=code_pays, niveau_prix=niveau)
-        cit = resume_citoyen(p) if (code_pays == "GIN" and niveau == "detail") else None
+        cit = resume_citoyen(p, pays_iso3=code_pays) if (code_pays != "WLD" and niveau == "detail") else None
         if r:
             last_obs = (
                 _filtre_pays_obs(
@@ -456,20 +456,63 @@ def courbe_svg(serie, largeur=640, hauteur=200):
             f'<circle cx="{pts[-1].split(",")[0]}" cy="{pts[-1].split(",")[1]}" r="5" fill="currentColor"/></svg>')
 
 
-# ---- P2 : Baromètre citoyen (contrôle qualité, recoupement, confiance) ---------------------
+# ---- P2 / H3 : Baromètre citoyen (multi-pays, photo WebP, confiance, disponibilité) --------
 
-def prix_reference_produit(produit):
-    """Prix de référence pour détecter les valeurs aberrantes (médiane PAM, sinon médiane citoyenne publiée)."""
-    r = resume(produit)
+def _filtre_pays_citoyen(qs, pays_iso3):
+    """Filtre rétrocompatible : pour GIN (ou None), inclut aussi les relevés historiques sans pays."""
+    if not pays_iso3 or pays_iso3.upper() == "GIN":
+        return qs.filter(Q(pays__iso3="GIN") | Q(pays__isnull=True))
+    return qs.filter(pays__iso3=pays_iso3.upper())
+
+
+def traiter_photo_citoyen(fichier):
+    """Valide et convertit une photo justificative en WebP sans EXIF/GPS (via galerie.traitement)."""
+    import secrets
+
+    from django.core.files.base import ContentFile
+
+    from kaloum24_v2.galerie.traitement import PhotoRefusee, normaliser, ouvrir
+
+    donnees = fichier.read()
+    try:
+        im = ouvrir(donnees)
+        webp, _ = normaliser(im)
+    except PhotoRefusee as exc:
+        raise ValueError(str(exc)) from exc
+    return f"horus-cit-{secrets.token_hex(6)}.webp", ContentFile(webp)
+
+
+def calculer_score_confiance(*, nb_contributeurs, prix, ref, a_photo, age_jours, est_aberrant=False):
+    """Score de confiance citoyen borné [0, 100] (indépendance + référence + photo + fraîcheur)."""
+    score = min(40, max(0, int(nb_contributeurs)) * 14)
+    if not est_aberrant and ref and ref > 0 and prix is not None:
+        if ref * Decimal("0.75") <= prix <= ref * Decimal("1.35"):
+            score += 25
+        elif ref * FACTEUR_ABERRANT_MIN <= prix <= ref * FACTEUR_ABERRANT_MAX:
+            score += 10
+    if a_photo:
+        score += 20
+    if age_jours <= 7:
+        score += 15
+    elif age_jours <= 30:
+        score += 10
+    else:
+        score += 5
+    return max(0, min(100, score))
+
+
+def prix_reference_produit(produit, pays_iso3="GIN"):
+    """Prix de référence du même pays/devise pour détecter les valeurs aberrantes."""
+    code_pays = (pays_iso3 or "GIN").upper()
+    r = resume(produit, pays_iso3=code_pays)
     if r and r["prix"]:
         return Decimal(str(r["prix"]))
     depuis = timezone.localdate() - timedelta(days=90)
-    vals = [
-        float(p)
-        for p in ReleveCitoyen.objects.filter(
-            produit=produit, statut="publie", date_releve__gte=depuis
-        ).values_list("prix", flat=True)
-    ]
+    qs = _filtre_pays_citoyen(
+        ReleveCitoyen.objects.filter(produit=produit, statut="publie", date_releve__gte=depuis),
+        code_pays,
+    )
+    vals = [float(p) for p in qs.values_list("prix", flat=True)]
     if len(vals) >= SEUIL_RECOUPEMENT:
         return Decimal(str(median(vals)))
     return None
@@ -493,19 +536,56 @@ def enregistrer_releve_citoyen(
     auteur=None,
     ip_hash="",
     code_suivi="",
+    pays=None,
+    devise=None,
+    unite_saisie="",
+    statut_disponibilite="disponible",
+    photo_fichier=None,
 ):
-    """Contrôle qualité (§6) + enregistrement + recoupement automatique à partir de 3 contributeurs distincts."""
+    """Contrôle qualité H3 + normalisation unité + photo WebP sans EXIF + recoupement par pays."""
+    from .models import Pays, STATUTS_DISPONIBILITE
+    from .normalisation import normaliser_unite
+
     if prix is None or prix <= 0 or prix > PRIX_MAX_GNF:
-        raise ValueError("Indique un prix valide en GNF (strictement positif).")
+        raise ValueError("Indique un prix valide (strictement positif).")
 
     date_val = date_releve or timezone.localdate()
     aujourd_hui = timezone.localdate()
     if date_val > aujourd_hui or date_val < aujourd_hui - timedelta(days=30):
         raise ValueError("La date du relevé doit se situer dans les 30 derniers jours.")
 
-    # Détection des répétitions identiques par le même contributeur sur 7 jours (§6.3).
+    codes_dispo = {c for c, _ in STATUTS_DISPONIBILITE}
+    if statut_disponibilite not in codes_dispo:
+        statut_disponibilite = "disponible"
+
+    pays_obj = pays
+    if pays_obj is None and lieu is not None and lieu.pays_id:
+        pays_obj = lieu.pays
+    if pays_obj is None:
+        pays_obj = Pays.objects.filter(iso3="GIN").first()
+    pays_iso3 = pays_obj.iso3 if pays_obj else "GIN"
+    devise_code = (devise or (pays_obj.devise_defaut if pays_obj else "GNF")).upper()
+
+    # Normalisation éventuelle de l'unité saisie vers l'unité canonique du produit
+    prix_brut = Decimal(str(prix)).quantize(Decimal("0.01"))
+    unite_clean = (unite_saisie or "").strip()
+    if unite_clean and unite_clean.lower() != (produit.unite or "").strip().lower():
+        prix_norm, _, _ = normaliser_unite(prix_brut, unite_clean, produit.unite)
+    else:
+        prix_norm = prix_brut
+        unite_clean = ""
+
+    # Traitement optionnel de la photo justificative (WebP sans EXIF/GPS)
+    photo_tuple = None
+    if photo_fichier is not None:
+        photo_tuple = traiter_photo_citoyen(photo_fichier)
+
+    # Détection des répétitions identiques par le même contributeur sur 7 jours (même produit & pays)
     fenetre_rep = timezone.now() - timedelta(days=7)
-    rep_qs = ReleveCitoyen.objects.filter(produit=produit, prix=prix, cree_le__gte=fenetre_rep)
+    rep_qs = _filtre_pays_citoyen(
+        ReleveCitoyen.objects.filter(produit=produit, prix=prix_norm, cree_le__gte=fenetre_rep),
+        pays_iso3,
+    )
     if auteur is not None:
         rep_qs = rep_qs.filter(auteur=auteur)
     elif ip_hash:
@@ -517,22 +597,38 @@ def enregistrer_releve_citoyen(
 
     statut = "a_confirmer"
     motif = ""
-    ref = prix_reference_produit(produit)
+    ref = prix_reference_produit(produit, pays_iso3=pays_iso3)
     if ref and ref > 0:
-        if prix < ref * FACTEUR_ABERRANT_MIN or prix > ref * FACTEUR_ABERRANT_MAX:
+        if prix_norm < ref * FACTEUR_ABERRANT_MIN or prix_norm > ref * FACTEUR_ABERRANT_MAX:
             statut = "aberrant"
-            motif = f"Écart trop fort par rapport à la référence ({int(ref)} GNF)."
+            motif = f"Écart trop fort par rapport à la référence ({int(ref)} {devise_code})."
 
     if statut == "a_confirmer" and type_prix == "demande":
         motif = "Prix demandé (non payé) : en attente de confirmation."
 
+    age_jours = max(0, (aujourd_hui - date_val).days)
+    score_initial = calculer_score_confiance(
+        nb_contributeurs=1,
+        prix=prix_norm,
+        ref=ref,
+        a_photo=photo_tuple is not None,
+        age_jours=age_jours,
+        est_aberrant=(statut == "aberrant"),
+    )
+
     with transaction.atomic():
-        releve = ReleveCitoyen.objects.create(
+        releve = ReleveCitoyen(
             produit=produit,
             lieu=lieu,
             lieu_libre=lieu_libre,
+            pays=pays_obj,
+            devise=devise_code,
+            unite_saisie=unite_clean[:30],
+            prix_brut=prix_brut,
             date_releve=date_val,
-            prix=prix,
+            prix=prix_norm,
+            statut_disponibilite=statut_disponibilite,
+            score_confiance=score_initial,
             type_prix=type_prix,
             etat_produit=etat_produit,
             statut=statut,
@@ -541,17 +637,24 @@ def enregistrer_releve_citoyen(
             ip_hash=ip_hash,
             code_suivi=code_suivi or None,
         )
+        if photo_tuple is not None:
+            nom_photo, contenu_photo = photo_tuple
+            releve.photo.save(nom_photo, contenu_photo, save=False)
+        releve.save()
 
-        # Recoupement automatique : au moins 3 contributeurs indépendants sur 30 jours avec prix payés cohérents.
+        # Recoupement automatique : au moins 3 contributeurs indépendants sur le même (produit, pays).
         if releve.statut == "a_confirmer" and releve.type_prix == "paye":
             depuis = aujourd_hui - timedelta(days=30)
             candidats = list(
-                ReleveCitoyen.objects.filter(
-                    produit=produit,
-                    type_prix="paye",
-                    statut__in=("a_confirmer", "publie"),
-                    date_releve__gte=depuis,
-                ).only("id", "prix", "statut", "auteur_id", "ip_hash")
+                _filtre_pays_citoyen(
+                    ReleveCitoyen.objects.filter(
+                        produit=produit,
+                        type_prix="paye",
+                        statut__in=("a_confirmer", "publie"),
+                        date_releve__gte=depuis,
+                    ),
+                    pays_iso3,
+                ).only("id", "prix", "statut", "auteur_id", "ip_hash", "photo", "date_releve")
             )
             med_groupe = Decimal(str(median(float(c.prix) for c in candidats)))
             coherents = [
@@ -559,37 +662,56 @@ def enregistrer_releve_citoyen(
                 if med_groupe * FACTEUR_ABERRANT_MIN <= c.prix <= med_groupe * FACTEUR_ABERRANT_MAX
             ]
             contributeurs_distincts = {_cle_contributeur(c) for c in coherents}
-            if len(contributeurs_distincts) >= SEUIL_RECOUPEMENT:
-                ids_a_publier = [c.pk for c in coherents if c.statut == "a_confirmer"]
-                if ids_a_publier:
-                    ReleveCitoyen.objects.filter(pk__in=ids_a_publier).update(
-                        statut="publie",
-                        motif_controle="Confirmé par recoupement de contributeurs indépendants.",
+            nb_c = len(contributeurs_distincts)
+            if nb_c >= SEUIL_RECOUPEMENT:
+                for c in coherents:
+                    nouv_score = calculer_score_confiance(
+                        nb_contributeurs=nb_c,
+                        prix=c.prix,
+                        ref=ref or med_groupe,
+                        a_photo=bool(c.photo),
+                        age_jours=max(0, (aujourd_hui - c.date_releve).days),
                     )
-                    releve.refresh_from_db(fields=["statut", "motif_controle"])
+                    if c.statut == "a_confirmer":
+                        ReleveCitoyen.objects.filter(pk=c.pk).update(
+                            statut="publie",
+                            motif_controle="Confirmé par recoupement de contributeurs indépendants.",
+                            score_confiance=nouv_score,
+                        )
+                    else:
+                        ReleveCitoyen.objects.filter(pk=c.pk).update(score_confiance=nouv_score)
+                releve.refresh_from_db(fields=["statut", "motif_controle", "score_confiance"])
 
     return releve
 
 
-def resume_citoyen(produit, jours=30):
-    """Indicateur citoyen agrégé : médiane, fourchette, effectif, confiance (jamais de moyenne)."""
+def resume_citoyen(produit, jours=30, pays_iso3="GIN"):
+    """Indicateur citoyen agrégé par pays : médiane, fourchette, effectif, confiance, score."""
+    code_pays = (pays_iso3 or "GIN").upper()
     aujourd_hui = timezone.localdate()
     depuis = aujourd_hui - timedelta(days=jours)
-    qs_pub = ReleveCitoyen.objects.filter(produit=produit, statut="publie", date_releve__gte=depuis)
-    releves = list(qs_pub.only("id", "prix", "date_releve", "auteur_id", "ip_hash"))
+    qs_pub = _filtre_pays_citoyen(
+        ReleveCitoyen.objects.filter(produit=produit, statut="publie", date_releve__gte=depuis),
+        code_pays,
+    )
+    releves = list(qs_pub.only("id", "prix", "date_releve", "auteur_id", "ip_hash", "devise", "score_confiance"))
     if not releves:
-        # Repli sur 90 jours si aucun relevé dans les 30 derniers jours
         depuis_90 = aujourd_hui - timedelta(days=90)
         releves = list(
-            ReleveCitoyen.objects.filter(produit=produit, statut="publie", date_releve__gte=depuis_90)
-            .only("id", "prix", "date_releve", "auteur_id", "ip_hash")
+            _filtre_pays_citoyen(
+                ReleveCitoyen.objects.filter(produit=produit, statut="publie", date_releve__gte=depuis_90),
+                code_pays,
+            ).only("id", "prix", "date_releve", "auteur_id", "ip_hash", "devise", "score_confiance")
         )
         fenetre = 90
     else:
         fenetre = jours
 
-    nb_a_confirmer = ReleveCitoyen.objects.filter(
-        produit=produit, statut="a_confirmer", date_releve__gte=aujourd_hui - timedelta(days=30)
+    nb_a_confirmer = _filtre_pays_citoyen(
+        ReleveCitoyen.objects.filter(
+            produit=produit, statut="a_confirmer", date_releve__gte=aujourd_hui - timedelta(days=30)
+        ),
+        code_pays,
     ).count()
 
     if not releves:
@@ -605,10 +727,13 @@ def resume_citoyen(produit, jours=30):
     else:
         confiance, lib_confiance = "faible", "Faible confiance"
 
+    score_moy = round(sum(r.score_confiance for r in releves) / n)
     return {
         "prix": median(valeurs),
         "min": min(valeurs),
         "max": max(valeurs),
+        "devise": releves[0].devise or "GNF",
+        "score_confiance": score_moy,
         "nb_releves": n,
         "nb_contributeurs": nb_contrib,
         "date": max(r.date_releve for r in releves),
@@ -619,13 +744,13 @@ def resume_citoyen(produit, jours=30):
     }
 
 
-def par_marche_citoyen(produit, jours=90):
-    """Médiane citoyenne agrégée par marché / commune (jamais par commerçant)."""
+def par_marche_citoyen(produit, jours=90, pays_iso3="GIN"):
+    """Médiane citoyenne agrégée par marché / commune pour un pays donné."""
     depuis = timezone.localdate() - timedelta(days=jours)
-    qs = (
-        ReleveCitoyen.objects.filter(produit=produit, statut="publie", date_releve__gte=depuis)
-        .select_related("lieu")
-    )
+    qs = _filtre_pays_citoyen(
+        ReleveCitoyen.objects.filter(produit=produit, statut="publie", date_releve__gte=depuis),
+        pays_iso3,
+    ).select_related("lieu")
     groupes = {}
     for r in qs:
         nom = r.nom_lieu
@@ -636,6 +761,109 @@ def par_marche_citoyen(produit, jours=90):
     ]
     lignes.sort(key=lambda x: x["prix"])
     return lignes
+
+
+def resume_disponibilite(produit, pays_iso3="GIN", jours=14):
+    """Agrège les signalements de disponibilité avec garde-fou strict : local != national."""
+    code_pays = (pays_iso3 or "GIN").upper()
+    aujourd_hui = timezone.localdate()
+    depuis = aujourd_hui - timedelta(days=jours)
+    depuis_tension = aujourd_hui - timedelta(days=7)
+
+    qs = (
+        _filtre_pays_citoyen(
+            ReleveCitoyen.objects.filter(produit=produit, date_releve__gte=depuis)
+            .exclude(statut__in=("rejete", "aberrant"))
+            .exclude(statut_disponibilite="non_verifie"),
+            code_pays,
+        )
+        .select_related("lieu")
+    )
+    observations = list(qs)
+    if not observations:
+        return {
+            "statut_global": "non_verifie",
+            "portee": "aucune",
+            "nb_observations": 0,
+            "zones": [],
+            "zones_en_tension": [],
+            "avertissement_portee": "",
+        }
+
+    groupes = {}
+    for r in observations:
+        cle_zone = r.nom_lieu.strip().lower()
+        z = groupes.setdefault(cle_zone, {
+            "zone": r.nom_lieu,
+            "nb_total": 0,
+            "nb_rupture": 0,
+            "nb_limitee": 0,
+            "nb_disponible": 0,
+            "contrib_tension": set(),
+        })
+        z["nb_total"] += 1
+        if r.statut_disponibilite == "rupture":
+            z["nb_rupture"] += 1
+            if r.date_releve >= depuis_tension:
+                z["contrib_tension"].add(_cle_contributeur(r))
+        elif r.statut_disponibilite == "limitee":
+            z["nb_limitee"] += 1
+            if r.date_releve >= depuis_tension:
+                z["contrib_tension"].add(_cle_contributeur(r))
+        elif r.statut_disponibilite == "disponible":
+            z["nb_disponible"] += 1
+
+    zones = []
+    zones_en_tension = []
+    for z in groupes.values():
+        nb_ct = len(z["contrib_tension"])
+        en_tension = nb_ct >= SEUIL_RECOUPEMENT
+        if en_tension:
+            statut_z = "rupture" if z["nb_rupture"] >= z["nb_limitee"] else "limitee"
+        elif z["nb_rupture"] or z["nb_limitee"]:
+            statut_z = "a_verifier"
+        else:
+            statut_z = "disponible"
+        entree = {
+            "zone": z["zone"],
+            "nb_total": z["nb_total"],
+            "nb_rupture": z["nb_rupture"],
+            "nb_limitee": z["nb_limitee"],
+            "nb_disponible": z["nb_disponible"],
+            "nb_contributeurs_tension": nb_ct,
+            "en_tension": en_tension,
+            "statut": statut_z,
+        }
+        zones.append(entree)
+        if en_tension:
+            zones_en_tension.append(entree)
+
+    zones.sort(key=lambda x: (not x["en_tension"], -x["nb_contributeurs_tension"], x["zone"]))
+
+    avertissement = ""
+    if len(zones_en_tension) >= 3:
+        portee = "nationale"
+        nb_z_rupture = sum(1 for z in zones_en_tension if z["statut"] == "rupture")
+        statut_global = "rupture" if nb_z_rupture >= 2 else "limitee"
+    elif len(zones_en_tension) >= 1:
+        portee = "locale"
+        statut_global = zones_en_tension[0]["statut"]
+        avertissement = (
+            "Observation locale : une tension signalée sur 1 ou 2 marchés ne constitue pas "
+            "une conclusion nationale."
+        )
+    else:
+        portee = "locale"
+        statut_global = "disponible"
+
+    return {
+        "statut_global": statut_global,
+        "portee": portee,
+        "nb_observations": len(observations),
+        "zones": zones,
+        "zones_en_tension": zones_en_tension,
+        "avertissement_portee": avertissement,
+    }
 
 
 # ---- P3 : Données ouvertes (CSV/JSON) & brouillon « Panier de la ménagère » ----------------

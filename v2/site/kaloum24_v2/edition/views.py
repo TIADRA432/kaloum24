@@ -19,7 +19,17 @@ from kaloum24_v2.galerie.traitement import PhotoRefusee
 from kaloum24_v2.interaction.models import CommentaireArticle
 from kaloum24_v2.news.models import ArticlePage
 from kaloum24_v2.prix import services as prix_services
-from kaloum24_v2.prix.models import Produit, ReleveCitoyen
+from kaloum24_v2.prix.models import (
+    JournalCorrection,
+    Lieu,
+    Observation,
+    Pays,
+    Produit,
+    REGIMES_PRIX,
+    ReleveCitoyen,
+    STATUTS_DISPONIBILITE,
+    SourceDonnee,
+)
 from kaloum24_v2.utils.avis import avertir_equipe
 from kaloum24_v2.utils.models import ArticleTopic, AuthorSnippet
 
@@ -571,37 +581,142 @@ def commentaires(request):
 @editeur_requis
 @require_http_methods(["GET", "POST"])
 def prix_moderation(request):
-    """Modération des relevés de prix citoyens (P2) dans /edition/prix/ (hors /admin/)."""
+    """Modération des relevés citoyens et supervision HORUS (/edition/prix/ & /edition/horus/)."""
     if request.method == "POST":
-        releve = get_object_or_404(ReleveCitoyen.objects.select_related("produit"), pk=request.POST.get("releve_id"))
+        releve = get_object_or_404(ReleveCitoyen.objects.select_related("produit", "pays"), pk=request.POST.get("releve_id"))
         decision = request.POST.get("decision")
+        ancien_statut = releve.statut
         if decision == "confirmer":
             releve.statut = "publie"
             releve.motif_controle = "Confirmé par un éditeur."
-            releve.save(update_fields=["statut", "motif_controle", "modifie_le"])
-            messages.success(request, f"Relevé confirmé : {releve.produit.nom} ({int(releve.prix)} GNF).")
+            releve.modere_par = request.user
+            releve.modere_le = timezone.now()
+            releve.score_confiance = min(100, max(releve.score_confiance, 70) + 15)
+            releve.save(update_fields=["statut", "motif_controle", "modere_par", "modere_le", "score_confiance", "modifie_le"])
+            prix_services.enregistrer_correction(
+                releve, "statut", ancien_statut, "publie", "Confirmation éditoriale HORUS.", auteur=request.user
+            )
+            messages.success(request, f"Relevé confirmé : {releve.produit.nom} ({int(releve.prix)} {releve.devise}).")
         elif decision == "rejeter":
             releve.statut = "rejete"
             releve.motif_controle = "Rejeté par un éditeur."
-            releve.save(update_fields=["statut", "motif_controle", "modifie_le"])
+            releve.modere_par = request.user
+            releve.modere_le = timezone.now()
+            releve.save(update_fields=["statut", "motif_controle", "modere_par", "modere_le", "modifie_le"])
+            prix_services.enregistrer_correction(
+                releve, "statut", ancien_statut, "rejete", "Rejet éditorial HORUS.", auteur=request.user
+            )
             messages.success(request, "Relevé rejeté.")
         return redirect("edition:prix_moderation")
 
     a_examiner = list(
         ReleveCitoyen.objects.filter(statut__in=("a_confirmer", "aberrant"))
-        .select_related("produit", "lieu", "auteur")
+        .select_related("produit", "lieu", "pays", "auteur")
         .order_by("-cree_le")[:60]
     )
     recents = list(
         ReleveCitoyen.objects.filter(statut__in=("publie", "rejete"))
-        .select_related("produit", "lieu")
+        .select_related("produit", "lieu", "pays")
         .order_by("-modifie_le")[:30]
     )
+    pays_actifs = list(Pays.objects.filter(actif=True).exclude(iso3="WLD").order_by("vague", "nom"))
+    produits = list(Produit.objects.exclude(niveau_defaut="international").order_by("ordre", "nom"))
+    sources_officielles = list(SourceDonnee.objects.filter(nature="officielle").order_by("nom"))
+    corrections = list(JournalCorrection.objects.select_related("auteur")[:15])
     return render(request, "edition/prix_moderation.html", {
         "a_examiner": a_examiner,
         "recents": recents,
+        "pays_actifs": pays_actifs,
+        "produits": produits,
+        "sources_officielles": sources_officielles,
+        "regimes_prix": REGIMES_PRIX,
+        "statuts_disponibilite": STATUTS_DISPONIBILITE,
+        "corrections": corrections,
+        "date_defaut": timezone.localdate().isoformat(),
         "est_editeur": True,
     })
+
+
+@never_cache
+@editeur_requis
+@require_POST
+def prix_officiel_saisir(request):
+    """Saisie éditoriale d'un prix officiel (ex. arrêté carburant SONAP/CNH/ONAP/DGH/NPRA) avec audit."""
+    from datetime import date as date_cls
+    from decimal import Decimal, InvalidOperation
+
+    pays_code = (request.POST.get("pays_iso3") or "").strip().upper()
+    produit_id = (request.POST.get("produit_id") or "").strip()
+    source_code = (request.POST.get("source_code") or "").strip()
+    prix_brut = (request.POST.get("prix") or "").strip().replace(" ", "").replace(",", ".")
+    date_brut = (request.POST.get("date_obs") or "").strip()
+    regime = (request.POST.get("regime_prix") or "plafonne").strip()
+    dispo = (request.POST.get("statut_disponibilite") or "disponible").strip()
+    reference = " ".join((request.POST.get("reference") or "").split())[:200]
+
+    pays = Pays.objects.filter(iso3=pays_code, actif=True).exclude(iso3="WLD").first()
+    produit = Produit.objects.filter(pk=produit_id).first() if produit_id.isdigit() else None
+    source = SourceDonnee.objects.filter(code=source_code, nature="officielle").first()
+    try:
+        prix_dec = Decimal(prix_brut)
+    except InvalidOperation:
+        prix_dec = None
+    try:
+        date_mois = date_cls.fromisoformat(date_brut).replace(day=1)
+    except ValueError:
+        date_mois = None
+
+    if not pays or not produit or not source or prix_dec is None or prix_dec <= 0 or not date_mois:
+        messages.error(request, "Saisie officielle incomplète ou invalide.")
+        return redirect("edition:prix_moderation")
+
+    if regime not in {c for c, _ in REGIMES_PRIX}:
+        regime = "plafonne"
+    if dispo not in {c for c, _ in STATUTS_DISPONIBILITE}:
+        dispo = "disponible"
+
+    lieu, _ = Lieu.objects.get_or_create(
+        pays=pays,
+        nom=f"Référence nationale ({pays.nom})",
+        defaults={"region": pays.nom, "type_marche": "national"},
+    )
+    obs, cree = Observation.objects.get_or_create(
+        produit=produit,
+        lieu=lieu,
+        date=date_mois,
+        niveau_prix="detail",
+        defaults={
+            "pays": pays,
+            "source_donnee": source,
+            "source": source.attribution or source.nom,
+            "prix": prix_dec.quantize(Decimal("0.01")),
+            "devise": pays.devise_defaut,
+            "devise_brute": pays.devise_defaut,
+            "prix_brut": prix_dec,
+            "unite_brute": produit.unite,
+            "regime_prix": regime,
+            "statut_disponibilite": dispo,
+            "niveau_confiance": source.fiabilite_defaut,
+            "date_collecte": timezone.localdate(),
+        },
+    )
+    ancien = "" if cree else str(obs.prix)
+    if not cree:
+        obs.prix = prix_dec.quantize(Decimal("0.01"))
+        obs.source_donnee = source
+        obs.source = source.attribution or source.nom
+        obs.regime_prix = regime
+        obs.statut_disponibilite = dispo
+        obs.date_collecte = timezone.localdate()
+        obs.save()
+
+    motif = f"Arrêté officiel {source.code}" + (f" — {reference}" if reference else "")
+    prix_services.enregistrer_correction(obs, "prix", ancien, obs.prix, motif, auteur=request.user)
+    messages.success(
+        request,
+        f"Prix officiel enregistré : {produit.nom} ({pays.nom}) = {obs.prix} {pays.devise_defaut} ({date_mois:%m/%Y}).",
+    )
+    return redirect("edition:prix_moderation")
 
 
 @never_cache

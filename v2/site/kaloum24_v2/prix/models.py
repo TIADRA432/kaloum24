@@ -336,7 +336,32 @@ class ReleveCitoyen(models.Model):
         help_text="Agrégé par marché ou commune (jamais de nom de commerçant ni de boutique).",
     )
     date_releve = models.DateField("date du relevé", default=timezone.localdate)
-    prix = models.DecimalField("prix (GNF)", max_digits=12, decimal_places=2)
+    prix = models.DecimalField("prix normalisé", max_digits=14, decimal_places=2)
+    pays = models.ForeignKey(
+        Pays,
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name="releves_citoyens",
+        verbose_name="pays",
+    )
+    devise = models.CharField("devise", max_length=5, default="GNF")
+    unite_saisie = models.CharField("unité saisie", max_length=30, blank=True, default="")
+    prix_brut = models.DecimalField("prix brut saisi", max_digits=14, decimal_places=2, null=True, blank=True)
+    statut_disponibilite = models.CharField(
+        "disponibilité constatée",
+        max_length=16,
+        choices=STATUTS_DISPONIBILITE,
+        default="disponible",
+        db_index=True,
+    )
+    photo = models.FileField(
+        "photo justificative (WebP)",
+        upload_to="horus/citoyens/%Y/%m/",
+        null=True,
+        blank=True,
+    )
+    score_confiance = models.PositiveSmallIntegerField("score de confiance (0-100)", default=40)
     type_prix = models.CharField("type de prix", max_length=12, choices=TYPES_PRIX_CITOYEN, default="paye")
     etat_produit = models.CharField("état", max_length=12, choices=ETATS_PRODUIT_CITOYEN, default="standard")
     statut = models.CharField(
@@ -355,6 +380,15 @@ class ReleveCitoyen(models.Model):
         related_name="releves_prix",
         editable=False,
     )
+    modere_par = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name="releves_prix_moderes",
+        editable=False,
+    )
+    modere_le = models.DateTimeField("modéré le", null=True, blank=True, editable=False)
     code_suivi = models.CharField("code de suivi", max_length=20, unique=True, null=True, blank=True, editable=False)
     ip_hash = models.CharField(max_length=32, blank=True, editable=False)
     cree_le = models.DateTimeField(auto_now_add=True)
@@ -375,4 +409,4 @@ class ReleveCitoyen(models.Model):
         return self.lieu_libre or "Lieu non précisé"
 
     def __str__(self):
-        return f"{self.produit} · {self.nom_lieu} · {self.prix} GNF ({self.get_statut_display()})"
+        return f"{self.produit} · {self.nom_lieu} · {self.prix} {self.devise} ({self.get_statut_display()})"
