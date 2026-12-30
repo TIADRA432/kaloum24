@@ -362,3 +362,71 @@
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
+
+/* Lot O3 — Courbes SVG pures, indisponibilité honnête & galerie avant/après */
+.k24-obs-unavail {
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--k24-texte-doux);
+}
+.k24-obs-svg-card {
+  margin: 0 0 1.5rem;
+  padding: 1rem 1.2rem;
+  background: var(--k24-surface);
+  border: 1px solid var(--k24-bord);
+  border-radius: var(--k24-rayon);
+}
+.k24-obs-svg {
+  width: 100%;
+  height: auto;
+  display: block;
+  margin: 0.65rem 0 0.45rem;
+}
+.k24-obs-svg__grid {
+  stroke: var(--k24-bord);
+  stroke-width: 1;
+  stroke-dasharray: 4 4;
+}
+.k24-obs-svg__line {
+  fill: none;
+  stroke: var(--k24-indigo);
+  stroke-width: 3;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+.dark .k24-obs-svg__line { stroke: var(--k24-ocre); }
+.k24-obs-svg__dot {
+  fill: var(--k24-ocre);
+  stroke: var(--k24-indigo);
+  stroke-width: 2;
+}
+.dark .k24-obs-svg__dot { stroke: var(--k24-nuit); }
+
+.k24-obs-ba-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.9rem;
+  margin-top: 0.75rem;
+}
+@media (max-width: 640px) {
+  .k24-obs-ba-grid { grid-template-columns: 1fr; }
+}
+.k24-obs-fig {
+  margin: 0.65rem 0 0;
+  background: var(--k24-fond);
+  border: 1px solid var(--k24-bord);
+  border-radius: var(--k24-rayon);
+  overflow: hidden;
+}
+.k24-obs-fig img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.k24-obs-fig figcaption {
+  padding: 0.4rem 0.65rem;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--k24-texte-doux);
+  border-top: 1px solid var(--k24-bord);
+}

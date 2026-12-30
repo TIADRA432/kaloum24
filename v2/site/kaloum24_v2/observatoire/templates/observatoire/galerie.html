@@ -1,0 +1,78 @@
+{% extends "base_page.html" %}
+{% load static %}
+
+{% block og_title %}Galerie des évolutions — Observatoire Kaloum24 Winndere{% endblock %}
+{% block title %}Galerie des évolutions — Observatoire{% endblock title %}
+
+{% block extra_css %}
+    <link rel="stylesheet" type="text/css" href="{% static 'observatoire/observatoire.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="k24-obs-wrap">
+    {% include "observatoire/_nav.html" %}
+
+    <form method="get" class="k24-obs-filters" aria-label="Filtrer la galerie des évolutions">
+        <div class="k24-obs-field">
+            <label for="id_gal_ver">Version</label>
+            <select id="id_gal_ver" name="version">
+                <option value="">Toutes</option>
+                {% for v in versions %}<option value="{{ v.numero }}"{% if filtres.version == v.numero %} selected{% endif %}>v{{ v.numero }}</option>{% endfor %}
+            </select>
+        </div>
+        <div class="k24-obs-field">
+            <label for="id_gal_type">Type</label>
+            <select id="id_gal_type" name="type_media">
+                <option value="">Tous</option>
+                {% for code, lib in types_media %}<option value="{{ code }}"{% if filtres.type_media == code %} selected{% endif %}>{{ lib }}</option>{% endfor %}
+            </select>
+        </div>
+        <button type="submit" class="k24-btn k24-btn--primary">Filtrer</button>
+        {% if filtres.version or filtres.type_media %}
+        <a class="k24-btn k24-btn--secondary" href="{% url 'observatoire:galerie' %}">Réinitialiser</a>
+        {% endif %}
+    </form>
+
+    <h2 class="k24-obs-sec-title"><span>Galerie visuelle des évolutions</span><span class="k24-obs-meta">{{ medias|length }} élément{{ medias|length|pluralize }}</span></h2>
+
+    {% if medias %}
+    <div class="k24-obs-cards">
+        {% for m in medias %}
+        <article class="k24-obs-card k24-obs-card--deploye">
+            <div class="k24-obs-card__head">
+                <span class="k24-obs-pill">{{ m.get_type_media_display }}</span>
+                {% if m.version %}<a class="k24-obs-code" href="{% url 'observatoire:version_detail' m.version.numero %}">v{{ m.version.numero }}</a>{% endif %}
+                {% if m.changement %}<span class="k24-obs-code">{{ m.changement.code }}</span>{% endif %}
+            </div>
+            <h3 class="k24-obs-card__title">{{ m.titre }}</h3>
+            {% if m.legende %}<p class="k24-obs-card__body">{{ m.legende }}</p>{% endif %}
+
+            {% if m.fichier_avant and m.fichier_apres %}
+            <div class="k24-obs-ba-grid">
+                <figure class="k24-obs-fig">
+                    <img src="{{ m.fichier_avant.url }}" alt="{{ m.alt_avant|default:'Avant la mise à jour' }}" loading="lazy">
+                    <figcaption>Avant</figcaption>
+                </figure>
+                <figure class="k24-obs-fig">
+                    <img src="{{ m.fichier_apres.url }}" alt="{{ m.alt_apres|default:'Après la mise à jour' }}" loading="lazy">
+                    <figcaption>Après</figcaption>
+                </figure>
+            </div>
+            {% elif m.fichier_apres %}
+            <figure class="k24-obs-fig">
+                <img src="{{ m.fichier_apres.url }}" alt="{{ m.alt_apres|default:m.titre }}" loading="lazy">
+                <figcaption>Capture vérifiée (WebP sans EXIF)</figcaption>
+            </figure>
+            {% endif %}
+
+            {% if m.url_video %}
+            <p class="k24-mt-sm"><a class="k24-btn k24-btn--secondary" href="{{ m.url_video }}" target="_blank" rel="noopener noreferrer">Voir la démonstration vidéo (lien externe)</a></p>
+            {% endif %}
+        </article>
+        {% endfor %}
+    </div>
+    {% else %}
+    <p class="k24-obs-meta">Aucune capture ou démonstration publiée pour le moment. Les médias ajoutés dans le cockpit privé apparaissent ici après validation.</p>
+    {% endif %}
+</div>
+{% endblock %}

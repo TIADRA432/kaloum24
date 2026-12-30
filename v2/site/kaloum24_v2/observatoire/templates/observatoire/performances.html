@@ -1,0 +1,154 @@
+{% extends "base_page.html" %}
+{% load static %}
+
+{% block og_title %}Observatoire des performances — Kaloum24 Winndere{% endblock %}
+{% block title %}Performances &amp; Audience — Observatoire{% endblock title %}
+
+{% block extra_css %}
+    <link rel="stylesheet" type="text/css" href="{% static 'observatoire/observatoire.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="k24-obs-wrap">
+    {% include "observatoire/_nav.html" %}
+
+    <div class="k24-obs-chips" aria-label="Choisir la période">
+        <a class="k24-obs-chip{% if periode == 7 %} k24-obs-chip--actif{% endif %}" href="{% url 'observatoire:performances' %}?periode=7">7 derniers jours</a>
+        <a class="k24-obs-chip{% if periode == 30 %} k24-obs-chip--actif{% endif %}" href="{% url 'observatoire:performances' %}?periode=30">30 derniers jours</a>
+        <a class="k24-obs-chip{% if periode == 90 %} k24-obs-chip--actif{% endif %}" href="{% url 'observatoire:performances' %}?periode=90">90 derniers jours</a>
+    </div>
+
+    <aside class="k24-obs-notice">
+        <strong>Règle d'honnêteté :</strong> chaque indicateur affiche uniquement une mesure réelle datée et sa source. Tant qu'une source externe (ex. Lighthouse CI ou Google Search Console) n'est pas connectée, l'indicateur reste explicitement marqué <strong>« Indisponible »</strong>.
+    </aside>
+
+    <h2 class="k24-obs-sec-title"><span>Performance Web</span><span class="k24-obs-meta">Période : {{ periode }} j</span></h2>
+    <div class="k24-obs-kpis">
+        {% for c in cartes_perf %}
+        <div class="k24-obs-kpi{% if c.disponible %} k24-obs-kpi--fouta{% endif %}">
+            <span class="k24-obs-kpi__label">{{ c.libelle }}</span>
+            {% if c.disponible %}
+            <span class="k24-obs-kpi__val">{{ c.valeur }}{% if c.unite %} {{ c.unite }}{% endif %}</span>
+            <span class="k24-obs-kpi__sub">{{ c.source }} · {{ c.jour|date:"d/m/Y" }}</span>
+            {% else %}
+            <span class="k24-obs-unavail">Indisponible</span>
+            <span class="k24-obs-kpi__sub">{{ c.source }}</span>
+            {% endif %}
+        </div>
+        {% endfor %}
+    </div>
+
+    {% if courbe_serveur %}
+    <figure class="k24-obs-svg-card">
+        <figcaption class="k24-obs-kpi__label">Évolution du temps de réponse serveur (ms)</figcaption>
+        <svg class="k24-obs-svg" viewBox="0 0 600 180" role="img" aria-label="Courbe du temps de réponse serveur en millisecondes">
+            <line class="k24-obs-svg__grid" x1="32" y1="22" x2="568" y2="22"></line>
+            <line class="k24-obs-svg__grid" x1="32" y1="90" x2="568" y2="90"></line>
+            <line class="k24-obs-svg__grid" x1="32" y1="158" x2="568" y2="158"></line>
+            <polyline class="k24-obs-svg__line" points="{{ courbe_serveur.polyline }}"></polyline>
+            {% for pt in courbe_serveur.points %}
+            <circle class="k24-obs-svg__dot" cx="{{ pt.x }}" cy="{{ pt.y }}" r="4"><title>{{ pt.label }} : {{ pt.valeur }} {{ courbe_serveur.unite }}</title></circle>
+            {% endfor %}
+        </svg>
+        <p class="k24-obs-meta">{{ courbe_serveur.premier_label }} → {{ courbe_serveur.dernier_label }} · Min : {{ courbe_serveur.min_val }} ms · Max : {{ courbe_serveur.max_val }} ms</p>
+    </figure>
+    {% endif %}
+
+    <h2 class="k24-obs-sec-title"><span>Disponibilité</span></h2>
+    <div class="k24-obs-kpis">
+        <div class="k24-obs-kpi{% if uptime_pct is not None %} k24-obs-kpi--fouta{% endif %}">
+            <span class="k24-obs-kpi__label">Uptime mesuré ({{ periode }} j)</span>
+            {% if uptime_pct is not None %}
+            <span class="k24-obs-kpi__val">{{ uptime_pct }} %</span>
+            <span class="k24-obs-kpi__sub">Sur {{ total_sondes }} sonde(s) réelle(s)</span>
+            {% else %}
+            <span class="k24-obs-unavail">Indisponible</span>
+            <span class="k24-obs-kpi__sub">Aucune sonde sur la période</span>
+            {% endif %}
+        </div>
+        <div class="k24-obs-kpi">
+            <span class="k24-obs-kpi__label">Incidents publics ({{ periode }} j)</span>
+            <span class="k24-obs-kpi__val">{{ nb_incidents }}</span>
+            <span class="k24-obs-kpi__sub">{% if duree_moy_inc is not None %}Durée moyenne : {{ duree_moy_inc }} min{% else %}Aucun incident résolu mesuré{% endif %}</span>
+        </div>
+    </div>
+
+    <h2 class="k24-obs-sec-title"><span>Audience first-party</span><span class="k24-obs-meta">Sans cookie tiers</span></h2>
+    {% if audience_disponible %}
+    <div class="k24-obs-kpis">
+        <div class="k24-obs-kpi k24-obs-kpi--accent">
+            <span class="k24-obs-kpi__label">Pages vues ({{ periode }} j)</span>
+            <span class="k24-obs-kpi__val">{{ audience_vues }}</span>
+            <span class="k24-obs-kpi__sub">Mesure first-party Kaloum24</span>
+        </div>
+        <div class="k24-obs-kpi">
+            <span class="k24-obs-kpi__label">Lectures complètes</span>
+            <span class="k24-obs-kpi__val">{{ audience_lus_100 }}</span>
+            <span class="k24-obs-kpi__sub">Atteintes à 100 %</span>
+        </div>
+        <div class="k24-obs-kpi">
+            <span class="k24-obs-kpi__label">Partages enregistrés</span>
+            <span class="k24-obs-kpi__val">{{ audience_partages }}</span>
+            <span class="k24-obs-kpi__sub">Boutons de partage</span>
+        </div>
+    </div>
+
+    {% if courbe_audience %}
+    <figure class="k24-obs-svg-card">
+        <figcaption class="k24-obs-kpi__label">Évolution journalière des pages vues (first-party)</figcaption>
+        <svg class="k24-obs-svg" viewBox="0 0 600 180" role="img" aria-label="Courbe des pages vues par jour">
+            <line class="k24-obs-svg__grid" x1="32" y1="22" x2="568" y2="22"></line>
+            <line class="k24-obs-svg__grid" x1="32" y1="90" x2="568" y2="90"></line>
+            <line class="k24-obs-svg__grid" x1="32" y1="158" x2="568" y2="158"></line>
+            <polyline class="k24-obs-svg__line" points="{{ courbe_audience.polyline }}"></polyline>
+            {% for pt in courbe_audience.points %}
+            <circle class="k24-obs-svg__dot" cx="{{ pt.x }}" cy="{{ pt.y }}" r="4"><title>{{ pt.label }} : {{ pt.valeur }} vues</title></circle>
+            {% endfor %}
+        </svg>
+        <p class="k24-obs-meta">{{ courbe_audience.premier_label }} → {{ courbe_audience.dernier_label }} · Min : {{ courbe_audience.min_val }} · Max : {{ courbe_audience.max_val }} vues/jour</p>
+    </figure>
+    {% endif %}
+
+    {% if top_pages %}
+    <div class="k24-table-wrap k24-mt-1">
+        <table class="k24-obs-table">
+            <thead>
+                <tr>
+                    <th>Page</th>
+                    <th>Vues</th>
+                    <th>Partages</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for p in top_pages %}
+                <tr>
+                    <td><strong>{{ p.titre|default:p.chemin }}</strong><br><span class="k24-obs-meta"><code>{{ p.chemin }}</code></span></td>
+                    <td class="k24-obs-num">{{ p.total_vues }}</td>
+                    <td class="k24-obs-num">{{ p.total_partages }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% endif %}
+    {% else %}
+    <p class="k24-obs-meta"><strong>Indisponible :</strong> aucune mesure d'audience first-party enregistrée sur les {{ periode }} derniers jours.</p>
+    {% endif %}
+
+    <h2 class="k24-obs-sec-title"><span>SEO</span><span class="k24-obs-meta">Google Search Console</span></h2>
+    <div class="k24-obs-kpis">
+        {% for c in cartes_seo %}
+        <div class="k24-obs-kpi{% if c.disponible %} k24-obs-kpi--fouta{% endif %}">
+            <span class="k24-obs-kpi__label">{{ c.libelle }}</span>
+            {% if c.disponible %}
+            <span class="k24-obs-kpi__val">{{ c.valeur }}{% if c.unite %} {{ c.unite }}{% endif %}</span>
+            <span class="k24-obs-kpi__sub">{{ c.source }} · {{ c.jour|date:"d/m/Y" }}</span>
+            {% else %}
+            <span class="k24-obs-unavail">Indisponible</span>
+            <span class="k24-obs-kpi__sub">{{ c.source }}</span>
+            {% endif %}
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

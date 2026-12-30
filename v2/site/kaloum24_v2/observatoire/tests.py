@@ -13,6 +13,8 @@ from .models import (
     ElementRoadmap,
     EntreeChangement,
     IncidentService,
+    MediaEvolution,
+    SnapshotMetrique,
     SondeService,
     VersionPlateforme,
     cle_semver,
@@ -438,3 +440,175 @@ class ObservatoireO2Tests(TestCase):
         r_sw = self.client.get(reverse("sw"))
         self.assertEqual(r_sw.status_code, 200)
         self.assertContains(r_sw, r"/^\/evolutions\/statut\//")
+
+
+class ObservatoireO3Tests(TestCase):
+    def setUp(self):
+        from django.contrib.auth import get_user_model
+        from kaloum24_v2.compte.models import ProfilMembre
+
+        User = get_user_model()
+        self.contrib = User.objects.create_user(
+            username="o3_contrib",
+            email="o3_contrib@example.org",
+            password="MotDePasseTresRobuste2026!",
+            is_staff=False,
+            is_superuser=False,
+        )
+        ProfilMembre.objects.create(
+            user=self.contrib,
+            nom_public="Contributeur O3",
+            role="contributeur",
+            email_verifie=True,
+            email_verifie_le=timezone.now(),
+        )
+        self.editeur = User.objects.create_user(
+            username="o3_editeur",
+            email="o3_editeur@example.org",
+            password="MotDePasseTresRobuste2026!",
+            is_staff=False,
+            is_superuser=False,
+        )
+        ProfilMembre.objects.create(
+            user=self.editeur,
+            nom_public="Éditeur O3",
+            role="editeur",
+            email_verifie=True,
+            email_verifie_le=timezone.now(),
+        )
+
+    def test_performances_zero_donnee_inventee(self):
+        r = self.client.get(reverse("observatoire:performances"))
+        self.assertEqual(r.status_code, 200)
+        html = r.content.decode("utf-8")
+        main_part = html.split("<main", 1)[1].split("</main>", 1)[0]
+        self.assertIn("Indisponible", main_part)
+        self.assertNotIn("<svg", main_part)
+        self.assertNotIn('style="', main_part)
+
+    def test_performances_donnees_reelles_audience_et_cwv(self):
+        from kaloum24_v2.audience.models import MesurePageJour
+
+        auj = timezone.localdate()
+        for delta, vues in ((2, 12), (1, 18), (0, 25)):
+            MesurePageJour.objects.create(
+                jour=auj - timedelta(days=delta),
+                chemin="/actualites/test-o3/",
+                titre="Article O3",
+                vues=vues,
+                lus_100=5,
+                partages=2,
+            )
+        SnapshotMetrique.objects.create(
+            jour=auj,
+            famille="perf",
+            cle="lcp_ms",
+            libelle="LCP",
+            valeur=1420.0,
+            unite="ms",
+            source="lighthouse",
+            fiabilite="mesure",
+            visibilite="public",
+        )
+        SnapshotMetrique.objects.create(
+            jour=auj,
+            famille="seo",
+            cle="clics",
+            libelle="Clics privés",
+            valeur=876543.0,
+            source="gsc",
+            fiabilite="mesure",
+            visibilite="interne",
+        )
+        out = StringIO()
+        call_command("synchroniser_metriques", stdout=out)
+        self.assertIn("3 audience", out.getvalue())
+
+        r = self.client.get(reverse("observatoire:performances"), {"periode": "30"})
+        self.assertEqual(r.status_code, 200)
+        self.assertContains(r, "1420 ms")
+        self.assertContains(r, "55")
+        self.assertContains(r, "Article O3")
+        self.assertContains(r, "<svg")
+        main_part = r.content.decode("utf-8").split("<main", 1)[1].split("</main>", 1)[0]
+        self.assertNotIn("876543", main_part)
+        self.assertContains(r, "Source non connectée")
+
+    def test_galerie_evolutions_webp_sans_exif_et_etancheite(self):
+        import io
+        import tempfile
+        from django.core.files.uploadedfile import SimpleUploadedFile
+        from PIL import Image
+
+        with tempfile.TemporaryDirectory() as tmpdir:
+            with override_settings(MEDIA_ROOT=tmpdir):
+                img = Image.new("RGB", (400, 300), color=(30, 43, 99))
+                exif = img.getexif()
+                exif[271] = "TestPhoneEXIF"  # Tag Make
+                buf = io.BytesIO()
+                img.save(buf, format="JPEG", exif=exif)
+                fichier = SimpleUploadedFile("avant.jpg", buf.getvalue(), content_type="image/jpeg")
+
+                self.client.force_login(self.editeur)
+                r = self.client.post(
+                    reverse("edition:observatoire_media"),
+                    {
+                        "action": "creer",
+                        "titre": "Refonte header O3",
+                        "type_media": "capture",
+                        "fichier_apres": fichier,
+                        "legende": "Nouvelle barre",
+                    },
+                    follow=True,
+                )
+                self.assertEqual(r.status_code, 200)
+                media = MediaEvolution.objects.get(titre="Refonte header O3")
+                self.assertEqual(media.visibilite, "interne")
+                self.assertTrue(media.fichier_apres.name.endswith(".webp"))
+
+                with Image.open(media.fichier_apres.path) as out_im:
+                    self.assertEqual(out_im.format, "WEBP")
+                    self.assertEqual(len(out_im.getexif()), 0)
+
+                # Invisible tant que interne
+                r_gal_priv = self.client.get(reverse("observatoire:galerie"))
+                self.assertNotContains(r_gal_priv, "Refonte header O3")
+
+                # Passage en public -> visible sans style inline
+                self.client.post(
+                    reverse("edition:observatoire_media"),
+                    {"action": "visibilite", "media_id": media.pk, "visibilite": "public"},
+                )
+                r_gal_pub = self.client.get(reverse("observatoire:galerie"))
+                self.assertEqual(r_gal_pub.status_code, 200)
+                self.assertContains(r_gal_pub, "Refonte header O3")
+                html = r_gal_pub.content.decode("utf-8")
+                main_part = html.split("<main", 1)[1].split("</main>", 1)[0]
+                self.assertNotIn('style="', main_part)
+
+    def test_cockpit_metriques_permissions_et_actions(self):
+        url = reverse("edition:observatoire_metriques")
+        self.assertEqual(self.client.post(url, {"action": "synchroniser"}).status_code, 302)
+
+        self.client.force_login(self.contrib)
+        self.assertEqual(self.client.post(url, {"action": "synchroniser"}).status_code, 403)
+
+        self.client.force_login(self.editeur)
+        r = self.client.post(
+            url,
+            {
+                "action": "enregistrer",
+                "jour": timezone.localdate().isoformat(),
+                "famille": "seo",
+                "cle": "pages_indexees",
+                "valeur": "124",
+                "unite": "",
+                "source": "gsc",
+                "visibilite": "public",
+            },
+            follow=True,
+        )
+        self.assertEqual(r.status_code, 200)
+        self.assertTrue(
+            SnapshotMetrique.objects.filter(cle="pages_indexees", valeur=124.0, source="gsc").exists()
+        )

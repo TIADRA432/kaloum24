@@ -26,5 +26,7 @@ urlpatterns = [
     path("observatoire/incident/", views_observatoire.gerer_incident, name="observatoire_incident"),
     path("observatoire/changement/", views_observatoire.gerer_changement, name="observatoire_changement"),
     path("observatoire/version/", views_observatoire.basculer_visibilite_version, name="observatoire_version"),
+    path("observatoire/metriques/", views_observatoire.gerer_metriques, name="observatoire_metriques"),
+    path("observatoire/media/", views_observatoire.gerer_media, name="observatoire_media"),
     path("signaler/<int:article_id>/", views.signaler_article, name="signaler_article"),
 ]
