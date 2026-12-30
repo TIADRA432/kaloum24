@@ -9,12 +9,16 @@ from django.urls import reverse
 from django.utils import timezone
 
 from .models import (
+    ComposantService,
     ElementRoadmap,
     EntreeChangement,
+    IncidentService,
+    SondeService,
     VersionPlateforme,
     cle_semver,
 )
 from .services import versions_publiques
+from .sondes import initialiser_composants
 
 
 class ObservatoireO1Tests(TestCase):
@@ -100,7 +104,7 @@ class ObservatoireO1Tests(TestCase):
         call_command("initialiser_observatoire", stdout=StringIO())
         r = self.client.get(reverse("observatoire:accueil"))
         self.assertEqual(r.status_code, 200)
-        self.assertContains(r, "Non surveillé (sondes prévues au Lot O2)")
+        self.assertContains(r, "Aucun composant n&#x27;est encore surveillé par une sonde récente.")
         self.assertNotContains(r, "Tous les services sont opérationnels")
         self.assertContains(r, "v1.5.0")
 
@@ -255,3 +259,182 @@ class ObservatoireO1Tests(TestCase):
         self.assertContains(r_rm, "Fonction planifiée test")
         self.assertNotContains(r_rm, "Fonction déployée test")
         self.assertContains(r_rm, "50 %")
+
+
+class ObservatoireO2Tests(TestCase):
+    def setUp(self):
+        from django.contrib.auth import get_user_model
+        from kaloum24_v2.compte.models import ProfilMembre
+
+        User = get_user_model()
+        self.contrib = User.objects.create_user(
+            username="o2_contrib",
+            email="o2_contrib@example.org",
+            password="MotDePasseTresRobuste2026!",
+            is_staff=False,
+            is_superuser=False,
+        )
+        ProfilMembre.objects.create(
+            user=self.contrib,
+            nom_public="Contributeur O2",
+            role="contributeur",
+            email_verifie=True,
+            email_verifie_le=timezone.now(),
+        )
+        self.editeur = User.objects.create_user(
+            username="o2_editeur",
+            email="o2_editeur@example.org",
+            password="MotDePasseTresRobuste2026!",
+            is_staff=False,
+            is_superuser=False,
+        )
+        ProfilMembre.objects.create(
+            user=self.editeur,
+            nom_public="Éditeur O2",
+            role="editeur",
+            email_verifie=True,
+            email_verifie_le=timezone.now(),
+        )
+
+    def test_statut_honnete_sans_sonde_et_sonde_perimee(self):
+        initialiser_composants()
+        self.assertEqual(ComposantService.objects.count(), 9)
+        comp = ComposantService.objects.get(slug="base-donnees")
+        self.assertEqual(comp.statut_effectif(), "non_surveille")
+
+        # Sonde périmée (> 24h) => retombe honnêtement à non_surveille
+        comp.statut_courant = "operationnel"
+        comp.est_surveille = True
+        comp.derniere_sonde_le = timezone.now() - timedelta(hours=30)
+        comp.save()
+        self.assertEqual(comp.statut_effectif(), "non_surveille")
+
+        # Sonde récente => operationnel
+        comp.derniere_sonde_le = timezone.now() - timedelta(minutes=5)
+        comp.save()
+        self.assertEqual(comp.statut_effectif(), "operationnel")
+
+    def test_commande_verifier_services_reelle_et_maintenance(self):
+        initialiser_composants()
+        comp_maint = ComposantService.objects.get(slug="recherche")
+        comp_maint.statut_courant = "maintenance"
+        comp_maint.est_surveille = True
+        comp_maint.save()
+
+        out = StringIO()
+        call_command("verifier_services", stdout=out)
+
+        bdd = ComposantService.objects.get(slug="base-donnees")
+        self.assertEqual(bdd.statut_courant, "operationnel")
+        self.assertTrue(bdd.est_surveille)
+        self.assertIsNotNone(bdd.derniere_latence_ms)
+        self.assertTrue(SondeService.objects.filter(composant=bdd).exists())
+
+        ext = ComposantService.objects.get(slug="services-externes")
+        self.assertEqual(ext.statut_courant, "non_surveille")
+
+        comp_maint.refresh_from_db()
+        self.assertEqual(comp_maint.statut_courant, "maintenance")
+
+    def test_page_publique_statut_et_etancheite_incidents(self):
+        initialiser_composants()
+        bdd = ComposantService.objects.get(slug="base-donnees")
+        IncidentService.objects.create(
+            composant=bdd,
+            titre="Incident public test",
+            gravite="mineur",
+            statut="en_cours",
+            visibilite="public",
+            resume_public="Ralentissement ponctuel constaté.",
+            postmortem_prive="SENTINELLE_POSTMORTEM_999",
+        )
+        IncidentService.objects.create(
+            composant=bdd,
+            titre="SENTINELLE_INCIDENT_INTERNE_888",
+            gravite="critique",
+            statut="en_cours",
+            visibilite="interne",
+        )
+
+        r = self.client.get(reverse("observatoire:statut"))
+        self.assertEqual(r.status_code, 200)
+        self.assertIn("no-cache", r.get("Cache-Control", ""))
+        self.assertContains(r, "Incident public test")
+        self.assertContains(r, "Ralentissement ponctuel constaté.")
+        self.assertNotContains(r, "SENTINELLE_POSTMORTEM_999")
+        self.assertNotContains(r, "SENTINELLE_INCIDENT_INTERNE_888")
+        html = r.content.decode("utf-8")
+        main_part = html.split("<main", 1)[1].split("</main>", 1)[0]
+        self.assertNotIn('style="', main_part)
+
+    def test_cockpit_prive_permissions_et_actions(self):
+        url = reverse("edition:observatoire")
+        # Anonyme -> redirection connexion
+        r_anon = self.client.get(url)
+        self.assertEqual(r_anon.status_code, 302)
+        self.assertIn("/compte/", r_anon["Location"])
+
+        # Contributeur simple non-éditeur -> 403
+        self.client.force_login(self.contrib)
+        self.assertEqual(self.client.get(url).status_code, 403)
+
+        # Éditeur is_staff=False -> 200, noindex, no-cache
+        self.client.force_login(self.editeur)
+        r_ed = self.client.get(url)
+        self.assertEqual(r_ed.status_code, 200)
+        self.assertContains(r_ed, 'noindex, nofollow')
+        self.assertIn("no-cache", r_ed.get("Cache-Control", ""))
+
+        # Lancer les sondes réelles depuis le cockpit
+        r_s = self.client.post(reverse("edition:observatoire_sonder"), follow=True)
+        self.assertEqual(r_s.status_code, 200)
+        self.assertEqual(ComposantService.objects.get(slug="base-donnees").statut_courant, "operationnel")
+
+        # Basculer maintenance
+        comp = ComposantService.objects.get(slug="publication")
+        self.client.post(
+            reverse("edition:observatoire_maintenance"),
+            {"composant_id": comp.pk, "action": "activer"},
+        )
+        comp.refresh_from_db()
+        self.assertEqual(comp.statut_courant, "maintenance")
+
+        # Créer & résoudre un incident
+        self.client.post(
+            reverse("edition:observatoire_incident"),
+            {
+                "action": "creer",
+                "titre": "Test incident cockpit",
+                "composant_id": comp.pk,
+                "gravite": "mineur",
+                "statut": "en_cours",
+                "visibilite": "interne",
+                "postmortem_prive": "Trace privée cockpit",
+            },
+        )
+        inc = IncidentService.objects.get(titre="Test incident cockpit")
+        self.client.post(
+            reverse("edition:observatoire_incident"),
+            {"action": "statut", "incident_id": inc.pk, "statut": "resolu"},
+        )
+        inc.refresh_from_db()
+        self.assertEqual(inc.statut, "resolu")
+        self.assertIsNotNone(inc.resolu_le)
+
+        # Créer un changement K24-CHANGE-XXX
+        self.client.post(
+            reverse("edition:observatoire_changement"),
+            {
+                "action": "creer",
+                "description_courte": "Changement créé depuis cockpit",
+                "categorie": "maintenance",
+                "statut": "propose",
+                "visibilite": "interne",
+            },
+        )
+        self.assertTrue(EntreeChangement.objects.filter(description_courte="Changement créé depuis cockpit", code__startswith="K24-CHANGE-").exists())
+
+    def test_sw_exclut_evolutions_statut(self):
+        r_sw = self.client.get(reverse("sw"))
+        self.assertEqual(r_sw.status_code, 200)
+        self.assertContains(r_sw, r"/^\/evolutions\/statut\//")

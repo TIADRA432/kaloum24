@@ -1,0 +1,331 @@
+{% extends "edition/base_edition.html" %}
+{% load static %}
+
+{% block og_title %}Observatoire interne — Espace éditorial Kaloum24{% endblock %}
+{% block title %}Observatoire interne{% endblock title %}
+
+{% block edition_content %}
+<div class="k24-cpt-entete">
+    <div>
+        <h1 class="rp-titre k24-mb-0">Observatoire &amp; Supervision interne</h1>
+        <p class="rp-intro k24-m-0">Cockpit privé (<code>noindex</code>). Aucune information interne (post-mortem, sauvegarde, rollback, Confluence) n'est exposée sur <code>/evolutions/</code>.</p>
+    </div>
+    <div class="k24-ed-actions">
+        <a class="k24-cpt-btn-sec" href="{% url 'observatoire:statut' %}">Vue publique statut</a>
+        <form method="post" action="{% url 'edition:observatoire_sonder' %}" class="k24-inline-form">
+            {% csrf_token %}
+            <button type="submit" class="k24-cpt-btn">Lancer les sondes réelles</button>
+        </form>
+    </div>
+</div>
+
+<section class="k24-cpt-bloc">
+    <h2>État des 9 composants</h2>
+    <div class="k24-table-wrap">
+        <table class="k24-ed-table">
+            <thead>
+                <tr>
+                    <th>Composant</th>
+                    <th>Statut effectif</th>
+                    <th>Latence</th>
+                    <th>Dernière sonde</th>
+                    <th>Maintenance</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for c in composants %}
+                <tr>
+                    <td><strong>{{ c.nom }}</strong><br><small><code>{{ c.slug }}</code></small></td>
+                    <td>{{ c.libelle_eff }}</td>
+                    <td>{% if c.derniere_latence_ms is not None %}{{ c.derniere_latence_ms }} ms{% else %}—{% endif %}</td>
+                    <td>{% if c.derniere_sonde_le %}{{ c.derniere_sonde_le|date:"d/m/Y H:i" }}{% else %}Jamais{% endif %}</td>
+                    <td>
+                        <form method="post" action="{% url 'edition:observatoire_maintenance' %}" class="k24-inline-form">
+                            {% csrf_token %}
+                            <input type="hidden" name="composant_id" value="{{ c.pk }}">
+                            {% if c.statut_courant == "maintenance" %}
+                            <button type="submit" name="action" value="desactiver" class="k24-cpt-btn-sec">Sortir de maintenance</button>
+                            {% else %}
+                            <button type="submit" name="action" value="activer" class="k24-cpt-btn-sec">Mettre en maintenance</button>
+                            {% endif %}
+                        </form>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+
+<section class="k24-cpt-bloc">
+    <h2>Incidents ({{ incidents|length }})</h2>
+    <form method="post" action="{% url 'edition:observatoire_incident' %}" class="k24-cpt-form">
+        {% csrf_token %}
+        <input type="hidden" name="action" value="creer">
+        <div class="k24-cpt-grille">
+            <div class="k24-cpt-champ">
+                <label for="inc-titre">Titre de l'incident</label>
+                <input id="inc-titre" name="titre" type="text" required maxlength="180" placeholder="ex. Latence élevée base de données">
+            </div>
+            <div class="k24-cpt-champ">
+                <label for="inc-comp">Composant</label>
+                <select id="inc-comp" name="composant_id">
+                    <option value="">— Global —</option>
+                    {% for c in composants %}
+                    <option value="{{ c.pk }}">{{ c.nom }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+        </div>
+        <div class="k24-cpt-grille">
+            <div class="k24-cpt-champ">
+                <label for="inc-grav">Gravité</label>
+                <select id="inc-grav" name="gravite">
+                    {% for code, lib in gravites %}<option value="{{ code }}">{{ lib }}</option>{% endfor %}
+                </select>
+            </div>
+            <div class="k24-cpt-champ">
+                <label for="inc-stat">Statut</label>
+                <select id="inc-stat" name="statut">
+                    {% for code, lib in statuts_incident %}<option value="{{ code }}">{{ lib }}</option>{% endfor %}
+                </select>
+            </div>
+            <div class="k24-cpt-champ">
+                <label for="inc-vis">Visibilité</label>
+                <select id="inc-vis" name="visibilite">
+                    <option value="interne" selected>Interne uniquement</option>
+                    <option value="public">Public</option>
+                </select>
+            </div>
+        </div>
+        <div class="k24-cpt-champ">
+            <label for="inc-res">Résumé public (affiché si visibilité = Public)</label>
+            <textarea id="inc-res" name="resume_public" rows="2"></textarea>
+        </div>
+        <div class="k24-cpt-champ">
+            <label for="inc-pm">Post-mortem interne (privé — jamais public)</label>
+            <textarea id="inc-pm" name="postmortem_prive" rows="2"></textarea>
+        </div>
+        <button type="submit" class="k24-cpt-btn">Déclarer l'incident</button>
+    </form>
+
+    {% if incidents %}
+    <div class="k24-table-wrap k24-mt-1">
+        <table class="k24-ed-table">
+            <thead>
+                <tr>
+                    <th>Incident &amp; post-mortem (privé)</th>
+                    <th>Statut &amp; visibilité</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for inc in incidents %}
+                <tr>
+                    <td>
+                        <strong>{{ inc.titre }}</strong> ({{ inc.get_gravite_display }})
+                        {% if inc.composant %}<br><small>{{ inc.composant.nom }}</small>{% endif %}
+                        {% if inc.postmortem_prive %}<br><small><em>Post-mortem :</em> {{ inc.postmortem_prive }}</small>{% endif %}
+                    </td>
+                    <td>{{ inc.get_statut_display }} · {{ inc.get_visibilite_display }}</td>
+                    <td>
+                        <div class="k24-ed-actions">
+                            {% if inc.statut != "resolu" %}
+                            <form method="post" action="{% url 'edition:observatoire_incident' %}" class="k24-inline-form">
+                                {% csrf_token %}
+                                <input type="hidden" name="action" value="statut">
+                                <input type="hidden" name="incident_id" value="{{ inc.pk }}">
+                                <button type="submit" name="statut" value="resolu" class="k24-cpt-btn-sec">Marquer résolu</button>
+                            </form>
+                            {% endif %}
+                            <form method="post" action="{% url 'edition:observatoire_incident' %}" class="k24-inline-form">
+                                {% csrf_token %}
+                                <input type="hidden" name="action" value="visibilite">
+                                <input type="hidden" name="incident_id" value="{{ inc.pk }}">
+                                {% if inc.visibilite == "public" %}
+                                <button type="submit" name="visibilite" value="interne" class="k24-cpt-btn-sec">Passer interne</button>
+                                {% else %}
+                                <button type="submit" name="visibilite" value="public" class="k24-cpt-btn-sec">Publier</button>
+                                {% endif %}
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% endif %}
+</section>
+
+<section class="k24-cpt-bloc">
+    <h2>Journal technique complet ({{ changements|length }})</h2>
+    <form method="post" action="{% url 'edition:observatoire_changement' %}" class="k24-cpt-form">
+        {% csrf_token %}
+        <input type="hidden" name="action" value="creer">
+        <div class="k24-cpt-champ">
+            <label for="ch-desc">Description courte</label>
+            <input id="ch-desc" name="description_courte" type="text" required maxlength="240" placeholder="ex. Ajout de la sonde Render">
+        </div>
+        <div class="k24-cpt-grille">
+            <div class="k24-cpt-champ">
+                <label for="ch-ver">Version</label>
+                <select id="ch-ver" name="version_id">
+                    <option value="">— Non rattachée —</option>
+                    {% for v in versions %}<option value="{{ v.pk }}">v{{ v.numero }}</option>{% endfor %}
+                </select>
+            </div>
+            <div class="k24-cpt-champ">
+                <label for="ch-cat">Catégorie</label>
+                <select id="ch-cat" name="categorie">
+                    {% for code, lib in categories %}<option value="{{ code }}">{{ lib }}</option>{% endfor %}
+                </select>
+            </div>
+            <div class="k24-cpt-champ">
+                <label for="ch-stat">Statut</label>
+                <select id="ch-stat" name="statut">
+                    {% for code, lib in statuts_changement %}<option value="{{ code }}">{{ lib }}</option>{% endfor %}
+                </select>
+            </div>
+            <div class="k24-cpt-champ">
+                <label for="ch-vis">Visibilité</label>
+                <select id="ch-vis" name="visibilite">
+                    {% for code, lib in visibilites %}<option value="{{ code }}"{% if code == "brouillon" %} selected{% endif %}>{{ lib }}</option>{% endfor %}
+                </select>
+            </div>
+        </div>
+        <div class="k24-cpt-grille">
+            <div class="k24-cpt-champ">
+                <label for="ch-date">Date</label>
+                <input id="ch-date" name="date_changement" type="date" value="{{ date_defaut }}">
+            </div>
+            <div class="k24-cpt-champ">
+                <label for="ch-resp">Responsable</label>
+                <input id="ch-resp" name="responsable" type="text" maxlength="120" placeholder="ex. Équipe Kaloum24">
+            </div>
+        </div>
+        <div class="k24-cpt-grille">
+            <div class="k24-cpt-champ">
+                <label for="ch-bkp">Référence sauvegarde (privé)</label>
+                <input id="ch-bkp" name="sauvegarde_ref" type="text" maxlength="200">
+            </div>
+            <div class="k24-cpt-champ">
+                <label for="ch-conf">Lien Confluence (privé)</label>
+                <input id="ch-conf" name="url_confluence" type="url" maxlength="300">
+            </div>
+        </div>
+        <div class="k24-cpt-champ">
+            <label for="ch-rb">Procédure de rollback (privé)</label>
+            <textarea id="ch-rb" name="procedure_rollback" rows="2"></textarea>
+        </div>
+        <button type="submit" class="k24-cpt-btn">Enregistrer le changement</button>
+    </form>
+
+    <div class="k24-table-wrap k24-mt-1">
+        <table class="k24-ed-table">
+            <thead>
+                <tr>
+                    <th>Code</th>
+                    <th>Description &amp; traçabilité interne</th>
+                    <th>Visibilité</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for ch in changements %}
+                <tr>
+                    <td><code>{{ ch.code }}</code><br><small>{{ ch.date_changement|date:"d/m/Y" }}</small></td>
+                    <td>
+                        <strong>{{ ch.description_courte }}</strong>
+                        {% if ch.sauvegarde_ref %}<br><small>Sauvegarde : {{ ch.sauvegarde_ref }}</small>{% endif %}
+                        {% if ch.procedure_rollback %}<br><small>Rollback : {{ ch.procedure_rollback }}</small>{% endif %}
+                    </td>
+                    <td>{{ ch.get_visibilite_display }}</td>
+                    <td>
+                        <form method="post" action="{% url 'edition:observatoire_changement' %}" class="k24-ed-actions">
+                            {% csrf_token %}
+                            <input type="hidden" name="action" value="visibilite">
+                            <input type="hidden" name="changement_id" value="{{ ch.pk }}">
+                            {% if ch.visibilite == "public" %}
+                            <button type="submit" name="visibilite" value="interne" class="k24-cpt-btn-sec">Passer interne</button>
+                            {% else %}
+                            <button type="submit" name="visibilite" value="public" class="k24-cpt-btn-sec">Publier</button>
+                            {% endif %}
+                        </form>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+
+<section class="k24-cpt-bloc">
+    <h2>Versions ({{ versions|length }})</h2>
+    <div class="k24-table-wrap">
+        <table class="k24-ed-table">
+            <thead>
+                <tr>
+                    <th>Version</th>
+                    <th>Titre &amp; notes internes</th>
+                    <th>Visibilité</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for v in versions %}
+                <tr>
+                    <td><code>v{{ v.numero }}</code></td>
+                    <td>
+                        <strong>{{ v.titre }}</strong>
+                        {% if v.notes_techniques_privees %}<br><small>{{ v.notes_techniques_privees }}</small>{% endif %}
+                    </td>
+                    <td>{{ v.get_visibilite_display }}</td>
+                    <td>
+                        <form method="post" action="{% url 'edition:observatoire_version' %}" class="k24-inline-form">
+                            {% csrf_token %}
+                            <input type="hidden" name="version_id" value="{{ v.pk }}">
+                            {% if v.visibilite == "public" %}
+                            <button type="submit" name="visibilite" value="interne" class="k24-cpt-btn-sec">Passer interne</button>
+                            {% else %}
+                            <button type="submit" name="visibilite" value="public" class="k24-cpt-btn-sec">Publier</button>
+                            {% endif %}
+                        </form>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+
+{% if dernieres_sondes %}
+<section class="k24-cpt-bloc">
+    <h2>Dernières sondes enregistrées ({{ dernieres_sondes|length }})</h2>
+    <div class="k24-table-wrap">
+        <table class="k24-ed-table">
+            <thead>
+                <tr>
+                    <th>Date</th>
+                    <th>Composant</th>
+                    <th>Statut</th>
+                    <th>Latence</th>
+                    <th>Message</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for s in dernieres_sondes %}
+                <tr>
+                    <td>{{ s.verifie_le|date:"d/m/Y H:i:s" }}</td>
+                    <td>{{ s.composant.nom }}</td>
+                    <td>{{ s.get_statut_display }}</td>
+                    <td>{% if s.latence_ms is not None %}{{ s.latence_ms }} ms{% else %}—{% endif %}</td>
+                    <td>{{ s.message_court }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+{% endif %}
+{% endblock %}

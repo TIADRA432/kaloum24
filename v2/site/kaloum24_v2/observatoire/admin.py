@@ -1,6 +1,13 @@
 from django.contrib import admin
 
-from .models import ElementRoadmap, EntreeChangement, VersionPlateforme
+from .models import (
+    ComposantService,
+    ElementRoadmap,
+    EntreeChangement,
+    IncidentService,
+    SondeService,
+    VersionPlateforme,
+)
 
 
 @admin.register(VersionPlateforme)
@@ -23,3 +30,24 @@ class ElementRoadmapAdmin(admin.ModelAdmin):
     list_filter = ("statut", "priorite", "categorie", "visibilite")
     search_fields = ("titre", "slug", "description")
     prepopulated_fields = {"slug": ("titre",)}
+
+
+@admin.register(ComposantService)
+class ComposantServiceAdmin(admin.ModelAdmin):
+    list_display = ("nom", "slug", "groupe", "statut_courant", "est_surveille", "derniere_latence_ms", "derniere_sonde_le", "visibilite_publique")
+    list_filter = ("statut_courant", "est_surveille", "visibilite_publique", "groupe")
+    search_fields = ("nom", "slug", "description")
+
+
+@admin.register(SondeService)
+class SondeServiceAdmin(admin.ModelAdmin):
+    list_display = ("composant", "statut", "latence_ms", "code_http", "verifie_le", "message_court")
+    list_filter = ("statut", "composant")
+    search_fields = ("composant__nom", "message_court")
+
+
+@admin.register(IncidentService)
+class IncidentServiceAdmin(admin.ModelAdmin):
+    list_display = ("titre", "composant", "gravite", "statut", "visibilite", "debut_le", "resolu_le")
+    list_filter = ("gravite", "statut", "visibilite", "composant")
+    search_fields = ("titre", "resume_public", "postmortem_prive")

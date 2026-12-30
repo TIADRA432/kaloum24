@@ -1,6 +1,6 @@
 from django.urls import path
 
-from . import views
+from . import views, views_observatoire
 
 app_name = "edition"
 
@@ -20,5 +20,11 @@ urlpatterns = [
     path("prix/officiel/", views.prix_officiel_saisir, name="prix_officiel_saisir"),
     path("prix/alerte/", views.prix_alerte_moderer, name="prix_alerte_moderer"),
     path("prix/panier/", views.generer_panier, name="generer_panier"),
+    path("observatoire/", views_observatoire.cockpit_observatoire, name="observatoire"),
+    path("observatoire/sonder/", views_observatoire.lancer_sondes, name="observatoire_sonder"),
+    path("observatoire/maintenance/", views_observatoire.basculer_maintenance, name="observatoire_maintenance"),
+    path("observatoire/incident/", views_observatoire.gerer_incident, name="observatoire_incident"),
+    path("observatoire/changement/", views_observatoire.gerer_changement, name="observatoire_changement"),
+    path("observatoire/version/", views_observatoire.basculer_visibilite_version, name="observatoire_version"),
     path("signaler/<int:article_id>/", views.signaler_article, name="signaler_article"),
 ]

@@ -1,0 +1,103 @@
+{% extends "base_page.html" %}
+{% load static %}
+
+{% block og_title %}État des services — Observatoire Kaloum24 Winndere{% endblock %}
+{% block title %}État des services — Observatoire{% endblock title %}
+
+{% block extra_css %}
+    <link rel="stylesheet" type="text/css" href="{% static 'observatoire/observatoire.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="k24-obs-wrap">
+    {% include "observatoire/_nav.html" %}
+
+    <aside class="k24-obs-notice" aria-label="Synthèse de disponibilité">
+        <span class="k24-obs-pill k24-obs-pill--{{ niveau_global }}">
+            {% if niveau_global == "operationnel" %}Vérifié opérationnel{% elif niveau_global == "degrade" %}Dégradé{% elif niveau_global == "indisponible" %}Indisponible{% elif niveau_global == "maintenance" %}Maintenance{% else %}Non surveillé{% endif %}
+        </span>
+        <strong> {{ resume_global }}</strong>
+        {% if derniere_maj %}
+        <span class="k24-obs-meta"> · Dernière vérification réelle : {{ derniere_maj|date:"d/m/Y à H:i" }} UTC</span>
+        {% endif %}
+    </aside>
+
+    <h2 class="k24-obs-sec-title"><span>Composants de la plateforme</span><span class="k24-obs-meta">{{ nb_surveilles }} / {{ nb_total }} surveillé{{ nb_surveilles|pluralize }}</span></h2>
+
+    {% if composants %}
+    <div class="k24-table-wrap">
+        <table class="k24-obs-table">
+            <thead>
+                <tr>
+                    <th>Composant</th>
+                    <th>Groupe</th>
+                    <th>Statut</th>
+                    <th>Latence</th>
+                    <th>Disponibilité (30 j)</th>
+                    <th>Dernière sonde</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in composants %}
+                <tr>
+                    <td>
+                        <strong>{{ item.composant.nom }}</strong>
+                        {% if item.composant.description %}<br><span class="k24-obs-meta">{{ item.composant.description }}</span>{% endif %}
+                    </td>
+                    <td>{{ item.composant.groupe|default:"—" }}</td>
+                    <td><span class="k24-obs-pill k24-obs-pill--{{ item.statut_effectif }}">{{ item.libelle_statut }}</span></td>
+                    <td class="k24-obs-num">{% if item.derniere_latence_ms is not None %}{{ item.derniere_latence_ms }} ms{% else %}—{% endif %}</td>
+                    <td class="k24-obs-num">{% if item.uptime_30j is not None %}{{ item.uptime_30j }} %{% else %}—{% endif %}</td>
+                    <td>{% if item.derniere_sonde_le %}{{ item.derniere_sonde_le|date:"d/m/Y H:i" }}{% else %}Jamais sondé{% endif %}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <p class="k24-obs-meta">Aucun composant déclaré pour le moment.</p>
+    {% endif %}
+
+    <p class="k24-obs-meta k24-mt-1">Un composant sans sonde réelle datée de moins de 24 heures s'affiche automatiquement « Non surveillé » — aucun statut opérationnel n'est présumé.</p>
+
+    <h2 class="k24-obs-sec-title"><span>Incidents en cours</span><span class="k24-obs-meta">{{ incidents_actifs|length }} actif{{ incidents_actifs|length|pluralize }}</span></h2>
+    {% if incidents_actifs %}
+    <div class="k24-obs-cards">
+        {% for inc in incidents_actifs %}
+        <article class="k24-obs-card k24-obs-card--corrections">
+            <div class="k24-obs-card__head">
+                <span class="k24-obs-pill k24-obs-pill--indisponible">{{ inc.get_statut_display }}</span>
+                <span class="k24-obs-pill k24-obs-pill--neutre">{{ inc.get_gravite_display }}</span>
+                {% if inc.composant %}<span class="k24-obs-meta">{{ inc.composant.nom }}</span>{% endif %}
+                <span class="k24-obs-meta">Début : {{ inc.debut_le|date:"d/m/Y H:i" }}</span>
+            </div>
+            <h3 class="k24-obs-card__title">{{ inc.titre }}</h3>
+            {% if inc.resume_public %}<p class="k24-obs-card__body">{{ inc.resume_public }}</p>{% endif %}
+        </article>
+        {% endfor %}
+    </div>
+    {% else %}
+    <p class="k24-obs-meta">Aucun incident public en cours.</p>
+    {% endif %}
+
+    <h2 class="k24-obs-sec-title"><span>Historique des incidents résolus</span><span class="k24-obs-meta">{{ incidents_resolus|length }}</span></h2>
+    {% if incidents_resolus %}
+    <div class="k24-obs-cards">
+        {% for inc in incidents_resolus %}
+        <article class="k24-obs-card k24-obs-card--deploye">
+            <div class="k24-obs-card__head">
+                <span class="k24-obs-pill k24-obs-pill--operationnel">Résolu</span>
+                <span class="k24-obs-pill k24-obs-pill--neutre">{{ inc.get_gravite_display }}</span>
+                {% if inc.composant %}<span class="k24-obs-meta">{{ inc.composant.nom }}</span>{% endif %}
+                <span class="k24-obs-meta">{{ inc.debut_le|date:"d/m/Y H:i" }}{% if inc.duree_minutes is not None %} · Durée : {{ inc.duree_minutes }} min{% endif %}</span>
+            </div>
+            <h3 class="k24-obs-card__title">{{ inc.titre }}</h3>
+            {% if inc.resume_public %}<p class="k24-obs-card__body">{{ inc.resume_public }}</p>{% endif %}
+        </article>
+        {% endfor %}
+    </div>
+    {% else %}
+    <p class="k24-obs-meta">Aucun incident public archivé pour le moment.</p>
+    {% endif %}
+</div>
+{% endblock %}
