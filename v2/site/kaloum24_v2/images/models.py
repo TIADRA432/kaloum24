@@ -1,15 +1,51 @@
+import os
+
 from PIL import ImageOps
+from django.core.files.base import ContentFile
 from django.db import models
 from wagtail import hooks
 from wagtail.search import index
 from wagtail.images.models import AbstractImage, AbstractRendition, Image
 from wagtail.images.image_operations import FilterOperation
 
+from .nettoyage import contient_metadonnees_sensibles, nettoyer_metadonnees
+
 
 class CustomImage(AbstractImage):
     admin_form_fields = Image.admin_form_fields
 
     search_fields = AbstractImage.search_fields + [index.SearchField("description")]
+
+    def _nettoyer_metadonnees_fichier(self):
+        """Purge EXIF/GPS/XMP d'un fichier fraîchement attaché (non encore enregistré)."""
+        try:
+            if hasattr(self.file, "seek"):
+                self.file.seek(0)
+            octets = self.file.read()
+            if hasattr(self.file, "seek"):
+                self.file.seek(0)
+        except (OSError, ValueError):
+            return
+        if not octets or not contient_metadonnees_sensibles(octets):
+            return
+        resultat = nettoyer_metadonnees(octets)
+        if resultat is None:
+            return
+        octets_propres, largeur, hauteur = resultat
+        nom = os.path.basename(self.file.name or "image")
+        racine, ext = os.path.splitext(nom)
+        if ext.lower() == ".mpo":
+            nom = f"{racine}.jpg"
+        self.file = ContentFile(octets_propres, name=nom)
+        self.width = largeur
+        self.height = hauteur
+        self.file_size = len(octets_propres)
+        self.file_hash = ""
+
+    def save(self, *args, **kwargs):
+        if self.file and not self.is_svg() and not getattr(self.file, "_committed", True):
+            self._nettoyer_metadonnees_fichier()
+        super().save(*args, **kwargs)
 
 
 class Rendition(AbstractRendition):
