@@ -1,0 +1,87 @@
+{% extends "base_page.html" %}
+{% load static %}
+
+{% block og_title %}Journal des modifications — Observatoire Kaloum24 Winndere{% endblock %}
+{% block title %}Journal des modifications — Observatoire{% endblock title %}
+
+{% block extra_css %}
+    <link rel="stylesheet" type="text/css" href="{% static 'observatoire/observatoire.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="k24-obs-wrap">
+    {% include "observatoire/_nav.html" %}
+
+    <form method="get" class="k24-obs-filters" aria-label="Filtrer le journal des modifications">
+        <div class="k24-obs-field">
+            <label for="id_obs_cat">Catégorie</label>
+            <select id="id_obs_cat" name="categorie">
+                <option value="">Toutes</option>
+                {% for code, lib in categories %}
+                <option value="{{ code }}"{% if filtres.categorie == code %} selected{% endif %}>{{ lib }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="k24-obs-field">
+            <label for="id_obs_ver">Version</label>
+            <select id="id_obs_ver" name="version">
+                <option value="">Toutes</option>
+                {% for v in versions %}
+                <option value="{{ v.numero }}"{% if filtres.version == v.numero %} selected{% endif %}>v{{ v.numero }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="k24-obs-field">
+            <label for="id_obs_stat">Statut</label>
+            <select id="id_obs_stat" name="statut">
+                <option value="">Tous</option>
+                {% for code, lib in statuts %}
+                <option value="{{ code }}"{% if filtres.statut == code %} selected{% endif %}>{{ lib }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="k24-obs-field">
+            <label for="id_obs_per">Période</label>
+            <select id="id_obs_per" name="periode">
+                <option value="">Tout l'historique</option>
+                <option value="30j"{% if filtres.periode == "30j" %} selected{% endif %}>30 derniers jours</option>
+                <option value="90j"{% if filtres.periode == "90j" %} selected{% endif %}>90 derniers jours</option>
+                <option value="365j"{% if filtres.periode == "365j" %} selected{% endif %}>12 derniers mois</option>
+            </select>
+        </div>
+        <button type="submit" class="k24-btn k24-btn--primary">Filtrer</button>
+        {% if filtres.categorie or filtres.version or filtres.statut or filtres.periode %}
+        <a class="k24-btn k24-btn--secondary" href="{% url 'observatoire:journal' %}">Réinitialiser</a>
+        {% endif %}
+    </form>
+
+    <h2 class="k24-obs-sec-title"><span>Journal public des changements</span><span class="k24-obs-meta">{{ changements|length }} entrée{{ changements|length|pluralize }}</span></h2>
+
+    {% if changements %}
+    <div class="k24-obs-cards">
+        {% for c in changements %}
+        <article class="k24-obs-card{% if c.categorie == 'corrections' %} k24-obs-card--corrections{% elif c.statut == 'deploye' %} k24-obs-card--deploye{% endif %}">
+            <div class="k24-obs-card__head">
+                <span class="k24-obs-code">{{ c.code }}</span>
+                <span class="k24-obs-pill">{{ c.get_categorie_display }}</span>
+                <span class="k24-obs-pill k24-obs-pill--{{ c.statut }}">{{ c.get_statut_display }}</span>
+                {% if c.version %}<a class="k24-obs-code" href="{% url 'observatoire:version_detail' c.version.numero %}">v{{ c.version.numero }}</a>{% endif %}
+                <span class="k24-obs-meta">{{ c.date_changement|date:"d/m/Y" }}{% if c.responsable %} · {{ c.responsable }}{% endif %}</span>
+            </div>
+            <h3 class="k24-obs-card__title">{{ c.description_courte }}</h3>
+            {% if c.probleme_initial or c.solution_apportee or c.resultat_attendu or c.resultat_constate %}
+            <dl class="k24-obs-dl">
+                {% if c.probleme_initial %}<div><dt>Problème initial</dt><dd>{{ c.probleme_initial }}</dd></div>{% endif %}
+                {% if c.solution_apportee %}<div><dt>Solution apportée</dt><dd>{{ c.solution_apportee }}</dd></div>{% endif %}
+                {% if c.resultat_attendu %}<div><dt>Résultat attendu</dt><dd>{{ c.resultat_attendu }}</dd></div>{% endif %}
+                {% if c.resultat_constate %}<div><dt>Résultat constaté</dt><dd>{{ c.resultat_constate }}</dd></div>{% endif %}
+            </dl>
+            {% endif %}
+        </article>
+        {% endfor %}
+    </div>
+    {% else %}
+    <p class="k24-obs-meta">Aucune entrée publique ne correspond à ces filtres.</p>
+    {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,111 @@
+{% extends "base_page.html" %}
+{% load static %}
+
+{% block og_title %}Version {{ version.numero }} — Observatoire Kaloum24 Winndere{% endblock %}
+{% block title %}Version {{ version.numero }} — Observatoire{% endblock title %}
+
+{% block extra_css %}
+    <link rel="stylesheet" type="text/css" href="{% static 'observatoire/observatoire.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="k24-obs-wrap">
+    {% include "observatoire/_nav.html" %}
+
+    <article class="k24-obs-card{% if version.statut_deploiement == 'deploye' %} k24-obs-card--deploye{% endif %}">
+        <div class="k24-obs-card__head">
+            <span class="k24-obs-code">v{{ version.numero }}</span>
+            <span class="k24-obs-pill k24-obs-pill--{{ version.statut_deploiement }}">{{ version.get_statut_deploiement_display }}</span>
+            <span class="k24-obs-meta">Publiée le {{ version.date_publication|date:"d/m/Y" }}{% if version.commit_court %} · Réf. <code>{{ version.commit_court }}</code>{% endif %}</span>
+        </div>
+        <h2 class="k24-obs-card__title">{{ version.titre }}</h2>
+        {% if version.resume_public %}<p class="k24-obs-card__body">{{ version.resume_public }}</p>{% endif %}
+        {% if version.impact_utilisateur %}<p class="k24-obs-meta"><strong>Impact utilisateur :</strong> {{ version.impact_utilisateur }}</p>{% endif %}
+    </article>
+
+    {% if groupes.fonctionnalites %}
+    <h3 class="k24-obs-sec-title"><span>Nouvelles fonctionnalités ({{ groupes.fonctionnalites|length }})</span></h3>
+    <div class="k24-obs-cards">
+        {% for c in groupes.fonctionnalites %}
+        <article class="k24-obs-card k24-obs-card--deploye">
+            <div class="k24-obs-card__head">
+                <span class="k24-obs-code">{{ c.code }}</span>
+                <span class="k24-obs-pill k24-obs-pill--{{ c.statut }}">{{ c.get_statut_display }}</span>
+                <span class="k24-obs-meta">{{ c.date_changement|date:"d/m/Y" }}</span>
+            </div>
+            <h4 class="k24-obs-card__title">{{ c.description_courte }}</h4>
+            {% if c.solution_apportee %}<p class="k24-obs-card__body">{{ c.solution_apportee }}</p>{% endif %}
+        </article>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    {% if groupes.ameliorations %}
+    <h3 class="k24-obs-sec-title"><span>Améliorations ({{ groupes.ameliorations|length }})</span></h3>
+    <div class="k24-obs-cards">
+        {% for c in groupes.ameliorations %}
+        <article class="k24-obs-card">
+            <div class="k24-obs-card__head">
+                <span class="k24-obs-code">{{ c.code }}</span>
+                <span class="k24-obs-pill">{{ c.get_categorie_display }}</span>
+                <span class="k24-obs-meta">{{ c.date_changement|date:"d/m/Y" }}</span>
+            </div>
+            <h4 class="k24-obs-card__title">{{ c.description_courte }}</h4>
+            {% if c.solution_apportee %}<p class="k24-obs-card__body">{{ c.solution_apportee }}</p>{% endif %}
+        </article>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    {% if groupes.corrections %}
+    <h3 class="k24-obs-sec-title"><span>Corrections ({{ groupes.corrections|length }})</span></h3>
+    <div class="k24-obs-cards">
+        {% for c in groupes.corrections %}
+        <article class="k24-obs-card k24-obs-card--corrections">
+            <div class="k24-obs-card__head">
+                <span class="k24-obs-code">{{ c.code }}</span>
+                <span class="k24-obs-pill k24-obs-pill--rollback">Correction</span>
+                <span class="k24-obs-meta">{{ c.date_changement|date:"d/m/Y" }}</span>
+            </div>
+            <h4 class="k24-obs-card__title">{{ c.description_courte }}</h4>
+            {% if c.solution_apportee %}<p class="k24-obs-card__body">{{ c.solution_apportee }}</p>{% endif %}
+        </article>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    {% if groupes.techniques %}
+    <h3 class="k24-obs-sec-title"><span>Modifications techniques publiques ({{ groupes.techniques|length }})</span></h3>
+    <div class="k24-obs-cards">
+        {% for c in groupes.techniques %}
+        <article class="k24-obs-card">
+            <div class="k24-obs-card__head">
+                <span class="k24-obs-code">{{ c.code }}</span>
+                <span class="k24-obs-pill k24-obs-pill--neutre">{{ c.get_categorie_display }}</span>
+                <span class="k24-obs-meta">{{ c.date_changement|date:"d/m/Y" }}</span>
+            </div>
+            <h4 class="k24-obs-card__title">{{ c.description_courte }}</h4>
+            {% if c.solution_apportee %}<p class="k24-obs-card__body">{{ c.solution_apportee }}</p>{% endif %}
+        </article>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    {% if not groupes.total %}
+    <p class="k24-obs-meta k24-mt-1">Aucun changement public rattaché à cette version pour le moment.</p>
+    {% endif %}
+
+    <nav class="k24-obs-pager" aria-label="Navigation entre versions">
+        <div>
+            {% if voisinage.precedente %}
+            <a class="k24-btn k24-btn--secondary" href="{% url 'observatoire:version_detail' voisinage.precedente.numero %}">← v{{ voisinage.precedente.numero }}</a>
+            {% endif %}
+        </div>
+        <div>
+            {% if voisinage.suivante %}
+            <a class="k24-btn k24-btn--secondary" href="{% url 'observatoire:version_detail' voisinage.suivante.numero %}">v{{ voisinage.suivante.numero }} →</a>
+            {% endif %}
+        </div>
+    </nav>
+</div>
+{% endblock %}

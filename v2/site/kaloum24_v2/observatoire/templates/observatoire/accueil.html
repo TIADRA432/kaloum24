@@ -1,0 +1,84 @@
+{% extends "base_page.html" %}
+{% load static %}
+
+{% block og_title %}Changelog &amp; Observatoire — Kaloum24 Winndere{% endblock %}
+{% block title %}Changelog &amp; Observatoire{% endblock title %}
+
+{% block extra_css %}
+    <link rel="stylesheet" type="text/css" href="{% static 'observatoire/observatoire.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="k24-obs-wrap">
+    {% include "observatoire/_nav.html" %}
+
+    <section class="k24-obs-kpis" aria-label="Indicateurs synthétiques">
+        <div class="k24-obs-kpi k24-obs-kpi--accent">
+            <span class="k24-obs-kpi__label">Version déployée</span>
+            <span class="k24-obs-kpi__val">{% if version_courante %}v{{ version_courante.numero }}{% else %}—{% endif %}</span>
+            <span class="k24-obs-kpi__sub">{% if date_derniere_maj %}Mise à jour le {{ date_derniere_maj|date:"d/m/Y" }}{% else %}Aucune version publiée{% endif %}</span>
+        </div>
+        <div class="k24-obs-kpi">
+            <span class="k24-obs-kpi__label">Versions documentées</span>
+            <span class="k24-obs-kpi__val">{{ nb_versions }}</span>
+            <span class="k24-obs-kpi__sub">Historique SemVer public</span>
+        </div>
+        <div class="k24-obs-kpi k24-obs-kpi--fouta">
+            <span class="k24-obs-kpi__label">Fonctionnalités</span>
+            <span class="k24-obs-kpi__val">{{ nb_fonctionnalites }}</span>
+            <span class="k24-obs-kpi__sub">Entrées publiques</span>
+        </div>
+        <div class="k24-obs-kpi">
+            <span class="k24-obs-kpi__label">Améliorations</span>
+            <span class="k24-obs-kpi__val">{{ nb_ameliorations }}</span>
+            <span class="k24-obs-kpi__sub">UX, SEO, infra, sécurité…</span>
+        </div>
+        <div class="k24-obs-kpi">
+            <span class="k24-obs-kpi__label">Corrections</span>
+            <span class="k24-obs-kpi__val">{{ nb_corrections }}</span>
+            <span class="k24-obs-kpi__sub">Correctifs publiés</span>
+        </div>
+        <div class="k24-obs-kpi k24-obs-kpi--fouta">
+            <span class="k24-obs-kpi__label">Progression roadmap</span>
+            <span class="k24-obs-kpi__val">{{ roadmap.progression_pct }} %</span>
+            <span class="k24-obs-kpi__sub">{{ roadmap.nb_deployes }} / {{ roadmap.nb_actifs }} livrés</span>
+            <progress class="k24-obs-progress" value="{{ roadmap.progression_pct }}" max="100">{{ roadmap.progression_pct }} %</progress>
+        </div>
+    </section>
+
+    <aside class="k24-obs-notice" aria-label="État des services et métriques">
+        <strong>État des services :</strong> {{ etat_services_resume }}.
+        Les métriques de performance (Core Web Vitals) et la galerie avant/après seront branchées au <strong>Lot O3</strong> à partir de mesures réelles uniquement.
+    </aside>
+
+    <h2 class="k24-obs-sec-title">
+        <span>Timeline des dernières versions</span>
+        <a class="k24-btn k24-btn--secondary" href="{% url 'observatoire:versions' %}">Tout l'historique</a>
+    </h2>
+
+    {% if timeline_versions %}
+    <ol class="k24-obs-timeline">
+        {% for item in timeline_versions %}
+        <li class="k24-obs-tl-item">
+            <div class="k24-obs-tl-head">
+                <span class="k24-obs-pill k24-obs-pill--{{ item.version.statut_deploiement }}">{{ item.version.get_statut_deploiement_display }}</span>
+                <span class="k24-obs-code">v{{ item.version.numero }}</span>
+                <span class="k24-obs-meta">{{ item.version.date_publication|date:"d/m/Y" }}{% if item.version.commit_court %} · <code>{{ item.version.commit_court }}</code>{% endif %}</span>
+            </div>
+            <h3 class="k24-obs-tl-title"><a href="{% url 'observatoire:version_detail' item.version.numero %}">{{ item.version.titre }}</a></h3>
+            {% if item.version.resume_public %}<p class="k24-obs-tl-summary">{{ item.version.resume_public }}</p>{% endif %}
+            {% if item.changements %}
+            <ul class="k24-obs-tl-list">
+                {% for c in item.changements %}
+                <li><strong>{{ c.get_categorie_display }} :</strong> {{ c.description_courte }}</li>
+                {% endfor %}
+            </ul>
+            {% endif %}
+        </li>
+        {% endfor %}
+    </ol>
+    {% else %}
+    <p class="k24-obs-meta">Aucune version publique enregistrée pour l'instant.</p>
+    {% endif %}
+</div>
+{% endblock %}
