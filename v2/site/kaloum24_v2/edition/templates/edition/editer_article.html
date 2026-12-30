@@ -132,7 +132,7 @@
     </div>
 
     <details class="k24-cpt-bloc">
-        <summary class="k24-ed-summary">Référencement (SEO — facultatif)</summary>
+        <summary class="k24-ed-summary">Référencement et traductions (SEO — facultatif)</summary>
         <div class="k24-ed-grille k24-mt-1">
             <div class="k24-cpt-champ">
                 <label for="id_seo_title">Titre SEO</label>
@@ -141,6 +141,10 @@
             <div class="k24-cpt-champ">
                 <label for="id_search_description">Description SEO</label>
                 <input type="text" id="id_search_description" name="search_description" maxlength="300" value="{{ valeurs.search_description }}">
+            </div>
+            <div class="k24-cpt-champ">
+                <label for="id_groupe_traduction">Groupe de traduction (facultatif)</label>
+                <input type="text" id="id_groupe_traduction" name="groupe_traduction" maxlength="100" placeholder="ex. pulaar-infrastructure-regionale" value="{{ valeurs.groupe_traduction }}">
             </div>
         </div>
     </details>

@@ -12,6 +12,16 @@ from wagtail.fields import StreamField
 from kaloum24_v2.utils.models import BasePage, ArticleTopic
 from kaloum24_v2.utils.blocks import ArticleBody, ArticleImageBlock
 
+LANGUES_ARTICLE = [
+    ("fr", "Français"),
+    ("ff", "Pulaar / Fulfulde"),
+    ("en", "English"),
+]
+LIBELLES_LANGUES_COURTS = {"fr": "Français", "ff": "Pulaar", "en": "English"}
+OG_LOCALES_LANGUES = {"fr": "fr_FR", "ff": "ff_GN", "en": "en_US"}
+CODES_LANGUE_ARTICLE = {code for code, _ in LANGUES_ARTICLE}
+ORDRE_LANGUES = {code: idx for idx, (code, _) in enumerate(LANGUES_ARTICLE)}
+
 
 class ArticlePage(BasePage):
     template = "pages/article_page.html"
@@ -33,6 +43,21 @@ class ArticlePage(BasePage):
         on_delete=models.deletion.PROTECT,
         related_name="article_pages",
         verbose_name="Rubrique",
+    )
+    langue = models.CharField(
+        max_length=8,
+        choices=LANGUES_ARTICLE,
+        default="fr",
+        db_index=True,
+        verbose_name="Langue",
+        help_text="Langue principale de rédaction de l'article. Ne jamais traduire automatiquement un article en pulaar.",
+    )
+    groupe_traduction = models.SlugField(
+        max_length=100,
+        blank=True,
+        db_index=True,
+        verbose_name="Groupe de traduction",
+        help_text="Identifiant commun (ex. pulaar-infrastructure-regionale) partagé par les versions traduites d'un même article pour relier les pages (« Lire en… » et hreflang).",
     )
     publication_date = models.DateTimeField(
         null=True,
@@ -83,6 +108,7 @@ class ArticlePage(BasePage):
         index.SearchField("introduction"),
         index.SearchField("body"),
         index.FilterField("topic"),
+        index.FilterField("langue"),
     ]
 
     content_panels = BasePage.content_panels + [
@@ -94,6 +120,13 @@ class ArticlePage(BasePage):
                 FieldPanel("publication_date"),
             ],
             heading="Rubrique, signature et lieu",
+        ),
+        MultiFieldPanel(
+            [
+                FieldPanel("langue"),
+                FieldPanel("groupe_traduction"),
+            ],
+            heading="Langue et versions traduites",
         ),
         FieldPanel("introduction"),
         FieldPanel("image"),
@@ -114,6 +147,34 @@ class ArticlePage(BasePage):
         ),
     ]
 
+    @property
+    def code_bcp47(self):
+        return self.langue or "fr"
+
+    @property
+    def libelle_langue(self):
+        return LIBELLES_LANGUES_COURTS.get(self.code_bcp47, self.code_bcp47)
+
+    @property
+    def og_locale(self):
+        return OG_LOCALES_LANGUES.get(self.code_bcp47, "fr_FR")
+
+    @property
+    def synthese_vocale_supportee(self):
+        return self.code_bcp47 in ("fr", "en")
+
+    def versions_traduites(self):
+        if not self.groupe_traduction:
+            return []
+        qs = (
+            ArticlePage.objects.live()
+            .public()
+            .filter(groupe_traduction=self.groupe_traduction)
+        )
+        if self.pk:
+            qs = qs.exclude(pk=self.pk)
+        return sorted(qs, key=lambda p: (ORDRE_LANGUES.get(p.code_bcp47, 99), p.pk))
+
     def get_context(self, request, *args, **kwargs):
         ctx = super().get_context(request, *args, **kwargs)
         try:  # les données structurées ne doivent jamais empêcher l'affichage de l'article
@@ -130,6 +191,21 @@ class ArticlePage(BasePage):
         except Exception:  # pragma: no cover
             profil_auteur = None
         ctx["profil_auteur_editorial"] = profil_auteur
+        versions = self.versions_traduites()
+        ctx["versions_traduites"] = versions
+        if versions:
+            toutes = sorted([self, *versions], key=lambda p: (ORDRE_LANGUES.get(p.code_bcp47, 99), p.pk or 0))
+            racine = request.build_absolute_uri("/").rstrip("/")
+            hreflangs = []
+            for p in toutes:
+                url_abs = p.get_full_url(request) or (racine + p.url if p.url else "")
+                if url_abs:
+                    if url_abs.startswith("/"):
+                        url_abs = racine + url_abs
+                    hreflangs.append((p.code_bcp47, url_abs))
+            ctx["versions_hreflang"] = hreflangs
+        else:
+            ctx["versions_hreflang"] = []
         return ctx
 
     def donnees_structurees(self, request):
@@ -157,8 +233,7 @@ class ArticlePage(BasePage):
             "headline": (self.seo_title or self.title)[:110],
             "mainEntityOfPage": url,
             "url": url,
-            # Pas de « inLanguage » : un article peut être en français ou en pulaar, et la page ne
-            # porte pas (encore) sa langue ; une valeur fausse est pire qu'une valeur absente.
+            "inLanguage": self.code_bcp47,
             "image": [image or racine + static("home/partage.jpg")],
             "author": {"@type": "Person" if self.author and "Rédaction" not in self.author.title else "Organization",
                        "name": str(self.author) if self.author else "Rédaction Kaloum24"},
@@ -242,6 +317,18 @@ class NewsListingPage(BasePage):
             .order_by("-date")
         )
 
+        codes_presents = set(queryset.values_list("langue", flat=True).distinct())
+        langues_disponibles = [
+            {"code": c, "libelle": LIBELLES_LANGUES_COURTS[c]}
+            for c, _ in LANGUES_ARTICLE
+            if c in codes_presents
+        ]
+        matching_langue = False
+        langue_param = (request.GET.get("langue") or "").strip()
+        if langue_param in CODES_LANGUE_ARTICLE:
+            matching_langue = langue_param
+            queryset = queryset.filter(langue=langue_param)
+
         article_topics = (
             ArticleTopic.objects.filter(article_pages__isnull=False)
             .values("title", "slug")
@@ -265,9 +352,11 @@ class NewsListingPage(BasePage):
         context["paginator_page"] = page
         context["is_paginated"] = is_paginated
 
-        # Topics
+        # Topics & langues
         context["topics"] = article_topics
         context["matching_topic"] = matching_topic
+        context["langues_disponibles"] = langues_disponibles
+        context["matching_langue"] = matching_langue
 
         return context
 

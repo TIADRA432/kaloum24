@@ -29,15 +29,16 @@
     <div>
         <p class="k24-artcard__meta">
             {% if page.topic %}<span class="k24-artcard__topic">{{ page.topic }}</span>{% endif %}
+            {% if page.langue and page.langue != 'fr' %}<span class="k24-badge" lang="{{ page.code_bcp47 }}">{{ page.libelle_langue }}</span>{% endif %}
             {% if page.display_date %}<span>{{ page.display_date }}</span>{% endif %}
             {% if page.dateline %}<span>· {{ page.dateline }}</span>{% endif %}
         </p>
-        <h2 class="k24-artcard__title">
+        <h2 class="k24-artcard__title"{% if page.langue and page.langue != 'fr' %} lang="{{ page.code_bcp47 }}"{% endif %}>
             <a href="{% pageurl page %}">{% firstof page.listing_title page.title %}</a>
         </h2>
         {% firstof page.listing_summary page.plain_introduction as resume_carte %}
         {% if resume_carte %}
-        <p class="k24-artcard__summary">{{ resume_carte|truncatechars:220 }}</p>
+        <p class="k24-artcard__summary"{% if page.langue and page.langue != 'fr' %} lang="{{ page.code_bcp47 }}"{% endif %}>{{ resume_carte|truncatechars:220 }}</p>
         {% endif %}
         {% if page.author %}
         <div class="k24-artcard__author">
