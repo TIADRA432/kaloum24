@@ -102,6 +102,17 @@ VERSIONS_INITIALES = [
         "impact_utilisateur": "Transparence complète sur l'évolution du média et la santé réelle de la plateforme, sans métrique inventée.",
         "notes_techniques_privees": "PR #85 (O1), #86 (O2), #87 (O3) et Lot O4 (automatisation brouillon Git, export Confluence, entrée footer).",
     },
+    {
+        "numero": "1.7.0",
+        "titre": "Confidentialité images EXIF & Fondation multilingue S6 (Lot 1)",
+        "date_publication": date(2026, 12, 30),
+        "statut_deploiement": "deploye",
+        "visibilite": "public",
+        "commit_sha": "d050681",
+        "resume_public": "Purge automatique des métadonnées EXIF/GPS/XMP sur toutes les images Wagtail (en conservant le format JPEG pour WhatsApp) et fondation multilingue des articles (fr/ff/en, sélecteur « Lire en… », hreflang, filtre /actualites/?langue=, garde Web Speech pulaar).",
+        "impact_utilisateur": "Protection de la vie privée des auteurs/photographes et navigation fluide entre les versions française, pulaar et anglaise d'un même article.",
+        "notes_techniques_privees": "PR #89 (8b1fe73 : images/nettoyage.py, CustomImage.save(), CLI nettoyer_exif_images) et PR #90 (d050681 : migration news/0009, ecouter garde ff, synchro /edition/, backfill publier_articles).",
+    },
 ]
 
 CHANGEMENTS_INITIAUX = [
@@ -302,6 +313,36 @@ CHANGEMENTS_INITIAUX = [
         "resultat_constate": "Lots O1 à O4 livrés et vérifiés avec étanchéité stricte public/privé.",
         "ticket_ref": "PR #85–#87 + O4",
     },
+    {
+        "code": "K24-CHANGE-014",
+        "version": "1.7.0",
+        "categorie": "securite",
+        "statut": "deploye",
+        "visibilite": "public",
+        "responsable": "Équipe Kaloum24",
+        "date_changement": date(2026, 12, 30),
+        "description_courte": "Purge automatique EXIF/GPS/XMP sur images.CustomImage et commande CLI",
+        "probleme_initial": "Les originaux et rendus JPEG Wagtail (Willow 1.12) conservaient les coordonnées GPS et le modèle d'appareil photo.",
+        "solution_apportee": "Module images/nettoyage.py (pure Pillow, JPEG préservé pour og:image WhatsApp, MPO→JPEG, orientation transposée), surcharge CustomImage.save() et commande idempotente nettoyer_exif_images.",
+        "resultat_attendu": "Aucune métadonnée sensible exposée dans les originaux ni dans les rendus publics.",
+        "resultat_constate": "Déployé sur Render (k24-8b1fe738) avec 4/4 tests images et 6/6 checks CI verts.",
+        "ticket_ref": "PR #89 (8b1fe73)",
+    },
+    {
+        "code": "K24-CHANGE-015",
+        "version": "1.7.0",
+        "categorie": "fonctionnalites",
+        "statut": "deploye",
+        "visibilite": "public",
+        "responsable": "Équipe Kaloum24",
+        "date_changement": date(2026, 12, 30),
+        "description_courte": "Fondation multilingue S6 Lot 1 : langue, traductions liées, hreflang et garde Web Speech",
+        "probleme_initial": "Les articles fr/ff/en n'étaient pas reliés entre eux et la synthèse vocale française pouvait être proposée sur le pulaar.",
+        "solution_apportee": "Champs ArticlePage.langue et groupe_traduction (news/0009), JSON-LD inLanguage, og:locale, hreflang, sélecteur « Lire cet article en : », filtre /actualites/?langue=, synchro /edition/, double garde ecouter.html/js et backfill publier_articles.",
+        "resultat_attendu": "Navigation multilingue propre et interdiction stricte de synthèse vocale française sur ff.",
+        "resultat_constate": "Déployé sur Render (k24-d050681e) ; trilogie pulaar-infrastructure-regionale reliée et garde ff vérifiée en production.",
+        "ticket_ref": "PR #90 (d050681)",
+    },
 ]
 
 ROADMAP_INITIALE = [
@@ -403,6 +444,17 @@ ROADMAP_INITIALE = [
         "version_cible": "1.6.0",
         "visibilite": "public",
         "ordre": 90,
+    },
+    {
+        "slug": "s6-lot1-articles-multilingues",
+        "titre": "Sprint S6 (Lot 1) — Articles multilingues fr/ff/en, hreflang & garde vocale pulaar",
+        "description": "Liens entre versions traduites, filtre par langue sur /actualites/ et double verrou Web Speech sur les articles en pulaar.",
+        "statut": "deploye",
+        "priorite": "haute",
+        "categorie": "fonctionnalites",
+        "version_cible": "1.7.0",
+        "visibilite": "public",
+        "ordre": 95,
     },
     {
         "slug": "ecriture-adlam-rtl",
