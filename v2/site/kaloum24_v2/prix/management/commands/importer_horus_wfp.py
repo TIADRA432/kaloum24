@@ -30,7 +30,7 @@ PAQUETS_CKAN = {
     "GIN": ("wfp-food-prices-for-guinea", "guinea - food prices"),
     "SEN": ("wfp-food-prices-for-senegal", "senegal - food prices"),
     "MLI": ("wfp-food-prices-for-mali", "mali - food prices"),
-    "CIV": ("wfp-food-prices-for-cote-divoire", "cote d'ivoire - food prices"),
+    "CIV": ("wfp-food-prices-for-cote-d-ivoire", "cote d'ivoire - food prices"),
     "SLE": ("wfp-food-prices-for-sierra-leone", "sierra leone - food prices"),
     # 11 pays d'extension Afrique de l'Ouest (Vagues 2–3)
     "BFA": ("wfp-food-prices-for-burkina-faso", "burkina faso - food prices"),
@@ -287,20 +287,24 @@ class Command(BaseCommand):
         app_id = os.environ.get("HDX_HAPI_APP_IDENTIFIER", "").strip()
         auj = date.today()
         limite = date(auj.year - (opts["mois"] // 12), auj.month, 1)
+        if opts["hapi"] and not app_id:
+            raise ValueError("Variable HDX_HAPI_APP_IDENTIFIER manquante pour --hapi.")
         for iso3 in codes:
             if iso3 not in PAQUETS_CKAN:
                 self.stderr.write(f"Pays non configuré sur WFP CKAN : {iso3}")
                 continue
-            if opts["hapi"]:
-                if not app_id:
-                    raise ValueError("Variable HDX_HAPI_APP_IDENTIFIER manquante pour --hapi.")
-                contenu = _telecharger_hapi_csv(iso3, app_id, limite)
-            else:
-                url = _url_csv_ckan(iso3)
-                with urllib.request.urlopen(urllib.request.Request(url, headers=AGENT), timeout=60) as r:  # noqa: S310
-                    contenu = r.read().decode("utf-8")
-            stats = importer_csv(contenu, iso3, depuis_mois=opts["mois"])
-            self.stdout.write(
-                f"HORUS WFP [{iso3}] : {stats['ajoutes']} ajouté(s), "
-                f"{stats['ignores_unite']} ignoré(s) unité, {stats['redenomines_sle']} SLL→SLE."
-            )
+            try:
+                if opts["hapi"]:
+                    contenu = _telecharger_hapi_csv(iso3, app_id, limite)
+                else:
+                    url = _url_csv_ckan(iso3)
+                    with urllib.request.urlopen(urllib.request.Request(url, headers=AGENT), timeout=60) as r:  # noqa: S310
+                        contenu = r.read().decode("utf-8")
+                stats = importer_csv(contenu, iso3, depuis_mois=opts["mois"])
+                self.stdout.write(
+                    f"HORUS WFP [{iso3}] : {stats['ajoutes']} ajouté(s), "
+                    f"{stats['ignores_unite']} ignoré(s) unité, {stats['redenomines_sle']} SLL→SLE."
+                )
+            except (OSError, ValueError, KeyError) as exc:
+                # Un pays en panne ne doit pas bloquer les suivants.
+                self.stderr.write(f"HORUS WFP [{iso3}] : échec ({exc}).")
