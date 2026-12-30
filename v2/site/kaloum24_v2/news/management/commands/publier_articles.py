@@ -17,7 +17,7 @@ from wagtail.contrib.redirects.models import Redirect
 from wagtail.log_actions import log
 from wagtail.models import PageLogEntry, Site
 
-from kaloum24_v2.news.models import ArticlePage, NewsListingPage
+from kaloum24_v2.news.models import ArticlePage, CODES_LANGUE_ARTICLE, NewsListingPage
 from kaloum24_v2.utils.models import ArticleTopic, AuthorSnippet
 
 DOSSIER = Path(__file__).resolve().parents[2] / "data" / "articles"
@@ -62,20 +62,48 @@ class Command(BaseCommand):
 
         return [conv(b) for b in doc.get("image", [])], [conv(b) for b in doc["body"]], manquantes
 
+    def _langue(self, doc):
+        code = (doc.get("langue") or "").strip()
+        return code if code in CODES_LANGUE_ARTICLE else None
+
     def _importer(self, listing, doc):
+        lang_doc = self._langue(doc)
+        groupe_doc = (doc.get("groupe_traduction") or "").strip()[:100]
         page = (ArticlePage.objects.filter(slug=doc["slug"]).first()
                 or ArticlePage.objects.filter(slug=doc.get("ancien_slug", "")).first())
         if page and PageLogEntry.objects.filter(page=page, action=ACTION).exists():
+            # Compléter proprement langue/groupe_traduction si l'article existant n'en avait pas encore.
+            champs_meta = []
+            if lang_doc and lang_doc != "fr" and page.langue == "fr":
+                page.langue = lang_doc
+                champs_meta.append("langue")
+            if groupe_doc and not page.groupe_traduction:
+                page.groupe_traduction = groupe_doc
+                champs_meta.append("groupe_traduction")
             # Une nouvelle « version » du fichier remplace introduction, corps et sources
             # (historique conservé) ; signature, rubrique et réglages ne bougent pas.
             majs = list(PageLogEntry.objects.filter(page=page, action=MAJ).order_by("id"))
             deja = max([1] + [(e.data or {}).get("version", 1) for e in majs])
             sans_images = bool(majs) and (majs[-1].data or {}).get("sans_images")
             if doc.get("version", 1) <= deja and not sans_images:
+                if champs_meta:
+                    if page.live and not page.has_unpublished_changes:
+                        page.save_revision().publish()
+                    else:
+                        page.save(update_fields=champs_meta)
+                    self.stdout.write(
+                        f"« {doc['title']} » : métadonnées multilingues complétées ({', '.join(champs_meta)})."
+                    )
+                    return
                 self.stdout.write(f"« {doc['title']} » : déjà importé, rien à faire.")
                 return
             image, corps, manquantes = self._images(doc)
             if manquantes:
+                if champs_meta:
+                    if page.live and not page.has_unpublished_changes:
+                        page.save_revision().publish()
+                    else:
+                        page.save(update_fields=champs_meta)
                 self.stdout.write(f"« {doc['title']} » : images absentes de la médiathèque ({', '.join(manquantes)}), mise à jour reportée.")
                 return
             page.introduction, page.body = doc["introduction"], json.dumps(corps)
@@ -96,6 +124,8 @@ class Command(BaseCommand):
                 title=doc["title"], slug=doc["slug"],
                 topic=ArticleTopic.objects.get(title=doc["rubrique"]),
                 author=AuthorSnippet.objects.get(title=doc["signature"]),
+                langue=lang_doc or "fr",
+                groupe_traduction=groupe_doc,
             )
             image, corps, manquantes = self._images(doc)
             if manquantes:
@@ -108,6 +138,10 @@ class Command(BaseCommand):
         else:
             ancienne_adresse = page.url_path
             page.title, page.slug, page.introduction = doc["title"], doc["slug"], doc["introduction"]
+            if lang_doc:
+                page.langue = lang_doc
+            if groupe_doc:
+                page.groupe_traduction = groupe_doc
             image, corps, manquantes = self._images(doc)
             if manquantes:
                 corps = [b for b in corps if not (b["type"] == "image" and b["value"].get("image") is None)]

@@ -1,5 +1,5 @@
 {% extends "base_page.html" %}
-{% load wagtailcore_tags wagtailimages_tags static vie_site %}
+{% load wagtailcore_tags wagtailimages_tags static vie_site util_tags %}
 
 {% block content %}
     {% block breadcrumbs %}
@@ -18,9 +18,18 @@
 
             {% if topics %}
             <nav class="k24-topics" aria-label="Filtrer par rubrique">
-                <a href="{% pageurl page %}" class="k24-topic-pill{% if not matching_topic %} k24-topic-pill--actif{% endif %}">Tout</a>
+                <a href="{% pageurl page %}{% if matching_langue %}?langue={{ matching_langue }}{% endif %}" class="k24-topic-pill{% if not matching_topic %} k24-topic-pill--actif{% endif %}">Tout</a>
                 {% for topic in topics %}
-                <a href="{% pageurl page %}?topic={{ topic.slug }}" class="k24-topic-pill{% if matching_topic == topic.slug %} k24-topic-pill--actif{% endif %}">{{ topic.title }}</a>
+                <a href="{% pageurl page %}{% querystring_modify topic=topic.slug page=None %}" class="k24-topic-pill{% if matching_topic == topic.slug %} k24-topic-pill--actif{% endif %}">{{ topic.title }}</a>
+                {% endfor %}
+            </nav>
+            {% endif %}
+
+            {% if langues_disponibles|length > 1 %}
+            <nav class="k24-topics" aria-label="Filtrer par langue">
+                <a href="{% pageurl page %}{% if matching_topic %}?topic={{ matching_topic }}{% endif %}" class="k24-topic-pill{% if not matching_langue %} k24-topic-pill--actif{% endif %}">Toutes les langues</a>
+                {% for lang in langues_disponibles %}
+                <a href="{% pageurl page %}{% querystring_modify langue=lang.code page=None %}" class="k24-topic-pill{% if matching_langue == lang.code %} k24-topic-pill--actif{% endif %}" lang="{{ lang.code }}">{{ lang.libelle }}</a>
                 {% endfor %}
             </nav>
             {% endif %}

@@ -10,6 +10,7 @@ from django.http import HttpResponseRedirect
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils import timezone
+from django.utils.text import slugify
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_GET, require_POST, require_http_methods
 from wagtail.images import get_image_model
@@ -215,7 +216,8 @@ def editer_article(request, article_id=None):
             "author_id": str(brouillon.author_id or ""),
             "dateline": brouillon.dateline,
             "introduction": brouillon.introduction,
-            "langue": ed.langue if ed else "fr",
+            "langue": brouillon.langue or (ed.langue if ed else "fr"),
+            "groupe_traduction": brouillon.groupe_traduction or "",
             "etiquettes": ed.etiquettes if ed else "",
             "sources_brut": ed.sources_brut if ed else "",
             "seo_title": brouillon.seo_title,
@@ -235,6 +237,7 @@ def editer_article(request, article_id=None):
             "dateline": "",
             "introduction": "",
             "langue": "fr",
+            "groupe_traduction": "",
             "etiquettes": "",
             "sources_brut": "",
             "seo_title": "",
@@ -258,6 +261,7 @@ def editer_article(request, article_id=None):
             "dateline": " ".join((request.POST.get("dateline") or "").split())[:80],
             "introduction": (request.POST.get("introduction") or "").strip()[:1000],
             "langue": (request.POST.get("langue") or "fr").strip(),
+            "groupe_traduction": slugify((request.POST.get("groupe_traduction") or "").strip())[:100],
             "etiquettes": (request.POST.get("etiquettes") or "").strip()[:250],
             "sources_brut": (request.POST.get("sources_brut") or "").strip()[:4000],
             "seo_title": " ".join((request.POST.get("seo_title") or "").split())[:255],
@@ -323,6 +327,7 @@ def editer_article(request, article_id=None):
                     blocs_bruts=blocs_bruts,
                     sources_brut=valeurs["sources_brut"],
                     langue=valeurs["langue"],
+                    groupe_traduction=valeurs["groupe_traduction"],
                     etiquettes=valeurs["etiquettes"],
                     seo_title=valeurs["seo_title"],
                     search_description=valeurs["search_description"],

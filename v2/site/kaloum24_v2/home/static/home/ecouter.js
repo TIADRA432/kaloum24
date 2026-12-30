@@ -2,6 +2,8 @@
 (function () {
   var racine = document.querySelector("[data-ecouter]");
   if (!racine || !("speechSynthesis" in window) || !window.SpeechSynthesisUtterance) return;
+  var langue = (racine.getAttribute("data-ecouter-lang") || "fr").toLowerCase();
+  if (langue !== "fr" && langue !== "en") return;
   var synth = window.speechSynthesis;
   var barre = racine.querySelector(".k24-ecouter__barre");
   var lire = racine.querySelector("[data-ecouter-lire]");
@@ -41,16 +43,17 @@
     return res;
   }
 
-  function voixFr() {
-    var v = synth.getVoices().filter(function (x) { return /^fr/i.test(x.lang); });
+  function voixPourLangue() {
+    var motif = langue === "en" ? /^en/i : /^fr/i;
+    var v = synth.getVoices().filter(function (x) { return motif.test(x.lang); });
     return v[0] || null;
   }
 
   function dire() {
     if (!actif || index >= morceaux.length) { fin(); return; }
     var u = new SpeechSynthesisUtterance(morceaux[index]);
-    u.lang = "fr-FR";
-    var v = voixFr();
+    u.lang = langue === "en" ? "en-US" : "fr-FR";
+    var v = voixPourLangue();
     if (v) u.voice = v;
     u.rate = parseFloat(vitesse.value) || 1;
     u.onend = function () { index += 1; dire(); };

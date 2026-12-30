@@ -2,6 +2,9 @@
 {% load wagtailcore_tags wagtailimages_tags static seo_tags interaction_tags %}
 
 {% block og_type %}article{% endblock %}
+{% block og_locale %}{{ page.og_locale }}{% endblock %}
+{% block extra_head_links %}{% for code, url_alt in versions_hreflang %}<link rel="alternate" hreflang="{{ code }}" href="{{ url_alt }}">
+{% endfor %}{% endblock %}
 {% block og_description %}{% firstof page.plain_introduction "L'actualité de Guinée et d'Afrique de l'Ouest, rédigée à Conakry." as desc %}{{ desc|truncatechars:200 }}{% endblock %}
 
 {% block extra_css %}
@@ -16,9 +19,10 @@
 {% endblock %}
 
 <div class="k24-container">
-    <header class="k24-arthead">
+    <header class="k24-arthead" lang="{{ page.code_bcp47 }}">
         <p class="k24-arthead__meta">
             <span class="k24-badge k24-badge--or">{{ page.topic }}</span>
+            {% if page.langue and page.langue != "fr" %}<span class="k24-badge">{{ page.libelle_langue }}</span>{% endif %}
             <span>{{ page.display_date }}</span>
             {% if page.dateline %}<span class="art-dateline">{{ page.dateline }}</span>{% endif %}
             <span>{{ page.reading_time }}&nbsp;min de lecture</span>
@@ -43,6 +47,15 @@
             <strong>{{ page.author.title }}</strong>
             {% endif %}
         </div>
+
+        {% if versions_traduites %}
+        <nav class="art-langues" aria-label="Autres langues disponibles">
+            <span class="art-langues__label">Lire cet article en :</span>
+            {% for version in versions_traduites %}
+            <a href="{% pageurl version %}" hreflang="{{ version.code_bcp47 }}" lang="{{ version.code_bcp47 }}" class="art-langues__lien">{{ version.libelle_langue }}</a>
+            {% endfor %}
+        </nav>
+        {% endif %}
     </header>
 </div>
 
@@ -79,7 +92,7 @@
 </div>
 {% endif %}
 
-<div id="art-corps" data-k24-rubrique="{{ page.topic.slug }}">{% include_block page.body %}</div>
+<div id="art-corps" lang="{{ page.code_bcp47 }}" data-k24-rubrique="{{ page.topic.slug }}">{% include_block page.body %}</div>
 
 {% reactions_article page %}
 {% include "components/partage.html" %}

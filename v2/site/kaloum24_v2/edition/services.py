@@ -324,6 +324,7 @@ def enregistrer_article(
     blocs_bruts=None,
     sources_brut="",
     langue="fr",
+    groupe_traduction="",
     etiquettes="",
     seo_title="",
     search_description="",
@@ -342,6 +343,7 @@ def enregistrer_article(
 
     sources_html = sources_en_richtext_html(sources_brut)
     etiquettes_propres = normaliser_etiquettes(etiquettes)
+    groupe_propre = slugify(groupe_traduction or "")[:100]
     image_stream = []
     if image_principale is not None:
         image_stream = [(
@@ -366,6 +368,8 @@ def enregistrer_article(
                 slug=slug_article_unique(parent, titre),
                 author=signature,
                 topic=topic,
+                langue=langue,
+                groupe_traduction=groupe_propre,
                 dateline=dateline,
                 introduction=introduction,
                 image=image_stream,
@@ -382,6 +386,8 @@ def enregistrer_article(
         else:
             article.title = titre
             article.topic = topic
+            article.langue = langue
+            article.groupe_traduction = groupe_propre
             if author_snippet is not None and est_editeur(user):
                 article.author = author_snippet
             article.dateline = dateline
