@@ -1,17 +1,19 @@
+import gzip
 from django.contrib import messages
 from django.core.paginator import Paginator
 from django.core.cache import cache
 from django.db.models import Count, Max, Q
 from django.db.models.functions import Substr, Upper
-from django.http import JsonResponse
+from django.http import HttpResponse, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.templatetags.static import static
 from django.urls import reverse
 from django.utils.text import Truncator
 from types import SimpleNamespace
 from urllib.parse import parse_qsl, urlencode
-from django.views.decorators.http import require_http_methods
+from django.views.decorators.http import require_GET, require_http_methods
 
+from . import hors_ligne as export_hors_ligne
 from . import liens
 from .conjugaison import grouper_conjugaisons
 from ..audience.collecte import enregistrer_recherche
@@ -632,3 +634,37 @@ def proposer(request):
         terme_existant=terme_existant, langues=LANGUES,
         types_formes=[t for t in PulaarEntryVariant.TYPES if t[0] != "plural"],
         sens=form.sens or [{}], traductions=form.traductions or [{}], autres_formes=form.autres_formes))
+
+
+POLICES_HORS_LIGNE = [f"pulaar/fonts/charis/charis-{v}.woff2" for v in ("400", "ext-400", "700", "ext-700")]
+
+
+@require_GET
+def hors_ligne(request):
+    """Page de téléchargement et de recherche sans réseau (le téléphone garde cette page)."""
+    seo = _seo(request, "Dictionnaire pulaar hors ligne", reverse("pulaar:hors_ligne"),
+               "Télécharger le dictionnaire pulaar sur son téléphone et chercher sans connexion.", noindex=True)
+    return render(request, "pulaar/hors_ligne.html", _ctx(
+        request, seo=seo, polices=[static(p) for p in POLICES_HORS_LIGNE]))
+
+
+@require_GET
+def hors_ligne_version(request):
+    reponse = JsonResponse({"version": export_hors_ligne.version(),
+                            "entrees": PulaarEntry.objects.publiques().sans_renvois().count()})
+    reponse["Cache-Control"] = "no-cache"
+    return reponse
+
+
+@require_GET
+def hors_ligne_donnees(request):
+    contenu = export_hors_ligne.paquet(export_hors_ligne.version())
+    if "gzip" in request.headers.get("Accept-Encoding", ""):
+        reponse = HttpResponse(contenu, content_type="application/json; charset=utf-8")
+        reponse["Content-Encoding"] = "gzip"
+    else:
+        reponse = HttpResponse(gzip.decompress(contenu), content_type="application/json; charset=utf-8")
+    reponse["Vary"] = "Accept-Encoding"
+    reponse["Cache-Control"] = "no-cache"
+    reponse["X-Robots-Tag"] = "noindex"
+    return reponse

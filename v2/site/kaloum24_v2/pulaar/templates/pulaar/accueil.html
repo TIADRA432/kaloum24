@@ -23,7 +23,7 @@
       <label><input type="radio" name="portee" value="lemme"{% if portee == 'lemme' %} checked{% endif %}> Lemme seulement</label>
     </fieldset>
   </form>
-  <p class="tc-aide-recherche">Sans clavier pulaar : <em>d</em> trouve aussi <em>ɗ</em>, <em>b</em> trouve <em>ɓ</em>, <em>y</em> trouve <em>ƴ</em>.</p>
+  <p class="tc-aide-recherche">Sans clavier pulaar : <em>d</em> trouve aussi <em>ɗ</em>, <em>b</em> trouve <em>ɓ</em>, <em>y</em> trouve <em>ƴ</em>. <a href="{% url 'pulaar:hors_ligne' %}">Télécharger le dictionnaire pour chercher sans connexion</a>.</p>
 {% endblock %}
 
 {% block contenu %}

@@ -1,0 +1,32 @@
+{% extends "pulaar/base.html" %}
+{% load static %}
+{% block titre %}Dictionnaire hors ligne{% endblock %}
+
+{% block entete %}
+  <h1 class="tc-grand-titre">Hors ligne</h1>
+  <p class="tc-chapeau">Gardez le dictionnaire sur ce téléphone et cherchez sans connexion.</p>
+{% endblock %}
+
+{% block contenu %}
+<div id="dico" data-version="{% url 'pulaar:hors_ligne_version' %}" data-donnees="{% url 'pulaar:hors_ligne_donnees' %}"
+     data-page="{% url 'pulaar:hors_ligne' %}" data-polices="{{ polices|join:' ' }}">
+  <p class="tc-note" id="dico-etat" role="status">Chargement…</p>
+  <p class="tc-hl-actions">
+    <button type="button" id="dico-telecharger" hidden>Télécharger le dictionnaire</button>
+    <button type="button" id="dico-supprimer" class="tc-hl-secondaire" hidden>Supprimer de ce téléphone</button>
+  </p>
+  <div id="dico-recherche" hidden>
+    <form class="tc-recherche" role="search">
+      <input type="search" id="dico-q" aria-label="Chercher un mot" autocomplete="off" autocapitalize="none"
+             placeholder="Mot pulaar ou français">
+    </form>
+    <p class="tc-aide-recherche">Sans clavier pulaar : <em>d</em> trouve aussi <em>ɗ</em>, <em>b</em> trouve <em>ɓ</em>, <em>y</em> trouve <em>ƴ</em>.</p>
+    <p class="tc-meta" id="dico-compte" aria-live="polite"></p>
+    <ul class="tc-hl-liste" id="dico-resultats"></ul>
+  </div>
+  <noscript><p class="tc-note">La recherche hors ligne demande JavaScript.</p></noscript>
+</div>
+<p class="tc-meta">Texte seul (sans audio ni images). Chaque mot garde sa source et sa licence.</p>
+{% endblock %}
+
+{% block scripts %}<script src="{% static 'pulaar/js/dico_hors_ligne.js' %}" defer></script>{% endblock %}

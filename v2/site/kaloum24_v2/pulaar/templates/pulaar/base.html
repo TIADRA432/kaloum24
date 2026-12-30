@@ -36,6 +36,7 @@
       <a href="{% url 'pulaar:accueil' %}?lang={{ langue_ui }}">Mots</a>
       {% cours_visible as lien_cours %}{% if lien_cours %}<a href="{% url 'cours:index' %}"{% if section == 'cours' %} aria-current="true"{% endif %}>Cours</a>{% endif %}
       <a href="{% url 'pandialectal:dashboard' %}?lang={{ langue_ui }}"{% if section == 'pandialectal' %} aria-current="true"{% endif %}>Pandialectal</a>
+      <a href="{% url 'pulaar:hors_ligne' %}">Hors ligne</a>
       <a href="{% url 'pulaar:proposer' %}?lang={{ langue_ui }}">Contribuer</a>
       <a href="/" class="tc-barre__hors">Kaloum24</a>
       <span class="tc-langues">
