@@ -328,4 +328,177 @@
     </div>
 </section>
 {% endif %}
+
+<section class="k24-cpt-bloc">
+    <div class="k24-cpt-entete">
+        <h2 class="k24-m-0">Métriques &amp; Synchronisation ({{ snapshots|length }})</h2>
+        <form method="post" action="{% url 'edition:observatoire_metriques' %}" class="k24-inline-form">
+            {% csrf_token %}
+            <input type="hidden" name="action" value="synchroniser">
+            <button type="submit" class="k24-cpt-btn">Synchroniser audience &amp; sondes</button>
+        </form>
+    </div>
+
+    <form method="post" action="{% url 'edition:observatoire_metriques' %}" class="k24-cpt-form">
+        {% csrf_token %}
+        <input type="hidden" name="action" value="enregistrer">
+        <div class="k24-cpt-grille">
+            <div class="k24-cpt-champ">
+                <label for="m-jour">Jour</label>
+                <input id="m-jour" name="jour" type="date" value="{{ date_defaut }}">
+            </div>
+            <div class="k24-cpt-champ">
+                <label for="m-fam">Famille</label>
+                <select id="m-fam" name="famille">
+                    {% for code, lib in familles_metrique %}<option value="{{ code }}">{{ lib }}</option>{% endfor %}
+                </select>
+            </div>
+            <div class="k24-cpt-champ">
+                <label for="m-cle">Clé technique</label>
+                <input id="m-cle" name="cle" type="text" required maxlength="48" placeholder="ex. lcp_ms ou clics">
+            </div>
+        </div>
+        <div class="k24-cpt-grille">
+            <div class="k24-cpt-champ">
+                <label for="m-val">Valeur mesurée</label>
+                <input id="m-val" name="valeur" type="text" inputmode="decimal" placeholder="ex. 1850">
+            </div>
+            <div class="k24-cpt-champ">
+                <label for="m-uni">Unité</label>
+                <input id="m-uni" name="unite" type="text" maxlength="24" placeholder="ms, Ko, %…">
+            </div>
+            <div class="k24-cpt-champ">
+                <label for="m-src">Source vérifiée</label>
+                <select id="m-src" name="source">
+                    {% for code, lib in sources_metrique %}<option value="{{ code }}">{{ lib }}</option>{% endfor %}
+                </select>
+            </div>
+            <div class="k24-cpt-champ">
+                <label for="m-vis">Visibilité</label>
+                <select id="m-vis" name="visibilite">
+                    {% for code, lib in visibilites %}<option value="{{ code }}"{% if code == "public" %} selected{% endif %}>{{ lib }}</option>{% endfor %}
+                </select>
+            </div>
+        </div>
+        <button type="submit" class="k24-cpt-btn-sec">Enregistrer le relevé vérifié</button>
+    </form>
+
+    {% if snapshots %}
+    <div class="k24-table-wrap k24-mt-1">
+        <table class="k24-ed-table">
+            <thead>
+                <tr>
+                    <th>Jour</th>
+                    <th>Famille / Clé</th>
+                    <th>Valeur</th>
+                    <th>Source</th>
+                    <th>Visibilité</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for s in snapshots %}
+                <tr>
+                    <td>{{ s.jour|date:"d/m/Y" }}</td>
+                    <td>{{ s.get_famille_display }} · <code>{{ s.cle }}</code></td>
+                    <td>{% if s.valeur is not None %}{{ s.valeur }} {{ s.unite }}{% else %}Indisponible{% endif %}</td>
+                    <td>{{ s.get_source_display }}</td>
+                    <td>{{ s.get_visibilite_display }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% endif %}
+</section>
+
+<section class="k24-cpt-bloc">
+    <h2>Galerie des évolutions — WebP sans EXIF ({{ medias|length }})</h2>
+    <form method="post" enctype="multipart/form-data" action="{% url 'edition:observatoire_media' %}" class="k24-cpt-form">
+        {% csrf_token %}
+        <input type="hidden" name="action" value="creer">
+        <div class="k24-cpt-grille">
+            <div class="k24-cpt-champ">
+                <label for="md-titre">Titre</label>
+                <input id="md-titre" name="titre" type="text" required maxlength="180" placeholder="ex. Refonte Une mobile R2">
+            </div>
+            <div class="k24-cpt-champ">
+                <label for="md-type">Type</label>
+                <select id="md-type" name="type_media">
+                    {% for code, lib in types_media %}<option value="{{ code }}">{{ lib }}</option>{% endfor %}
+                </select>
+            </div>
+        </div>
+        <div class="k24-cpt-grille">
+            <div class="k24-cpt-champ">
+                <label for="md-ver">Version</label>
+                <select id="md-ver" name="version_id">
+                    <option value="">— Non rattachée —</option>
+                    {% for v in versions %}<option value="{{ v.pk }}">v{{ v.numero }}</option>{% endfor %}
+                </select>
+            </div>
+            <div class="k24-cpt-champ">
+                <label for="md-ch">Changement</label>
+                <select id="md-ch" name="changement_id">
+                    <option value="">— Non rattaché —</option>
+                    {% for ch in changements %}<option value="{{ ch.pk }}">{{ ch.code }}</option>{% endfor %}
+                </select>
+            </div>
+        </div>
+        <div class="k24-cpt-grille">
+            <div class="k24-cpt-champ">
+                <label for="md-avant">Image avant (facultatif)</label>
+                <input id="md-avant" name="fichier_avant" type="file" accept="image/jpeg,image/png,image/webp,image/heic">
+            </div>
+            <div class="k24-cpt-champ">
+                <label for="md-apres">Image après / capture (facultatif)</label>
+                <input id="md-apres" name="fichier_apres" type="file" accept="image/jpeg,image/png,image/webp,image/heic">
+            </div>
+        </div>
+        <div class="k24-cpt-champ">
+            <label for="md-vid">Lien vidéo de démonstration (facultatif)</label>
+            <input id="md-vid" name="url_video" type="url" maxlength="300">
+        </div>
+        <div class="k24-cpt-champ">
+            <label for="md-leg">Légende</label>
+            <textarea id="md-leg" name="legende" rows="2"></textarea>
+        </div>
+        <button type="submit" class="k24-cpt-btn">Ajouter le média (en interne)</button>
+    </form>
+
+    {% if medias %}
+    <div class="k24-table-wrap k24-mt-1">
+        <table class="k24-ed-table">
+            <thead>
+                <tr>
+                    <th>Titre</th>
+                    <th>Type &amp; version</th>
+                    <th>Visibilité</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for m in medias %}
+                <tr>
+                    <td><strong>{{ m.titre }}</strong>{% if m.changement %}<br><small><code>{{ m.changement.code }}</code></small>{% endif %}</td>
+                    <td>{{ m.get_type_media_display }}{% if m.version %} · v{{ m.version.numero }}{% endif %}</td>
+                    <td>{{ m.get_visibilite_display }}</td>
+                    <td>
+                        <form method="post" action="{% url 'edition:observatoire_media' %}" class="k24-inline-form">
+                            {% csrf_token %}
+                            <input type="hidden" name="action" value="visibilite">
+                            <input type="hidden" name="media_id" value="{{ m.pk }}">
+                            {% if m.visibilite == "public" %}
+                            <button type="submit" name="visibilite" value="interne" class="k24-cpt-btn-sec">Passer interne</button>
+                            {% else %}
+                            <button type="submit" name="visibilite" value="public" class="k24-cpt-btn-sec">Publier</button>
+                            {% endif %}
+                        </form>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% endif %}
+</section>
 {% endblock %}

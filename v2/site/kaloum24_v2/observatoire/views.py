@@ -8,8 +8,10 @@ from .models import (
     CATEGORIES_CHANGEMENT,
     STATUTS_CHANGEMENT,
     STATUTS_ROADMAP,
+    TYPES_MEDIA_EVOLUTION,
     VersionPlateforme,
 )
+from .metriques import galerie_evolutions_publique, observatoire_performances_public
 from .services import (
     PERIODES_VALIDES,
     etat_services_public,
@@ -129,3 +131,31 @@ def etat_services(request):
     donnees = etat_services_public()
     donnees["onglet"] = "statut"
     return render(request, "observatoire/statut.html", donnees)
+
+
+@require_GET
+def performances(request):
+    brut = (request.GET.get("periode") or "30").strip()
+    periode = int(brut) if brut in ("7", "30", "90") else 30
+    donnees = observatoire_performances_public(periode_jours=periode)
+    donnees["onglet"] = "performances"
+    return render(request, "observatoire/performances.html", donnees)
+
+
+@require_GET
+def galerie_evolutions(request):
+    version = (request.GET.get("version") or "").strip()
+    type_media = (request.GET.get("type_media") or "").strip()
+    if type_media not in {k for k, _ in TYPES_MEDIA_EVOLUTION}:
+        type_media = ""
+    return render(
+        request,
+        "observatoire/galerie.html",
+        {
+            "onglet": "galerie",
+            "medias": galerie_evolutions_publique(version=version, type_media=type_media),
+            "versions": versions_publiques(),
+            "types_media": TYPES_MEDIA_EVOLUTION,
+            "filtres": {"version": version, "type_media": type_media},
+        },
+    )

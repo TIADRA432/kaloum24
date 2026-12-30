@@ -11,4 +11,6 @@ urlpatterns = [
     path("journal/", views.journal_modifications, name="journal"),
     path("roadmap/", views.roadmap, name="roadmap"),
     path("statut/", views.etat_services, name="statut"),
+    path("performances/", views.performances, name="performances"),
+    path("galerie/", views.galerie_evolutions, name="galerie"),
 ]

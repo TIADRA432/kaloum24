@@ -48,8 +48,9 @@
 
     <aside class="k24-obs-notice" aria-label="État des services et métriques">
         <strong>État des services :</strong> {{ etat_services_resume }}
-        — <a href="{% url 'observatoire:statut' %}">Consulter le détail des 9 services</a>.
-        Les métriques de performance (Core Web Vitals) et la galerie avant/après seront branchées au <strong>Lot O3</strong> à partir de mesures réelles uniquement.
+        — <a href="{% url 'observatoire:statut' %}">Détail des 9 services</a> ·
+        <a href="{% url 'observatoire:performances' %}">Performances &amp; audience</a> ·
+        <a href="{% url 'observatoire:galerie' %}">Galerie avant/après</a>.
     </aside>
 
     <h2 class="k24-obs-sec-title">

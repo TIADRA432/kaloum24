@@ -5,6 +5,8 @@ from .models import (
     ElementRoadmap,
     EntreeChangement,
     IncidentService,
+    MediaEvolution,
+    SnapshotMetrique,
     SondeService,
     VersionPlateforme,
 )
@@ -51,3 +53,17 @@ class IncidentServiceAdmin(admin.ModelAdmin):
     list_display = ("titre", "composant", "gravite", "statut", "visibilite", "debut_le", "resolu_le")
     list_filter = ("gravite", "statut", "visibilite", "composant")
     search_fields = ("titre", "resume_public", "postmortem_prive")
+
+
+@admin.register(SnapshotMetrique)
+class SnapshotMetriqueAdmin(admin.ModelAdmin):
+    list_display = ("jour", "famille", "cle", "valeur", "unite", "source", "fiabilite", "visibilite")
+    list_filter = ("famille", "source", "fiabilite", "visibilite")
+    search_fields = ("cle", "libelle")
+
+
+@admin.register(MediaEvolution)
+class MediaEvolutionAdmin(admin.ModelAdmin):
+    list_display = ("titre", "type_media", "version", "changement", "visibilite", "ordre")
+    list_filter = ("type_media", "visibilite", "version")
+    search_fields = ("titre", "legende")

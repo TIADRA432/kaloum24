@@ -97,6 +97,32 @@ STATUTS_INCIDENT = [
     ("resolu", "Résolu"),
 ]
 
+FAMILLES_METRIQUE = [
+    ("perf", "Performance Web"),
+    ("dispo", "Disponibilité"),
+    ("audience", "Audience"),
+    ("seo", "SEO"),
+]
+
+SOURCES_METRIQUE = [
+    ("audience_db", "Mesure first-party Kaloum24"),
+    ("sonde", "Sondes internes"),
+    ("lighthouse", "Lighthouse / PageSpeed Insights"),
+    ("gsc", "Google Search Console"),
+    ("manuel", "Relevé vérifié"),
+]
+
+FIABILITES_METRIQUE = [
+    ("mesure", "Mesuré"),
+    ("indisponible", "Indisponible"),
+]
+
+TYPES_MEDIA_EVOLUTION = [
+    ("avant_apres", "Avant / Après"),
+    ("capture", "Capture d'interface"),
+    ("video_url", "Démonstration vidéo"),
+]
+
 SEMVER_VALIDATOR = RegexValidator(
     regex=r"^\d+\.\d+\.\d+$",
     message="Utiliser le format sémantique MAJOR.MINOR.PATCH (ex. 1.5.0).",
@@ -385,3 +411,88 @@ class IncidentService(models.Model):
         if self.resolu_le and self.debut_le:
             return max(0, int((self.resolu_le - self.debut_le).total_seconds() // 60))
         return None
+
+
+class SnapshotMetrique(models.Model):
+    """Mesure horodatée réelle et sourcée (zéro valeur inventée)."""
+
+    jour = models.DateField("Jour de référence", db_index=True)
+    famille = models.CharField("Famille", max_length=16, choices=FAMILLES_METRIQUE)
+    cle = models.CharField("Clé technique", max_length=48)
+    libelle = models.CharField("Libellé", max_length=120, blank=True)
+    valeur = models.FloatField("Valeur mesurée", null=True, blank=True)
+    unite = models.CharField("Unité", max_length=24, blank=True)
+    source = models.CharField("Source vérifiée", max_length=24, choices=SOURCES_METRIQUE, default="manuel")
+    fiabilite = models.CharField("Fiabilité", max_length=16, choices=FIABILITES_METRIQUE, default="mesure")
+    visibilite = models.CharField("Visibilité", max_length=20, choices=VISIBILITES, default="public")
+    cree_le = models.DateTimeField(auto_now_add=True)
+    modifie_le = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        verbose_name = "Snapshot de métrique"
+        verbose_name_plural = "Snapshots de métriques"
+        ordering = ["-jour", "famille", "cle"]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["jour", "famille", "cle", "source"],
+                name="obs_snapshot_unique",
+            )
+        ]
+
+    def __str__(self) -> str:
+        val = f"{self.valeur} {self.unite}".strip() if self.valeur is not None else "indisponible"
+        return f"{self.jour} [{self.famille}] {self.cle} = {val}"
+
+
+class MediaEvolution(models.Model):
+    """Capture avant/après (WebP sans EXIF) ou démonstration vidéo liée à une version."""
+
+    version = models.ForeignKey(
+        VersionPlateforme,
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name="medias",
+        verbose_name="Version associée",
+    )
+    changement = models.ForeignKey(
+        EntreeChangement,
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name="medias",
+        verbose_name="Changement associé",
+    )
+    titre = models.CharField("Titre", max_length=180)
+    type_media = models.CharField(
+        "Type de média",
+        max_length=20,
+        choices=TYPES_MEDIA_EVOLUTION,
+        default="capture",
+    )
+    fichier_avant = models.ImageField(
+        "Image avant (WebP sans EXIF)",
+        upload_to="observatoire/evolutions/",
+        blank=True,
+    )
+    fichier_apres = models.ImageField(
+        "Image après / capture (WebP sans EXIF)",
+        upload_to="observatoire/evolutions/",
+        blank=True,
+    )
+    url_video = models.URLField("Lien vidéo de démonstration", blank=True)
+    legende = models.TextField("Légende", blank=True)
+    alt_avant = models.CharField("Texte alternatif avant", max_length=200, blank=True)
+    alt_apres = models.CharField("Texte alternatif après", max_length=200, blank=True)
+    visibilite = models.CharField("Visibilité", max_length=20, choices=VISIBILITES, default="interne")
+    ordre = models.PositiveIntegerField("Ordre", default=100)
+    cree_le = models.DateTimeField(auto_now_add=True)
+    modifie_le = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        verbose_name = "Média d'évolution"
+        verbose_name_plural = "Galerie des évolutions"
+        ordering = ["ordre", "-cree_le", "-id"]
+
+    def __str__(self) -> str:
+        return f"{self.titre} ({self.get_type_media_display()})"

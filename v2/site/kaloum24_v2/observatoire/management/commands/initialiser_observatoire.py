@@ -360,7 +360,7 @@ ROADMAP_INITIALE = [
         "slug": "observatoire-o3-perf-galerie",
         "titre": "Observatoire O3 — Métriques d'audience/CWV & Galerie avant/après",
         "description": "Branchement sur audience.MesurePageJour, snapshots Lighthouse et comparateur visuel.",
-        "statut": "planifie",
+        "statut": "deploye",
         "priorite": "moyenne",
         "categorie": "performance",
         "version_cible": None,
