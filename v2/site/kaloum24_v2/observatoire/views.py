@@ -1,6 +1,7 @@
 """Vues publiques du Changelog & Observatoire Kaloum24 Winndere (Lot O1)."""
 from django.http import Http404
 from django.shortcuts import render
+from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_GET
 
 from .models import (
@@ -11,6 +12,7 @@ from .models import (
 )
 from .services import (
     PERIODES_VALIDES,
+    etat_services_public,
     filtrer_journal_public,
     grouper_changements_version,
     roadmap_publique,
@@ -119,3 +121,11 @@ def roadmap(request):
         }
     )
     return render(request, "observatoire/roadmap.html", donnees)
+
+
+@never_cache
+@require_GET
+def etat_services(request):
+    donnees = etat_services_public()
+    donnees["onglet"] = "statut"
+    return render(request, "observatoire/statut.html", donnees)

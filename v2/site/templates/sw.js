@@ -32,6 +32,7 @@ const EXCLUS = [
   /^\/pulaar\/proposer\//,
   /^\/pulaar\/api\//,
   /^\/api\//,
+  /^\/evolutions\/statut\//,
 ];
 
 async function limiter(cache) {

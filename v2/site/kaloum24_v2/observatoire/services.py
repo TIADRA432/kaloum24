@@ -7,8 +7,12 @@ from django.utils import timezone
 from .models import (
     CATEGORIES_AMELIORATIONS,
     STATUTS_ROADMAP,
+    STATUTS_SERVICE,
+    ComposantService,
     ElementRoadmap,
     EntreeChangement,
+    IncidentService,
+    SondeService,
     VersionPlateforme,
     cle_semver,
 )
@@ -136,6 +140,81 @@ def roadmap_publique(statut: str = "", categorie: str = "") -> dict:
     }
 
 
+def etat_services_public() -> dict:
+    """Synthèse honnête des 9 composants et des incidents publics (jamais postmortem_prive)."""
+    libelles = dict(STATUTS_SERVICE)
+    seuil_30j = timezone.now() - timedelta(days=30)
+    composants = []
+    compteurs = {code: 0 for code, _ in STATUTS_SERVICE}
+    derniere_maj = None
+
+    for comp in ComposantService.objects.filter(visibilite_publique=True).order_by("ordre", "id"):
+        eff = comp.statut_effectif()
+        compteurs[eff] = compteurs.get(eff, 0) + 1
+        if comp.derniere_sonde_le and (derniere_maj is None or comp.derniere_sonde_le > derniere_maj):
+            derniere_maj = comp.derniere_sonde_le
+
+        sondes_30j = SondeService.objects.filter(composant=comp, verifie_le__gte=seuil_30j).exclude(
+            statut="non_surveille"
+        )
+        total_30j = sondes_30j.count()
+        uptime_30j = None
+        if total_30j > 0:
+            ok_30j = sondes_30j.filter(statut__in=("operationnel", "maintenance")).count()
+            uptime_30j = round((ok_30j / total_30j) * 100, 1)
+
+        composants.append(
+            {
+                "composant": comp,
+                "statut_effectif": eff,
+                "libelle_statut": libelles.get(eff, "Non surveillé"),
+                "derniere_sonde_le": comp.derniere_sonde_le,
+                "derniere_latence_ms": comp.derniere_latence_ms,
+                "uptime_30j": uptime_30j,
+            }
+        )
+
+    nb_total = len(composants)
+    nb_surveilles = nb_total - compteurs.get("non_surveille", 0)
+    if nb_total == 0 or nb_surveilles == 0:
+        niveau_global = "non_surveille"
+        resume_global = "Aucun composant n'est encore surveillé par une sonde récente."
+    elif compteurs.get("indisponible", 0) > 0:
+        niveau_global = "indisponible"
+        resume_global = f"{compteurs['indisponible']} service(s) indisponible(s) sur {nb_surveilles} surveillé(s)."
+    elif compteurs.get("degrade", 0) > 0:
+        niveau_global = "degrade"
+        resume_global = f"{compteurs['degrade']} service(s) dégradé(s) sur {nb_surveilles} surveillé(s)."
+    elif compteurs.get("maintenance", 0) > 0 and compteurs.get("operationnel", 0) == 0:
+        niveau_global = "maintenance"
+        resume_global = "Maintenance en cours."
+    elif compteurs.get("non_surveille", 0) > 0:
+        niveau_global = "operationnel"
+        resume_global = (
+            f"{compteurs['operationnel']} service(s) opérationnel(s), "
+            f"{compteurs['non_surveille']} non surveillé(s)."
+        )
+    else:
+        niveau_global = "operationnel"
+        resume_global = f"{compteurs['operationnel']} / {nb_total} services vérifiés opérationnels."
+
+    incidents_pub = IncidentService.objects.filter(visibilite="public").select_related("composant")
+    incidents_actifs = list(incidents_pub.exclude(statut="resolu").order_by("-debut_le", "-id"))
+    incidents_resolus = list(incidents_pub.filter(statut="resolu").order_by("-resolu_le", "-debut_le")[:20])
+
+    return {
+        "composants": composants,
+        "compteurs": compteurs,
+        "nb_total": nb_total,
+        "nb_surveilles": nb_surveilles,
+        "derniere_maj": derniere_maj,
+        "niveau_global": niveau_global,
+        "resume_global": resume_global,
+        "incidents_actifs": incidents_actifs,
+        "incidents_resolus": incidents_resolus,
+    }
+
+
 def synthese_publique() -> dict:
     """Indicateurs synthétiques réels pour la page d'accueil /evolutions/."""
     versions = versions_publiques()
@@ -144,6 +223,7 @@ def synthese_publique() -> dict:
     nb_fonctionnalites = changements_pub.filter(categorie="fonctionnalites").count()
     nb_ameliorations = changements_pub.filter(categorie__in=CATEGORIES_AMELIORATIONS).count()
     nb_corrections = changements_pub.filter(categorie="corrections").count()
+    statut = etat_services_public()
 
     timeline = []
     for v in versions[:6]:
@@ -161,5 +241,6 @@ def synthese_publique() -> dict:
         "nb_corrections": nb_corrections,
         "roadmap": roadmap_publique(),
         "timeline_versions": timeline,
-        "etat_services_resume": "Non surveillé (sondes prévues au Lot O2)",
+        "etat_services_resume": statut["resume_global"],
+        "niveau_services": statut["niveau_global"],
     }

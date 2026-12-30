@@ -10,4 +10,5 @@ urlpatterns = [
     path("versions/<str:numero>/", views.detail_version, name="version_detail"),
     path("journal/", views.journal_modifications, name="journal"),
     path("roadmap/", views.roadmap, name="roadmap"),
+    path("statut/", views.etat_services, name="statut"),
 ]

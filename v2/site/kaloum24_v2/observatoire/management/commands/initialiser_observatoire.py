@@ -11,6 +11,7 @@ from kaloum24_v2.observatoire.models import (
     EntreeChangement,
     VersionPlateforme,
 )
+from kaloum24_v2.observatoire.sondes import initialiser_composants
 
 VERSIONS_INITIALES = [
     {
@@ -348,7 +349,7 @@ ROADMAP_INITIALE = [
         "slug": "observatoire-o2-sondes-statut",
         "titre": "Observatoire O2 — État des 9 services, sondes réelles & cockpit privé",
         "description": "Vérifications automatisées réelles, gestion des incidents et /edition/observatoire/.",
-        "statut": "planifie",
+        "statut": "deploye",
         "priorite": "haute",
         "categorie": "infrastructure",
         "version_cible": None,
@@ -430,6 +431,7 @@ class Command(BaseCommand):
             if cree:
                 nb_r += 1
 
+        nb_comp = initialiser_composants()
         self.stdout.write(
-            f"Observatoire initialisé : {nb_v} version(s), {nb_c} changement(s), {nb_r} élément(s) roadmap ajouté(s)."
+            f"Observatoire initialisé : {nb_v} version(s), {nb_c} changement(s), {nb_r} élément(s) roadmap, {nb_comp} composant(s) ajouté(s)."
         )
