@@ -91,6 +91,17 @@ VERSIONS_INITIALES = [
         "impact_utilisateur": "Lecture plus fluide dès le premier écran sur mobile (320 px+), contrastes renforcés en clair et sombre, navigation claire vers chaque service.",
         "notes_techniques_privees": "PR #74, #82, #83, #84. /pulaar/ reste strictement isolé sur la charte Tiadra Consortium.",
     },
+    {
+        "numero": "1.6.0",
+        "titre": "Kaloum24 Winndere — Changelog & Observatoire (Lots O1–O4)",
+        "date_publication": date(2026, 12, 30),
+        "statut_deploiement": "deploye",
+        "visibilite": "public",
+        "commit_sha": "8f6270b",
+        "resume_public": "Mise en ligne de l'espace public d'observation (/evolutions/) : versions SemVer, journal filtrable, roadmap transparente, état réel des 9 services, performances first-party, galerie avant/après WebP sans EXIF et cockpit privé /edition/observatoire/.",
+        "impact_utilisateur": "Transparence complète sur l'évolution du média et la santé réelle de la plateforme, sans métrique inventée.",
+        "notes_techniques_privees": "PR #85 (O1), #86 (O2), #87 (O3) et Lot O4 (automatisation brouillon Git, export Confluence, entrée footer).",
+    },
 ]
 
 CHANGEMENTS_INITIAUX = [
@@ -276,6 +287,21 @@ CHANGEMENTS_INITIAUX = [
         "resultat_constate": "Lot R4 fusionné avec 106/106 tests locaux et 6/6 checks CI verts.",
         "ticket_ref": "PR #84 (e73ac0f)",
     },
+    {
+        "code": "K24-CHANGE-013",
+        "version": "1.6.0",
+        "categorie": "automatisations",
+        "statut": "deploye",
+        "visibilite": "public",
+        "responsable": "Équipe Kaloum24",
+        "date_changement": date(2026, 12, 30),
+        "description_courte": "Changelog & Observatoire complet (O1–O4) avec brouillons Git et export Confluence",
+        "probleme_initial": "Besoin d'une mémoire vivante vérifiée des versions, incidents, performances et interventions techniques.",
+        "solution_apportee": "App isolée observatoire (/evolutions/), sondes réelles, métriques first-party, galerie WebP sans EXIF, cockpit /edition/observatoire/ et workflow CI brouillon.",
+        "resultat_attendu": "Traçabilité complète avec validation humaine obligatoire avant publication.",
+        "resultat_constate": "Lots O1 à O4 livrés et vérifiés avec étanchéité stricte public/privé.",
+        "ticket_ref": "PR #85–#87 + O4",
+    },
 ]
 
 ROADMAP_INITIALE = [
@@ -371,10 +397,10 @@ ROADMAP_INITIALE = [
         "slug": "observatoire-o4-automatisation-confluence",
         "titre": "Observatoire O4 — Brouillons Git automatisés & lien Confluence",
         "description": "Propositions de notes de version depuis GitHub soumises à validation humaine obligatoire.",
-        "statut": "planifie",
+        "statut": "deploye",
         "priorite": "moyenne",
         "categorie": "automatisations",
-        "version_cible": None,
+        "version_cible": "1.6.0",
         "visibilite": "public",
         "ordre": 90,
     },

@@ -28,5 +28,6 @@ urlpatterns = [
     path("observatoire/version/", views_observatoire.basculer_visibilite_version, name="observatoire_version"),
     path("observatoire/metriques/", views_observatoire.gerer_metriques, name="observatoire_metriques"),
     path("observatoire/media/", views_observatoire.gerer_media, name="observatoire_media"),
+    path("observatoire/confluence/<int:changement_id>/", views_observatoire.exporter_confluence, name="observatoire_confluence"),
     path("signaler/<int:article_id>/", views.signaler_article, name="signaler_article"),
 ]
