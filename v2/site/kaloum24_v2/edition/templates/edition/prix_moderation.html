@@ -6,8 +6,8 @@
 {% block edition_content %}
 <div class="k24-cpt-entete">
     <div>
-        <h1 class="rp-titre" style="margin-bottom:0.2rem;">Supervision HORUS &amp; modération des prix</h1>
-        <p class="rp-intro" style="margin:0;">Les relevés payés cohérents de 3 contributeurs distincts d’un même pays se confirment automatiquement. Ici, les éditeurs valident ou rejettent les relevés isolés, consultent les photos justificatives et enregistrent les arrêtés officiels.</p>
+        <h1 class="rp-titre k24-mb-0">Supervision HORUS &amp; modération des prix</h1>
+        <p class="rp-intro k24-m-0">Les relevés payés cohérents de 3 contributeurs distincts d’un même pays se confirment automatiquement. Ici, les éditeurs valident ou rejettent les relevés isolés, consultent les photos justificatives et enregistrent les arrêtés officiels.</p>
     </div>
     <form method="post" action="{% url 'edition:generer_panier' %}">
         {% csrf_token %}
@@ -17,6 +17,7 @@
 
 <h2>À examiner ({{ a_examiner|length }})</h2>
 {% if a_examiner %}
+<div class="k24-table-wrap">
 <table class="k24-ed-table">
     <thead>
         <tr>
@@ -55,6 +56,7 @@
         {% endfor %}
     </tbody>
 </table>
+</div>
 {% else %}
 <p>Aucun relevé en attente d’examen.</p>
 {% endif %}
@@ -120,7 +122,7 @@
 {% if recents %}
 <section class="k24-cpt-bloc">
     <h2>Récemment traités ({{ recents|length }})</h2>
-    <ul style="padding-left:1.1rem;display:grid;gap:0.35rem;">
+    <ul class="k24-list-stack--compact">
         {% for r in recents %}
         <li><strong>{{ r.produit.nom }}</strong> — {{ r.prix|floatformat:"0g" }} {{ r.devise }} ({% if r.pays %}{{ r.pays.iso3 }} · {% endif %}{{ r.nom_lieu }}) · {{ r.get_statut_display }} · {{ r.score_confiance }}/100</li>
         {% endfor %}
@@ -131,7 +133,8 @@
 {% if alertes_a_examiner %}
 <section class="k24-cpt-bloc">
     <h2>Alertes de marché à valider ({{ alertes_a_examiner|length }})</h2>
-    <table class="k24-ed-table">
+    <div class="k24-table-wrap">
+<table class="k24-ed-table">
         <thead>
             <tr>
                 <th>Alerte</th>
@@ -156,13 +159,14 @@
             {% endfor %}
         </tbody>
     </table>
+    </div>
 </section>
 {% endif %}
 
 {% if corrections %}
 <section class="k24-cpt-bloc">
     <h2>Journal des corrections HORUS ({{ corrections|length }})</h2>
-    <ul style="padding-left:1.1rem;display:grid;gap:0.3rem;font-size:0.88rem;">
+    <ul class="k24-list-stack--compact">
         {% for c in corrections %}
         <li><code>{{ c.objet_type }}#{{ c.objet_id }}.{{ c.champ }}</code> : {{ c.ancienne_valeur|default:"∅" }} → <strong>{{ c.nouvelle_valeur }}</strong> — {{ c.motif }} ({{ c.cree_le|date:"d/m/Y H:i" }})</li>
         {% endfor %}

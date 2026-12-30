@@ -24,14 +24,14 @@
     </form>
 
     {% if resultat %}
-    <div class="k24-cpt-ok" style="margin-top:1.5rem;">
+    <div class="k24-cpt-ok k24-mt-2">
         <p><span class="k24-cpt-badge">{{ resultat.type }}</span></p>
-        <p style="margin:0.5rem 0 0;"><strong>{{ resultat.titre }}</strong></p>
-        <p style="margin:0.35rem 0 0;">Statut actuel : <strong>{{ resultat.statut }}</strong> · Envoyé le {{ resultat.date|date:"d/m/Y à H:i" }}</p>
-        {% if resultat.lien_public %}<p style="margin:0.5rem 0 0;"><a class="k24-cpt-lien" href="{{ resultat.lien_public }}">Voir en ligne →</a></p>{% endif %}
+        <p><strong>{{ resultat.titre }}</strong></p>
+        <p>Statut actuel : <strong>{{ resultat.statut }}</strong> · Envoyé le {{ resultat.date|date:"d/m/Y à H:i" }}</p>
+        {% if resultat.lien_public %}<p><a class="k24-cpt-lien" href="{{ resultat.lien_public }}">Voir en ligne →</a></p>{% endif %}
     </div>
     {% elif introuvable %}
-    <p class="k24-cpt-erreur" role="alert" style="margin-top:1.25rem;">Aucune contribution trouvée pour le code « {{ code }} ».</p>
+    <p class="k24-cpt-erreur k24-mt-1" role="alert">Aucune contribution trouvée pour le code « {{ code }} ».</p>
     {% endif %}
 </div>
 {% endblock %}

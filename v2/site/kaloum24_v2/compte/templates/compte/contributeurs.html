@@ -11,29 +11,32 @@
 
 {% block content %}
 <div class="site-padding site-container acc k24-cpt-wrap">
-    <h1 class="rp-titre">Contributeurs vérifiés</h1>
-    <p class="rp-intro">Membres vérifiés qui publient des articles, des photos de terrain et des contributions linguistiques sur Kaloum24.</p>
+    <header class="k24-uhead k24-uhead--nuit">
+        <p class="k24-uhead__eyebrow">Communauté Kaloum24</p>
+        <h1 class="k24-uhead__title">Contributeurs vérifiés</h1>
+        <p class="k24-uhead__intro">Membres vérifiés qui publient des articles, des photos de terrain et des contributions linguistiques sur Kaloum24.</p>
+    </header>
 
     {% if contributeurs %}
-    <div style="display:grid;gap:1rem;margin-top:1.5rem;">
+    <div class="k24-cpt-cards">
         {% for item in contributeurs %}
         {% with p=item.profil %}
-        <article style="padding:1rem 1.15rem;border:1px solid color-mix(in srgb, currentColor 18%, transparent);">
-            <h2 style="margin:0 0 0.25rem;font-size:1.15rem;">
+        <article class="k24-cpt-card">
+            <h2 class="k24-cpt-card__head">
                 <a class="k24-cpt-lien" href="{% url 'contributeur_public' p.slug %}">{{ p.nom_public }}</a>
-                <span class="k24-cpt-badge" style="margin-left:0.4rem;">{% if p.role == "editeur" %}Éditeur vérifié{% else %}Contributeur vérifié{% endif %}</span>
+                <span class="k24-cpt-badge">{% if p.role == "editeur" %}Éditeur vérifié{% else %}Contributeur vérifié{% endif %}</span>
             </h2>
-            <p style="margin:0.25rem 0;font-size:0.9rem;opacity:0.85;">
+            <p class="k24-cpt-card__meta">
                 {% if p.ville or p.pays %}{{ p.ville }}{% if p.ville and p.pays %}, {% endif %}{{ p.pays }} · {% endif %}
                 {{ item.nb_articles }} article{{ item.nb_articles|pluralize }} · {{ item.nb_photos }} photo{{ item.nb_photos|pluralize }}
             </p>
-            {% if p.bio %}<p style="margin:0.45rem 0 0;">{{ p.bio|truncatechars:220 }}</p>{% endif %}
+            {% if p.bio %}<p class="k24-cpt-card__bio">{{ p.bio|truncatechars:220 }}</p>{% endif %}
         </article>
         {% endwith %}
         {% endfor %}
     </div>
     {% else %}
-    <p style="margin-top:1.25rem;">Aucun contributeur public affiché pour l'instant. <a class="k24-cpt-lien" href="{% url 'compte:inscription' %}">Créer un compte</a> pour participer.</p>
+    <p class="k24-mt-1">Aucun contributeur public affiché pour l'instant. <a class="k24-cpt-lien" href="{% url 'compte:inscription' %}">Créer un compte</a> pour participer.</p>
     {% endif %}
 </div>
 {% endblock %}

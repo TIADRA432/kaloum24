@@ -1,141 +1,141 @@
-<section id="commentaires" class="site-padding site-container" style="margin-top:2.25rem;padding-top:1.75rem;border-top:1px solid color-mix(in srgb, currentColor 18%, transparent);" aria-labelledby="comm-titre">
-    <h2 id="comm-titre" style="font-size:1.4rem;font-weight:700;margin-bottom:0.75rem;">Commentaires ({{ nb_commentaires }})</h2>
+<section id="commentaires" class="site-padding site-container k24-comm" aria-labelledby="comm-titre">
+    <h2 id="comm-titre" class="k24-comm__title">Commentaires ({{ nb_commentaires }})</h2>
 
     {% if messages %}
     {% for m in messages %}
-    <div style="padding:0.75rem 1rem;border-left:4px solid var(--k24-indigo, #1e2b63);background:color-mix(in srgb, var(--k24-indigo, #1e2b63) 8%, transparent);margin-bottom:1rem;">{{ m }}</div>
+    <div class="k24-comm__msg">{{ m }}</div>
     {% endfor %}
     {% endif %}
 
     {% if fermes %}
-    <p style="opacity:0.85;">Les commentaires sont fermés pour cet article.</p>
+    <p class="k24-comm__muted">Les commentaires sont fermés pour cet article.</p>
     {% else %}
-    <form method="post" action="{% url 'interaction:publier_commentaire' page.pk %}" style="display:grid;gap:0.75rem;max-width:40rem;margin-bottom:1.75rem;">
+    <form method="post" action="{% url 'interaction:publier_commentaire' page.pk %}" class="k24-comm__form">
         {% csrf_token %}
         <div hidden aria-hidden="true"><input type="text" name="site_web" tabindex="-1" autocomplete="off"></div>
 
         {% if user and user.is_authenticated %}
-        <fieldset style="border:0;padding:0;margin:0;display:flex;flex-wrap:wrap;gap:0.75rem;font-size:0.92rem;">
-            <legend style="font-weight:600;margin-bottom:0.35rem;">Publier en tant que :</legend>
+        <fieldset class="k24-comm__fieldset">
+            <legend class="k24-comm__legend">Publier en tant que :</legend>
             {% if peut_identite %}
-            <label style="display:inline-flex;align-items:center;gap:0.35rem;cursor:pointer;">
+            <label class="k24-comm__radio">
                 <input type="radio" name="mode" value="identite" checked>
                 <span>Identité publique ({{ profil_user.nom_public }})</span>
             </label>
             {% endif %}
-            <label style="display:inline-flex;align-items:center;gap:0.35rem;cursor:pointer;">
+            <label class="k24-comm__radio">
                 <input type="radio" name="mode" value="compte"{% if not peut_identite %} checked{% endif %}>
                 <span>Compte connecté</span>
             </label>
-            <label style="display:inline-flex;align-items:center;gap:0.35rem;cursor:pointer;">
+            <label class="k24-comm__radio">
                 <input type="radio" name="mode" value="pseudo">
                 <span>Pseudonyme libre</span>
             </label>
         </fieldset>
-        <div style="display:grid;gap:0.25rem;">
-            <label for="id_comm_pseudo" style="font-size:0.88rem;opacity:0.85;">Pseudonyme (seulement si « Pseudonyme libre » est choisi)</label>
-            <input type="text" id="id_comm_pseudo" name="pseudo" maxlength="60" placeholder="ex. Lecteur de Kaloum" style="padding:0.55rem 0.7rem;border:1px solid color-mix(in srgb, currentColor 35%, transparent);background:transparent;color:inherit;font:inherit;">
+        <div class="k24-comm__field">
+            <label for="id_comm_pseudo" class="k24-comm__label--muted">Pseudonyme (seulement si « Pseudonyme libre » est choisi)</label>
+            <input type="text" id="id_comm_pseudo" name="pseudo" maxlength="60" placeholder="ex. Lecteur de Kaloum" class="k24-comm__input">
         </div>
         {% else %}
-        <div style="display:grid;gap:0.25rem;">
-            <label for="id_comm_pseudo" style="font-weight:600;font-size:0.92rem;">Pseudonyme</label>
-            <input type="text" id="id_comm_pseudo" name="pseudo" required maxlength="60" placeholder="Ton pseudonyme" style="padding:0.55rem 0.7rem;border:1px solid color-mix(in srgb, currentColor 35%, transparent);background:transparent;color:inherit;font:inherit;">
-            <small style="opacity:0.8;">Sans compte obligatoire — ou <a href="{% url 'compte:connexion' %}?next={{ page.url|urlencode }}%23commentaires" style="text-decoration:underline;">connecte-toi</a> pour publier sous ton identité publique.</small>
+        <div class="k24-comm__field">
+            <label for="id_comm_pseudo" class="k24-comm__label">Pseudonyme</label>
+            <input type="text" id="id_comm_pseudo" name="pseudo" required maxlength="60" placeholder="Ton pseudonyme" class="k24-comm__input">
+            <small class="k24-comm__hint">Sans compte obligatoire — ou <a href="{% url 'compte:connexion' %}?next={{ page.url|urlencode }}%23commentaires">connecte-toi</a> pour publier sous ton identité publique.</small>
         </div>
         {% endif %}
 
-        <div style="display:grid;gap:0.25rem;">
-            <label for="id_comm_contenu" style="font-weight:600;font-size:0.92rem;">Ton commentaire</label>
-            <textarea id="id_comm_contenu" name="contenu" rows="3" required maxlength="1500" placeholder="Réagis dans le respect des personnes et des faits…" style="padding:0.6rem 0.75rem;border:1px solid color-mix(in srgb, currentColor 35%, transparent);background:transparent;color:inherit;font:inherit;"></textarea>
+        <div class="k24-comm__field">
+            <label for="id_comm_contenu" class="k24-comm__label">Ton commentaire</label>
+            <textarea id="id_comm_contenu" name="contenu" rows="3" required maxlength="1500" placeholder="Réagis dans le respect des personnes et des faits…" class="k24-comm__input"></textarea>
         </div>
-        <button type="submit" style="justify-self:start;padding:0.6rem 1.2rem;background:var(--k24-ocre, #d19f5e);color:#1b1b2f;border:2px solid var(--k24-indigo, #1e2b63);font-weight:700;cursor:pointer;">Publier le commentaire</button>
+        <button type="submit" class="k24-btn k24-btn--primary k24-comm__submit">Publier le commentaire</button>
     </form>
     {% endif %}
 
     {% if racines %}
-    <ol style="list-style:none;padding:0;margin:0;display:grid;gap:1.1rem;max-width:44rem;">
+    <ol class="k24-comm__list">
         {% for c in racines %}
-        <li id="commentaire-{{ c.pk }}" style="padding:0.9rem 1rem;border:1px solid color-mix(in srgb, currentColor 18%, transparent);">
-            <div style="display:flex;flex-wrap:wrap;align-items:center;gap:0.5rem;font-size:0.9rem;margin-bottom:0.4rem;">
+        <li id="commentaire-{{ c.pk }}" class="k24-comm__item">
+            <div class="k24-comm__meta">
                 {% with p=c.profil_public_auteur %}
                 {% if p %}
-                <a href="{% url 'contributeur_public' p.slug %}" style="font-weight:700;text-decoration:underline;">{{ c.nom_affiche }}</a>
-                {% if p.est_contributeur %}<span style="padding:0.1rem 0.45rem;font-size:0.76rem;font-weight:700;background:var(--k24-indigo, #1e2b63);color:#fff;">Contributeur vérifié</span>{% endif %}
+                <a href="{% url 'contributeur_public' p.slug %}" class="k24-comm__author">{{ c.nom_affiche }}</a>
+                {% if p.est_contributeur %}<span class="k24-badge">Contributeur vérifié</span>{% endif %}
                 {% else %}
                 <strong>{{ c.nom_affiche }}</strong>
                 {% endif %}
                 {% endwith %}
-                <span style="opacity:0.75;">· {{ c.cree_le|date:"d/m/Y H:i" }}{% if c.edite %} (modifié){% endif %}</span>
+                <span class="k24-comm__date">· {{ c.cree_le|date:"d/m/Y H:i" }}{% if c.edite %} (modifié){% endif %}</span>
             </div>
-            <p style="margin:0 0 0.6rem;white-space:pre-line;">{{ c.contenu }}</p>
-            <div style="display:flex;flex-wrap:wrap;gap:0.85rem;font-size:0.84rem;align-items:center;">
+            <p class="k24-comm__body">{{ c.contenu }}</p>
+            <div class="k24-comm__actions">
                 {% if not fermes %}
                 <details>
-                    <summary style="cursor:pointer;text-decoration:underline;">Répondre</summary>
-                    <form method="post" action="{% url 'interaction:publier_commentaire' page.pk %}" style="margin-top:0.5rem;display:grid;gap:0.45rem;min-width:18rem;">
+                    <summary class="k24-comm__summary">Répondre</summary>
+                    <form method="post" action="{% url 'interaction:publier_commentaire' page.pk %}" class="k24-comm__subform">
                         {% csrf_token %}
                         <input type="hidden" name="parent_id" value="{{ c.pk }}">
                         <div hidden aria-hidden="true"><input type="text" name="site_web" tabindex="-1" autocomplete="off"></div>
                         {% if not user or not user.is_authenticated %}
-                        <input type="text" name="pseudo" required maxlength="60" placeholder="Ton pseudonyme" style="padding:0.4rem 0.6rem;border:1px solid currentColor;background:transparent;color:inherit;">
+                        <input type="text" name="pseudo" required maxlength="60" placeholder="Ton pseudonyme" class="k24-comm__input">
                         {% elif peut_identite %}
                         <input type="hidden" name="mode" value="identite">
                         {% else %}
                         <input type="hidden" name="mode" value="compte">
                         {% endif %}
-                        <textarea name="contenu" rows="2" required maxlength="1500" placeholder="Ta réponse…" style="padding:0.45rem 0.6rem;border:1px solid currentColor;background:transparent;color:inherit;"></textarea>
-                        <button type="submit" style="justify-self:start;padding:0.35rem 0.75rem;border:1px solid currentColor;background:transparent;color:inherit;font-weight:600;cursor:pointer;">Envoyer la réponse</button>
+                        <textarea name="contenu" rows="2" required maxlength="1500" placeholder="Ta réponse…" class="k24-comm__input"></textarea>
+                        <button type="submit" class="k24-btn k24-btn--secondary k24-comm__submit">Envoyer la réponse</button>
                     </form>
                 </details>
                 {% endif %}
                 {% if c.peut_modifier %}
                 <details>
-                    <summary style="cursor:pointer;text-decoration:underline;">Modifier</summary>
-                    <form method="post" action="{% url 'interaction:modifier_commentaire' c.pk %}" style="margin-top:0.5rem;display:grid;gap:0.45rem;min-width:18rem;">
+                    <summary class="k24-comm__summary">Modifier</summary>
+                    <form method="post" action="{% url 'interaction:modifier_commentaire' c.pk %}" class="k24-comm__subform">
                         {% csrf_token %}
-                        <textarea name="contenu" rows="2" required maxlength="1500" style="padding:0.45rem 0.6rem;border:1px solid currentColor;background:transparent;color:inherit;">{{ c.contenu }}</textarea>
-                        <button type="submit" style="justify-self:start;padding:0.35rem 0.75rem;border:1px solid currentColor;background:transparent;color:inherit;font-weight:600;cursor:pointer;">Enregistrer</button>
+                        <textarea name="contenu" rows="2" required maxlength="1500" class="k24-comm__input">{{ c.contenu }}</textarea>
+                        <button type="submit" class="k24-btn k24-btn--secondary k24-comm__submit">Enregistrer</button>
                     </form>
                 </details>
                 {% endif %}
                 {% if c.peut_supprimer %}
-                <form method="post" action="{% url 'interaction:supprimer_commentaire' c.pk %}" style="display:inline;">
+                <form method="post" action="{% url 'interaction:supprimer_commentaire' c.pk %}" class="k24-inline-form">
                     {% csrf_token %}
-                    <button type="submit" style="background:none;border:0;padding:0;font:inherit;text-decoration:underline;cursor:pointer;color:#b91c1c;">Supprimer</button>
+                    <button type="submit" class="k24-link-danger">Supprimer</button>
                 </form>
                 {% endif %}
-                <form method="post" action="{% url 'interaction:signaler_commentaire' c.pk %}" style="display:inline;">
+                <form method="post" action="{% url 'interaction:signaler_commentaire' c.pk %}" class="k24-inline-form">
                     {% csrf_token %}
-                    <button type="submit" style="background:none;border:0;padding:0;font:inherit;text-decoration:underline;cursor:pointer;opacity:0.75;">Signaler</button>
+                    <button type="submit" class="k24-link-subtle">Signaler</button>
                 </form>
             </div>
 
             {% if c.liste_reponses %}
-            <ol style="list-style:none;padding-left:1.25rem;margin:0.85rem 0 0;border-left:2px solid color-mix(in srgb, currentColor 20%, transparent);display:grid;gap:0.7rem;">
+            <ol class="k24-comm__replies">
                 {% for rep in c.liste_reponses %}
                 <li id="commentaire-{{ rep.pk }}">
-                    <div style="display:flex;flex-wrap:wrap;align-items:center;gap:0.45rem;font-size:0.88rem;margin-bottom:0.25rem;">
+                    <div class="k24-comm__meta">
                         {% with p=rep.profil_public_auteur %}
                         {% if p %}
-                        <a href="{% url 'contributeur_public' p.slug %}" style="font-weight:700;text-decoration:underline;">{{ rep.nom_affiche }}</a>
-                        {% if p.est_contributeur %}<span style="padding:0.1rem 0.45rem;font-size:0.74rem;font-weight:700;background:var(--k24-indigo, #1e2b63);color:#fff;">Contributeur vérifié</span>{% endif %}
+                        <a href="{% url 'contributeur_public' p.slug %}" class="k24-comm__author">{{ rep.nom_affiche }}</a>
+                        {% if p.est_contributeur %}<span class="k24-badge">Contributeur vérifié</span>{% endif %}
                         {% else %}
                         <strong>{{ rep.nom_affiche }}</strong>
                         {% endif %}
                         {% endwith %}
-                        <span style="opacity:0.75;">· {{ rep.cree_le|date:"d/m/Y H:i" }}{% if rep.edite %} (modifié){% endif %}</span>
+                        <span class="k24-comm__date">· {{ rep.cree_le|date:"d/m/Y H:i" }}{% if rep.edite %} (modifié){% endif %}</span>
                     </div>
-                    <p style="margin:0 0 0.4rem;white-space:pre-line;">{{ rep.contenu }}</p>
-                    <div style="display:flex;flex-wrap:wrap;gap:0.75rem;font-size:0.82rem;">
+                    <p class="k24-comm__reply-body">{{ rep.contenu }}</p>
+                    <div class="k24-comm__actions">
                         {% if rep.peut_supprimer %}
-                        <form method="post" action="{% url 'interaction:supprimer_commentaire' rep.pk %}" style="display:inline;">
+                        <form method="post" action="{% url 'interaction:supprimer_commentaire' rep.pk %}" class="k24-inline-form">
                             {% csrf_token %}
-                            <button type="submit" style="background:none;border:0;padding:0;font:inherit;text-decoration:underline;cursor:pointer;color:#b91c1c;">Supprimer</button>
+                            <button type="submit" class="k24-link-danger">Supprimer</button>
                         </form>
                         {% endif %}
-                        <form method="post" action="{% url 'interaction:signaler_commentaire' rep.pk %}" style="display:inline;">
+                        <form method="post" action="{% url 'interaction:signaler_commentaire' rep.pk %}" class="k24-inline-form">
                             {% csrf_token %}
-                            <button type="submit" style="background:none;border:0;padding:0;font:inherit;text-decoration:underline;cursor:pointer;opacity:0.75;">Signaler</button>
+                            <button type="submit" class="k24-link-subtle">Signaler</button>
                         </form>
                     </div>
                 </li>
@@ -146,6 +146,6 @@
         {% endfor %}
     </ol>
     {% else %}
-    <p style="opacity:0.8;">Aucun commentaire pour l'instant. Sois le premier à réagir.</p>
+    <p class="k24-comm__muted">Aucun commentaire pour l'instant. Sois le premier à réagir.</p>
     {% endif %}
 </section>

@@ -6,8 +6,8 @@
 {% block edition_content %}
 <div class="k24-cpt-entete">
     <div>
-        <h1 class="rp-titre" style="margin-bottom:0.2rem;">Espace éditorial</h1>
-        <p style="margin:0;">Connecté en tant que <strong>{{ nom_public }}</strong>{% if est_editeur %} · <span class="k24-cpt-badge">Éditeur</span>{% else %} · <span class="k24-cpt-badge">Contributeur autorisé</span>{% endif %}</p>
+        <h1 class="rp-titre k24-mb-0">Espace éditorial</h1>
+        <p class="k24-m-0">Connecté en tant que <strong>{{ nom_public }}</strong>{% if est_editeur %} · <span class="k24-cpt-badge">Éditeur</span>{% else %} · <span class="k24-cpt-badge">Contributeur autorisé</span>{% endif %}</p>
     </div>
     <a class="k24-cpt-btn" href="{% url 'edition:nouvel_article' %}">Rédiger un article</a>
 </div>
@@ -24,13 +24,14 @@
     {% endif %}
 </div>
 
-<div class="k24-cpt-liens" style="margin-bottom:0.75rem;">
+<div class="k24-cpt-liens k24-ed-filtres">
     <a class="k24-cpt-lien" href="{% url 'edition:tableau_bord' %}">{% if filtre == "tous" %}<strong>Tous ({{ nb_total }})</strong>{% else %}Tous ({{ nb_total }}){% endif %}</a>
     <a class="k24-cpt-lien" href="{% url 'edition:tableau_bord' %}?statut=publies">{% if filtre == "publies" %}<strong>Publiés ({{ nb_publies }})</strong>{% else %}Publiés ({{ nb_publies }}){% endif %}</a>
     <a class="k24-cpt-lien" href="{% url 'edition:tableau_bord' %}?statut=brouillons">{% if filtre == "brouillons" %}<strong>Brouillons ({{ nb_brouillons }})</strong>{% else %}Brouillons ({{ nb_brouillons }}){% endif %}</a>
 </div>
 
 {% if articles %}
+<div class="k24-table-wrap">
 <table class="k24-ed-table">
     <thead>
         <tr>
@@ -62,9 +63,9 @@
                     <a class="k24-cpt-lien" href="{% url 'edition:historique_article' a.pk %}">Historique</a>
                     {% if a.live %}
                     <a class="k24-cpt-lien" href="{{ a.url }}">Voir en ligne</a>
-                    <form method="post" action="{% url 'edition:depublier_article' a.pk %}" style="display:inline;">
+                    <form method="post" action="{% url 'edition:depublier_article' a.pk %}" class="k24-inline-form">
                         {% csrf_token %}
-                        <button type="submit" style="background:none;border:0;padding:0;font:inherit;text-decoration:underline;cursor:pointer;color:#b91c1c;">Dépublier</button>
+                        <button type="submit" class="k24-link-danger">Dépublier</button>
                     </form>
                     {% endif %}
                 </div>
@@ -73,14 +74,15 @@
         {% endfor %}
     </tbody>
 </table>
+</div>
 {% else %}
-<p style="margin-top:1.25rem;">Aucun article dans cette vue. <a class="k24-cpt-lien" href="{% url 'edition:nouvel_article' %}">Rédiger ton premier article</a>.</p>
+<p class="k24-mt-1">Aucun article dans cette vue. <a class="k24-cpt-lien" href="{% url 'edition:nouvel_article' %}">Rédiger ton premier article</a>.</p>
 {% endif %}
 
 {% if photos_recentes %}
 <section class="k24-cpt-bloc">
     <h2>Tes photos carte récentes</h2>
-    <ul style="padding-left:1.1rem;display:grid;gap:0.35rem;">
+    <ul class="k24-list-stack--compact">
         {% for ph in photos_recentes %}
         <li><strong>{{ ph.titre }}</strong> — {{ ph.get_statut_display }}{% if ph.statut == "publiee" %} · <a class="k24-cpt-lien" href="/galerie/#photo-{{ ph.pk }}">voir sur la carte</a>{% endif %}</li>
         {% endfor %}

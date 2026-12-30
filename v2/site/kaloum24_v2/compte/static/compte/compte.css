@@ -1,21 +1,133 @@
-/* Espace membre public /compte/ (U1) */
-.k24-cpt-wrap { max-width: 44rem; }
+/* Espace membre public /compte/ (U1 / Lot R3) */
+.k24-cpt-wrap { max-width: 44rem; font-family: var(--k24-ui); }
+.k24-cpt-wrap--flush { padding: 0; }
 .k24-cpt-form { max-width: 36rem; margin-top: 1.25rem; display: grid; gap: 1rem; }
 .k24-cpt-grille { display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: 1rem; }
 .k24-cpt-champ { display: grid; gap: 0.35rem; }
 .k24-cpt-champ label { font-weight: 600; font-size: 0.94rem; }
-.k24-cpt-champ input, .k24-cpt-champ textarea, .k24-cpt-champ select { width: 100%; box-sizing: border-box; padding: 0.65rem 0.75rem; border: 1px solid color-mix(in srgb, currentColor 35%, transparent); background: transparent; color: inherit; font: inherit; }
+.k24-cpt-champ input, .k24-cpt-champ textarea, .k24-cpt-champ select {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 0.65rem 0.75rem;
+  border: 1px solid var(--k24-bord);
+  border-radius: var(--k24-rayon);
+  background: var(--k24-fond);
+  color: var(--k24-texte);
+  font: inherit;
+}
+.k24-cpt-champ input:focus-visible,
+.k24-cpt-champ textarea:focus-visible,
+.k24-cpt-champ select:focus-visible {
+  outline: 2px solid var(--k24-ocre);
+  outline-offset: 1px;
+  border-color: var(--k24-indigo);
+}
+.k24-cpt-field-label { font-weight: 600; margin: 0 0 0.4rem; }
 .k24-cpt-chips { display: flex; flex-wrap: wrap; gap: 0.5rem; }
-.k24-cpt-chip { display: inline-flex; align-items: center; gap: 0.4rem; padding: 0.35rem 0.7rem; border: 1px solid color-mix(in srgb, currentColor 28%, transparent); font-size: 0.9rem; cursor: pointer; }
+.k24-cpt-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.35rem 0.75rem;
+  border: 1px solid var(--k24-bord);
+  border-radius: 999px;
+  background: var(--k24-surface);
+  font-size: 0.9rem;
+  cursor: pointer;
+}
 .k24-cpt-case { display: flex; align-items: flex-start; gap: 0.55rem; font-size: 0.92rem; cursor: pointer; }
 .k24-cpt-case input { margin-top: 0.2rem; }
-.k24-cpt-btn { justify-self: start; padding: 0.65rem 1.25rem; background: var(--k24-ocre, #d19f5e); color: #1b1b2f; border: 2px solid var(--k24-indigo, #1e2b63); font-weight: 700; cursor: pointer; }
-.k24-cpt-btn-sec { justify-self: start; padding: 0.55rem 1rem; background: transparent; color: inherit; border: 1px solid currentColor; font-weight: 600; cursor: pointer; }
-.k24-cpt-btn-danger { justify-self: start; padding: 0.6rem 1.1rem; background: #991b1b; color: #ffffff; border: 2px solid #7f1d1d; font-weight: 700; cursor: pointer; }
-.k24-cpt-erreur { color: #b91c1c; font-weight: 600; }
-.k24-cpt-ok { padding: 0.85rem 1rem; border-left: 4px solid var(--k24-indigo, #1e2b63); background: color-mix(in srgb, var(--k24-indigo, #1e2b63) 8%, transparent); margin: 1rem 0; }
-.k24-cpt-bloc { margin-top: 2rem; padding-top: 1.5rem; border-top: 1px solid color-mix(in srgb, currentColor 18%, transparent); }
-.k24-cpt-badge { display: inline-block; padding: 0.2rem 0.6rem; font-size: 0.82rem; font-weight: 700; background: var(--k24-indigo, #1e2b63); color: #ffffff; }
-.k24-cpt-lien { text-decoration: underline; }
+.k24-cpt-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 42px;
+  justify-self: start;
+  padding: 0.55rem 1.2rem;
+  background: var(--k24-ocre);
+  color: var(--k24-nuit);
+  border: 2px solid var(--k24-indigo);
+  border-radius: var(--k24-rayon);
+  font-family: var(--k24-ui);
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+}
+.k24-cpt-btn:hover { background: var(--k24-indigo); color: var(--k24-creme); }
+.k24-cpt-btn-sec {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 42px;
+  justify-self: start;
+  padding: 0.5rem 1rem;
+  background: transparent;
+  color: var(--k24-texte);
+  border: 1px solid var(--k24-bord);
+  border-radius: var(--k24-rayon);
+  font-family: var(--k24-ui);
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+}
+.k24-cpt-btn-sec:hover { border-color: var(--k24-ocre); color: var(--k24-lien); }
+.k24-cpt-btn-danger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 42px;
+  justify-self: start;
+  padding: 0.5rem 1.1rem;
+  background: #991B1B;
+  color: #FFFFFF;
+  border: 2px solid #7F1D1D;
+  border-radius: var(--k24-rayon);
+  font-family: var(--k24-ui);
+  font-weight: 700;
+  cursor: pointer;
+}
+.k24-cpt-erreur { color: #B91C1C; font-weight: 600; }
+.dark .k24-cpt-erreur { color: #FCA5A5; }
+.k24-cpt-ok {
+  padding: 0.85rem 1rem;
+  border-left: 4px solid var(--k24-indigo);
+  border-radius: var(--k24-rayon);
+  background: var(--k24-surface);
+  margin: 1rem 0;
+}
+.k24-cpt-ok p { margin: 0; }
+.k24-cpt-ok p + p { margin-top: 0.4rem; }
+.k24-cpt-bloc { margin-top: 2rem; padding-top: 1.5rem; border-top: 1px solid var(--k24-bord); }
+.k24-cpt-subhead { margin: 1.1rem 0 0.35rem; font-size: 1rem; font-family: var(--k24-ui); }
+.k24-cpt-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.2rem 0.6rem;
+  border-radius: 999px;
+  font-family: var(--k24-ui);
+  font-size: 0.78rem;
+  font-weight: 700;
+  background: var(--k24-indigo);
+  color: var(--k24-creme);
+}
+.k24-cpt-lien { text-decoration: underline; color: var(--k24-lien); }
 .k24-cpt-entete { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem; }
 .k24-cpt-liens { display: flex; flex-wrap: wrap; gap: 1rem; margin-top: 1rem; font-size: 0.94rem; }
+.k24-cpt-cards { display: grid; gap: 1rem; margin-top: 1.5rem; }
+.k24-cpt-card {
+  padding: 1.1rem 1.25rem;
+  background: var(--k24-surface);
+  border: 1px solid var(--k24-bord);
+  border-left: 4px solid var(--k24-indigo);
+  border-radius: var(--k24-rayon);
+}
+.k24-cpt-card__head {
+  margin: 0 0 0.25rem;
+  font-size: 1.15rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem;
+}
+.k24-cpt-card__meta { margin: 0.25rem 0; font-size: 0.9rem; color: var(--k24-texte-doux); }
+.k24-cpt-card__bio { margin: 0.45rem 0 0; }

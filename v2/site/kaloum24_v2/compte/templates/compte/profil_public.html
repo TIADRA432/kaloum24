@@ -24,7 +24,7 @@
     {% if articles_publies %}
     <section class="k24-cpt-bloc">
         <h2>Articles publiés ({{ articles_publies|length }})</h2>
-        <ul style="padding-left:1.1rem;display:grid;gap:0.4rem;">
+        <ul class="k24-list-stack">
             {% for ed in articles_publies %}
             <li><a class="k24-cpt-lien" href="{{ ed.article.url }}">{{ ed.article.title }}</a> — {{ ed.article.topic }}</li>
             {% endfor %}
@@ -34,7 +34,7 @@
     {% if photos_publiees %}
     <section class="k24-cpt-bloc">
         <h2>Photos publiées sur la carte ({{ photos_publiees|length }})</h2>
-        <ul style="padding-left:1.1rem;display:grid;gap:0.4rem;">
+        <ul class="k24-list-stack">
             {% for ph in photos_publiees %}
             <li><a class="k24-cpt-lien" href="/galerie/#photo-{{ ph.pk }}">{{ ph.titre }}</a>{% if ph.nom_lieu %} — {{ ph.nom_lieu }}{% endif %}</li>
             {% endfor %}
@@ -44,7 +44,7 @@
     {% if commentaires_publics %}
     <section class="k24-cpt-bloc">
         <h2>Commentaires récents ({{ commentaires_publics|length }})</h2>
-        <ul style="padding-left:1.1rem;display:grid;gap:0.5rem;">
+        <ul class="k24-list-stack">
             {% for c in commentaires_publics %}
             <li>
                 <a class="k24-cpt-lien" href="{{ c.article.url }}#commentaire-{{ c.pk }}">{{ c.article.title }}</a> :
@@ -54,7 +54,7 @@
         </ul>
     </section>
     {% endif %}
-    <p class="k24-cpt-liens" style="margin-top:1.75rem;">
+    <p class="k24-cpt-liens k24-mt-2">
         <a class="k24-cpt-lien" href="{% url 'liste_contributeurs' %}">Voir tous les contributeurs vérifiés</a>
     </p>
 </div>

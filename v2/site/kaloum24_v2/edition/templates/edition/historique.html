@@ -5,11 +5,12 @@
 
 {% block edition_content %}
 <div class="k24-cpt-entete">
-    <h1 class="rp-titre" style="margin-bottom:0.2rem;">Historique : {{ article.title }}</h1>
+    <h1 class="rp-titre k24-mb-0">Historique : {{ article.title }}</h1>
     <a class="k24-cpt-btn-sec" href="{% url 'edition:editer_article' article.pk %}">Retour à l'article</a>
 </div>
 
 {% if entrees %}
+<div class="k24-table-wrap">
 <table class="k24-ed-table">
     <thead>
         <tr>
@@ -30,6 +31,7 @@
         {% endfor %}
     </tbody>
 </table>
+</div>
 {% else %}
 <p>Aucun événement enregistré pour cet article.</p>
 {% endif %}

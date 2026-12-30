@@ -9,14 +9,17 @@
 
 {% block content %}
 <div class="site-padding site-container gal">
-    <h1 class="rp-titre">{{ page.title }}</h1>
-    {% if page.introduction %}<p class="rp-intro">{{ page.introduction }}</p>{% endif %}
-    <p class="gal-actions"><a class="gal-bouton" href="{% pageurl page %}contribuer/">Proposer une photo</a> · <a href="{% url 'compte:suivi' %}" style="text-decoration:underline;">Suivre une contribution</a></p>
+    <header class="k24-uhead k24-uhead--fouta">
+        <p class="k24-uhead__eyebrow">Carte participative · Guinée</p>
+        <h1 class="k24-uhead__title">{{ page.title }}</h1>
+        {% if page.introduction %}<p class="k24-uhead__intro">{{ page.introduction }}</p>{% endif %}
+        <p class="k24-uhead__actions"><a class="gal-bouton" href="{% pageurl page %}contribuer/">Proposer une photo</a> · <a href="{% url 'compte:suivi' %}" class="gal-lien">Suivre une contribution</a></p>
+    </header>
     {% if messages %}{% for m in messages %}<p class="gal-message gal-message--ok">{{ m }}</p>{% endfor %}{% endif %}
 
     {% if nb_photos %}
     <div class="gal-carte" id="gal-carte" role="region" aria-label="Carte des photos ({{ nb_situees }} situées)">
-        <noscript><p style="padding:1rem">La carte a besoin de JavaScript. La galerie ci-dessous reste consultable.</p></noscript>
+        <noscript><p class="gal-noscript">La carte a besoin de JavaScript. La galerie ci-dessous reste consultable.</p></noscript>
     </div>
     <div class="gal-barre">
         <span id="gal-etat" aria-live="polite">{{ nb_photos }} photo{{ nb_photos|pluralize }}{% if nb_situees != nb_photos %}, dont {{ nb_situees }} sur la carte{% endif %}</span>

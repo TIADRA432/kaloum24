@@ -7,7 +7,7 @@
 <h1 class="rp-titre">Rubriques éditoriales</h1>
 {% if erreur %}<p class="k24-cpt-erreur" role="alert">{{ erreur }}</p>{% endif %}
 
-<form method="post" class="k24-cpt-form" style="max-width:28rem;">
+<form method="post" class="k24-cpt-form k24-ed-form--narrow">
     {% csrf_token %}
     <div class="k24-cpt-champ">
         <label for="id_title">Nouvelle rubrique</label>
@@ -16,7 +16,8 @@
     <button type="submit" class="k24-cpt-btn">Créer la rubrique</button>
 </form>
 
-<table class="k24-ed-table" style="margin-top:1.5rem;">
+<div class="k24-table-wrap k24-mt-2">
+<table class="k24-ed-table">
     <thead>
         <tr><th>Rubrique</th><th>Slug</th></tr>
     </thead>
@@ -28,4 +29,5 @@
         {% endfor %}
     </tbody>
 </table>
+</div>
 {% endblock %}
