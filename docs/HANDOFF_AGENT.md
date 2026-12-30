@@ -1,7 +1,7 @@
 # Kaloum24 — Passation pour un agent IA
 
 > À lire en entier avant de toucher au code. Aucun secret dans ce fichier : ne jamais en ajouter.
-> Dernière mise à jour : 2026-12-29 (branche `feat/kaloum24-v2-render`, après PR #72 P2 + P3 données ouvertes & Panier de la ménagère).
+> Dernière mise à jour : 2026-12-30 (branche `feat/kaloum24-v2-render`, après S0b+ Lots R1–R4 et HORUS H1–H5).
 
 ## 1. Le projet en une page
 
@@ -140,8 +140,9 @@ Import d'articles versionné (`publier_articles`, appelé par `build.sh`, non bl
 | P2 — Baromètre citoyen des prix | **fusionné** (2026-12-29, PR **#72**, `a673a84`) | Plan : `docs/PLAN_OBSERVATOIRE_PRIX.md` (§5–§9). Modèle `prix.ReleveCitoyen` (prix payé vs demandé, état, marché/commune agrégé sans jamais nommer de commerçant, code de suivi `K24-XXXXXXXX`). Formulaire rapide `/prix/signaler/` (pot de miel, quota 10/j, anti-doublon 7 j, filtre automatique des valeurs aberrantes `< 0,35x` ou `> 3,0x` référence, recoupement automatique dès 3 contributeurs indépendants). Indicateur citoyen sur `/prix/` et `/prix/<pk>/` (médiane, fourchette, effectif, score de confiance honnête, prise en charge des produits citoyens sans PAM). Modération éditeurs dans `/edition/prix/` + snippet Wagtail + suivi dans `/compte/` et `/compte/suivi/`. |
 | P3 — Données ouvertes prix, bloc graphique & « Panier de la ménagère » | **livré** (2026-12-29, `feat/p3-prix-ouverts-panier`) | Plan : `docs/PLAN_OBSERVATOIRE_PRIX.md` (§8–§9). Exports ouverts `/prix/export.csv` (UTF-8 BOM, protection injection de formules) et `/prix/export.json` (attribution, licence, filtre `?produit=<pk>`, uniquement données officielles PAM et agrégats citoyens confirmés). Bloc `price_chart` (`ArticlePriceChartBlock`, migration `news/0008`) intégrable dans Wagtail et dans l'éditeur visuel `/edition/`. Générateur de brouillon hebdomadaire « Panier de la ménagère » (`POST /edition/prix/panier/`, réservé éditeurs, toujours créé en `live=False` pour relecture humaine). |
 | HORUS (H1 → H5) — Observatoire régional des prix Afrique de l'Ouest | **livré** (2026-12-29, PR #75–#78 + H5) | Doc : `docs/HORUS.md`. Socle multi-pays (`GIN`, `SEN`, `MLI`, `CIV`, `SLE`, `WLD` + 11 extensions activables via `activer_pays_horus`), 14 sources vérifiées, normalisation unités/`SLL→SLE`/taux historiques (`EUR/XOF`, `EUR/CVE`), collecteurs WFP/FAO/WB/Change, Dashboard `/prix/` (alias `/horus/`), Comparateur `/prix/comparer/`, Carte SVG dynamique `/prix/carte/`, Méthodologie `/prix/methodologie/`, Baromètre v2 (disponibilité locale≠nationale, photo WebP sans EXIF, score confiance), Studio `/edition/horus/`, PEOA-S/N (`/prix/peoa/`), Alertes 4 règles (`/prix/analyses/`) et API JSON publique `/api/horus/v1/`. |
+| S0b+ Refonte Front-End (Lots R1 → R4) | **terminé** (2026-12-30, PR #74, #82, #83 + Lot R4) | Doc : `docs/CHARTE_GRAPHIQUE.md`. Design System `k24-ds.css` + **Inter** auto-hébergée (OFL, `ɓ ɗ ŋ ƴ`), en-tête 5 univers + tiroir mobile + ruban rapide + pied de page 4 colonnes (R1, PR #74) ; Une immédiate sans `.i-hero` bloquant, 4 piliers, `.k24-artcard` & filtres rubriques wrappés (R2, PR #82) ; harmonisation services & espaces participatifs, 0 `style=` de mise en page sur 20 templates, 9/9 `.k24-ed-table` dans `.k24-table-wrap` (R3, PR #83) ; accessibilité (`.k24-skip`, `:focus-visible`, `prefers-reduced-motion`), contrastes mode sombre (`.cv-form`, `.k24-ecouter`), PWA (`PRECACHE` + exclusion `/api/`) et documentation (R4). `/pulaar/` reste strictement isolé sur Tiadra Consortium. |
 
-**À venir, demandé par le propriétaire (2026-11-21)** : **S0b Charte graphique** (PLAN_EVOLUTION §5 ter ; état et 3 directions : `docs/CHARTE_GRAPHIQUE.md`), à faire avant tout nouveau chantier visuel. Les couleurs et polices actuelles viennent du gabarit Wagtail ; le rouge du flash info (`#c8102e`) est provisoire.
+**Charte graphique S0b / S0b+ :** **terminée (Lots R1–R4)** — voir `docs/CHARTE_GRAPHIQUE.md`.
 
 ## 8 bis. Chantiers en cours (verrous)
 

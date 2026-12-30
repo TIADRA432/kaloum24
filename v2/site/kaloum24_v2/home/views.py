@@ -116,7 +116,8 @@ def service_worker(request):
     """Service worker à la racine (portée « / ») : pages déjà vues lisibles sans réseau, page de secours."""
     version = (os.environ.get("RENDER_GIT_COMMIT") or "dev")[:8]
     precache = [static(p) for p in ("css/main.css", "home/k24.css", "home/k24-ds.css", "home/vie.css", "home/accueil.css",
-                                    "home/fonts/unbounded-600.woff2", "home/fonts/charis-400.woff2", "home/fonts/inter-400.woff2")]
+                                    "prix/horus.css", "home/fonts/unbounded-600.woff2", "home/fonts/charis-400.woff2",
+                                    "home/fonts/inter-400.woff2", "home/fonts/inter-600.woff2")]
     reponse = render(request, "sw.js", {"version": version, "precache": json.dumps(precache),
                                         "icone": static("home/icones/icone-192.png")}, content_type="application/javascript")
     reponse["Cache-Control"] = "no-cache"
