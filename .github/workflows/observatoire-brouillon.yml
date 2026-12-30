@@ -1,0 +1,60 @@
+name: Observatoire — Brouillon de release (validation humaine)
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Numéro SemVer proposé (ex. 1.7.0)"
+        required: true
+        type: string
+      titre:
+        description: "Titre proposé pour la mise à jour"
+        required: false
+        default: ""
+        type: string
+      depuis_ref:
+        description: "Référence Git de départ (ex. HEAD~20 ou un tag)"
+        required: false
+        default: "HEAD~20"
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  brouillon:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: v2/site
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.13'
+          cache: pip
+          cache-dependency-path: v2/site/requirements.txt
+      - run: python -m pip install -r requirements.txt
+      - name: Générer la proposition de note de version (dry-run, jamais publiée)
+        env:
+          DJANGO_SETTINGS_MODULE: kaloum24_v2.settings.test
+          OBS_VERSION: ${{ inputs.version }}
+          OBS_TITRE: ${{ inputs.titre }}
+          OBS_DEPUIS: ${{ inputs.depuis_ref }}
+        run: |
+          python manage.py proposer_brouillon_release \
+            --version "$OBS_VERSION" \
+            --titre "$OBS_TITRE" \
+            --depuis "$OBS_DEPUIS" \
+            --dry-run \
+            --sortie-md brouillon-release.md
+          cat brouillon-release.md >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: brouillon-release-${{ inputs.version }}
+          path: v2/site/brouillon-release.md
+          retention-days: 30

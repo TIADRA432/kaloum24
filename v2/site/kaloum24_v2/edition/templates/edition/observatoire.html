@@ -239,6 +239,7 @@
                         <strong>{{ ch.description_courte }}</strong>
                         {% if ch.sauvegarde_ref %}<br><small>Sauvegarde : {{ ch.sauvegarde_ref }}</small>{% endif %}
                         {% if ch.procedure_rollback %}<br><small>Rollback : {{ ch.procedure_rollback }}</small>{% endif %}
+                        <br><small><a class="k24-cpt-lien" href="{% url 'edition:observatoire_confluence' ch.pk %}">Fiche Confluence (.md)</a>{% if ch.url_confluence %} · <a class="k24-cpt-lien" href="{{ ch.url_confluence }}" target="_blank" rel="noopener noreferrer">Ouvrir Confluence</a>{% endif %}</small>
                     </td>
                     <td>{{ ch.get_visibilite_display }}</td>
                     <td>

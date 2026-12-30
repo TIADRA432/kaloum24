@@ -4,12 +4,14 @@ Accès strictement réservé aux éditeurs vérifiés (is_staff=False autorisé)
 via `@editeur_requis` et `@never_cache`. Aucune exposition publique des champs internes.
 """
 from django.contrib import messages
+from django.http import HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_GET, require_POST
 
 from kaloum24_v2.galerie.traitement import PhotoRefusee
+from kaloum24_v2.observatoire.automatisation import exporter_fiche_confluence_md
 from kaloum24_v2.observatoire.metriques import (
     synchroniser_metriques_locales,
     traiter_capture_webp,
@@ -338,3 +340,15 @@ def gerer_media(request):
             media.save(update_fields=["visibilite", "modifie_le"])
             messages.success(request, f"Média « {media.titre} » → {media.get_visibilite_display()}.")
     return redirect("edition:observatoire")
+
+
+@never_cache
+@editeur_requis
+@require_GET
+def exporter_confluence(request, changement_id: int):
+    changement = get_object_or_404(EntreeChangement.objects.select_related("version"), pk=changement_id)
+    md = exporter_fiche_confluence_md(changement)
+    nom = "".join(c for c in changement.code if c.isalnum() or c in "-_") or "changement"
+    rep = HttpResponse(md, content_type="text/markdown; charset=utf-8")
+    rep["Content-Disposition"] = f'inline; filename="{nom}.md"'
+    return rep

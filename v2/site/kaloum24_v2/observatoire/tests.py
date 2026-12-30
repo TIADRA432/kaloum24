@@ -73,14 +73,14 @@ class ObservatoireO1Tests(TestCase):
     def test_commande_initialiser_observatoire_idempotente(self):
         out = StringIO()
         call_command("initialiser_observatoire", stdout=out)
-        self.assertEqual(VersionPlateforme.objects.count(), 7)
-        self.assertEqual(EntreeChangement.objects.count(), 12)
+        self.assertEqual(VersionPlateforme.objects.count(), 8)
+        self.assertEqual(EntreeChangement.objects.count(), 13)
         self.assertEqual(ElementRoadmap.objects.count(), 10)
 
         out2 = StringIO()
         call_command("initialiser_observatoire", stdout=out2)
-        self.assertEqual(VersionPlateforme.objects.count(), 7)
-        self.assertEqual(EntreeChangement.objects.count(), 12)
+        self.assertEqual(VersionPlateforme.objects.count(), 8)
+        self.assertEqual(EntreeChangement.objects.count(), 13)
         self.assertEqual(ElementRoadmap.objects.count(), 10)
         self.assertIn("0 version(s), 0 changement(s), 0 élément(s)", out2.getvalue())
 
@@ -108,7 +108,7 @@ class ObservatoireO1Tests(TestCase):
         self.assertEqual(r.status_code, 200)
         self.assertContains(r, "Aucun composant n&#x27;est encore surveillé par une sonde récente.")
         self.assertNotContains(r, "Tous les services sont opérationnels")
-        self.assertContains(r, "v1.5.0")
+        self.assertContains(r, "v1.6.0")
 
     def test_etancheite_public_prive_stricte(self):
         v_pub = VersionPlateforme.objects.create(
@@ -612,3 +612,119 @@ class ObservatoireO3Tests(TestCase):
         self.assertTrue(
             SnapshotMetrique.objects.filter(cle="pages_indexees", valeur=124.0, source="gsc").exists()
         )
+
+
+class ObservatoireO4Tests(TestCase):
+    def setUp(self):
+        from django.contrib.auth import get_user_model
+        from kaloum24_v2.compte.models import ProfilMembre
+
+        User = get_user_model()
+        self.contrib = User.objects.create_user(
+            username="o4_contrib",
+            email="o4_contrib@example.org",
+            password="MotDePasseTresRobuste2026!",
+            is_staff=False,
+            is_superuser=False,
+        )
+        ProfilMembre.objects.create(
+            user=self.contrib,
+            nom_public="Contributeur O4",
+            role="contributeur",
+            email_verifie=True,
+            email_verifie_le=timezone.now(),
+        )
+        self.editeur = User.objects.create_user(
+            username="o4_editeur",
+            email="o4_editeur@example.org",
+            password="MotDePasseTresRobuste2026!",
+            is_staff=False,
+            is_superuser=False,
+        )
+        ProfilMembre.objects.create(
+            user=self.editeur,
+            nom_public="Éditeur O4",
+            role="editeur",
+            email_verifie=True,
+            email_verifie_le=timezone.now(),
+        )
+
+    def test_categorisation_commits_et_ticket_ref(self):
+        from .automatisation import categoriser_commit, extraire_ticket_ref
+
+        self.assertEqual(categoriser_commit("feat(prix): ajout filtre"), "fonctionnalites")
+        self.assertEqual(categoriser_commit("fix: correction bug date"), "corrections")
+        self.assertEqual(categoriser_commit("perf(home): cache requêtes"), "performance")
+        self.assertEqual(categoriser_commit("sec: durcissement entêtes"), "securite")
+        self.assertEqual(categoriser_commit("ci(actions): job lint"), "automatisations")
+        self.assertEqual(categoriser_commit("design(ds): contraste AA"), "ux_ui")
+        self.assertEqual(categoriser_commit("chore: nettoyage"), "maintenance")
+
+        self.assertEqual(extraire_ticket_ref("feat: module PR #88"), "PR #88")
+        self.assertEqual(extraire_ticket_ref("fix: K24-CHANGE-042 corrige"), "K24-CHANGE-042")
+
+    def test_proposer_brouillon_release_jamais_public(self):
+        from .automatisation import proposer_brouillon_depuis_commits
+
+        commits = [
+            {"sha": "abcdef1234567", "date": "2026-12-30", "sujet": "feat(obs): nouveau widget PR #99"},
+            {"sha": "1234567abcdef", "date": "2026-12-30", "sujet": "fix(obs): correction fuseau horaire"},
+        ]
+        # dry_run ne crée rien en base
+        res_dry = proposer_brouillon_depuis_commits("1.7.0", "Release test", commits, dry_run=True)
+        self.assertEqual(VersionPlateforme.objects.filter(numero="1.7.0").count(), 0)
+        self.assertIn("VALIDATION HUMAINE OBLIGATOIRE", res_dry["markdown"])
+
+        # Exécution réelle : strictement en brouillon, jamais public
+        res1 = proposer_brouillon_depuis_commits("1.7.0", "Release test", commits, dry_run=False)
+        self.assertTrue(res1["version_creee"])
+        self.assertEqual(res1["nb_changements_crees"], 2)
+        v = VersionPlateforme.objects.get(numero="1.7.0")
+        self.assertEqual(v.visibilite, "brouillon")
+        self.assertTrue(all(c.visibilite == "brouillon" for c in v.changements.all()))
+
+        # Idempotent au second appel
+        res2 = proposer_brouillon_depuis_commits("1.7.0", "Release test", commits, dry_run=False)
+        self.assertFalse(res2["version_creee"])
+        self.assertEqual(res2["nb_changements_crees"], 0)
+
+        # Totalement invisible publiquement
+        self.assertNotContains(self.client.get(reverse("observatoire:accueil")), "1.7.0")
+        self.assertNotContains(self.client.get(reverse("observatoire:journal")), "nouveau widget")
+
+    def test_export_confluence_permissions_et_contenu(self):
+        ch = EntreeChangement.objects.create(
+            code="K24-CHANGE-777",
+            date_changement=date(2026, 12, 30),
+            description_courte="Intervention technique test",
+            sauvegarde_ref="R2 archive 2026-12-30",
+            procedure_rollback="python manage.py migrate observatoire zero",
+            url_confluence="https://confluence.example.org/k24-change-777",
+            visibilite="interne",
+        )
+        url = reverse("edition:observatoire_confluence", kwargs={"changement_id": ch.pk})
+        self.assertEqual(self.client.get(url).status_code, 302)
+
+        self.client.force_login(self.contrib)
+        self.assertEqual(self.client.get(url).status_code, 403)
+
+        self.client.force_login(self.editeur)
+        r = self.client.get(url)
+        self.assertEqual(r.status_code, 200)
+        self.assertIn("text/markdown", r["Content-Type"])
+        self.assertIn("no-cache", r.get("Cache-Control", ""))
+        txt = r.content.decode("utf-8")
+        self.assertIn("K24-CHANGE-777", txt)
+        self.assertIn("R2 archive 2026-12-30", txt)
+        self.assertIn("migrate observatoire zero", txt)
+        self.assertIn("https://confluence.example.org/k24-change-777", txt)
+
+    def test_lien_discret_evolutions_dans_footer(self):
+        r = self.client.get(reverse("prix"))
+        self.assertEqual(r.status_code, 200)
+        html = r.content.decode("utf-8")
+        footer = html.split("<footer", 1)[1].split("</footer>", 1)[0]
+        header_nav = html.split('aria-label="Navigation principale"', 1)[1].split("</nav>", 1)[0]
+        self.assertIn('href="/evolutions/"', footer)
+        self.assertIn("Évolutions du site", footer)
+        self.assertNotIn("/evolutions/", header_nav)
