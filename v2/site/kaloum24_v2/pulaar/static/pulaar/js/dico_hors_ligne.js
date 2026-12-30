@@ -102,7 +102,7 @@
     recherche.hidden = false;
     boutonSupprimer.hidden = false;
     boutonCharger.hidden = true;
-    etat.textContent = donnees.entrees.length.toLocaleString("fr-FR") + " mots sur ce téléphone.";
+    etat.textContent = donnees.entrees.length.toLocaleString("fr-FR") + (donnees.entrees.length > 1 ? " mots" : " mot") + " sur ce téléphone.";
     var mot = new URLSearchParams(location.search).get("mot");
     if (mot && parSlug.has(mot) && !champ.value) champ.value = parSlug.get(mot)[1];
     chercher();
