@@ -22,6 +22,7 @@ python manage.py importer_change_bcrg || echo "importer_change_bcrg : échec ign
 python manage.py importer_horus_wfp --pays GIN,SEN,MLI,CIV,SLE || echo "importer_horus_wfp : échec ignoré, le site reste en ligne"
 python manage.py importer_change_regional || echo "importer_change_regional : échec ignoré, le site reste en ligne"
 python manage.py calculer_peoa_et_alertes --init-compositions || echo "calculer_peoa_et_alertes : échec ignoré, le site reste en ligne"
+python manage.py initialiser_observatoire || echo "initialiser_observatoire : échec ignoré, le site reste en ligne"
 python manage.py hypertextualiser || echo "hypertextualiser : échec ignoré, le site reste en ligne"
 python manage.py verifier_dictionnaire || echo "verifier_dictionnaire : violations signalées (voir ci-dessus), le site reste en ligne"
 python manage.py galerie_formats || echo "galerie_formats : échec ignoré, le site reste en ligne"

@@ -55,6 +55,7 @@ urlpatterns = [
     path("contributeurs/", compte_views.liste_contributeurs, name="liste_contributeurs"),
     path("contributeurs/<slug:slug>/", compte_views.profil_public, name="contributeur_public"),
     path("edition/", include("kaloum24_v2.edition.urls")),
+    path("evolutions/", include("kaloum24_v2.observatoire.urls")),
     path("meteo/", home_views.meteo_page, name="meteo"),
     path("convertisseur/", prix_views.convertisseur, name="convertisseur"),
     path("api/horus/v1/", include("kaloum24_v2.prix.api_urls")),

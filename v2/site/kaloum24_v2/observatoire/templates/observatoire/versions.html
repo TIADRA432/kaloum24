@@ -1,0 +1,36 @@
+{% extends "base_page.html" %}
+{% load static %}
+
+{% block og_title %}Historique des versions — Observatoire Kaloum24 Winndere{% endblock %}
+{% block title %}Historique des versions — Observatoire{% endblock title %}
+
+{% block extra_css %}
+    <link rel="stylesheet" type="text/css" href="{% static 'observatoire/observatoire.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="k24-obs-wrap">
+    {% include "observatoire/_nav.html" %}
+
+    <h2 class="k24-obs-sec-title"><span>Historique des versions (SemVer)</span><span class="k24-obs-meta">{{ versions|length }} version{{ versions|length|pluralize }}</span></h2>
+
+    {% if versions %}
+    <div class="k24-obs-cards">
+        {% for v in versions %}
+        <article class="k24-obs-card{% if v.statut_deploiement == 'deploye' %} k24-obs-card--deploye{% endif %}">
+            <div class="k24-obs-card__head">
+                <span class="k24-obs-code">v{{ v.numero }}</span>
+                <span class="k24-obs-pill k24-obs-pill--{{ v.statut_deploiement }}">{{ v.get_statut_deploiement_display }}</span>
+                <span class="k24-obs-meta">{{ v.date_publication|date:"d/m/Y" }}{% if v.commit_court %} · <code>{{ v.commit_court }}</code>{% endif %} · {{ v.nb_changements_publics }} changement{{ v.nb_changements_publics|pluralize }}</span>
+            </div>
+            <h3 class="k24-obs-card__title"><a href="{% url 'observatoire:version_detail' v.numero %}">{{ v.titre }}</a></h3>
+            {% if v.resume_public %}<p class="k24-obs-card__body">{{ v.resume_public }}</p>{% endif %}
+            {% if v.impact_utilisateur %}<p class="k24-obs-meta"><strong>Impact utilisateur :</strong> {{ v.impact_utilisateur }}</p>{% endif %}
+        </article>
+        {% endfor %}
+    </div>
+    {% else %}
+    <p class="k24-obs-meta">Aucune version publique disponible pour le moment.</p>
+    {% endif %}
+</div>
+{% endblock %}

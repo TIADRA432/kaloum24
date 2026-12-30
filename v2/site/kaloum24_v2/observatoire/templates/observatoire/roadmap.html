@@ -1,0 +1,65 @@
+{% extends "base_page.html" %}
+{% load static %}
+
+{% block og_title %}Roadmap — Observatoire Kaloum24 Winndere{% endblock %}
+{% block title %}Roadmap — Observatoire{% endblock title %}
+
+{% block extra_css %}
+    <link rel="stylesheet" type="text/css" href="{% static 'observatoire/observatoire.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="k24-obs-wrap">
+    {% include "observatoire/_nav.html" %}
+
+    <aside class="k24-obs-notice">
+        <strong>Transparence :</strong> une fonctionnalité affichée « Planifié », « En développement », « En test » ou « Prêt pour publication » <strong>n'est pas encore disponible publiquement</strong>.
+        Progression actuelle : <strong>{{ progression_pct }} %</strong> ({{ nb_deployes }} / {{ nb_actifs }} éléments actifs déployés).
+        <progress class="k24-obs-progress" value="{{ progression_pct }}" max="100">{{ progression_pct }} %</progress>
+    </aside>
+
+    <div class="k24-obs-chips" aria-label="Filtrer par statut">
+        <a class="k24-obs-chip{% if not filtres.statut %} k24-obs-chip--actif{% endif %}" href="{% url 'observatoire:roadmap' %}{% if filtres.categorie %}?categorie={{ filtres.categorie }}{% endif %}">Tous ({{ nb_total }})</a>
+        {% for s in statuts_resume %}
+        <a class="k24-obs-chip{% if filtres.statut == s.code %} k24-obs-chip--actif{% endif %}" href="{% url 'observatoire:roadmap' %}?statut={{ s.code }}{% if filtres.categorie %}&amp;categorie={{ filtres.categorie }}{% endif %}">{{ s.libelle }} ({{ s.nb }})</a>
+        {% endfor %}
+    </div>
+
+    <form method="get" class="k24-obs-filters" aria-label="Filtrer la roadmap">
+        {% if filtres.statut %}<input type="hidden" name="statut" value="{{ filtres.statut }}">{% endif %}
+        <div class="k24-obs-field">
+            <label for="id_rm_cat">Catégorie</label>
+            <select id="id_rm_cat" name="categorie">
+                <option value="">Toutes</option>
+                {% for code, lib in categories_choix %}
+                <option value="{{ code }}"{% if filtres.categorie == code %} selected{% endif %}>{{ lib }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <button type="submit" class="k24-btn k24-btn--primary">Filtrer</button>
+        {% if filtres.statut or filtres.categorie %}
+        <a class="k24-btn k24-btn--secondary" href="{% url 'observatoire:roadmap' %}">Réinitialiser</a>
+        {% endif %}
+    </form>
+
+    <h2 class="k24-obs-sec-title"><span>Feuille de route publique</span><span class="k24-obs-meta">{{ elements|length }} élément{{ elements|length|pluralize }}</span></h2>
+
+    {% if elements %}
+    <div class="k24-obs-cards">
+        {% for el in elements %}
+        <article class="k24-obs-card{% if el.statut == 'deploye' %} k24-obs-card--deploye{% else %} k24-obs-card--planifie{% endif %}">
+            <div class="k24-obs-card__head">
+                <span class="k24-obs-pill k24-obs-pill--{{ el.statut }}">{{ el.get_statut_display }}</span>
+                <span class="k24-obs-pill k24-obs-pill--neutre">{{ el.get_categorie_display }}</span>
+                <span class="k24-obs-meta">Priorité : <strong>{{ el.get_priorite_display }}</strong>{% if el.version_cible %} · Cible <a class="k24-obs-code" href="{% url 'observatoire:version_detail' el.version_cible.numero %}">v{{ el.version_cible.numero }}</a>{% endif %}</span>
+            </div>
+            <h3 class="k24-obs-card__title">{{ el.titre }}</h3>
+            {% if el.description %}<p class="k24-obs-card__body">{{ el.description }}</p>{% endif %}
+        </article>
+        {% endfor %}
+    </div>
+    {% else %}
+    <p class="k24-obs-meta">Aucun élément public dans ce filtre.</p>
+    {% endif %}
+</div>
+{% endblock %}

@@ -20,6 +20,8 @@ if "SECRET_KEY" in os.environ:
 
 ALLOWED_HOSTS = os.environ.get("ALLOWED_HOSTS", "*").split(",")
 SEO_NOINDEX = os.environ.get("SEO_NOINDEX", "False").lower() == "true"
+# Préfixe des identifiants de changements de l'Observatoire (ex. K24-CHANGE-001).
+OBSERVATOIRE_CHANGE_PREFIX = os.environ.get("OBSERVATOIRE_CHANGE_PREFIX", "K24-CHANGE").strip() or "K24-CHANGE"
 # Codes de vérification Search Console / Bing Webmaster (balise meta) : non secrets, posés sur Render.
 GOOGLE_SITE_VERIFICATION = os.environ.get("GOOGLE_SITE_VERIFICATION", "")
 BING_SITE_VERIFICATION = os.environ.get("BING_SITE_VERIFICATION", "")
@@ -49,6 +51,7 @@ INSTALLED_APPS = [
     "kaloum24_v2.interaction",
     "kaloum24_v2.navigation",
     "kaloum24_v2.news",
+    "kaloum24_v2.observatoire",
     "kaloum24_v2.pandialectal",
     "kaloum24_v2.pulaar",
     "kaloum24_v2.prix",

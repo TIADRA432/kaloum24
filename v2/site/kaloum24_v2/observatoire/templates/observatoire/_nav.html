@@ -1,0 +1,12 @@
+<header class="k24-uhead k24-uhead--nuit">
+    <p class="k24-uhead__eyebrow">Évolutions du site · Transparence</p>
+    <h1 class="k24-uhead__title">Kaloum24 Winndere — Changelog &amp; Observatoire</h1>
+    <p class="k24-uhead__intro">Mémoire vivante de <strong>kaloum24windere.com</strong> : versions déployées, journal vérifié des modifications et feuille de route publique. Aucune donnée ni métrique inventée.</p>
+</header>
+
+<nav class="k24-obs-tabs" aria-label="Sections de l'Observatoire">
+    <a class="k24-obs-tab" href="{% url 'observatoire:accueil' %}"{% if onglet == "accueil" %} aria-current="page"{% endif %}>Vue d'ensemble</a>
+    <a class="k24-obs-tab" href="{% url 'observatoire:versions' %}"{% if onglet == "versions" %} aria-current="page"{% endif %}>Versions</a>
+    <a class="k24-obs-tab" href="{% url 'observatoire:journal' %}"{% if onglet == "journal" %} aria-current="page"{% endif %}>Journal</a>
+    <a class="k24-obs-tab" href="{% url 'observatoire:roadmap' %}"{% if onglet == "roadmap" %} aria-current="page"{% endif %}>Roadmap</a>
+</nav>
