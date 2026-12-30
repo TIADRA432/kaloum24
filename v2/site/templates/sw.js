@@ -1,6 +1,8 @@
 /* Service worker Kaloum24 : on ne met jamais en cache l'admin ni les recherches ; pages vues = lisibles hors ligne. */
 const VERSION = "k24-{{ version }}";
 const COURS_CACHE = "k24-cours-v1";
+const DICO_CACHE = "k24-dico-v1";
+const DICO = "/pulaar/hors-ligne/";
 const PRECACHE = {{ precache|safe }};
 const SECOURS = "/hors-ligne/";
 const MAX_PAGES = 40;
@@ -10,7 +12,7 @@ self.addEventListener("install", (e) => {
 });
 
 self.addEventListener("activate", (e) => {
-  e.waitUntil(caches.keys().then((cles) => Promise.all(cles.filter((c) => c !== VERSION && c !== COURS_CACHE).map((c) => caches.delete(c)))).then(() => self.clients.claim()));
+  e.waitUntil(caches.keys().then((cles) => Promise.all(cles.filter((c) => c !== VERSION && c !== COURS_CACHE && c !== DICO_CACHE).map((c) => caches.delete(c)))).then(() => self.clients.claim()));
 });
 
 const EXCLUS = [
@@ -53,7 +55,15 @@ self.addEventListener("fetch", (e) => {
         if (rep.ok) { const c = await caches.open(VERSION); c.put(req, rep.clone()); limiter(c); }
         return rep;
       } catch (_) {
-        return (await caches.match(req)) || (await caches.match(SECOURS)) || Response.error();
+        const garde = await caches.match(req, { ignoreSearch: url.pathname === DICO });
+        if (garde) return garde;
+        /* Dictionnaire téléchargé : une page pulaar introuvable mène à la recherche hors ligne. */
+        if (url.pathname.startsWith("/pulaar/") && url.pathname !== DICO
+            && await caches.match(DICO, { cacheName: DICO_CACHE, ignoreSearch: true })) {
+          const fiche = url.pathname.match(/^\/pulaar\/terme\/([-\w]+)\/$/);
+          return Response.redirect(DICO + (fiche ? "?mot=" + fiche[1] : ""), 302);
+        }
+        return (await caches.match(SECOURS)) || Response.error();
       }
     })());
     return;
