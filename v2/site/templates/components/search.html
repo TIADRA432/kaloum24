@@ -33,47 +33,25 @@
             bg-opacity-20
             placeholder:text-white
             text-white
-            dark:text-white
             {% else %}
-                bg-white dark:bg-mackerel-100
+                bg-white
                 mb-3 md:mb-0
             {% endif %}
-            border border-mackerel-200
             placeholder:text-base text-base
-            w-full h-[50px]
-            rounded-[30px]
-            px-4 pt-3 pb-2 mr-3
+            w-full h-[48px]
+            rounded-full
+            px-4 mr-3
             "
+            style="border:2px solid var(--k24-ocre);color:{% if variant == 'mobile-menu' %}#fff{% else %}var(--k24-encre){% endif %};"
             type="search"
             aria-label="Rechercher sur le site"
-            placeholder="Rechercher sur le site"
+            placeholder="Rechercher un article, un mot pulaar, un prix…"
             name="query"
             {% if variant == "search-panel" %}
                 data-search-input
             {% endif %}
         />
-        <button
-            class="
-            {% if variant == 'mobile-menu' %}
-            text-white
-            bg-mackerel-400
-            {% else %}
-                text-white
-                dark:text-mackerel-400
-                bg-mackerel-300
-            {% endif %}
-            px-5
-            py-3
-            justify-center
-            items-center
-            text-sm
-            md:text-base
-            font-codepro
-            uppercase
-            inline-flex
-            rounded-[30px]
-            "
-        >
+        <button class="k24-btn k24-btn--primary" type="submit">
             Rechercher
         </button>
     </div>
