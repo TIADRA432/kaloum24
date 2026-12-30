@@ -14,7 +14,7 @@
 <div class="site-padding site-container acc k24-cpt-wrap">
     <div class="k24-cpt-entete">
         <div>
-            <h1 class="rp-titre" style="margin-bottom:0.25rem;">{{ profil.nom_public }}</h1>
+            <h1 class="rp-titre k24-mb-0">{{ profil.nom_public }}</h1>
             <p><span class="k24-cpt-badge">{{ profil.get_role_display }}</span> · {{ request.user.email }}</p>
         </div>
         <form method="post" action="{% url 'compte:deconnexion' %}">
@@ -61,7 +61,7 @@
                 </div>
             </div>
             <div>
-                <p style="font-weight:600;margin:0 0 0.4rem;">Langues pratiquées</p>
+                <p class="k24-cpt-field-label">Langues pratiquées</p>
                 <div class="k24-cpt-chips">
                     {% for code, libelle in langues_choix %}
                     <label class="k24-cpt-chip">
@@ -84,7 +84,7 @@
         {% if mes_articles or mes_photos or mes_propositions or mes_infos or mes_commentaires or mes_releves_prix %}
             {% if mes_articles %}
             <h3>Articles ({{ mes_articles|length }})</h3>
-            <ul style="padding-left:1.1rem;display:grid;gap:0.45rem;">
+            <ul class="k24-list-stack">
                 {% for ed in mes_articles %}
                 <li>
                     <strong>{{ ed.article.title }}</strong> — {% if ed.article.live %}Publié{% else %}Brouillon{% endif %}
@@ -96,22 +96,22 @@
             {% endif %}
             {% if mes_photos %}
             <h3>Photos sur la carte ({{ mes_photos|length }})</h3>
-            <ul style="padding-left:1.1rem;display:grid;gap:0.45rem;">
+            <ul class="k24-list-stack">
                 {% for ph in mes_photos %}
                 <li>
                     <strong>{{ ph.titre|default:"Photo" }}</strong> — {{ ph.get_statut_display }}
                     {% if ph.code_suivi %} · <code>{{ ph.code_suivi }}</code>{% endif %}
                     {% if ph.statut == "publiee" %}
                     · <a class="k24-cpt-lien" href="/galerie/#photo-{{ ph.pk }}">voir sur la carte</a>
-                    <form method="post" style="display:inline;margin-left:0.5rem;">{% csrf_token %}<input type="hidden" name="action" value="retirer_photo"><input type="hidden" name="photo_id" value="{{ ph.pk }}"><button type="submit" style="background:none;border:0;padding:0;font:inherit;text-decoration:underline;cursor:pointer;color:#b91c1c;">Retirer</button></form>
+                    <form method="post" class="k24-inline-form--spaced">{% csrf_token %}<input type="hidden" name="action" value="retirer_photo"><input type="hidden" name="photo_id" value="{{ ph.pk }}"><button type="submit" class="k24-link-danger">Retirer</button></form>
                     {% endif %}
                 </li>
                 {% endfor %}
             </ul>
             {% endif %}
             {% if mes_propositions %}
-            <h3 style="margin-top:1rem;">Propositions dictionnaire pulaar ({{ mes_propositions|length }})</h3>
-            <ul style="padding-left:1.1rem;display:grid;gap:0.45rem;">
+            <h3 class="k24-cpt-subhead">Propositions dictionnaire pulaar ({{ mes_propositions|length }})</h3>
+            <ul class="k24-list-stack">
                 {% for pr in mes_propositions %}
                 <li>
                     <strong>{{ pr.term_lemma }}</strong> — {{ pr.get_status_display }}
@@ -122,8 +122,8 @@
             </ul>
             {% endif %}
             {% if mes_infos %}
-            <h3 style="margin-top:1rem;">Informations envoyées ({{ mes_infos|length }})</h3>
-            <ul style="padding-left:1.1rem;display:grid;gap:0.45rem;">
+            <h3 class="k24-cpt-subhead">Informations envoyées ({{ mes_infos|length }})</h3>
+            <ul class="k24-list-stack">
                 {% for inf in mes_infos %}
                 <li>
                     <strong>{{ inf.sujet }}</strong> — {{ inf.get_statut_display }}
@@ -133,8 +133,8 @@
             </ul>
             {% endif %}
             {% if mes_commentaires %}
-            <h3 style="margin-top:1rem;">Commentaires publiés ({{ mes_commentaires|length }})</h3>
-            <ul style="padding-left:1.1rem;display:grid;gap:0.45rem;">
+            <h3 class="k24-cpt-subhead">Commentaires publiés ({{ mes_commentaires|length }})</h3>
+            <ul class="k24-list-stack">
                 {% for cm in mes_commentaires %}
                 <li>
                     <a class="k24-cpt-lien" href="{{ cm.article.url }}#commentaire-{{ cm.pk }}">{{ cm.article.title }}</a>
@@ -144,8 +144,8 @@
             </ul>
             {% endif %}
             {% if mes_releves_prix %}
-            <h3 style="margin-top:1rem;">Relevés de prix ({{ mes_releves_prix|length }})</h3>
-            <ul style="padding-left:1.1rem;display:grid;gap:0.45rem;">
+            <h3 class="k24-cpt-subhead">Relevés de prix ({{ mes_releves_prix|length }})</h3>
+            <ul class="k24-list-stack">
                 {% for rp in mes_releves_prix %}
                 <li>
                     <strong>{{ rp.produit.nom }}</strong> ({{ rp.prix|floatformat:"0g" }} GNF, {{ rp.nom_lieu }}) — {{ rp.get_statut_display }}

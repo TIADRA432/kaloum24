@@ -8,7 +8,7 @@
       {% if p.tags %}<span class="gal-tags">{% for t in p.tags %}<span>{{ t }}</span>{% endfor %}</span>{% endif %}
       <span class="gal-credit">Photo : {{ p.credit }} ({{ p.licence }})</span>
       {% if f.geometry %}<button type="button" class="gal-voir" data-id="{{ f.id }}" hidden>Voir sur la carte</button>{% else %}<span class="gal-sans">Position non renseignée</span>{% endif %}
-      <form method="post" action="{% pageurl page %}signaler/{{ f.id }}/" style="display:inline;margin-left:0.5rem;">{% csrf_token %}<button type="submit" style="background:none;border:0;padding:0;font:inherit;font-size:0.8rem;text-decoration:underline;opacity:0.75;cursor:pointer;">Signaler</button></form>
+      <form method="post" action="{% pageurl page %}signaler/{{ f.id }}/" class="k24-inline-form--spaced">{% csrf_token %}<button type="submit" class="k24-link-subtle">Signaler</button></form>
     </figcaption>
   </figure>
 </li>{% endwith %}

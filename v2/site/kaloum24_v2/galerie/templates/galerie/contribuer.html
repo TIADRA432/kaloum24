@@ -11,8 +11,11 @@
 
 {% block content %}
 <div class="site-padding site-container gal">
-    <h1 class="rp-titre">Proposer une photo</h1>
-    <p class="rp-intro">Votre photo est publiée directement sur la <a href="{% pageurl page %}">carte et galerie</a> (modération a posteriori en cas de signalement). Anonyme ou connecté, une photo par envoi.</p>
+    <header class="k24-uhead k24-uhead--fouta">
+        <p class="k24-uhead__eyebrow">Carte participative · Guinée</p>
+        <h1 class="k24-uhead__title">Proposer une photo</h1>
+        <p class="k24-uhead__intro">Votre photo est publiée directement sur la <a href="{% pageurl page %}" class="gal-lien">carte et galerie</a> (modération a posteriori en cas de signalement). Anonyme ou connecté, une photo par envoi.</p>
+    </header>
 
     {% if merci %}
     <p class="gal-message gal-message--ok">
@@ -35,7 +38,7 @@
         </div>
 
         <div id="gal-carte-bloc" hidden>
-            <span class="gal-libelle" style="font-weight:700">Où la photo a-t-elle été prise ?</span>
+            <span class="gal-libelle">Où la photo a-t-elle été prise ?</span>
             <p class="gal-position" id="gal-info-position" aria-live="polite">Choisissez une photo : si elle contient sa position, le lieu s'affichera sur la carte. Sinon, touchez la carte pour le placer.</p>
             <div class="gal-carte gal-carte--petite" id="gal-carte-choix" role="application" aria-label="Carte : touchez pour placer le lieu de la photo"></div>
             <p><button type="button" class="gal-bouton gal-bouton--clair" id="gal-gps" hidden>Utiliser ma position actuelle</button></p>
@@ -50,7 +53,7 @@
 
         {% for champ in form %}{% if champ.name in "titre nom_lieu description mots_cles credit licence contact" %}
         <div>
-            <label for="{{ champ.id_for_label }}">{{ champ.label }}{% if not champ.field.required %} <span style="font-weight:400">(facultatif)</span>{% endif %}</label>
+            <label for="{{ champ.id_for_label }}">{{ champ.label }}{% if not champ.field.required %} <span class="gal-opt">(facultatif)</span>{% endif %}</label>
             {{ champ }}
             {% if champ.help_text %}<p class="gal-aide">{{ champ.help_text }}</p>{% endif %}
             {% for e in champ.errors %}<p class="gal-erreur">{{ e }}</p>{% endfor %}

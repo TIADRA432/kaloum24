@@ -14,21 +14,21 @@
 <div class="horus-shell">
     {% include "prix/_horus_nav.html" %}
 
-    <div class="k24-cpt-wrap" style="padding:0;">
-        <h2 class="horus-sec-titre" style="margin-top:0;"><span>Signaler un prix sur ton marché</span><span class="horus-badge horus-badge--participative">Baromètre participatif</span></h2>
-        <p class="horus-kpi-sub" style="margin-bottom:1rem;">Partage en moins de 45 secondes un prix réel constaté et la disponibilité du produit. Les relevés sont agrégés par marché ou commune (<strong>ne nomme jamais un commerçant ni une boutique</strong>) et recoupés avant d'apparaître dans l'indicateur public.</p>
+    <div class="k24-cpt-wrap k24-cpt-wrap--flush">
+        <h2 class="horus-sec-titre k24-m-0"><span>Signaler un prix sur ton marché</span><span class="horus-badge horus-badge--participative">Baromètre participatif</span></h2>
+        <p class="horus-kpi-sub k24-mt-sm">Partage en moins de 45 secondes un prix réel constaté et la disponibilité du produit. Les relevés sont agrégés par marché ou commune (<strong>ne nomme jamais un commerçant ni une boutique</strong>) et recoupés avant d'apparaître dans l'indicateur public.</p>
 
         {% if envoye %}
         <div class="k24-cpt-ok" role="status">
             {% if statut_recu == "publie" %}
-            <p style="margin:0 0 0.4rem;"><strong>Merci !</strong> Ton relevé a été confirmé par recoupement et intégré au baromètre citoyen.</p>
+            <p class="k24-mb-sm"><strong>Merci !</strong> Ton relevé a été confirmé par recoupement et intégré au baromètre citoyen.</p>
             {% elif statut_recu == "aberrant" %}
-            <p style="margin:0 0 0.4rem;"><strong>Relevé enregistré mais écarté automatiquement :</strong> l'écart avec le prix de référence est trop important ; un éditeur pourra le vérifier.</p>
+            <p class="k24-mb-sm"><strong>Relevé enregistré mais écarté automatiquement :</strong> l'écart avec le prix de référence est trop important ; un éditeur pourra le vérifier.</p>
             {% else %}
-            <p style="margin:0 0 0.4rem;"><strong>Merci !</strong> Ton relevé est enregistré <strong>« à confirmer »</strong> : il rejoindra le baromètre dès recoupement par d'autres contributeurs ou vérification éditoriale.</p>
+            <p class="k24-mb-sm"><strong>Merci !</strong> Ton relevé est enregistré <strong>« à confirmer »</strong> : il rejoindra le baromètre dès recoupement par d'autres contributeurs ou vérification éditoriale.</p>
             {% endif %}
             {% if code_recu %}
-            <p style="margin:0;">Code de suivi : <strong><code>{{ code_recu }}</code></strong> · <a class="k24-cpt-lien" href="{% url 'compte:suivi_code' code_recu %}">Suivre l'état de ce relevé</a></p>
+            <p class="k24-m-0">Code de suivi : <strong><code>{{ code_recu }}</code></strong> · <a class="k24-cpt-lien" href="{% url 'compte:suivi_code' code_recu %}">Suivre l'état de ce relevé</a></p>
             {% endif %}
         </div>
         {% endif %}

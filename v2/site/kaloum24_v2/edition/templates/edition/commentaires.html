@@ -9,6 +9,7 @@
 
 <h2>En examen ({{ a_examiner|length }})</h2>
 {% if a_examiner %}
+<div class="k24-table-wrap">
 <table class="k24-ed-table">
     <thead>
         <tr>
@@ -37,6 +38,7 @@
         {% endfor %}
     </tbody>
 </table>
+</div>
 {% else %}
 <p>Aucun commentaire en examen.</p>
 {% endif %}
@@ -44,7 +46,8 @@
 {% if signales %}
 <section class="k24-cpt-bloc">
     <h2>Commentaires publiés avec signalements ({{ signales|length }})</h2>
-    <table class="k24-ed-table">
+    <div class="k24-table-wrap">
+<table class="k24-ed-table">
         <thead>
             <tr><th>Article & auteur</th><th>Commentaire</th><th>Signalements</th><th>Actions</th></tr>
         </thead>
@@ -66,13 +69,15 @@
             {% endfor %}
         </tbody>
     </table>
+    </div>
 </section>
 {% endif %}
 
 <section class="k24-cpt-bloc">
     <h2>Commentaires récents ({{ recents|length }})</h2>
     {% if recents %}
-    <table class="k24-ed-table">
+    <div class="k24-table-wrap">
+<table class="k24-ed-table">
         <thead>
             <tr><th>Article & auteur</th><th>Statut</th><th>Extrait</th><th>Actions</th></tr>
         </thead>
@@ -98,6 +103,7 @@
             {% endfor %}
         </tbody>
     </table>
+    </div>
     {% else %}
     <p>Aucun commentaire pour l'instant.</p>
     {% endif %}

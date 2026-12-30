@@ -6,7 +6,7 @@
 
 {% block edition_content %}
 <div class="k24-cpt-entete">
-    <h1 class="rp-titre" style="margin-bottom:0.2rem;">{% if article %}Modifier l'article{% else %}Rédiger un article{% endif %}</h1>
+    <h1 class="rp-titre k24-mb-0">{% if article %}Modifier l'article{% else %}Rédiger un article{% endif %}</h1>
     {% if article %}
     <div class="k24-ed-actions">
         <a class="k24-cpt-btn-sec" href="{% url 'edition:apercu_article' article.pk %}">Aperçu</a>
@@ -71,8 +71,8 @@
         <input type="text" id="id_etiquettes" name="etiquettes" maxlength="250" placeholder="ex. Conakry, économie, port" value="{{ valeurs.etiquettes }}">
     </div>
 
-    <fieldset class="k24-cpt-bloc" style="border:0;padding-left:0;padding-right:0;">
-        <legend style="font-weight:700;font-size:1.05rem;margin-bottom:0.5rem;">Image principale (facultatif)</legend>
+    <fieldset class="k24-cpt-bloc k24-ed-fieldset">
+        <legend class="k24-ed-legend">Image principale (facultatif)</legend>
         <div class="k24-ed-grille">
             <div class="k24-cpt-champ">
                 <label for="id_image_principale">Choisir dans ta médiathèque</label>
@@ -88,7 +88,7 @@
                 <input type="file" id="id_nouvelle_image" name="nouvelle_image" accept="image/jpeg,image/png,image/webp,image/heic">
             </div>
         </div>
-        <div class="k24-ed-grille" style="margin-top:0.75rem;">
+        <div class="k24-ed-grille k24-mt-1">
             <div class="k24-cpt-champ">
                 <label for="id_image_alt">Texte alternatif</label>
                 <input type="text" id="id_image_alt" name="image_alt" maxlength="200" value="{{ valeurs.image_alt }}">
@@ -105,7 +105,7 @@
     </fieldset>
 
     <section class="k24-cpt-bloc">
-        <h2 style="margin-top:0;">Texte de l'article</h2>
+        <h2 class="k24-m-0">Texte de l'article</h2>
         <input type="hidden" id="id_blocs_json" name="blocs_json" value="">
 
         <div id="k24-ed-simple-wrap" class="k24-cpt-champ">
@@ -132,8 +132,8 @@
     </div>
 
     <details class="k24-cpt-bloc">
-        <summary style="font-weight:700;cursor:pointer;">Référencement (SEO — facultatif)</summary>
-        <div class="k24-ed-grille" style="margin-top:0.85rem;">
+        <summary class="k24-ed-summary">Référencement (SEO — facultatif)</summary>
+        <div class="k24-ed-grille k24-mt-1">
             <div class="k24-cpt-champ">
                 <label for="id_seo_title">Titre SEO</label>
                 <input type="text" id="id_seo_title" name="seo_title" maxlength="255" value="{{ valeurs.seo_title }}">
@@ -150,7 +150,7 @@
         <span>Fermer les commentaires sur cet article (utile pour les sujets sensibles).</span>
     </label>
 
-    <div class="k24-ed-actions" style="margin-top:0.5rem;">
+    <div class="k24-ed-actions k24-mt-sm">
         <button type="submit" name="action" value="publier" class="k24-cpt-btn">Publier directement</button>
         <button type="submit" name="action" value="brouillon" class="k24-cpt-btn-sec">Enregistrer en brouillon</button>
         <button type="submit" name="action" value="apercu" class="k24-cpt-btn-sec">Enregistrer et prévisualiser</button>

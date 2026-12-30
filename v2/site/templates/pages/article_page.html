@@ -37,7 +37,7 @@
             <img src="{{ author_avatar.url }}" width="{{ author_avatar.width }}" height="{{ author_avatar.height }}" alt="{{ author_avatar.alt }}" />
             {% endif %}
             {% if profil_auteur_editorial %}
-            <a href="{% url 'contributeur_public' profil_auteur_editorial.slug %}" style="font-weight:700;text-decoration:underline;">{{ page.author.title }}</a>
+            <a href="{% url 'contributeur_public' profil_auteur_editorial.slug %}" class="k24-arthead__author-link">{{ page.author.title }}</a>
             {% if profil_auteur_editorial.est_contributeur %}<span class="k24-badge">Contributeur vérifié</span>{% endif %}
             {% else %}
             <strong>{{ page.author.title }}</strong>
@@ -85,19 +85,19 @@
 {% include "components/partage.html" %}
 <p class="site-padding site-container art-signaler"><a href="{% url 'signaler_erreur' %}?url={{ page.url|urlencode }}&amp;titre={{ page.title|urlencode }}">Signaler une erreur dans cet article</a> · <a href="{% url 'j_ai_une_info' %}">J'ai une information</a>{% if WHATSAPP_CHAINE_URL %} · <a href="{{ WHATSAPP_CHAINE_URL }}" rel="noopener nofollow" target="_blank">Suivre sur WhatsApp</a>{% endif %}</p>
 {% if page.pk and page.live and not mode_apercu_edition %}
-<details class="site-padding site-container" style="margin-top:0.5rem;font-size:0.9rem;">
-    <summary style="cursor:pointer;text-decoration:underline;opacity:0.85;">Signaler un contenu abusif</summary>
-    <form method="post" action="{% url 'edition:signaler_article' page.pk %}" style="margin-top:0.6rem;display:grid;gap:0.5rem;max-width:28rem;">
+<details class="site-padding site-container k24-report">
+    <summary class="k24-report__summary">Signaler un contenu abusif</summary>
+    <form method="post" action="{% url 'edition:signaler_article' page.pk %}" class="k24-report__form">
         {% csrf_token %}
         <div hidden aria-hidden="true"><input type="text" name="site_web" tabindex="-1" autocomplete="off"></div>
-        <select name="motif" style="padding:0.45rem;border:1px solid currentColor;background:transparent;color:inherit;">
+        <select name="motif" class="k24-report__input">
             <option value="erreur">Erreur factuelle</option>
             <option value="diffamation">Atteinte ou diffamation</option>
             <option value="spam">Spam ou hors-sujet</option>
             <option value="droits">Droits d'auteur</option>
             <option value="autre">Autre</option>
         </select>
-        <textarea name="details" rows="2" maxlength="600" placeholder="Précise brièvement le problème (facultatif)…" style="padding:0.45rem;border:1px solid currentColor;background:transparent;color:inherit;"></textarea>
+        <textarea name="details" rows="2" maxlength="600" placeholder="Précise brièvement le problème (facultatif)…" class="k24-report__input"></textarea>
         <button type="submit" class="k24-btn k24-btn--secondary">Envoyer le signalement</button>
     </form>
 </details>
