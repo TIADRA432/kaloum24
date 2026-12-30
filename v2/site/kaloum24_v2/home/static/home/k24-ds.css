@@ -1230,3 +1230,54 @@
 .k24-mt-sm { margin-top: 0.5rem; }
 .k24-mt-1 { margin-top: 1rem; }
 .k24-mt-2 { margin-top: 1.5rem; }
+
+/* ---- Lot R4 : Accessibilité, Focus clavier, Mode sombre & Mouvement réduit ---- */
+.k24-skip {
+  position: absolute;
+  left: -9999px;
+  top: 0;
+  z-index: 100;
+  padding: 0.7rem 1.15rem;
+  font-family: var(--k24-ui);
+  font-size: 0.92rem;
+  font-weight: 700;
+  background: var(--k24-ocre);
+  color: var(--k24-nuit);
+  border: 3px solid var(--k24-nuit);
+  border-radius: 0 0 var(--k24-rayon) 0;
+  text-decoration: none;
+}
+.k24-skip:focus,
+.k24-skip:focus-visible {
+  position: fixed;
+  left: 0.5rem;
+  top: 0.5rem;
+  outline: 3px solid var(--k24-nuit);
+  outline-offset: 2px;
+}
+
+.k24-btn:focus-visible,
+.k24-hdr__link:focus-visible,
+.k24-hdr__cta:focus-visible,
+.k24-hdr__compte:focus-visible,
+.k24-hdr__iconbtn:focus-visible,
+.k24-hdr__burger:focus-visible,
+.k24-ribbon__list a:focus-visible,
+.k24-drawer__links a:focus-visible,
+.k24-ftr a:focus-visible,
+.k24-topic-pill:focus-visible {
+  outline: 3px solid var(--k24-ocre);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .k24-btn,
+  .k24-hdr__link,
+  .k24-drawer,
+  .k24-pilier,
+  .k24-masthead__une,
+  .k24-artcard__media img {
+    transition: none;
+    animation: none;
+  }
+}

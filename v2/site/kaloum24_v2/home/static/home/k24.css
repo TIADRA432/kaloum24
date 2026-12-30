@@ -251,3 +251,9 @@ footer.site-container .text-black{color:var(--k24-sable)!important}
 .k24-ecouter__bouton:focus-visible, .k24-ecouter__stop:focus-visible, .k24-ecouter select:focus-visible { outline: 3px solid var(--k24-ocre, #C8872E); outline-offset: 2px; }
 .k24-ecouter__vitesse { font-size: .9rem; display: flex; gap: .4rem; align-items: center; }
 .k24-ecouter__note { margin: .4rem 0 0; font-size: .85rem; opacity: .8; }
+
+/* Contrastes mode sombre sur blocs services hérités (Lot R4) */
+.dark .cv-form input, .dark .cv-form select { background: var(--k24-nuit); color: var(--k24-texte); border-color: #3a4a94; }
+.dark .k24-ecouter { background: #161F4A; }
+.dark .k24-ecouter__titre { color: var(--k24-creme); }
+.dark .k24-ecouter__stop { background: #0E1433; color: var(--k24-creme); border-color: #3a4a94; }

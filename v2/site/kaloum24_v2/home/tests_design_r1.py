@@ -223,3 +223,41 @@ class RefonteServicesR3Tests(TestCase):
         html = r_sign.content.decode("utf-8")
         shell = html.split("horus-shell", 1)[1].split("</main>", 1)[0]
         self.assertNotIn('style="', shell)
+
+
+class RefonteA11yPwaR4Tests(TestCase):
+    def test_skip_link_et_ancre_main_content(self):
+        r = self.client.get(reverse("prix"))
+        self.assertEqual(r.status_code, 200)
+        self.assertContains(r, 'class="k24-skip" href="#main-content"')
+        self.assertContains(r, 'id="main-content"')
+
+    def test_sw_precache_r4_et_exclusion_api(self):
+        r_sw = self.client.get(reverse("sw"))
+        self.assertEqual(r_sw.status_code, 200)
+        self.assertContains(r_sw, "k24-ds.css")
+        self.assertContains(r_sw, "inter-400.woff2")
+        self.assertContains(r_sw, "inter-600.woff2")
+        self.assertContains(r_sw, "horus.css")
+        self.assertContains(r_sw, r"/^\/api\//")
+
+    def test_css_accessibilite_et_budget_poids(self):
+        from pathlib import Path
+        from django.conf import settings
+
+        base = Path(settings.BASE_DIR) / "kaloum24_v2"
+        ds = base / "home" / "static" / "home" / "k24-ds.css"
+        k24 = base / "home" / "static" / "home" / "k24.css"
+        horus = base / "prix" / "static" / "prix" / "horus.css"
+        ds_txt = ds.read_text(encoding="utf-8")
+        self.assertIn(".k24-skip", ds_txt)
+        self.assertIn(":focus-visible", ds_txt)
+        self.assertIn("prefers-reduced-motion: reduce", ds_txt)
+        self.assertLessEqual(ds.stat().st_size, 45 * 1024)
+        self.assertLessEqual(k24.stat().st_size, 30 * 1024)
+        self.assertLessEqual(horus.stat().st_size, 20 * 1024)
+
+    def test_isolation_pulaar_sans_k24_ds(self):
+        r = self.client.get("/pulaar/")
+        self.assertEqual(r.status_code, 200)
+        self.assertNotContains(r, "home/k24-ds.css")

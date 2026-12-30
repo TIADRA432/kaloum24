@@ -101,3 +101,31 @@ Demande du propriétaire : aller « à fond » sur la charte Tiadra pour `/pulaa
 - **Accessibilité** : `prefers-reduced-motion` arrête toutes les animations (les vaches se figent à trois places fixes) ; contraste du texte inchangé (les pictogrammes de marge sont à 7 % d'opacité).
 - **À valider par un locuteur / le propriétaire** : la forme des pictogrammes (vache, calebasse) et la lecture de « lépi » comme *leppi* (couverture tissée en bandes).
 - **Piste suivante** : photos libres de Wikimedia Commons ou fichiers du propriétaire pour des illustrations réelles (instruments, objets) dans les fiches, avec crédit et droits vérifiés (champs d'illustration déjà prêts).
+
+## Refonte Front-End S0b+ — « Presse de Conakry » (Lots R1 à R4, décembre 2026)
+
+Le système éditorial unifié remplace progressivement l'habillage Wagtail starter (`mackerel-*`, `font-codepro`, styles inline) sur l'ensemble du portail Kaloum24 — **en gardant `/pulaar/` strictement isolé sur la charte Tiadra Consortium** (`.tc`, `--tc-*`, `Charis Pulaar` pour `lang="ff"`).
+
+- **Socle Design System :** `v2/site/kaloum24_v2/home/static/home/k24-ds.css` (chargé globalement après `k24.css`, jamais sur `/pulaar/`). Jetons principaux `--k24-*` :
+  - Mode clair : fond `#FFFFFF`, surface papier coton `#F7F3EA`, bordure `#D9D0BE`, encre `#141A33`, texte doux `#47506B`, lien indigo `#1E2B63`.
+  - Mode sombre (`.dark`) : fond nuit `#0E1433`, surface `#161F4A`, bordure `#2D3B7A`, parchemin `#EFE6D2`, texte doux `#C6BEAA`, lien ocre clair `#F2B36B`.
+  - Contrastes texte/fond vérifiés **WCAG AA (≥ 4,5:1)** ; l'ocre `#E08A2E` n'est utilisé qu'en aplat avec texte nuit `#0E1433` ou en filet/accent.
+- **3 polices auto-hébergées (OFL, zéro CDN) :**
+  1. `K24 Display` — **Unbounded 600** (titres, marque, chiffres clés) ;
+  2. `K24 Texte` — **Charis SIL 400/700** (lecture éditoriale et caractères guinéens `ɓ ɗ ŋ ƴ ɲ`) ;
+  3. `K24 UI` — **Inter 400/600** (`latin` + `latin-ext` contenant `ɓ ɗ ŋ ƴ`, ~23 Ko par graisse standard, pour menus, boutons, formulaires et tableaux).
+- **5 univers visuels identifiables :**
+  1. **Presse (Indigo `#1E2B63` / Ocre `#E08A2E`)** — Une immédiate, actualités, articles (PR #74, #82).
+  2. **HORUS — Baromètre des prix (Latérite `#A3442A`)** — `/prix/`, comparateur, carte SVG, PEOA, analyses (`prix/static/prix/horus.css`).
+  3. **Carte Guinée (Vert Fouta `#1F5E43`)** — `/galerie/` et `/galerie/contribuer/` (PR #83).
+  4. **Communauté & Espace éditorial (Indigo nuit `#0E1433` / Or `#D19F5E`)** — `/compte/`, `/contributeurs/`, `/edition/` (PR #83).
+  5. **Langues Pulaar (Bordeaux Tiadra `#5D2E38`)** — strictement isolé sur `/pulaar/`.
+- **Accessibilité & mobilité (320 px+, Lot R4) :**
+  - Lien d'évitement `.k24-skip` vers `#main-content` en tête de `base.html`.
+  - Anneaux `:focus-visible` ocre (`3px solid var(--k24-ocre)`) sur tous les contrôles interactifs du design system.
+  - Neutralisation complète des transitions/animations via `@media (prefers-reduced-motion: reduce)`.
+  - Tous les tableaux `.k24-ed-table` enveloppés dans `.k24-table-wrap` (scroll horizontal tactile) et sous-formulaires commentaires `min-width: 0`.
+  - Correctifs mode sombre sur `.cv-form` et `.k24-ecouter`.
+- **PWA & budget statiques :**
+  - `sw.js` précache désormais `k24-ds.css`, `horus.css`, `inter-400.woff2` et `inter-600.woff2` (en plus de `main.css`, `k24.css`, `vie.css`, `accueil.css`, `unbounded-600.woff2`, `charis-400.woff2`).
+  - Les routes `/api/*` (dont `/api/horus/v1/`) sont exclues du cache Service Worker pour éviter toute donnée périmée.
