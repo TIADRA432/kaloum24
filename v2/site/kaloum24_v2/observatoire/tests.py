@@ -108,7 +108,7 @@ class ObservatoireO1Tests(TestCase):
         self.assertEqual(r.status_code, 200)
         self.assertContains(r, "Aucun composant n&#x27;est encore surveillé par une sonde récente.")
         self.assertNotContains(r, "Tous les services sont opérationnels")
-        self.assertContains(r, "v1.7.0")
+        self.assertContains(r, "v1.8.0")
 
     def test_etancheite_public_prive_stricte(self):
         v_pub = VersionPlateforme.objects.create(
