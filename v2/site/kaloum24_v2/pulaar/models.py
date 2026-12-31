@@ -24,7 +24,7 @@ from wagtail.models import Orderable
 
 from .admin_forms import EntryAdminForm
 from .metadonnees import sans_metadonnees
-from .slug import cle_recherche, forme_exacte, slug_unique, slugify_pulaar
+from .slug import cle_traduction, cle_recherche, forme_exacte, slug_unique, slugify_pulaar
 
 SOURCE_COMMUNAUTE = "communaute"
 DIALECTE_PAR_DEFAUT = "fuf"
@@ -618,6 +618,7 @@ class PulaarTranslation(Orderable):
     language_code = models.CharField("langue (ISO 639-3)", max_length=3, validators=[CODE_ISO3],
                                      help_text="fra, eng, wol…")
     term = models.CharField("mot ou expression", max_length=300)
+    term_key = models.CharField(max_length=620, blank=True, default="", db_index=True, editable=False)
     external_dictionary = models.ForeignKey(PulaarExternalDictionary, verbose_name="dictionnaire externe",
                                             null=True, blank=True, on_delete=models.SET_NULL,
                                             related_name="translations")
@@ -629,6 +630,10 @@ class PulaarTranslation(Orderable):
         verbose_name = "traduction"
         constraints = [models.UniqueConstraint(fields=["entry", "language_code", "term"],
                                                name="uq_translation_entry_lang_term")]
+
+    def save(self, *args, **kwargs):
+        self.term_key = cle_traduction(self.term)
+        super().save(*args, **kwargs)
 
     @property
     def lien(self):

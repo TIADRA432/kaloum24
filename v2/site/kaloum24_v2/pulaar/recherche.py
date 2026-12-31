@@ -10,7 +10,7 @@ sont fouillés.
 """
 from django.db.models import Q
 
-from .slug import cle_recherche
+from .slug import cle_recherche, cle_traduction
 
 PORTEES = ("tout", "lemme")
 RAISONS = {
@@ -31,6 +31,7 @@ def chercher(base, q, portee="tout"):
     """Renvoie [(id, rang)] sans doublon, dans l'ordre d'affichage. `base` : queryset d'entrées visibles."""
     q_propre = (q or "").strip()
     k = cle_recherche(q_propre)
+    kt = cle_traduction(q_propre)  # « tete » trouve « tête », « oeil » trouve « œil »
     if not k:
         return []
     inclure_contenu = portee != "lemme"
@@ -46,13 +47,13 @@ def chercher(base, q, portee="tout"):
     ajouter(base.filter(search_key=k), 1)
     ajouter(base.filter(variants__search_key=k), 2)
     if inclure_contenu and len(q_propre) >= 2:
-        ajouter(base.filter(translations__term__iexact=q_propre), 3, PLAFOND_TEXTE)
+        ajouter(base.filter(translations__term_key=kt), 3, PLAFOND_TEXTE)
     ajouter(base.filter(search_key__startswith=k).exclude(search_key=k), 4)
     if len(k) >= 2:
         ajouter(base.filter(search_key__contains=k), 5)
         ajouter(base.filter(variants__search_key__contains=k), 6)
-    if inclure_contenu and len(q_propre) >= 2:
-        ajouter(base.filter(translations__term__icontains=q_propre), 7, PLAFOND_TEXTE)
+    if inclure_contenu and len(kt) >= 2:
+        ajouter(base.filter(translations__term_key__contains=kt), 7, PLAFOND_TEXTE)
     if inclure_contenu and len(k) >= 3:
         ajouter(base.filter(senses__text_key__contains=k), 8, PLAFOND_TEXTE)
         ajouter(
