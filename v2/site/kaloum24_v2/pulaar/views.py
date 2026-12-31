@@ -636,7 +636,7 @@ def proposer(request):
         sens=form.sens or [{}], traductions=form.traductions or [{}], autres_formes=form.autres_formes))
 
 
-POLICES_HORS_LIGNE = [f"pulaar/fonts/charis/charis-{v}.woff2" for v in ("400", "ext-400", "700", "ext-700")]
+POLICES_HORS_LIGNE = [f"home/fonts/charis-{v}.woff2" for v in ("400", "ext-400", "700", "ext-700")]
 
 
 @require_GET
