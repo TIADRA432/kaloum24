@@ -8,6 +8,7 @@ from wagtail.models import Site
 
 from kaloum24_v2.news.models import ArticlePresse, SourcePresse
 from kaloum24_v2.pulaar.models import PulaarDialect, PulaarEntry, PulaarPos, PulaarSense, PulaarSource
+from kaloum24_v2.standardpages.models import StandardPage
 
 
 class RechercheUnifieeTests(TestCase):
@@ -51,6 +52,19 @@ class RechercheUnifieeTests(TestCase):
     def test_requete_vide_et_sans_resultat(self):
         self.assertContains(self.client.get(self.url), "Rechercher")
         self.assertContains(self.client.get(self.url, {"query": "zzzqqq"}), "Aucun résultat")
+
+    def test_corps_des_pages_sans_accents(self):
+        racine = Site.objects.get(is_default_site=True).root_page
+        page = racine.add_child(instance=StandardPage(
+            title="Scrutin", introduction="Les élections à Labé : l'œil des observateurs.", slug="scrutin"))
+        page.save_revision().publish()
+        brouillon = racine.add_child(instance=StandardPage(
+            title="Caché", introduction="élections secrètes", slug="cache", live=False))
+        for saisie in ("elections", "labe oeil", "ÉLECTIONS"):
+            r = self.client.get(self.url, {"query": saisie})
+            self.assertEqual([p.pk for p in r.context["search_results"]], [page.pk], saisie)
+        self.assertNotIn(brouillon.pk, [p.pk for p in r.context["search_results"]])
+        self.assertEqual(list(self.client.get(self.url, {"query": "elections mamou"}).context["search_results"]), [])
 
     def test_compteur_total(self):
         r = self.client.get(self.url, {"query": "demngal"})
