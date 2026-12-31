@@ -46,6 +46,7 @@
         {% block meta_tags %}{% endblock %}
 
 
+        <script>(function(){try{var t=localStorage.getItem("theme");if(t!=="dark"&&t!=="light"){t=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}var r=document.documentElement;r.classList.add("theme",t);r.classList.remove(t==="dark"?"light":"dark")}catch(e){}})()</script>
         <link rel="stylesheet" type="text/css" href="{% static 'css/main.css' %}">
         <link rel="stylesheet" type="text/css" href="{% static 'home/vie.css' %}">
 

@@ -58,8 +58,9 @@
                 class="k24-hdr__burger button-menu-toggle"
                 data-mobile-menu-toggle
                 type="button"
-                aria-haspopup="true"
+                aria-haspopup="dialog"
                 aria-expanded="false"
+                aria-controls="k24-mobile-menu"
                 aria-label="Ouvrir le menu"
             >
                 <span class="button-menu-toggle__line"></span>
@@ -70,6 +71,7 @@
     </div>
 
     <section
+        id="k24-mobile-menu"
         class="k24-drawer invisible translate-x-full"
         data-mobile-menu-content
         aria-label="Menu mobile"
