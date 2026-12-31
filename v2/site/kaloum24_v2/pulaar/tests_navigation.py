@@ -86,7 +86,7 @@ class PolicePulaarTests(TestCase):
         self.assertIn("U+014A-014B", css)  # Ŋ ŋ
         self.assertIn("U+01B3-01B4", css)  # Ƴ ƴ
         for f in ("charis-400", "charis-700", "charis-ext-400", "charis-ext-700"):
-            self.assertTrue(os.path.exists(finders.find(f"pulaar/fonts/charis/{f}.woff2")), f)
+            self.assertTrue(os.path.exists(finders.find(f"home/fonts/{f}.woff2")), f)
 
     def test_le_mot_est_balise_en_pulaar(self):
         call_command("seed_pulaar", verbosity=0)
