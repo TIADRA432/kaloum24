@@ -392,7 +392,7 @@ ROADMAP_INITIALE = [
     },
     {
         "slug": "bascule-domaine-kaloum24windere",
-        "titre": "Bascule sur le domaine principal kaloum24windere.com",
+        "titre": "Bascule sur le domaine principal winndere.com",
         "description": "Configuration DNS, certificat TLS et SITE_URL canonique sur Render.",
         "statut": "pret_publication",
         "priorite": "haute",

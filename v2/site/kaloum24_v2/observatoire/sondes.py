@@ -24,7 +24,7 @@ SEUIL_DEGRADE_MS = 1000
 COMPOSANTS_INITIAUX = [
     {
         "slug": "site-web",
-        "nom": "Site web (kaloum24windere.com)",
+        "nom": "Site web (winndere.com)",
         "groupe": "Plateforme",
         "description": "Rendu public du portail et de la page d'accueil.",
         "ordre": 10,
