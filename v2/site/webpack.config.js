@@ -33,8 +33,10 @@ const options = {
         new MiniCssExtractPlugin({
             filename: 'css/[name].css',
         }),
-        //  Automatically remove all unused webpack assets on rebuild
-        new CleanWebpackPlugin()
+        //  Automatically remove unused webpack assets on rebuild without touching non-webpack static files
+        new CleanWebpackPlugin({
+            cleanOnceBeforeBuildPatterns: ['**/*', '!kaloum24', '!kaloum24/**'],
+        })
     ],
     module: {
         rules: [
