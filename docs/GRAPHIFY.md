@@ -24,6 +24,12 @@ bot et sans boucle de génération. Le job a seulement `contents: read` et ne
 reçoit aucune clé de l'application. Les versions d'Actions suivent les
 versions majeures officielles ; la version de Graphify est fixe.
 
+## Rapport d'impact des PR
+
+Sur chaque PR, `scripts/impact_graph.py` ajoute au résumé de l'exécution la liste des
+fichiers et tests qui dépendent du code modifié. Gratuit, sans IA et sans quota.
+Ce n'est pas une relecture : il ne juge pas le code, il montre où regarder.
+
 ## Couverture et limites
 
 La CI analyse le code par AST sans LLM. Elle ne lance pas Flask, ne contacte
