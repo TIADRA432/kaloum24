@@ -1,3 +1,5 @@
+import os
+
 from .base import *  # noqa
 
 DEBUG = False
@@ -22,3 +24,7 @@ SECURE_SSL_REDIRECT = True
 
 SECURE_CONTENT_TYPE_NOSNIFF = True
 SECURE_REFERRER_POLICY = "no-referrer-when-downgrade"
+
+# HSTS : le navigateur garde HTTPS pour ce site. Court au départ (1 h), à monter (31536000)
+# une fois le domaine définitif branché. Pas de sous-domaines ni de « preload ».
+SECURE_HSTS_SECONDS = int(os.environ.get("SECURE_HSTS_SECONDS", "3600"))
