@@ -129,3 +129,10 @@ Le système éditorial unifié remplace progressivement l'habillage Wagtail star
 - **PWA & budget statiques :**
   - `sw.js` précache désormais `k24-ds.css`, `horus.css`, `inter-400.woff2` et `inter-600.woff2` (en plus de `main.css`, `k24.css`, `vie.css`, `accueil.css`, `unbounded-600.woff2`, `charis-400.woff2`).
   - Les routes `/api/*` (dont `/api/horus/v1/`) sont exclues du cache Service Worker pour éviter toute donnée périmée.
+
+## Préparation typographique Adlam (RTL — S6 Lot 2)
+
+- **Feuille dédiée :** `v2/site/kaloum24_v2/home/static/home/adlam.css` (encapsulée dans `@layer foundations`, zéro CDN externe) + règles miroir isolées dans `pulaar/static/pulaar/css/pulaar.css`.
+- **Variables :** `--k24-font-adlam` / `--tc-adlam` (`Noto Sans Adlam`, repli `Ebrima` puis police texte locale).
+- **Attributs requis :** tout extrait ou article validé en Adlam doit porter `lang="ff-Adlm"` (avec `direction: rtl; unicode-bidi: isolate; text-align: start; line-height: 1.65`).
+- **Règle éditoriale :** aucune conversion automatique latin ↔ Adlam présentée comme valide (**IA ≠ autorité linguistique**). Le fichier `.woff2` `Noto Sans Adlam` (OFL) pourra être auto-hébergé lors de la mise en ligne des premiers contenus validés.
