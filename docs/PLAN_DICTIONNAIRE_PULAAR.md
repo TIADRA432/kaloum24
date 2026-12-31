@@ -159,13 +159,139 @@ Reprise possible : sortir ces listes pour relecture, ajuster `importer.py` (vers
 **Règles v3 (2026-12-13) : adaptées du Manuel de style de Wikipédia (« pas de surliage »)** — `liens-v3`, recalcul complet automatique au déploiement.
 - *Constat en production avant* : 59 098 liens, 3,2 par définition, 97 % des définitions liées. **50 mots reçoivent 32 % des liens** (*wiyeede* 1 605 définitions, *innde* 1 457, *wonde* 1 112, *waɗde* 938, *tawde*, *wayde*, *nder*, *walla*, pronoms *nde, ɗum, ndi*…). Le seuil v2 comptait les **formes** (≥ 500) : *wiyetee, wiyee, wiyaa…* restaient chacune sous le seuil alors que *wiyeede* était liée partout. 453 liens visaient un renvoi (redirection 301 à suivre).
 - *Appliqué* : (1) **mots compris de tous** : un mot vedette cité dans au moins 1 % des définitions, toutes formes confondues, n'est plus lié (`LIENS_CIBLE_PART` = 0,01, plancher `LIENS_CIBLE_MIN` = 50 ; ligne automatique « mot courant : cité dans N définitions » dans *Mots sans lien*) ; (2) **mots-outils** : pas de lien vers une classe de `LIENS_CLASSES_SANS_LIEN` (pronoms), et un mot dont une lecture possible est un mot-outil ou un mot courant reste en texte ; (3) **une fois par fiche** : seule la première occurrence d'un mot sur la fiche est un lien (`liens.premiere_occurrence`, à l'affichage ; le stockage reste par définition) ; (4) **renvois** : le lien va directement au singulier ; (5) l'équipe garde la main : « toujours lier » / « ne pas lier » sur un mot vedette vaut pour toutes ses formes.
-- *Effet estimé* (SQL sur les liens actuels) : ≈ 38 400 liens (−35 %), 2,1 par définition, 89 % des définitions gardent au moins un lien.
+- *Mesuré en production après déploiement (2026-12-14)* : **38 279 liens** (−35 %), 2,1 par définition, 16 338 / 18 346 définitions (89 %) gardent au moins un lien ; 0 lien vers un pronom ou un renvoi ; 67 lignes automatiques dans *Mots sans lien* (44 mots courants, seuil 184 définitions, en tête *Ena* 4 919, *Wiyeede* 1 605, *Waɗde* 938 ; 23 formes très fréquentes) ; le mot encore lié le plus cité l'est dans 175 définitions. Calcul complet au build : 11 s.
 - *Non appliqué, volontairement* : « seulement les noms ». C'est une règle d'encyclopédie ; dans un dictionnaire monolingue, un verbe peu courant est justement ce que le lecteur vient chercher (le Wiktionnaire lie les verbes de ses définitions). Les verbes très courants sortent déjà par la règle (1). Réversible : ajouter `verbe` à `LIENS_CLASSES_SANS_LIEN`. Pas non plus de règle « pas de lien vers une fiche sans définition » : 3 liens concernés, et Wikipédia accepte les liens vers les ébauches.
 - *À trancher par l'équipe* : *ekn* (129 définitions, classe « à préciser ») ressemble à une abréviation ; si c'en est une, la mettre en « ne pas lier ».
 
 **Pour monter en précision plus tard** : (1) remplir la classe nominale des noms, (2) fournir à la base les paires singulier/pluriel (relations « pluriel » / « singulier » déjà prévues), (3) valider un tableau de suffixes verbaux avec la source citée. Chaque règle validée alimente le palier suivant sans toucher au reste.
 
-## 7. Risques
+## 6 ter. Intégration de la terminologie pédagogique bilingue Lecture Pour Tous (2026-12-04)
+
+**Demande du propriétaire** : fichier PDF envoyé sans autre consigne que « tu intègres sans équivoque » ce qui peut servir au dictionnaire Pulaar.
+
+**Document source** : « Terminologie bilingue de l'enseignement-apprentissage de la lecture initiale » (Pulaar-Français), Ministère de l'Éducation nationale de Guinée, programme « Lecture Pour Tous » (USAID), 2020. Licence déclarée dans le document : CC BY 3.0 IGO. 37 pages, tableau à trois colonnes (terme français, glose Pulaar, exemple Pulaar).
+
+**Nouvelle source créée** : `PulaarSource` id **4**, droits forcés à **« à vérifier »** côté serveur (convention déjà en place pour tout import, quelle que soit la licence déclarée dans le document) — note détaillée en base citant la licence réelle (CC BY 3.0 IGO) pour vérification manuelle ultérieure par le propriétaire.
+
+**Extraction et validation (avant tout écrit en base)** :
+- 1 046 triplets (terme français / glose Pulaar / exemple Pulaar / page) extraits du PDF, avec correction de 10 erreurs de découpage trouvées lors de l'auto-contrôle (termes coupés entre deux lignes de tableau, champs mal répartis).
+- **Validation finale à 100 %** : chaque triplet reconstitué a été vérifié par recherche de sous-chaîne (espaces normalisés) dans le texte brut réellement extrait du PDF — 0 écart sur les 1 046 enregistrements avant toute écriture en base.
+
+**Rapprochement avec le dictionnaire existant** (par la même normalisation de recherche que le site, `cle_recherche()`, relue dans `slug.py`) :
+- **392 enregistrements** correspondent à une entrée Pulaar déjà existante (parmi les 16 100+ entrées en base) → **enrichis**.
+- **637 enregistrements** ne correspondent à aucune entrée existante → candidats à une nouvelle entrée, **non créés** : une entrée Pulaar exige une définition rédigée en Pulaar (règle D1), que ce document pédagogique ne fournit pas (il ne donne qu'un terme français + une glose/exemple, pas une définition lexicographique).
+- **17 cas de collision d'homonymes** résolus (la normalisation du site fait ɓ→b, ɗ→d : des mots distincts comme *Baaɗe/Baade/Ɓaade* partagent la même clé de recherche ; recoupement avec les diacritiques réels du PDF pour trouver la correspondance exacte).
+- **16 cas restés ambigus**, volontairement **non traités** : même orthographe exacte, plusieurs sens distincts déjà en base (plusieurs `homonym_index`) — aucun moyen fiable de décider automatiquement lequel enrichir ; laissés pour relecture humaine.
+
+**Écrit en base (conforme à D3 : chaque traduction/exemple porte sa propre source et sa localisation)** :
+- **488 traductions françaises** (`PulaarTranslation`, langue `fra`) ajoutées aux entrées déjà existantes, source id=4, localisation = page du document.
+- **490 exemples Pulaar** (`PulaarExample`) ajoutés aux mêmes entrées, source id=4, localisation = page.
+- **379 entrées distinctes** touchées au total.
+- Idempotence : traductions via `ON CONFLICT ON CONSTRAINT uq_translation_entry_lang_term DO NOTHING` ; exemples via `WHERE NOT EXISTS` sur (entrée, texte) — aucun doublon possible en cas de ré-exécution.
+
+**Contrôle de sécurité critique, vérifié après écriture** : la visibilité publique d'une entrée dépend **uniquement** du statut des droits de la source **de l'entrée elle-même** (`EntreeQuerySet.publiques()`), pas des sources des traductions/exemples qu'on lui attache. Une requête de vérification confirme que **zéro** des 379 entrées touchées n'a une source aux droits « open_license » (public) — seules des entrées dont la source est déjà « à vérifier » (donc non publiques) ont été enrichies. Aucune entrée publique (les 22 anciennes entrées Wiktionnaire) n'a été touchée.
+
+**Ce qui est délibérément laissé de côté, pour relecture du propriétaire** :
+- Les **637 candidats à une nouvelle entrée** (terme français sans correspondance Pulaar en base) : liste à fournir, nécessite une définition Pulaar rédigée par un lexicographe avant toute création d'entrée (règle D1 — aucun contenu inventé).
+- Les **16 cas d'homonymes ambigus** : liste à fournir, nécessite de choisir le bon sens (`homonym_index`) parmi ceux déjà en base.
+
+**Livrables à envoyer au propriétaire** : jeu de données complet validé (1 046 triplets), liste des 637 candidats, liste des 16 cas ambigus.
+
+## 6 quater. Paquets « fusion » externes (Abuu Sih + LPT, puis Oumar Bah/Fouta Djallon) et workflow de validation par liste (2026-12-04)
+
+**Contexte** : après la livraison du §6 ter, le propriétaire a transmis deux paquets « fusion » (zip contenant base de données JSON + script d'import Django `importer_base_pulaar_v6.py`), construits par un autre outil IA à partir de nos livrables. Consigne explicite reçue en cours de traitement, qui **prévaut désormais sur toute intégration directe** pour ce type de paquet : *« ce que je veux c'est que tu fasses une liste des termes correspondants ou proches que je valide, et ça pourra être intégré comme les exemples ou les nouveaux mots qui n'existaient pas dans Kaloum24. »* → **je ne propose plus que des listes CSV à valider ; rien n'est écrit en base sans validation explicite du propriétaire, paquet par paquet.**
+
+### Paquet 1 — fusion Abuu Sih + terminologie LPT
+
+Deux problèmes trouvés avant tout import, aucun n'a été corrigé silencieusement :
+- **Contournement de la convention de sécurité** : le script forçait `rights_status` à la valeur déclarée dans le paquet (`open_license`) au lieu du `to_check` systématique appliqué par notre propre `importer.py`. Si exécuté tel quel, la source se serait retrouvée publique immédiatement.
+- **968 « nouveaux mots »** proposés avaient `"senses": []` (aucune définition Pulaar) → viole D1, non importables en l'état.
+- Métadonnée de provenance fausse dans le README du paquet (« MEN Sénégal » au lieu de Guinée — le PDF source, lu en entier au §6 ter, est bien guinéen).
+- 36 des 362 lemmes à enrichir ne correspondaient à aucun slug exact (vedettes composées type « Ɓataake: Ɓatakere », cf. les 48 cas déjà documentés au §2 de contrôle qualité Abuu Sih) : laissés de côté plutôt que devinés.
+
+**Décision prise avec le propriétaire** : ni le script ni le paquet ne sont exécutés. À la place, diff exact contre ce qui était déjà en base (source id=4, écrit le même jour) : **51 enrichissements nets** (traductions/exemples manquants sur des entrées déjà enrichies) et **968 candidats « nouveaux mots »** (tous bloqués par D1) extraits en deux CSV envoyés pour validation.
+
+### Paquet 2 — fusion Fouta Djallon (Oumar Bah) + Fuuta Tooro
+
+Consentement de réutilisation obtenu oralement par le propriétaire sur Messenger (même statut que Abuu Sih : stockage privé/« à vérifier » autorisé, mise en public non).
+
+Contrôle de contenu (lecture des 8 lots `lot_0[1-8]_fuf_*.json`, 10 084 entrées fuf) : **~86 % des « sens » attachés ne sont pas des définitions Pulaar** — ce sont des métadonnées de dictionnaire (registre/domaine, renvois, formes de pluriel, étymologie) ou de simples répétitions vedette+classe grammaticale, et une partie glisse du français dans le champ Pulaar (viole D2). Seules 3 287 entrées ont quelque chose qui ressemble à une définition, et celles-ci sont en réalité **empruntées au corpus Abuu Sih (Fuuta Tooro)** via un rapprochement automatique de cognats, pas rédigées par Oumar Bah lui-même. Même défaut de `rights_status` non forcé que le paquet 1, repéré dans le script mis à jour.
+
+**Décision** : aucune écriture. Les 10 084 entrées fuf sont traitées comme des **candidats** (même statut que les listes LPT), à faire valider/définir plus tard par un lexicographe — pas comme un corpus de définitions prêt à l'emploi.
+
+**Approche validée explicitement par le propriétaire (2026-12-04)** : *« TON approche (candidats hors base jusqu'à rédaction d'une vraie définition Fouta Djallon + to_check sur les droits) est validée. »* → confirme définitivement la ligne tenue dans ce §6 quater pour tout paquet « fusion » à venir : candidats hors base tant qu'une définition Pulaar n'est pas rédigée par un humain (D1), droits forcés à « à vérifier » quelle que soit la licence déclarée dans le paquet, écriture en base uniquement après validation explicite, paquet par paquet.
+
+### Validation du propriétaire sur la liste des 51 enrichissements (2026-12-04)
+
+Le propriétaire a validé la liste ligne par ligne : **38 VALIDÉ, 10 VALIDÉ AVEC RÉSERVE** (l'exemple LPT illustre un synonyme proche plutôt que le mot vedette exact — gardé malgré tout, sur sa validation), **3 À CORRIGER/VÉRIFIER** pour écart orthographique :
+- *Baaɗe* (entrée 450) — l'exemple proposé emploie *Ɓaade*, pas *Baaɗe* ;
+- *Ndiga* (entrée 15727) — l'exemple proposé emploie *Ndinga*, pas *Ndiga* ;
+- *Firde* (entrée 4617) — l'exemple proposé (« Hol e mom baawɗo fulde... ») appartient en réalité à l'entrée *Fulde* (4832), où il était déjà correctement attaché ; aucun contenu réel n'existe pour *Firde* dans ce paquet.
+
+**Écrit en base le 2026-12-04** : les 48 lignes validées (38 + 10), soit **23 traductions françaises** et **25 exemples Pulaar**, insérés sur les entrées déjà enrichies (source id=4), mêmes garanties d'idempotence qu'au §6 ter (`ON CONFLICT` / `WHERE NOT EXISTS`). **Les 3 lignes « à corriger » n'ont pas été écrites** : *Baaɗe* et *Ndiga* attendent une décision du propriétaire (corriger l'orthographe de l'exemple, ou l'écarter si *Ɓaade*/*Ndinga* sont en réalité des mots distincts) ; pour *Firde*, rien à écrire, l'exemple reste uniquement sur *Fulde* où il est déjà exact.
+
+### Fichier reçu — 968 candidats enrichis de correspondances Fouta Djallon (`f67e53b0-...968...csv`)
+
+Le propriétaire a transmis les 968 candidats (bloqués D1, cf. paquet 1) enrichis d'un rapprochement avec le dictionnaire d'Oumar Bah : **384 des 968** ont désormais un équivalent `fuf` proposé, pour guider la rédaction humaine des définitions Pulaar — aucune de ces lignes n'est une définition prête à l'emploi, aucune écriture en base n'est possible tant qu'une définition Pulaar n'est pas rédigée (D1 inchangé). Qualité des 384 rapprochements, par fiabilité décroissante :
+- **69 lemme identique** (le mot fuf s'écrit exactement comme le terme LPT) — base de départ fiable ;
+- **21 règle morphologique** (alternances connues infinitif fuf/fuc : *-ude→-ugol*, *-de→-ugol*, *-aade→-agol*) — fiable si la règle s'applique bien au mot ;
+- **294 rapprochement par glose française commune** (« sens_fr:X ») — le mot fuf partage seulement sa traduction française avec le terme LPT, ce n'est **pas la garantie que c'est le même mot pulaar** (deux mots distincts peuvent traduire le même mot français) ; à traiter comme une piste à vérifier, pas comme une source, même logique de prudence que le rapprochement cognat du paquet 2.
+
+Rien n'est à écrire pour ce fichier à ce stade : il reste un outil de travail pour la rédaction future des 968 définitions, pas un livrable à valider ligne par ligne comme les 51/48.
+
+## 6 quinquies. Rédaction humaine des 968 définitions et intégration complète en base (2026-12-04)
+
+**Étape franchie** : le propriétaire a rédigé (avec son propre travail, hors de cette session) les 968 définitions Pulaar bloquées par D1 depuis le §6 quater, sur la base du fichier harmonisé candidats + rapprochements Fouta Djallon. Instruction reçue : *« si ya du boulo fai on a fait les definition »* (s'il y a du travail à faire, fais-le — les définitions sont faites) → autorisation d'exécuter l'intégration technique complète, de façon autonome, selon le protocole déjà validé (D1–D4, source id=3 pour les sens, id=4 pour exemples/traductions, droits forcés « à vérifier », statut jamais « validée »).
+
+**Exclusions actées avant intégration** : 4 des 968 candidats écartés pour cause de doublon avec une entrée déjà présente ou déjà traitée dans le lot (103 *Kuutorgal*, 108 *laawol*, 117 et 149 *Innde*) → **964 entrées** effectivement à créer.
+
+**Exécution** : 964 lignes harmonisées en 10 lots SQL idempotents (`batch_00.sql` à `batch_09.sql`, ~100 entrées chacun sauf le dernier à 64), exécutés séquentiellement contre Supabase (projet `qlkeieckyhvpjmyzuwjk`) via le patron CTE multi-insertion habituel (entrée → sens → exemples → traductions dans une seule requête atomique par lot). Convention : `dialect_id=2` (fuf), `pos_id=10` (« à préciser », classes grammaticales non attribuées pour cette terminologie pédagogique), `status='documented'` (jamais `'validated'` — D4), `source_id=3` *Rédaction Kaloum24* pour les sens (droits « à vérifier »), `source_id=4` *LPT* pour exemples et traductions (droits « à vérifier »). Lemmes fuf normalisés en minuscules (convention déjà établie : le dialecte fuf n'a pas de capitalisation dans les entrées existantes, contrairement au dialecte 3).
+
+**Vérification finale (requêtes SQL de contrôle, 2026-12-04)** :
+- **964 entrées** créées, **964 sens** (un par entrée), **1 042 exemples**, **1 045 traductions** — comptes confirmés par requête directe sur la base, correspondant exactement à la cible (968 moins les 4 doublons).
+- Spot-check sur 5 entrées réparties sur l'ensemble des lots (*jeyaande, naamnal-laabtungal, hijjannde-2, golle-goomu, doondi-dum-maanaa*) : lemme, sens, statut et comptes d'exemples/traductions cohérents.
+- Confirmation qu'aucune des 964 nouvelles entrées n'est passée en `'validated'` (seules 20 entrées au total ont ce statut en base, toutes antérieures à cet import) — D4 respecté : rien n'a été validé automatiquement, le propriétaire reste seul validateur.
+
+**Reste en attente, non traité dans cette session** (nécessite une décision du propriétaire) :
+- La suppression en attente de la traduction id=538 (« Puisque » mal rattachée sur l'entrée 450 *Baaɗe*, cf. §6 quater) — toujours non confirmée.
+- Question éditoriale sur l'entrée 16122 (*innde*) : faut-il scinder son sens fusionné actuel en deux sens distincts (« Nom » général vs « Prénom » spécifique) ? Décision D4 à prendre par le propriétaire.
+- Les 16 cas d'homonymes ambigus et les cas restés de côté lors des rapprochements précédents (§6 ter, §6 quater) restent non résolus et non repris dans ce lot de 964.
+
+**Ce lot de 964 entrées est non public** (source id=3 et id=4 toutes deux en droits « à vérifier », conformément à la convention systématique). Prochaine étape naturelle : relecture par le propriétaire des classes grammaticales (« à préciser » pour les 964), puis décision sur le statut des droits des sources 3 et 4 avant toute ouverture publique.
+
+## 7. Référence d'affichage et de saisie : le dictionnaire « Livio » (captures fournies, 2026-12-05)
+
+**Demande du propriétaire** : captures d'écran de l'application mobile de dictionnaire français « Livio » (contenu Wiktionnaire), comme modèle de ce qu'une fiche-mot et un formulaire de proposition doivent couvrir pour le dictionnaire Pulaar. Tous les champs ne sont pas à remplir tout de suite, mais la structure doit être complète ; chaque bloc de la fiche s'affiche seulement s'il a du contenu.
+
+### 7.1 Ce que montrent les captures
+
+Une fiche « Livio » (ex. *raconter*, *commérage*, *comme*) comporte, dans l'ordre : mot vedette + bouton audio ; étymologie (dépliable) ; classe grammaticale (parfois plusieurs pour un même mot) ; pour un nom, un tableau singulier/pluriel ; des sens numérotés avec exemples ; des synonymes ; des traductions vers plusieurs langues, groupées par sens ; pour un verbe, une table de conjugaison complète. Les fonctions historique, favoris, notes, mot aléatoire relèvent de l'application, pas du contenu lexicographique.
+
+### 7.2 Correspondance avec le modèle Pulaar déjà en production
+
+| Élément Livio | Déjà modélisé côté Pulaar | État |
+|---|---|---|
+| Mot vedette + audio | `PulaarEntry.lemma` + `PulaarAudio` (locuteur, consentement) | **en place**, caché si pas d'audio |
+| Étymologie | `PulaarEntry.etymology`, `origin`, `origin_language` | **en place** (migration 0005) |
+| Prononciation (API) | `PulaarPronunciation` (API, variété) | **en place** |
+| Classe grammaticale (+ plusieurs classes pour un même mot) | `PulaarPos` + `homonym_index` | **en place** |
+| Sens numérotés | `PulaarSense.sort_order` | **en place** |
+| Exemples par sens | `PulaarExample.sense_number` | **en place** |
+| Synonymes | `PulaarRelation` (synonyme, contraire, dérivé, voir aussi) | **en place** |
+| Traductions multilingues, groupées par sens | `PulaarTranslation.sense_number` + `external_dictionary` | **en place** |
+| Image | `PulaarImage` (légende, crédit, droits) | **en place** |
+| Tableau singulier / pluriel sur la fiche | relations pluriel entre deux entrées | **à revoir** → voir spécification |
+| Conjugaison complète | — | Phase 5 (linguiste) |
+| « Rien affiché si vide » | règle déjà en vigueur (`STRUCTURE_BASE_PULAAR.md` §5 ter) | **en place** |
+
+### 7.3 Décision du propriétaire sur le pluriel et le formulaire (2026-12-05) — remplace la version précédente de ce §7
+
+- **Pluriel** : il s'affiche **sur la fiche du singulier** (tableau Singulier | Pluriel) ; chercher le pluriel **renvoie au singulier** ; **une seule définition**, portée par le singulier. Les règles de pluriel restent en base, les entrées existantes sont conservées (les 255 entrées plurielles passent en « renvoi », sans suppression).
+- **Formulaire de contribution** : le contributeur doit se voir proposer **tous** les champs d'une fiche (mot, formes, définitions, exemples, traductions, prononciation, audio, étymologie, relations, image, provenance), certains obligatoires.
+
+Détail complet (modèle, redirection, reprise des 255 entrées, champs et règles du formulaire, écran de relecture, décisions ouvertes, ordre de réalisation) : **`SPEC_FICHE_ET_CONTRIBUTION_PULAAR.md`**.
+
+## 8. Risques
 
 - **Perdre le fil entre « dictionnaire » et « base de données de recherche »** : le modèle accepte une structure riche (racines, mutations), mais **rien n'est affiché ni rempli sans linguiste**. Une structure vide vaut mieux qu'une donnée approximative.
 - **IA ≠ autorité linguistique** : les propositions IA restent dans la zone d'import et portent la mention de leur origine jusqu'à la validation.
