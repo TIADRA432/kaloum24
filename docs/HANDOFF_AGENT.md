@@ -1,7 +1,7 @@
 # Kaloum24 — Passation pour un agent IA
 
 > À lire en entier avant de toucher au code. Aucun secret dans ce fichier : ne jamais en ajouter.
-> Dernière mise à jour : 2026-12-30 (branche `feat/kaloum24-v2-render`, après S0b+ Lots R1–R4 et HORUS H1–H5).
+> Dernière mise à jour : 2026-12-31 (branche `feat/kaloum24-v2-render`, après PR #98 HSTS, #99 quick wins front-end et #100 dédoublonnage Charis SIL).
 
 ## 1. Le projet en une page
 
@@ -103,7 +103,7 @@ Import d'articles versionné (`publier_articles`, appelé par `build.sh`, non bl
 3. ~~Médias persistants~~ **Fait** (2026-11-20) : bucket public `media` (10 Mo max, images + PDF) sur Supabase Storage via S3, variables `AWS_*` posées sur Render ; vérifié (image envoyée par l'admin présente dans `storage.objects`). Piège : le bucket refuse les fichiers sans extension (`InvalidMimeType`) ; `init_kaloum24` restaure l'image par défaut `original_images/placeholder-image.webp` si son fichier a disparu.
 4. Changer le mot de passe admin, retirer `ADMIN_PASSWORD`, **renouveler tous les secrets déjà vus en conversation** (ancienne `SECRET_KEY`, ancien mot de passe admin, ancien jeton GitHub, ancien mot de passe de base).
 5. Parité V1 à décider avec le propriétaire : commentaires, agrégateur RSS (`collector.py`, `scoring_engine.py`), publication programmée (Wagtail le fait nativement), Stripe, WhatsApp/Meta, newsletter (non fonctionnelle en V1).
-6. Pulaar : plus de définitions monolingues (0/22 aujourd'hui) ; un locuteur doit fournir les 8 chaînes d'interface manquantes (dictionnaire, définition, domaine, proposer un mot, tous les termes, documenté, validé, source).
+6. Pulaar : plus de définitions monolingues (0/22 aujourd'hui) ; ~~8 chaînes d'interface manquantes~~ **fait** (PR #61 : 18/18 clés validées par Samba Barry).
 7. Courriels de demande d'autorisation (rédigés, à envoyer par le propriétaire) : DiLAF/LS2N (Chantal Enguehard, univ-nantes.fr) et SIL Dictionaries & Lexicography ; le consentement d'Oumar Bah est nécessaire pour son *Dictionnaire Pular* (Webonary, non libre de droits).
 8. L'audit Graphify (`docs/AUDIT_GRAPHIFY.md`) liste des défauts V1 non corrigés (XSS dans l'aperçu RSS admin, CSRF des paiements, CSP Facebook…) : ne concernent la V2 que si ces fonctions sont reportées.
 

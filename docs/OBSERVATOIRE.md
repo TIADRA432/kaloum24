@@ -1,6 +1,6 @@
 # Kaloum24 Winndere — Changelog & Observatoire (`kaloum24_v2.observatoire`)
 
-> **Domaine cible :** `kaloum24windere.com` · **Lots livrés :** O1 (PR #85), O2 (PR #86), O3 (PR #87) et O4 (automatisation brouillon Git, export Confluence, entrée discrète pied de page & documentation).
+> **Domaine cible :** `winndere.com` · **Lots livrés :** O1 (PR #85), O2 (PR #86), O3 (PR #87) et O4 (automatisation brouillon Git, export Confluence, entrée discrète pied de page & documentation).
 
 ## 1. Architecture & isolation
 - Application Django dédiée et isolée (`v2/site/kaloum24_v2/observatoire/`), branchée sur le Design System S0b+ (`k24-ds.css`, tokens `--k24-*`, clair/sombre WCAG AA, mobile-first 320 px+, zéro CDN externe).
@@ -48,8 +48,8 @@ python manage.py proposer_brouillon_release --version 1.7.0 --depuis HEAD~20 --d
 
 - **Workflow GitHub Actions :** `.github/workflows/observatoire-brouillon.yml` (`workflow_dispatch`, `permissions: contents: read`), exécute `--dry-run`, publie le Markdown dans `$GITHUB_STEP_SUMMARY` et l'uploade en artefact pendant 30 jours.
 
-## 5. Bascule `kaloum24windere.com` & procédure de rollback
-- **Domaine principal sur Render :** définir `SITE_URL=https://kaloum24windere.com` et vérifier `ALLOWED_HOSTS` / certificat TLS (`settings/render.py` est déjà compatible).
+## 5. Bascule `winndere.com` & procédure de rollback
+- **Domaine principal sur Render :** définir `SITE_URL=https://winndere.com` et vérifier `ALLOWED_HOSTS` / certificat TLS (`settings/render.py` est déjà compatible).
 - **Préfixe des identifiants :** `OBSERVATOIRE_CHANGE_PREFIX` (défaut `K24-CHANGE`, ex. `CIVICOM-CHANGE`).
 - **Rollback schéma isolé (sans impacter les autres apps) :**
   ```bash
