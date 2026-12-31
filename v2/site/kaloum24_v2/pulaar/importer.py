@@ -31,7 +31,7 @@ from .models import (
     PulaarDialect, PulaarDomain, PulaarEntry, PulaarEntryVariant, PulaarExample, PulaarImportBatch, PulaarNounClass,
     PulaarPos, PulaarRelation, PulaarSense, PulaarSenseDomain, PulaarSource, PulaarTranslation,
 )
-from .slug import cle_recherche, slugify_pulaar
+from .slug import cle_traduction, cle_recherche, slugify_pulaar
 
 PARSER_VERSION = "v7-traductions-1"
 TAILLE_LOT = 500
@@ -194,7 +194,8 @@ def importer(data, contenu_brut, nom_fichier, utilisateur=None):
                     variantes.append(PulaarEntryVariant(entry=e, sort_order=i, form=forme, kind=genre, note=note,
                                                         search_key=cle_recherche(forme)))
                 for i, t in enumerate(p["translations"], 1):
-                    traductions.append(PulaarTranslation(entry=e, sort_order=i, source=source, **t))
+                    traductions.append(PulaarTranslation(entry=e, sort_order=i, source=source,
+                                                         term_key=cle_traduction(t["term"]), **t))
             sens_crees = PulaarSense.objects.bulk_create(sens)
             if sens_crees:
                 idx_sens = 0

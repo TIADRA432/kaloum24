@@ -68,6 +68,17 @@ class RechercheTests(TestCase):
         ids = [i for i, _ in chercher(PulaarEntry.objects.all(), "demngal")]
         self.assertEqual(len(ids), len(set(ids)))
 
+    def test_traduction_sans_accents(self):
+        for mot, terme in (("Hoore", "tête"), ("Yitere", "œil"), ("Ndiyam", "l’eau")):
+            x = PulaarEntry.objects.create(lemma=mot, dialect=self.d, pos=self.nom, source=self.src)
+            PulaarTranslation.objects.create(entry=x, language_code="fra", term=terme)
+        self.assertEqual(self.rangs("tete")["Hoore"], 3)
+        self.assertEqual(self.rangs("TÊTE")["Hoore"], 3)
+        self.assertEqual(self.rangs("oeil")["Yitere"], 3)
+        self.assertEqual(self.rangs("œil")["Yitere"], 3)
+        self.assertEqual(self.rangs("l'eau")["Ndiyam"], 3)
+        self.assertEqual(self.rangs("tet")["Hoore"], 7)
+
     def test_variante_exacte_avant_contient(self):
         e_contient = PulaarEntry.objects.create(lemma="jaayndiyanke", dialect=self.d, pos=self.nom, source=self.src)
         e_cible = PulaarEntry.objects.create(lemma="Ndiyam", dialect=self.d, pos=self.nom, source=self.src)

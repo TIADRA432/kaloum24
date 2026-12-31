@@ -53,6 +53,14 @@ def cle_recherche(texte: str) -> str:
     return re.sub(r"\s+", " ", texte).strip()
 
 
+def cle_traduction(texte: str) -> str:
+    """`cle_recherche` pour un mot d'une autre langue (surtout le français) : « œ » et « æ » sont
+    développés (sinon « œil » devenait « il ») et les deux apostrophes comptent pareil."""
+    for lettre, remplacement in (("œ", "oe"), ("Œ", "oe"), ("æ", "ae"), ("Æ", "ae"), ("’", "'"), ("ʼ", "'")):
+        texte = texte.replace(lettre, remplacement)
+    return cle_recherche(texte)
+
+
 def forme_exacte(texte: str) -> str:
     """Forme de comparaison STRICTE d'un mot : NFC, minuscules (casefold), apostrophes unifiées.
     Contrairement à `cle_recherche`, elle conserve ɓ ɗ ŋ ƴ et les accents : « ɓe » et « be »
