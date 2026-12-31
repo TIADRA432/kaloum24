@@ -1,0 +1,19 @@
+/* Winndere / Kaloum24 — Ordre canonique des couches CSS (@layer).
+   À charger EN PREMIER dans <head> avant toute autre feuille de style.
+
+   Règle d'architecture :
+   - reset       : normalisation minimale et héritage du starter Wagtail (cible)
+   - tokens      : variables CSS globales (--k24-*) clair/sombre
+   - foundations : typographie, liens, focus-visible, accessibilité
+   - components  : composants réutilisables (boutons, cartes, formulaires, modales)
+   - patterns    : mises en page transverses (éditorial, tableaux, médias)
+   - universes   : surcharges par univers (presse, horus, galerie, compte/édition)
+   - pages       : ajustements spécifiques à une page
+   - utilities   : classes utilitaires ponctuelles
+
+   Note de transition : les styles historiques non encapsulés dans @layer
+   conservent leur priorité tant que main.css / k24.css / k24-ds.css ne sont
+   pas migrés ensemble (éviter qu'un main.css non-layered n'écrase un k24-ds.css
+   encapsulé). Tout nouveau module peut déclarer ses règles dans la couche adaptée. */
+
+@layer reset, tokens, foundations, components, patterns, universes, pages, utilities;
