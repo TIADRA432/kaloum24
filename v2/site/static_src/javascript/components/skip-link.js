@@ -6,6 +6,7 @@ class SkipLink {
     constructor(node) {
         this.skipLink = node;
         this.main = document.querySelector('main');
+        this.handleBlur = this.handleBlur.bind(this);
 
         if (this.skipLink && this.main) {
             this.skipLink.addEventListener('click', () => this.handleClick());
@@ -14,8 +15,8 @@ class SkipLink {
 
     handleClick() {
         this.main.setAttribute('tabindex', -1);
-        this.main.addEventListener('blur', () => this.handleBlur());
-        this.main.addEventListener('focusout', () => this.handleBlur());
+        this.main.addEventListener('blur', this.handleBlur);
+        this.main.addEventListener('focusout', this.handleBlur);
         this.main.focus();
     }
 

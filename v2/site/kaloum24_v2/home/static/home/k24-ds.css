@@ -1281,3 +1281,7 @@
     animation: none;
   }
 }
+
+.k24-theme-track {
+  background: var(--k24-ocre);
+}
