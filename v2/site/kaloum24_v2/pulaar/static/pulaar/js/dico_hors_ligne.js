@@ -26,6 +26,11 @@
       .replace(/[^a-z0-9\s]/g, " ").replace(/\s+/g, " ").trim();
   }
 
+  /* Même règle que cle_traduction : « œil » ne doit pas devenir « il », les apostrophes comptent pareil. */
+  function cleTraduction(texte) {
+    return cle(String(texte).replace(/[œŒ]/g, "oe").replace(/[æÆ]/g, "ae").replace(/[’ʼ]/g, "'"));
+  }
+
   /* Entrée : [slug, lemme, nature, classe, source, définitions, formes, traductions, exemples] */
   function indexer(d) {
     donnees = d;
@@ -33,19 +38,19 @@
     index = d.entrees.map(function (e) {
       parSlug.set(e[0], e);
       return { e: e, l: cle(e[1]), f: e[6].map(function (f) { return cle(f[0]); }),
-               t: e[7].map(function (t) { return cle(t[1]); }), d: null };
+               t: e[7].map(function (t) { return cleTraduction(t[1]); }), d: null };
     });
   }
 
-  function rang(x, q) {
+  function rang(x, q, qt) {
     if (x.l === q) return 1;
     if (x.f.indexOf(q) !== -1) return 2;
-    if (x.t.indexOf(q) !== -1) return 3;
+    if (x.t.indexOf(qt) !== -1) return 3;
     if (x.l.indexOf(q) === 0) return 4;
     if (q.length < 2) return 0;
     if (x.l.indexOf(q) !== -1) return 5;
     if (x.f.some(function (f) { return f.indexOf(q) === 0; })) return 6;
-    if (x.t.some(function (t) { return t.indexOf(q) !== -1; })) return 7;
+    if (x.t.some(function (t) { return t.indexOf(qt) !== -1; })) return 7;
     if (q.length < 3) return 0;
     if (x.d === null) x.d = cle(x.e[5].join(" "));
     return x.d.indexOf(q) !== -1 ? 8 : 0;
@@ -82,13 +87,13 @@
   }
 
   function chercher() {
-    var q = cle(champ.value);
+    var q = cle(champ.value), qt = cleTraduction(champ.value);
     liste.textContent = "";
     compte.textContent = "";
     if (!q || !index) return;
     var trouves = [];
     index.forEach(function (x) {
-      var r = rang(x, q);
+      var r = rang(x, q, qt);
       if (r) trouves.push([r, x.l.length, x.e]);
     });
     trouves.sort(function (a, b) { return a[0] - b[0] || a[1] - b[1]; });
