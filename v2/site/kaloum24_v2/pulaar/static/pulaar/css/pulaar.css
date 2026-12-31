@@ -344,3 +344,16 @@ a.tc-lien[data-match="flexion"] { text-decoration-style: dashed; }
 .tc-hl-liste h2 { margin: 0; font-family: var(--tc-pulaar); font-size: 1.35rem; }
 .tc-hl-liste p { margin: .3rem 0; }
 .tc-hl-liste [lang="ff"] { font-family: var(--tc-pulaar); }
+
+/* Préparation écriture Adlam (RTL) — aucun contenu Adlam non validé par locuteur. */
+:root { --tc-adlam: 'Noto Sans Adlam', 'Ebrima', var(--tc-pulaar); }
+[lang="ff-Adlm"],
+[lang^="ff-Adlm-"],
+[lang="adlm"],
+.tc-adlm {
+  font-family: var(--tc-adlam);
+  direction: rtl;
+  unicode-bidi: isolate;
+  line-height: 1.65;
+  text-align: start;
+}

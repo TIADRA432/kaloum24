@@ -1,0 +1,36 @@
+/* Kaloum24 / Winndere — Fondation typographique et RTL pour l'écriture Adlam (S6 Lot 2).
+   Zéro CDN externe : utilise Noto Sans Adlam (si installée ou auto-hébergée ultérieurement),
+   puis Ebrima (Windows) et les polices locales en repli.
+
+   Règle linguistique : aucune translittération automatique latin ↔ Adlam présentée comme valide.
+   Tout bloc ou extrait Adlam validé par un locuteur doit porter lang="ff-Adlm" (et dir="rtl"). */
+
+@layer foundations {
+  :root {
+    --k24-font-adlam: "Noto Sans Adlam", "Ebrima", "K24 Texte", sans-serif;
+  }
+
+  [lang="ff-Adlm"],
+  [lang^="ff-Adlm-"],
+  [lang="adlm"],
+  .k24-adlm {
+    font-family: var(--k24-font-adlam);
+    direction: rtl;
+    unicode-bidi: isolate;
+    line-height: 1.65;
+    text-align: start;
+  }
+
+  [dir="rtl"] blockquote {
+    border-inline-start: 3px solid var(--k24-ocre, #E08A2E);
+    border-left: none;
+    padding-inline-start: 1rem;
+    padding-left: 0;
+  }
+
+  [dir="rtl"] ul,
+  [dir="rtl"] ol {
+    padding-inline-start: 1.5rem;
+    padding-left: 0;
+  }
+}
