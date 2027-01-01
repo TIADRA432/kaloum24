@@ -26,3 +26,17 @@
 .acc-mot-def { margin-top: 0.5rem; line-height: 1.6; }
 .acc-mot-meta { margin-top: 0.75rem; font-size: 0.875rem; opacity: 0.75; }
 .acc-nav { display: flex; flex-wrap: wrap; gap: 0.5rem 1.25rem; margin-bottom: 2rem; font-size: 0.9375rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; }
+.acc-reperes { display: grid; gap: 0.75rem; grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr)); margin-bottom: 1.25rem; }
+.acc-repere { display: block; padding: 0.85rem 1rem; border: 1px solid color-mix(in srgb, currentColor 25%, transparent); background: color-mix(in srgb, currentColor 4%, transparent); border-radius: var(--k24-rayon, 6px); text-decoration: none; }
+.acc a.acc-repere { text-decoration: none; }
+.acc a.acc-repere:hover { border-color: var(--k24-ocre, #E08A2E); }
+.acc-repere__lbl { display: block; font-size: 0.78rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; opacity: 0.8; }
+.acc-repere__val { display: block; font-size: 1.35rem; font-weight: 700; font-variant-numeric: tabular-nums; margin: 0.2rem 0; }
+.acc-repere__src { display: block; font-size: 0.78rem; opacity: 0.75; }
+.acc-priere { padding: 0.9rem 1.1rem; border: 1px solid color-mix(in srgb, currentColor 25%, transparent); border-left: 4px solid var(--k24-ocre, #E08A2E); background: color-mix(in srgb, currentColor 4%, transparent); border-radius: 0 var(--k24-rayon, 6px) var(--k24-rayon, 6px) 0; }
+.acc-priere__tete { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.5rem 1rem; align-items: baseline; margin-bottom: 0.65rem; font-size: 0.95rem; }
+.acc-priere__liste { list-style: none; padding: 0; margin: 0; display: grid; gap: 0.5rem; grid-template-columns: repeat(auto-fit, minmax(5.2rem, 1fr)); }
+.acc-priere__liste li { padding: 0.4rem 0.55rem; border: 1px solid color-mix(in srgb, currentColor 20%, transparent); border-radius: 4px; text-align: center; }
+.acc-priere__liste span { display: block; font-size: 0.75rem; opacity: 0.8; }
+.acc-priere__liste b { display: block; font-size: 1.02rem; font-variant-numeric: tabular-nums; }
+.acc-priere__liste li.acc-priere__prochaine { border-color: var(--k24-ocre, #E08A2E); background: color-mix(in srgb, #E08A2E 14%, transparent); }

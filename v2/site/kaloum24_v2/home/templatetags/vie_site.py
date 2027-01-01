@@ -123,3 +123,110 @@ def icone_produit(produit):
     if "%s" in corps:
         corps = corps % (_SACS.get(marque, "") if marque else "")
     return mark_safe(f'<svg class="px-ico" viewBox="0 0 64 64" width="56" height="56" aria-hidden="true" focusable="false">{corps}</svg>')
+
+
+@register.simple_tag
+def priere_conakry():
+    """Horaires de prière du jour à Conakry (calcul astronomique local, zéro API externe)."""
+    try:
+        from kaloum24_v2.home.priere import horaires_ville
+
+        return horaires_ville("conakry")
+    except Exception:
+        return None
+
+
+@register.simple_tag
+def reperes_du_jour():
+    """Chiffres repères sourcés tirés exclusivement des données réelles en base (cache 5 min)."""
+    cle = "reperes:du_jour:v1"
+    en_cache = cache.get(cle)
+    if en_cache is not None:
+        return en_cache
+
+    from django.urls import reverse
+
+    items = []
+
+    try:
+        from kaloum24_v2.prix.models import TauxChange
+
+        taux = (
+            TauxChange.objects.filter(devise_base="GNF", devise="USD")
+            .order_by("-date")
+            .first()
+        )
+        if taux is not None:
+            items.append(
+                {
+                    "etiquette": "Dollar US (BCRG)",
+                    "valeur": f"{int(round(taux.cours)):,} GNF".replace(",", " "),
+                    "detail": taux.date.strftime("%d/%m/%Y"),
+                    "source": "BCRG",
+                    "url": reverse("convertisseur"),
+                }
+            )
+    except Exception:
+        pass
+
+    try:
+        from kaloum24_v2.prix.models import Observation
+
+        or_obs = (
+            Observation.objects.filter(
+                produit__code="wb_gold",
+                niveau_prix="international",
+                devise="USD",
+            )
+            .order_by("-date")
+            .first()
+        )
+        if or_obs is not None:
+            items.append(
+                {
+                    "etiquette": "Or mondial",
+                    "valeur": f"{float(or_obs.prix):,.0f} $/oz".replace(",", " "),
+                    "detail": or_obs.date.strftime("%m/%Y"),
+                    "source": "World Bank Pink Sheet",
+                    "url": reverse("prix_mines"),
+                }
+            )
+    except Exception:
+        pass
+
+    try:
+        from kaloum24_v2.marches.models import AvisMarche
+
+        nb_avis = AvisMarche.objects.filter(visible=True).count()
+        if nb_avis > 0:
+            items.append(
+                {
+                    "etiquette": "Marchés publics",
+                    "valeur": f"{nb_avis} avis",
+                    "detail": "DGCMP · Banque mondiale",
+                    "source": "Veille officielle",
+                    "url": reverse("marches:liste"),
+                }
+            )
+    except Exception:
+        pass
+
+    try:
+        from kaloum24_v2.pulaar.models import PulaarEntry
+
+        nb_termes = PulaarEntry.objects.publiques().sans_renvois().count()
+        if nb_termes > 0:
+            items.append(
+                {
+                    "etiquette": "Dictionnaire Pulaar",
+                    "valeur": f"{nb_termes:,} termes".replace(",", " "),
+                    "detail": "Fiches sourcées",
+                    "source": "Saggitorde Kaloum24",
+                    "url": reverse("pulaar:accueil"),
+                }
+            )
+    except Exception:
+        pass
+
+    cache.set(cle, items, 300)
+    return items

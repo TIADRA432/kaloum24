@@ -57,6 +57,8 @@ urlpatterns = [
     path("edition/", include("kaloum24_v2.edition.urls")),
     path("evolutions/", include("kaloum24_v2.observatoire.urls")),
     path("meteo/", home_views.meteo_page, name="meteo"),
+    path("horaires-priere/", home_views.priere_page, name="horaires_priere"),
+    path("horaires-priere/export.json", home_views.priere_json, name="horaires_priere_json"),
     path("convertisseur/", prix_views.convertisseur, name="convertisseur"),
     path("api/horus/v1/", include("kaloum24_v2.prix.api_urls")),
     path("horus/", prix_views.rediriger_horus, name="horus_alias"),
