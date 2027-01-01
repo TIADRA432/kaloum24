@@ -1,0 +1,251 @@
+/* Kaloum24 — Horaires de prière (Sprint S8). Tokens --k24-* S0b+, zéro inline. */
+.k24-pr-wrap {
+    max-width: 70rem;
+    margin: 0 auto;
+    padding: 1.5rem 1rem 3rem;
+}
+
+.k24-pr-head {
+    border-left: 5px solid var(--k24-ocre, #E08A2E);
+    padding-left: 1rem;
+    margin-bottom: 1.25rem;
+}
+
+.k24-pr-eyebrow {
+    margin: 0 0 0.25rem;
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--k24-ocre, #C46F19);
+}
+
+.k24-pr-head h1 {
+    margin: 0 0 0.35rem;
+    font-size: clamp(1.5rem, 3vw, 2.2rem);
+}
+
+.k24-pr-chapeau {
+    margin: 0;
+    max-width: 54rem;
+    opacity: 0.9;
+}
+
+.k24-pr-filtres {
+    background: var(--k24-surface, #F7F3EA);
+    border: 1px solid var(--k24-bord, #D9D0BE);
+    border-radius: var(--k24-rayon, 6px);
+    padding: 0.95rem 1rem;
+    margin-bottom: 1.5rem;
+}
+
+.dark .k24-pr-filtres {
+    background: #141C3D;
+    border-color: #2B396B;
+}
+
+.k24-pr-filtres__grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+    gap: 0.75rem;
+    align-items: end;
+}
+
+.k24-pr-champ label {
+    display: block;
+    font-size: 0.84rem;
+    font-weight: 600;
+    margin-bottom: 0.25rem;
+}
+
+.k24-pr-champ input,
+.k24-pr-champ select {
+    width: 100%;
+    box-sizing: border-box;
+    min-height: 2.5rem;
+    padding: 0.45rem 0.65rem;
+    border: 1px solid var(--k24-bord, #C8BFA8);
+    border-radius: var(--k24-rayon, 4px);
+    background: var(--k24-fond, #FFFFFF);
+    color: var(--k24-texte, #141A33);
+    font: inherit;
+}
+
+.dark .k24-pr-champ input,
+.dark .k24-pr-champ select {
+    background: #0E1433;
+    color: #EFE6D2;
+    border-color: #36457A;
+}
+
+.k24-pr-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+    align-items: center;
+}
+
+.k24-pr-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 2.5rem;
+    padding: 0.45rem 1rem;
+    border: 1px solid transparent;
+    border-radius: var(--k24-rayon, 6px);
+    background: var(--k24-indigo, #1E2B63);
+    color: #FFFFFF;
+    font: inherit;
+    font-size: 0.9rem;
+    font-weight: 600;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.k24-pr-btn:hover {
+    background: #16204B;
+}
+
+.k24-pr-btn--sec {
+    background: transparent;
+    color: inherit;
+    border-color: var(--k24-bord, #C8BFA8);
+}
+
+.k24-pr-btn--sec:hover {
+    background: var(--k24-surface, #F7F3EA);
+}
+
+.dark .k24-pr-btn--sec:hover {
+    background: #1C264F;
+}
+
+.k24-pr-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr));
+    gap: 0.75rem;
+    margin-bottom: 1.75rem;
+}
+
+.k24-pr-card {
+    background: var(--k24-fond, #FFFFFF);
+    border: 1px solid var(--k24-bord, #D9D0BE);
+    border-radius: var(--k24-rayon, 6px);
+    padding: 1rem 0.9rem;
+    text-align: center;
+}
+
+.dark .k24-pr-card {
+    background: #141C3D;
+    border-color: #2B396B;
+}
+
+.k24-pr-card--prochaine {
+    border: 2px solid var(--k24-ocre, #E08A2E);
+    background: #FEF7EC;
+}
+
+.dark .k24-pr-card--prochaine {
+    background: #231D14;
+    border-color: #F2B36B;
+}
+
+.k24-pr-card__nom {
+    display: block;
+    font-size: 0.85rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    opacity: 0.85;
+}
+
+.k24-pr-card__heure {
+    display: block;
+    font-family: var(--k24-display, sans-serif);
+    font-size: 1.6rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    margin-top: 0.25rem;
+    color: var(--k24-indigo, #1E2B63);
+}
+
+.dark .k24-pr-card__heure {
+    color: #F2B36B;
+}
+
+.k24-pr-card__tag {
+    display: inline-block;
+    margin-top: 0.35rem;
+    padding: 0.12rem 0.5rem;
+    border-radius: 999px;
+    background: var(--k24-ocre, #C46F19);
+    color: #FFFFFF;
+    font-size: 0.72rem;
+    font-weight: 700;
+}
+
+.k24-pr-card__meta {
+    display: block;
+    margin-top: 0.35rem;
+    font-size: 0.76rem;
+    opacity: 0.75;
+}
+
+.k24-pr-section {
+    margin-bottom: 2rem;
+}
+
+.k24-pr-section h2 {
+    font-size: 1.15rem;
+    margin: 0 0 0.75rem;
+    padding-bottom: 0.35rem;
+    border-bottom: 2px solid var(--k24-bord, #D9D0BE);
+}
+
+.k24-pr-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.92rem;
+    font-variant-numeric: tabular-nums;
+}
+
+.k24-pr-table th,
+.k24-pr-table td {
+    padding: 0.55rem 0.65rem;
+    text-align: left;
+    border-bottom: 1px solid var(--k24-bord, #E3DCCC);
+    white-space: nowrap;
+}
+
+.dark .k24-pr-table th,
+.dark .k24-pr-table td {
+    border-bottom-color: #2B396B;
+}
+
+.k24-pr-table thead th {
+    background: var(--k24-surface, #F7F3EA);
+    font-weight: 700;
+}
+
+.dark .k24-pr-table thead th {
+    background: #141C3D;
+}
+
+.k24-pr-table tr.k24-pr-active td {
+    font-weight: 700;
+    background: color-mix(in srgb, #E08A2E 10%, transparent);
+}
+
+.k24-pr-note {
+    border-left: 4px solid var(--k24-indigo, #1E2B63);
+    background: var(--k24-surface, #F7F3EA);
+    padding: 0.85rem 1rem;
+    border-radius: 0 var(--k24-rayon, 6px) var(--k24-rayon, 6px) 0;
+    font-size: 0.88rem;
+    line-height: 1.5;
+}
+
+.dark .k24-pr-note {
+    background: #141C3D;
+    border-left-color: #F2B36B;
+}

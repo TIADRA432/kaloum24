@@ -1,7 +1,9 @@
 {% load wagtailcore_tags wagtailimages_tags vie_site interaction_tags %}
 {% meteo_villes as villes %}
 {% chiffres_du_jour as chiffres %}
-{% if une or breves or par_rubrique or mot_du_jour or villes or revue or chiffres %}
+{% reperes_du_jour as reperes %}
+{% priere_conakry as priere %}
+{% if une or breves or par_rubrique or mot_du_jour or villes or revue or chiffres or reperes or priere %}
 <div class="site-padding site-container acc">
 
     {% include "interaction/nouveau.html" %}
@@ -135,6 +137,39 @@
         {% for v in villes %}<div><span aria-hidden="true">{{ v.symbole }}</span> {{ v.nom }}<em>{{ v.pays }}</em><b>{{ v.temperature }}°C</b><small>{{ v.libelle }}</small></div>{% endfor %}
     </div>
     <p class="acc-meteo-credit">Météo : <a href="https://api.met.no/">MET Norway</a> (CC BY 4.0), mise à jour toutes les 3 heures.</p>
+    {% endif %}
+
+    {% if reperes or priere %}
+    <section class="acc-rub-bloc" aria-label="Repères et prière du jour">
+        {% if reperes %}
+        <h2 class="acc-titre">Repères du jour</h2>
+        <div class="acc-reperes">
+            {% for rep in reperes %}
+            <a class="acc-repere" href="{{ rep.url }}">
+                <span class="acc-repere__lbl">{{ rep.etiquette }}</span>
+                <b class="acc-repere__val">{{ rep.valeur }}</b>
+                <small class="acc-repere__src">{{ rep.source }}{% if rep.detail %} · {{ rep.detail }}{% endif %}</small>
+            </a>
+            {% endfor %}
+        </div>
+        {% endif %}
+        {% if priere %}
+        <div class="acc-priere">
+            <div class="acc-priere__tete">
+                <strong>Horaires de prière — {{ priere.ville.nom }}</strong>
+                <a href="{% url 'horaires_priere' %}">8 régions &amp; 7 jours</a>
+            </div>
+            <ul class="acc-priere__liste">
+                {% for l in priere.lignes %}{% if l.est_priere %}
+                <li{% if l.est_prochaine %} class="acc-priere__prochaine"{% endif %}>
+                    <span>{{ l.libelle }}</span>
+                    <b>{{ l.heure }}</b>
+                </li>
+                {% endif %}{% endfor %}
+            </ul>
+        </div>
+        {% endif %}
+    </section>
     {% endif %}
 
     {% if mot_du_jour %}

@@ -34,7 +34,7 @@ class PagesFixesSitemap(Sitemap):
     priority = 0.6
 
     def items(self):
-        return ["revue_de_presse", "prix", "prix_mines", "marches:liste", "terrain:carte", "meteo", "convertisseur"]
+        return ["revue_de_presse", "prix", "prix_mines", "marches:liste", "terrain:carte", "meteo", "horaires_priere", "convertisseur"]
 
     def location(self, nom):
         return reverse(nom)

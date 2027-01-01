@@ -1,9 +1,10 @@
+from datetime import date, datetime, timezone
 import json
 import os
 from urllib.parse import urlencode
 
 from django.core.cache import cache
-from django.http import HttpResponse
+from django.http import HttpResponse, JsonResponse
 from django.shortcuts import redirect, render
 from django.templatetags.static import static
 from django.urls import reverse
@@ -126,3 +127,92 @@ def service_worker(request):
 
 def hors_ligne(request):
     return render(request, "pages/hors_ligne.html")
+
+
+def _params_priere(request):
+    from .priere import CODES_VILLES
+
+    ville = (request.GET.get("ville") or "conakry").strip().lower()
+    if ville not in CODES_VILLES:
+        ville = "conakry"
+
+    date_str = (request.GET.get("date") or "").strip()
+    jour = None
+    if date_str:
+        try:
+            candidat = date.fromisoformat(date_str)
+            if date(2000, 1, 1) <= candidat <= date(2100, 12, 31):
+                jour = candidat
+        except ValueError:
+            jour = None
+    if jour is None:
+        jour = datetime.now(timezone.utc).date()
+    return ville, jour
+
+
+@require_GET
+def priere_page(request):
+    """Horaires de prière des 8 chefs-lieux de région de Guinée (MWL, UTC+0)."""
+    from .priere import (
+        ASR_NOM,
+        FUSEAU_LABEL,
+        METHODE_NOM,
+        VILLES_PRIERE,
+        horaires_semaine,
+        horaires_toutes_villes,
+        horaires_ville,
+    )
+
+    ville, jour = _params_priere(request)
+    du_jour = horaires_ville(ville, jour)
+    semaine = horaires_semaine(ville, jour, 7)
+    regions = horaires_toutes_villes(jour)
+    return render(
+        request,
+        "pages/horaires_priere.html",
+        {
+            "ville_code": ville,
+            "date_sel": jour,
+            "date_iso": jour.isoformat(),
+            "du_jour": du_jour,
+            "semaine": semaine,
+            "regions": regions,
+            "villes_liste": [
+                {"code": c, "nom": n, "region": r}
+                for c, n, r, _, _ in VILLES_PRIERE
+            ],
+            "methode_nom": METHODE_NOM,
+            "asr_nom": ASR_NOM,
+            "fuseau_label": FUSEAU_LABEL,
+        },
+    )
+
+
+@require_GET
+def priere_json(request):
+    """Export JSON public des horaires de prière (cache 1 h)."""
+    from .priere import horaires_semaine, horaires_ville
+
+    ville, jour = _params_priere(request)
+    du_jour = horaires_ville(ville, jour)
+    semaine = horaires_semaine(ville, jour, 7)
+    payload = {
+        "ville": du_jour["ville"],
+        "date": du_jour["date_iso"],
+        "methode": du_jour["methode"],
+        "asr_ecole": du_jour["asr_ecole"],
+        "fuseau": du_jour["fuseau"],
+        "avertissement": (
+            "Horaires astronomiques indicatifs (méthode Muslim World League). "
+            "Se référer aux annonces officielles du Secrétariat général aux Affaires religieuses "
+            "pour les débuts et fins de mois lunaires."
+        ),
+        "horaires": du_jour["horaires"],
+        "semaine": [
+            {"date": j["date_iso"], "horaires": j["horaires"]}
+            for j in semaine
+        ],
+    }
+    reponse = JsonResponse(payload, json_dumps_params={"ensure_ascii": False})
+    reponse["Cache-Control"] = "public, max-age=3600"
+    return reponse

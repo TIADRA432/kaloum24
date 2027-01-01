@@ -1,0 +1,131 @@
+{% extends "base_page.html" %}
+{% load static %}
+
+{% block og_title %}Horaires de prière en Guinée — {{ du_jour.ville.nom }} — Kaloum24{% endblock %}
+{% block title %}Horaires de prière — {{ du_jour.ville.nom }} — Kaloum24{% endblock title %}
+{% block meta_description %}<meta name="description" content="Horaires de prière quotidiens et hebdomadaires pour les 8 chefs-lieux de région de Guinée (Conakry, Kindia, Boké, Mamou, Labé, Faranah, Kankan, Nzérékoré). Méthode Muslim World League, UTC+0." />{% endblock meta_description %}
+{% block og_description %}Horaires de prière quotidiens et hebdomadaires pour les 8 chefs-lieux de région de Guinée (Conakry, Kindia, Boké, Mamou, Labé, Faranah, Kankan, Nzérékoré).{% endblock %}
+
+{% block extra_css %}
+    <link rel="stylesheet" type="text/css" href="{% static 'home/priere.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="k24-pr-wrap">
+    <header class="k24-pr-head">
+        <p class="k24-pr-eyebrow">Service pratique · Guinée · {{ fuseau_label }}</p>
+        <h1>Horaires de prière — {{ du_jour.ville.nom }}</h1>
+        <p class="k24-pr-chapeau">
+            {{ date_sel|date:"l j F Y"|capfirst }} · Calcul astronomique local pour les 8 chefs-lieux de région
+            ({{ methode_nom }}, Asr {{ asr_nom }}), sans dépendance externe.
+        </p>
+    </header>
+
+    <form method="get" action="{% url 'horaires_priere' %}" class="k24-pr-filtres" aria-label="Choisir une ville et une date">
+        <div class="k24-pr-filtres__grid">
+            <div class="k24-pr-champ">
+                <label for="pr-ville">Région / Ville</label>
+                <select id="pr-ville" name="ville">
+                    {% for v in villes_liste %}
+                    <option value="{{ v.code }}"{% if v.code == ville_code %} selected{% endif %}>{{ v.nom }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="k24-pr-champ">
+                <label for="pr-date">Date</label>
+                <input id="pr-date" type="date" name="date" value="{{ date_iso }}">
+            </div>
+            <div class="k24-pr-actions">
+                <button type="submit" class="k24-pr-btn">Afficher</button>
+                <a class="k24-pr-btn k24-pr-btn--sec" href="{% url 'horaires_priere_json' %}?ville={{ ville_code }}&amp;date={{ date_iso }}">Export JSON</a>
+            </div>
+        </div>
+    </form>
+
+    <section class="k24-pr-grid" aria-label="Horaires de prière du jour à {{ du_jour.ville.nom }}">
+        {% for l in du_jour.lignes %}
+        <div class="k24-pr-card{% if l.est_prochaine %} k24-pr-card--prochaine{% endif %}">
+            <span class="k24-pr-card__nom">{{ l.libelle }}</span>
+            <b class="k24-pr-card__heure">{{ l.heure }}</b>
+            {% if l.est_prochaine %}
+            <span class="k24-pr-card__tag">Prochaine</span>
+            {% elif not l.est_priere %}
+            <span class="k24-pr-card__meta">Lever du soleil</span>
+            {% endif %}
+        </div>
+        {% endfor %}
+    </section>
+
+    <section class="k24-pr-section" aria-labelledby="titre-semaine">
+        <h2 id="titre-semaine">Prévisions sur 7 jours — {{ du_jour.ville.nom }}</h2>
+        <div class="k24-table-wrap">
+            <table class="k24-pr-table">
+                <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>Fajr</th>
+                        <th>Chourouk</th>
+                        <th>Dhuhr</th>
+                        <th>Asr</th>
+                        <th>Maghrib</th>
+                        <th>Isha</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for j in semaine %}
+                    <tr{% if j.date_iso == date_iso %} class="k24-pr-active"{% endif %}>
+                        <td>{{ j.date|date:"D d/m/Y" }}</td>
+                        <td>{{ j.horaires.fajr }}</td>
+                        <td>{{ j.horaires.chourouk }}</td>
+                        <td>{{ j.horaires.dhuhr }}</td>
+                        <td>{{ j.horaires.asr }}</td>
+                        <td>{{ j.horaires.maghrib }}</td>
+                        <td>{{ j.horaires.isha }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <section class="k24-pr-section" aria-labelledby="titre-regions">
+        <h2 id="titre-regions">Les 8 chefs-lieux de région ({{ date_sel|date:"d/m/Y" }})</h2>
+        <div class="k24-table-wrap">
+            <table class="k24-pr-table">
+                <thead>
+                    <tr>
+                        <th>Ville</th>
+                        <th>Fajr</th>
+                        <th>Chourouk</th>
+                        <th>Dhuhr</th>
+                        <th>Asr</th>
+                        <th>Maghrib</th>
+                        <th>Isha</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for r in regions %}
+                    <tr{% if r.ville.code == ville_code %} class="k24-pr-active"{% endif %}>
+                        <td><a href="{% url 'horaires_priere' %}?ville={{ r.ville.code }}&amp;date={{ date_iso }}">{{ r.ville.nom }}</a></td>
+                        <td>{{ r.horaires.fajr }}</td>
+                        <td>{{ r.horaires.chourouk }}</td>
+                        <td>{{ r.horaires.dhuhr }}</td>
+                        <td>{{ r.horaires.asr }}</td>
+                        <td>{{ r.horaires.maghrib }}</td>
+                        <td>{{ r.horaires.isha }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <aside class="k24-pr-note" aria-label="Méthodologie et avertissement">
+        <strong>Méthodologie &amp; avertissement :</strong> horaires calculés par algorithme astronomique solaire
+        ({{ methode_nom }}, angles Fajr 18° / Isha 17°, Asr {{ asr_nom }}, heure légale {{ fuseau_label }}).
+        Ces horaires sont indicatifs (écart possible de ±1 à 2 minutes selon la mosquée locale).
+        Pour les dates officielles de début et de fin de mois lunaires (Ramadan, Aïd), veuillez vous référer aux
+        annonces du <strong>Secrétariat général aux Affaires religieuses de Guinée</strong>.
+    </aside>
+</div>
+{% endblock %}
