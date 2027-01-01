@@ -73,15 +73,15 @@ class ObservatoireO1Tests(TestCase):
     def test_commande_initialiser_observatoire_idempotente(self):
         out = StringIO()
         call_command("initialiser_observatoire", stdout=out)
-        self.assertEqual(VersionPlateforme.objects.count(), 11)
-        self.assertEqual(EntreeChangement.objects.count(), 21)
-        self.assertEqual(ElementRoadmap.objects.count(), 13)
+        self.assertEqual(VersionPlateforme.objects.count(), 12)
+        self.assertEqual(EntreeChangement.objects.count(), 23)
+        self.assertEqual(ElementRoadmap.objects.count(), 15)
 
         out2 = StringIO()
         call_command("initialiser_observatoire", stdout=out2)
-        self.assertEqual(VersionPlateforme.objects.count(), 11)
-        self.assertEqual(EntreeChangement.objects.count(), 21)
-        self.assertEqual(ElementRoadmap.objects.count(), 13)
+        self.assertEqual(VersionPlateforme.objects.count(), 12)
+        self.assertEqual(EntreeChangement.objects.count(), 23)
+        self.assertEqual(ElementRoadmap.objects.count(), 15)
         self.assertIn("0 version(s), 0 changement(s), 0 élément(s)", out2.getvalue())
 
     def test_vues_publiques_o1_statuts_et_zero_inline_style(self):
@@ -108,7 +108,7 @@ class ObservatoireO1Tests(TestCase):
         self.assertEqual(r.status_code, 200)
         self.assertContains(r, "Aucun composant n&#x27;est encore surveillé par une sonde récente.")
         self.assertNotContains(r, "Tous les services sont opérationnels")
-        self.assertContains(r, "v1.9.0")
+        self.assertContains(r, "v1.10.0")
 
     def test_etancheite_public_prive_stricte(self):
         v_pub = VersionPlateforme.objects.create(
