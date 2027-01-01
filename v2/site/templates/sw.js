@@ -30,6 +30,8 @@ const EXCLUS = [
   /^\/compte\//,
   /^\/edition\//,
   /^\/prix\/signaler\//,
+  /^\/terrain\/signaler\//,
+  /^\/terrain\/export\.geojson$/,
   /^\/pulaar\/cours\/studio\//,
   /^\/pulaar\/proposer\//,
   /^\/pulaar\/api\//,

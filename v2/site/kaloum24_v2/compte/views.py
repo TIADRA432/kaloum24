@@ -22,6 +22,7 @@ from kaloum24_v2.galerie.models import PhotoGeo
 from kaloum24_v2.interaction.models import CommentaireArticle, InformationLecteur
 from kaloum24_v2.prix.models import ReleveCitoyen
 from kaloum24_v2.pulaar.models import PulaarProposal
+from kaloum24_v2.terrain.models import SignalementTerrain
 from kaloum24_v2.utils.avis import avertir_equipe
 
 from .emails import envoyer_reinitialisation_mdp, envoyer_verification_email
@@ -563,6 +564,17 @@ def _chercher_par_code(code):
             "date": releve.cree_le,
             "statut": releve.get_statut_display(),
             "lien_public": reverse("prix_produit", args=[releve.produit_id]) if releve.statut == "publie" else "",
+        }
+
+    sig = SignalementTerrain.objects.filter(code_suivi=propre).first()
+    if sig:
+        return {
+            "code": propre,
+            "type": "Signalement terrain",
+            "titre": f"{sig.get_categorie_display()} — {sig.repere} ({sig.nom_zone})",
+            "date": sig.cree_le,
+            "statut": sig.statut_public_suivi,
+            "lien_public": reverse("terrain:carte") if sig.est_visible_public else "",
         }
     return None
 
