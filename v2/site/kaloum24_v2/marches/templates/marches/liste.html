@@ -1,0 +1,159 @@
+{% extends "base_page.html" %}
+{% load static %}
+
+{% block title %}Appels d'offres et marchés publics{% endblock title %}
+{% block og_title %}Appels d'offres et marchés publics — Kaloum24{% endblock %}
+{% block og_description %}Veille sourcée des appels d'offres, manifestations d'intérêt et attributions de marchés publics en Guinée (DGCMP, Banque Mondiale, ARMP).{% endblock %}
+
+{% block extra_css %}
+    <link rel="stylesheet" type="text/css" href="{% static 'marches/marches.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="k24-mp-wrap">
+    <header class="k24-mp-head">
+        <h1>Appels d'offres et marchés publics</h1>
+        <p class="k24-mp-chapeau">
+            Veille centralisée à partir des portails officiels (DGCMP Guinée, Banque Mondiale, ARMP et vérifications rédactionnelles). Chaque fiche renvoie vers l'avis original.
+        </p>
+    </header>
+
+    <section class="k24-mp-kpis" aria-label="Indicateurs des marchés publics">
+        <div class="k24-mp-kpi">
+            <span class="k24-mp-kpi__val">{{ kpis.total }}</span>
+            <span class="k24-mp-kpi__lbl">Avis référencés</span>
+        </div>
+        <div class="k24-mp-kpi">
+            <span class="k24-mp-kpi__val">{{ kpis.ouverts }}</span>
+            <span class="k24-mp-kpi__lbl">Avis ouverts ou récents</span>
+        </div>
+        <div class="k24-mp-kpi">
+            <span class="k24-mp-kpi__val">{{ kpis.attributions }}</span>
+            <span class="k24-mp-kpi__lbl">Attributions publiées</span>
+        </div>
+        <div class="k24-mp-kpi">
+            <span class="k24-mp-kpi__val">{{ kpis.sources_actives }}</span>
+            <span class="k24-mp-kpi__lbl">Sources officielles</span>
+        </div>
+    </section>
+
+    <form method="get" action="{% url 'marches:liste' %}" class="k24-mp-filtres" role="search" aria-label="Filtrer les marchés publics">
+        <div class="k24-mp-filtres__grid">
+            <div class="k24-mp-champ">
+                <label for="id_mp_q">Mot-clé ou référence</label>
+                <input type="search" id="id_mp_q" name="q" value="{{ filtres.q }}" placeholder="ex. route, santé, RFQ…">
+            </div>
+            <div class="k24-mp-champ">
+                <label for="id_mp_type">Type d'avis</label>
+                <select id="id_mp_type" name="type">
+                    <option value="">Tous les types</option>
+                    {% for code, lib in types_avis %}
+                    <option value="{{ code }}"{% if filtres.type == code %} selected{% endif %}>{{ lib }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="k24-mp-champ">
+                <label for="id_mp_cat">Catégorie</label>
+                <select id="id_mp_cat" name="categorie">
+                    <option value="">Toutes catégories</option>
+                    {% for code, lib in categories %}
+                    <option value="{{ code }}"{% if filtres.categorie == code %} selected{% endif %}>{{ lib }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="k24-mp-champ">
+                <label for="id_mp_source">Source officielle</label>
+                <select id="id_mp_source" name="source">
+                    <option value="">Toutes les sources</option>
+                    {% for src in sources %}
+                    <option value="{{ src.code }}"{% if filtres.source == src.code %} selected{% endif %}>{{ src.nom }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="k24-mp-champ">
+                <label for="id_mp_statut">Statut</label>
+                <select id="id_mp_statut" name="statut">
+                    <option value="tous"{% if filtres.statut == "tous" %} selected{% endif %}>Tous les avis</option>
+                    <option value="ouverts"{% if filtres.statut == "ouverts" %} selected{% endif %}>Ouverts / hors attributions</option>
+                </select>
+            </div>
+        </div>
+        <div class="k24-mp-actions">
+            <button type="submit" class="k24-btn k24-btn--primary">Filtrer</button>
+            {% if filtres_actifs %}
+            <a href="{% url 'marches:liste' %}" class="k24-btn k24-btn--secondary">Réinitialiser</a>
+            {% endif %}
+            <div class="k24-mp-exports">
+                <a href="{% url 'marches:export_csv' %}{% if request.GET %}?{{ request.GET.urlencode }}{% endif %}">Exporter CSV</a>
+                <a href="{% url 'marches:export_json' %}{% if request.GET %}?{{ request.GET.urlencode }}{% endif %}">Exporter JSON</a>
+            </div>
+        </div>
+    </form>
+
+    {% if page_obj.object_list %}
+    <section class="k24-mp-liste" aria-label="Liste des avis de marchés publics">
+        {% for avis in page_obj %}
+        <article class="k24-mp-carte" lang="{{ avis.langue }}">
+            <div class="k24-mp-meta">
+                <span class="k24-badge k24-badge--or">{{ avis.get_type_avis_display }}</span>
+                {% if avis.categorie_marche != "non_precise" %}
+                <span class="k24-badge">{{ avis.get_categorie_marche_display }}</span>
+                {% endif %}
+                {% if avis.est_clos %}
+                <span class="k24-badge k24-mp-badge-clos">Clôturé</span>
+                {% endif %}
+                <span>{{ avis.source.nom }}</span>
+                {% if avis.reference %}<span>· Réf. {{ avis.reference }}</span>{% endif %}
+            </div>
+            <h2><a href="{% url 'marches:detail' avis.pk %}">{{ avis.titre }}</a></h2>
+            {% if avis.resume %}
+            <p class="k24-mp-resume">{{ avis.resume|truncatechars:260 }}</p>
+            {% endif %}
+            <div class="k24-mp-pied">
+                <span>
+                    Publié le {{ avis.date_publication|date:"j F Y" }}
+                    {% if avis.date_cloture %}· Échéance : {{ avis.date_cloture|date:"j F Y" }}{% endif %}
+                </span>
+                <a href="{{ avis.url_officielle }}" target="_blank" rel="noopener">Avis officiel ↗</a>
+            </div>
+        </article>
+        {% endfor %}
+    </section>
+
+    {% if page_obj.has_other_pages %}
+    <nav class="k24-mp-pagination" aria-label="Pagination des marchés publics">
+        {% if page_obj.has_previous %}
+        <a class="k24-btn k24-btn--secondary" href="?{% if filtres.q %}q={{ filtres.q|urlencode }}&amp;{% endif %}{% if filtres.type %}type={{ filtres.type|urlencode }}&amp;{% endif %}{% if filtres.categorie %}categorie={{ filtres.categorie|urlencode }}&amp;{% endif %}{% if filtres.source %}source={{ filtres.source|urlencode }}&amp;{% endif %}{% if filtres.statut != 'tous' %}statut={{ filtres.statut|urlencode }}&amp;{% endif %}page={{ page_obj.previous_page_number }}">← Précédent</a>
+        {% endif %}
+        <span>Page {{ page_obj.number }} sur {{ page_obj.paginator.num_pages }}</span>
+        {% if page_obj.has_next %}
+        <a class="k24-btn k24-btn--secondary" href="?{% if filtres.q %}q={{ filtres.q|urlencode }}&amp;{% endif %}{% if filtres.type %}type={{ filtres.type|urlencode }}&amp;{% endif %}{% if filtres.categorie %}categorie={{ filtres.categorie|urlencode }}&amp;{% endif %}{% if filtres.source %}source={{ filtres.source|urlencode }}&amp;{% endif %}{% if filtres.statut != 'tous' %}statut={{ filtres.statut|urlencode }}&amp;{% endif %}page={{ page_obj.next_page_number }}">Suivant →</a>
+        {% endif %}
+    </nav>
+    {% endif %}
+    {% else %}
+    <div class="k24-mp-vide">
+        <p><strong>Aucun avis publié pour ces critères.</strong></p>
+        <p>Les sources officielles sont consultables directement ci-dessous ; aucun appel d'offres n'est inventé.</p>
+    </div>
+    {% endif %}
+
+    <section class="k24-mp-sources" aria-labelledby="mp-sources-titre">
+        <h2 id="mp-sources-titre">Sources officielles référencées</h2>
+        <div class="k24-mp-sources-grid">
+            {% for src in sources %}
+            <div class="k24-mp-source">
+                <h3><a href="{{ src.url_site }}" target="_blank" rel="noopener">{{ src.nom }} ↗</a></h3>
+                <p>{{ src.get_type_source_display }} · {{ src.nb_avis }} avis</p>
+                {% if src.note_licence %}<p>{{ src.note_licence }}</p>{% endif %}
+                {% if src.derniere_collecte %}
+                <p>Dernière vérification : {{ src.derniere_collecte|date:"j F Y à H:i" }}</p>
+                {% else %}
+                <p>Dernière vérification : non encore exécutée</p>
+                {% endif %}
+            </div>
+            {% endfor %}
+        </div>
+    </section>
+</div>
+{% endblock %}

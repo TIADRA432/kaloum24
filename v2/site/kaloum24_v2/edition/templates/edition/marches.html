@@ -1,0 +1,148 @@
+{% extends "edition/base_edition.html" %}
+
+{% block og_title %}Marchés publics — Espace éditorial Kaloum24{% endblock %}
+{% block title %}Marchés publics{% endblock title %}
+
+{% block edition_content %}
+<div class="k24-cpt-entete">
+    <h1 class="rp-titre k24-mb-0">Appels d'offres et marchés publics</h1>
+    <div class="k24-ed-actions">
+        <a class="k24-cpt-btn-sec" href="{% url 'marches:liste' %}">Voir la page publique</a>
+        <form method="post" action="{% url 'edition:marches_collecter' %}">
+            {% csrf_token %}
+            <button type="submit" class="k24-cpt-btn">Lancer la collecte officielle</button>
+        </form>
+    </div>
+</div>
+
+<section class="k24-cpt-bloc">
+    <h2 class="k24-m-0">État des sources officielles</h2>
+    <div class="k24-table-wrap">
+        <table class="k24-ed-table">
+            <thead>
+                <tr>
+                    <th>Source</th>
+                    <th>Type</th>
+                    <th>Avis</th>
+                    <th>Dernière collecte</th>
+                    <th>Statut</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for src in sources %}
+                <tr>
+                    <td><a href="{{ src.url_site }}" target="_blank" rel="noopener">{{ src.nom }}</a></td>
+                    <td>{{ src.get_type_source_display }}</td>
+                    <td>{{ src.nb_avis }}</td>
+                    <td>{% if src.derniere_collecte %}{{ src.derniere_collecte|date:"d/m/Y H:i" }}{% else %}—{% endif %}</td>
+                    <td>{% if src.derniere_erreur %}Erreur : {{ src.derniere_erreur|truncatechars:80 }}{% elif src.derniere_collecte %}OK{% else %}En attente{% endif %}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+
+<section class="k24-cpt-bloc">
+    <h2 class="k24-m-0">Ajouter un avis officiel manuellement</h2>
+    <form method="post" action="{% url 'edition:marches_ajouter' %}" class="k24-ed-form k24-mt-1">
+        {% csrf_token %}
+        <div class="k24-ed-grille">
+            <div class="k24-cpt-champ">
+                <label for="id_src">Source</label>
+                <select id="id_src" name="source_code">
+                    {% for src in sources_manuelles %}
+                    <option value="{{ src.code }}">{{ src.nom }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="k24-cpt-champ">
+                <label for="id_type">Type d'avis</label>
+                <select id="id_type" name="type_avis">
+                    {% for code, lib in types_avis %}
+                    <option value="{{ code }}">{{ lib }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="k24-cpt-champ">
+                <label for="id_cat">Catégorie</label>
+                <select id="id_cat" name="categorie_marche">
+                    {% for code, lib in categories %}
+                    <option value="{{ code }}">{{ lib }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+        </div>
+        <div class="k24-cpt-champ">
+            <label for="id_titre">Titre officiel de l'avis</label>
+            <input type="text" id="id_titre" name="titre" required maxlength="350">
+        </div>
+        <div class="k24-ed-grille">
+            <div class="k24-cpt-champ">
+                <label for="id_ref">Référence (facultatif)</label>
+                <input type="text" id="id_ref" name="reference" maxlength="160">
+            </div>
+            <div class="k24-cpt-champ">
+                <label for="id_aut">Autorité contractante / Projet</label>
+                <input type="text" id="id_aut" name="autorite_contractante" maxlength="220">
+            </div>
+            <div class="k24-cpt-champ">
+                <label for="id_url">Lien officiel (https://...)</label>
+                <input type="url" id="id_url" name="url_officielle" required maxlength="600" placeholder="https://armpguinee.org/...">
+            </div>
+        </div>
+        <div class="k24-ed-grille">
+            <div class="k24-cpt-champ">
+                <label for="id_dpub">Date de publication</label>
+                <input type="date" id="id_dpub" name="date_publication" value="{{ date_defaut }}">
+            </div>
+            <div class="k24-cpt-champ">
+                <label for="id_dclot">Date de clôture (facultatif)</label>
+                <input type="date" id="id_dclot" name="date_cloture">
+            </div>
+        </div>
+        <div class="k24-cpt-champ">
+            <label for="id_resume">Résumé court (facultatif)</label>
+            <textarea id="id_resume" name="resume" rows="3" maxlength="1000"></textarea>
+        </div>
+        <button type="submit" class="k24-cpt-btn">Enregistrer l'avis</button>
+    </form>
+</section>
+
+<section class="k24-cpt-bloc">
+    <h2 class="k24-m-0">Derniers avis enregistrés (50 max)</h2>
+    <div class="k24-table-wrap">
+        <table class="k24-ed-table">
+            <thead>
+                <tr>
+                    <th>Date</th>
+                    <th>Titre</th>
+                    <th>Source</th>
+                    <th>Type</th>
+                    <th>Visibilité</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for avis in avis_liste %}
+                <tr>
+                    <td>{{ avis.date_publication|date:"d/m/Y" }}</td>
+                    <td><a href="{{ avis.url_officielle }}" target="_blank" rel="noopener">{{ avis.titre|truncatechars:90 }}</a></td>
+                    <td>{{ avis.source.nom }}</td>
+                    <td>{{ avis.get_type_avis_display }}</td>
+                    <td>{% if avis.visible %}Visible{% else %}Masqué{% endif %}</td>
+                    <td>
+                        <form method="post" action="{% url 'edition:marches_visibilite' avis.pk %}">
+                            {% csrf_token %}
+                            <button type="submit" class="k24-cpt-btn-sec">{% if avis.visible %}Masquer{% else %}Afficher{% endif %}</button>
+                        </form>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="6">Aucun avis enregistré pour l'instant.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+{% endblock %}

@@ -49,6 +49,7 @@ INSTALLED_APPS = [
     "kaloum24_v2.home",
     "kaloum24_v2.images",
     "kaloum24_v2.interaction",
+    "kaloum24_v2.marches",
     "kaloum24_v2.navigation",
     "kaloum24_v2.news",
     "kaloum24_v2.observatoire",

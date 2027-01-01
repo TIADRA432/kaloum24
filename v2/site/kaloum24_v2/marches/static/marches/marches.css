@@ -1,0 +1,282 @@
+/* Kaloum24 — Appels d'offres et marchés publics (Sprint M1). Tokens --k24-* S0b+, zéro inline. */
+.k24-mp-wrap {
+    max-width: 72rem;
+    margin: 0 auto;
+    padding: 1.5rem 1rem 3rem;
+}
+
+.k24-mp-head {
+    border-left: 5px solid var(--k24-ocre, #E08A2E);
+    padding-left: 1rem;
+    margin-bottom: 1.5rem;
+}
+
+.k24-mp-head h1 {
+    margin: 0 0 0.35rem;
+    font-size: clamp(1.5rem, 3vw, 2.2rem);
+}
+
+.k24-mp-chapeau {
+    margin: 0;
+    max-width: 52rem;
+    color: var(--k24-texte-doux, inherit);
+    opacity: 0.9;
+}
+
+.k24-mp-kpis {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
+    gap: 0.75rem;
+    margin-bottom: 1.5rem;
+}
+
+.k24-mp-kpi {
+    background: var(--k24-surface, #F7F3EA);
+    border: 1px solid var(--k24-bord, #D9D0BE);
+    border-radius: var(--k24-rayon, 6px);
+    padding: 0.9rem 1rem;
+}
+
+.k24-mp-kpi__val {
+    display: block;
+    font-family: var(--k24-display, sans-serif);
+    font-size: 1.55rem;
+    font-weight: 700;
+    color: var(--k24-indigo, #1E2B63);
+    line-height: 1.2;
+}
+
+.k24-mp-kpi__lbl {
+    display: block;
+    font-size: 0.85rem;
+    opacity: 0.85;
+    margin-top: 0.2rem;
+}
+
+.dark .k24-mp-kpi__val {
+    color: #F2B36B;
+}
+
+.k24-mp-filtres {
+    background: var(--k24-surface, #F7F3EA);
+    border: 1px solid var(--k24-bord, #D9D0BE);
+    border-radius: var(--k24-rayon, 6px);
+    padding: 1rem;
+    margin-bottom: 1.5rem;
+}
+
+.k24-mp-filtres__grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
+    gap: 0.75rem;
+    align-items: end;
+}
+
+.k24-mp-champ label {
+    display: block;
+    font-size: 0.82rem;
+    font-weight: 600;
+    margin-bottom: 0.25rem;
+}
+
+.k24-mp-champ input,
+.k24-mp-champ select {
+    width: 100%;
+    box-sizing: border-box;
+    min-height: 2.5rem;
+    padding: 0.45rem 0.65rem;
+    border: 1px solid var(--k24-bord, #D9D0BE);
+    border-radius: var(--k24-rayon, 4px);
+    background: var(--k24-fond, #FFFFFF);
+    color: var(--k24-texte, #141A33);
+    font: inherit;
+}
+
+.dark .k24-mp-champ input,
+.dark .k24-mp-champ select {
+    background: var(--k24-nuit, #0E1433);
+    color: #EFE6D2;
+    border-color: #36457A;
+}
+
+.k24-mp-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+    align-items: center;
+    margin-top: 0.9rem;
+}
+
+.k24-mp-exports {
+    margin-left: auto;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+    font-size: 0.88rem;
+}
+
+.k24-mp-liste {
+    display: grid;
+    gap: 0.9rem;
+}
+
+.k24-mp-carte {
+    background: var(--k24-fond, #FFFFFF);
+    border: 1px solid var(--k24-bord, #D9D0BE);
+    border-left: 4px solid var(--k24-indigo, #1E2B63);
+    border-radius: var(--k24-rayon, 6px);
+    padding: 1rem 1.1rem;
+}
+
+.dark .k24-mp-carte {
+    background: color-mix(in srgb, var(--k24-nuit, #0E1433) 82%, #1E2B63);
+    border-color: #314075;
+    border-left-color: var(--k24-ocre, #E08A2E);
+}
+
+.k24-mp-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem 0.65rem;
+    align-items: center;
+    font-size: 0.82rem;
+    margin-bottom: 0.45rem;
+}
+
+.k24-mp-carte h2 {
+    margin: 0 0 0.4rem;
+    font-size: 1.08rem;
+    line-height: 1.35;
+}
+
+.k24-mp-carte h2 a {
+    text-decoration: none;
+}
+
+.k24-mp-carte h2 a:hover,
+.k24-mp-carte h2 a:focus-visible {
+    text-decoration: underline;
+}
+
+.k24-mp-resume {
+    margin: 0 0 0.65rem;
+    font-size: 0.94rem;
+    opacity: 0.9;
+}
+
+.k24-mp-pied {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0.4rem 1rem;
+    font-size: 0.84rem;
+    opacity: 0.85;
+}
+
+.k24-mp-vide {
+    background: var(--k24-surface, #F7F3EA);
+    border: 1px dashed var(--k24-bord, #D9D0BE);
+    border-radius: var(--k24-rayon, 6px);
+    padding: 1.5rem;
+    text-align: center;
+}
+
+.k24-mp-sources {
+    margin-top: 2.25rem;
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--k24-bord, #D9D0BE);
+}
+
+.k24-mp-sources h2 {
+    font-size: 1.15rem;
+    margin: 0 0 0.75rem;
+}
+
+.k24-mp-sources-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
+    gap: 0.75rem;
+}
+
+.k24-mp-source {
+    background: var(--k24-surface, #F7F3EA);
+    border: 1px solid var(--k24-bord, #D9D0BE);
+    border-radius: var(--k24-rayon, 6px);
+    padding: 0.85rem 1rem;
+    font-size: 0.88rem;
+}
+
+.k24-mp-source h3 {
+    margin: 0 0 0.25rem;
+    font-size: 0.98rem;
+}
+
+.k24-mp-source p {
+    margin: 0.25rem 0;
+}
+
+.k24-mp-detail-card {
+    background: var(--k24-surface, #F7F3EA);
+    border: 1px solid var(--k24-bord, #D9D0BE);
+    border-radius: var(--k24-rayon, 6px);
+    padding: 1.25rem;
+    margin-bottom: 1.5rem;
+}
+
+.k24-mp-dl {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+    gap: 0.85rem 1.25rem;
+    margin: 1rem 0 0;
+}
+
+.k24-mp-dl dt {
+    font-size: 0.78rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    opacity: 0.75;
+}
+
+.k24-mp-dl dd {
+    margin: 0.15rem 0 0;
+    font-size: 0.96rem;
+}
+
+.k24-mp-retour {
+    display: inline-block;
+    margin-bottom: 1rem;
+    font-size: 0.9rem;
+}
+
+.k24-mp-pagination {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    gap: 0.6rem;
+    margin-top: 1.5rem;
+}
+
+.k24-mp-badge-clos {
+    opacity: 0.75;
+}
+
+.k24-mp-autres {
+    margin-top: 1.75rem;
+}
+
+.k24-mp-autres ul {
+    list-style: none;
+    padding: 0;
+    margin: 0.5rem 0 0;
+    display: grid;
+    gap: 0.5rem;
+}
+
+@media (max-width: 640px) {
+    .k24-mp-exports {
+        margin-left: 0;
+        width: 100%;
+    }
+}
