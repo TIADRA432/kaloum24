@@ -1,0 +1,131 @@
+{% extends "base_page.html" %}
+{% load static %}
+
+{% block extra_css %}
+    <link rel="stylesheet" href="{% static 'galerie/vendor/leaflet/leaflet.css' %}">
+    <link rel="stylesheet" href="{% static 'terrain/terrain.css' %}">
+{% endblock %}
+
+{% block og_title %}Signaler un fait terrain — Kaloum24{% endblock %}
+{% block title %}Signaler un fait terrain — Kaloum24{% endblock title %}
+
+{% block content %}
+<div class="k24-tr-wrap k24-tr-wrap--form">
+    <header class="k24-tr-head">
+        <p class="k24-tr-eyebrow">Contribution rapide · Guinée</p>
+        <h1>Signaler un fait terrain</h1>
+        <p class="k24-tr-chapeau">
+            Partage une observation utile (carburant, électricité EDG, circulation/route ou eau SEG).
+            Ton signalement expire automatiquement après quelques heures et reste anonyme sur la carte.
+        </p>
+    </header>
+
+    {% if erreur %}
+    <div class="k24-tr-msg k24-tr-msg--err" role="alert">{{ erreur }}</div>
+    {% endif %}
+
+    <form method="post" action="{% url 'terrain:signaler' %}" class="k24-tr-form" id="k24-tr-form">
+        {% csrf_token %}
+
+        <div class="k24-tr-hp" aria-hidden="true">
+            <label for="id_site_web">Ne pas remplir</label>
+            <input type="text" id="id_site_web" name="site_web" tabindex="-1" autocomplete="off">
+        </div>
+
+        <div class="k24-tr-form__row">
+            <div class="k24-tr-champ">
+                <label for="id_categorie">Catégorie</label>
+                <select id="id_categorie" name="categorie" required>
+                    {% for code, lib in categories %}
+                    <option value="{{ code }}"{% if valeurs.categorie == code %} selected{% endif %}>{{ lib }}</option>
+                    {% endfor %}
+                </select>
+                <span class="k24-tr-aide">
+                    Durées : circulation {{ durees_heures.circulation }} h · carburant {{ durees_heures.carburant }} h ·
+                    électricité {{ durees_heures.electricite }} h · eau {{ durees_heures.eau }} h.
+                </span>
+            </div>
+
+            <div class="k24-tr-champ">
+                <label for="id_sous_etat">Situation constatée</label>
+                <select id="id_sous_etat" name="sous_etat" required>
+                    {% for cat_code, cat_lib in categories %}
+                    <optgroup label="{{ cat_lib }}">
+                        {% for s_code, s_lib in sous_etats_par_categorie.items %}
+                            {% if s_code == cat_code %}
+                                {% for item_code, item_lib in s_lib %}
+                                <option value="{{ item_code }}"{% if valeurs.sous_etat == item_code %} selected{% endif %}>{{ item_lib }}</option>
+                                {% endfor %}
+                            {% endif %}
+                        {% endfor %}
+                    </optgroup>
+                    {% endfor %}
+                </select>
+            </div>
+        </div>
+
+        <div class="k24-tr-champ">
+            <label for="id_zone">Commune ou ville</label>
+            <select id="id_zone" name="zone" required>
+                {% for code, lib in zones %}
+                <option value="{{ code }}"{% if valeurs.zone == code %} selected{% endif %}>{{ lib }}</option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="k24-tr-champ">
+            <label for="id_repere">Repère précis (quartier, carrefour, axe)</label>
+            <input type="text" id="id_repere" name="repere" maxlength="120" required
+                   value="{{ valeurs.repere }}"
+                   placeholder="Ex. Carrefour Bambéto, station vers Kipé, secteur Taouyah…">
+            <span class="k24-tr-aide">Ne cite jamais le nom d'une personne, d'un agent ou d'une boutique.</span>
+        </div>
+
+        <div class="k24-tr-champ">
+            <label for="id_details">Précision factuelle (facultatif)</label>
+            <textarea id="id_details" name="details" rows="3" maxlength="240"
+                      placeholder="Ex. File d'environ 20 véhicules, gasoil disponible uniquement.">{{ valeurs.details }}</textarea>
+            <span class="k24-tr-aide">240 caractères maximum. Les liens web sont refusés.</span>
+        </div>
+
+        <div class="k24-tr-champ">
+            <label>Position sur la carte (facultatif)</label>
+            <div class="k24-tr-inline-actions">
+                <button type="button" class="k24-tr-btn k24-tr-btn--sec k24-tr-btn--sm" id="k24-tr-gps" hidden>
+                    Utiliser ma position actuelle
+                </button>
+                <span class="k24-tr-coord-info" id="k24-tr-coord-info">
+                    Par défaut, le repère sera placé au centre de la commune choisie (arrondi ~110 m).
+                </span>
+            </div>
+            <div class="k24-tr-carte k24-tr-carte--mini" id="k24-tr-carte-choix" role="region" aria-label="Choisir une position en Guinée">
+                <noscript><p class="k24-tr-noscript">Sans JavaScript, le signalement utilise automatiquement le centre de la commune choisie.</p></noscript>
+            </div>
+            <input type="hidden" id="id_latitude" name="latitude" value="{{ valeurs.latitude }}">
+            <input type="hidden" id="id_longitude" name="longitude" value="{{ valeurs.longitude }}">
+        </div>
+
+        <label class="k24-tr-charte">
+            <input type="checkbox" name="accord_charte" value="1" required{% if valeurs.accord_charte %} checked{% endif %}>
+            <span>
+                Je certifie que ce signalement porte uniquement sur un service utilitaire (carburant, électricité, circulation, eau),
+                qu'il décrit un fait constaté sans accusation personnelle ni contenu politique ou sécuritaire.
+            </span>
+        </label>
+
+        <div class="k24-tr-inline-actions">
+            <button type="submit" class="k24-tr-btn k24-tr-btn--accent">Publier le signalement</button>
+            <a class="k24-tr-btn k24-tr-btn--sec" href="{% url 'terrain:carte' %}">Annuler</a>
+        </div>
+    </form>
+
+    {{ sous_etats_par_categorie|json_script:"k24-tr-sous-etats" }}
+    {{ zones_coords|json_script:"k24-tr-zones-coords" }}
+    {{ config_carte|json_script:"k24-tr-config" }}
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script defer src="{% static 'galerie/vendor/leaflet/leaflet.js' %}"></script>
+<script defer src="{% static 'terrain/terrain.js' %}"></script>
+{% endblock %}

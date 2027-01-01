@@ -1,0 +1,173 @@
+{% extends "base_page.html" %}
+{% load static %}
+
+{% block extra_css %}
+    <link rel="stylesheet" href="{% static 'galerie/vendor/leaflet/leaflet.css' %}">
+    <link rel="stylesheet" href="{% static 'terrain/terrain.css' %}">
+{% endblock %}
+
+{% block og_title %}Carte terrain — Carburant, électricité EDG, circulation, eau — Kaloum24{% endblock %}
+{% block title %}Carte terrain — Kaloum24{% endblock title %}
+
+{% block content %}
+<div class="k24-tr-wrap">
+    <header class="k24-tr-head">
+        <p class="k24-tr-eyebrow">Service citoyen · Guinée</p>
+        <h1>Carte terrain</h1>
+        <p class="k24-tr-chapeau">
+            Signalements utilitaires partagés par les lecteurs : disponibilité carburant, coupures d'électricité (EDG),
+            embouteillages ou routes bloquées, et eau courante (SEG). Chaque alerte expire automatiquement après quelques heures.
+        </p>
+        <div class="k24-tr-head__actions">
+            <a class="k24-tr-btn k24-tr-btn--accent" href="{% url 'terrain:signaler' %}">Signaler un fait terrain</a>
+            <a class="k24-tr-btn k24-tr-btn--sec" href="{% url 'compte:suivi' %}">Suivre un code K24-</a>
+            <a class="k24-tr-btn k24-tr-btn--sec" href="{% url 'terrain:geojson' %}{% if filtre_categorie or filtre_zone %}?{% if filtre_categorie %}categorie={{ filtre_categorie }}{% endif %}{% if filtre_categorie and filtre_zone %}&amp;{% endif %}{% if filtre_zone %}zone={{ filtre_zone }}{% endif %}{% endif %}">Export GeoJSON</a>
+        </div>
+    </header>
+
+    <p class="k24-tr-notice" role="note">
+        <strong>Garde-fous et limites :</strong> ces signalements sont déclaratifs et temporaires
+        (circulation : {{ durees_heures.circulation }} h · carburant : {{ durees_heures.carburant }} h ·
+        électricité : {{ durees_heures.electricite }} h · eau : {{ durees_heures.eau }} h).
+        Ils ne constituent pas un constat officiel. Les coordonnées sont arrondies (~110 m).
+        Aucun contenu politique ou sécuritaire n'est accepté.
+    </p>
+
+    {% if code_ajoute %}
+    <div class="k24-tr-msg k24-tr-msg--ok" role="status">
+        Merci, ton signalement est en ligne. Code de suivi anonyme :
+        <strong>{{ code_ajoute }}</strong> —
+        <a href="{% url 'compte:suivi_code' code_ajoute %}">consulter son statut</a>.
+    </div>
+    {% endif %}
+
+    {% if messages %}
+    {% for m in messages %}
+    <div class="k24-tr-msg {% if m.tags == 'error' %}k24-tr-msg--err{% elif m.tags == 'success' %}k24-tr-msg--ok{% endif %}" role="status">{{ m }}</div>
+    {% endfor %}
+    {% endif %}
+
+    <section class="k24-tr-kpis" aria-label="Synthèse des signalements actifs">
+        <div class="k24-tr-kpi">
+            <span class="k24-tr-kpi__val">{{ compteurs.total }}</span>
+            <span class="k24-tr-kpi__lbl">Actifs ({{ compteurs.recoupes }} recoupé{{ compteurs.recoupes|pluralize }})</span>
+        </div>
+        <div class="k24-tr-kpi">
+            <span class="k24-tr-kpi__val">{{ compteurs.carburant }}</span>
+            <span class="k24-tr-kpi__lbl">Carburant / Station</span>
+        </div>
+        <div class="k24-tr-kpi">
+            <span class="k24-tr-kpi__val">{{ compteurs.electricite }}</span>
+            <span class="k24-tr-kpi__lbl">Électricité (EDG)</span>
+        </div>
+        <div class="k24-tr-kpi">
+            <span class="k24-tr-kpi__val">{{ compteurs.circulation }}</span>
+            <span class="k24-tr-kpi__lbl">Circulation / Route</span>
+        </div>
+        <div class="k24-tr-kpi">
+            <span class="k24-tr-kpi__val">{{ compteurs.eau }}</span>
+            <span class="k24-tr-kpi__lbl">Eau courante (SEG)</span>
+        </div>
+    </section>
+
+    <form method="get" action="{% url 'terrain:carte' %}" class="k24-tr-filtres" aria-label="Filtrer les signalements">
+        <div class="k24-tr-filtres__grid">
+            <div class="k24-tr-champ">
+                <label for="f-cat">Catégorie</label>
+                <select id="f-cat" name="categorie">
+                    <option value="">Toutes les catégories</option>
+                    {% for code, lib in categories %}
+                    <option value="{{ code }}"{% if filtre_categorie == code %} selected{% endif %}>{{ lib }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="k24-tr-champ">
+                <label for="f-zone">Commune / Ville</label>
+                <select id="f-zone" name="zone">
+                    <option value="">Toute la Guinée</option>
+                    {% for code, lib in zones %}
+                    <option value="{{ code }}"{% if filtre_zone == code %} selected{% endif %}>{{ lib }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="k24-tr-inline-actions">
+                <button type="submit" class="k24-tr-btn">Filtrer</button>
+                {% if filtre_categorie or filtre_zone %}
+                <a class="k24-tr-btn k24-tr-btn--sec" href="{% url 'terrain:carte' %}">Réinitialiser</a>
+                {% endif %}
+            </div>
+        </div>
+    </form>
+
+    <div class="k24-tr-carte" id="k24-tr-carte" role="region" aria-label="Carte des signalements terrain actifs en Guinée">
+        <noscript><p class="k24-tr-noscript">La carte interactive nécessite JavaScript. La liste des signalements ci-dessous reste consultable.</p></noscript>
+    </div>
+
+    <div class="k24-tr-legende" aria-label="Légende des repères">
+        <span><span class="k24-tr-pin k24-tr-pin--carburant" aria-hidden="true">C</span> Carburant</span>
+        <span><span class="k24-tr-pin k24-tr-pin--electricite" aria-hidden="true">E</span> Électricité EDG</span>
+        <span><span class="k24-tr-pin k24-tr-pin--circulation" aria-hidden="true">T</span> Circulation</span>
+        <span><span class="k24-tr-pin k24-tr-pin--eau" aria-hidden="true">O</span> Eau SEG</span>
+    </div>
+
+    <section aria-labelledby="titre-liste-terrain">
+        <h2 id="titre-liste-terrain">Signalements actifs ({{ signalements|length }})</h2>
+
+        {% if signalements %}
+        <ul class="k24-tr-liste">
+            {% for s in signalements %}
+            <li class="k24-tr-card" id="sig-{{ s.pk }}">
+                <div class="k24-tr-card__top">
+                    <span class="k24-tr-badge k24-tr-badge--{{ s.categorie }}">{{ s.code_icone }} · {{ s.get_categorie_display }}</span>
+                    <span class="k24-tr-conf{% if s.est_recoupe %} k24-tr-conf--ok{% endif %}">{{ s.libelle_confiance }}</span>
+                    <span class="k24-tr-coord-info">{{ s.libelle_expiration }}</span>
+                </div>
+                <h3 class="k24-tr-card__titre">{{ s.get_sous_etat_display }} — {{ s.repere }}</h3>
+                <p class="k24-tr-card__meta">
+                    {{ s.nom_zone }} · Signalé le {{ s.cree_le|date:"d/m/Y à H:i" }} ·
+                    Zone approx. {{ s.latitude }}, {{ s.longitude }}
+                </p>
+                {% if s.details %}
+                <p class="k24-tr-card__details">{{ s.details }}</p>
+                {% endif %}
+                <div class="k24-tr-card__actions">
+                    <form method="post" action="{% url 'terrain:action' s.pk %}">
+                        {% csrf_token %}
+                        <input type="hidden" name="action" value="confirmer">
+                        <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                        <button type="submit" class="k24-tr-btn k24-tr-btn--sec k24-tr-btn--sm">Je confirme ({{ s.nb_confirmations }})</button>
+                    </form>
+                    <form method="post" action="{% url 'terrain:action' s.pk %}">
+                        {% csrf_token %}
+                        <input type="hidden" name="action" value="resolu">
+                        <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                        <button type="submit" class="k24-tr-btn k24-tr-btn--sec k24-tr-btn--sm">C'est résolu ({{ s.nb_resolutions }})</button>
+                    </form>
+                    <form method="post" action="{% url 'terrain:action' s.pk %}">
+                        {% csrf_token %}
+                        <input type="hidden" name="action" value="abus">
+                        <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                        <button type="submit" class="k24-tr-btn k24-tr-btn--sec k24-tr-btn--sm k24-tr-btn--danger">Signaler un abus</button>
+                    </form>
+                </div>
+            </li>
+            {% endfor %}
+        </ul>
+        {% else %}
+        <div class="k24-tr-vide">
+            <p>Aucun signalement actif{% if filtre_categorie or filtre_zone %} pour ce filtre{% endif %}.</p>
+            <p><a class="k24-tr-btn k24-tr-btn--accent" href="{% url 'terrain:signaler' %}">Partager un premier constat</a></p>
+        </div>
+        {% endif %}
+    </section>
+
+    {{ geojson_data|json_script:"k24-tr-geojson" }}
+    {{ config_carte|json_script:"k24-tr-config" }}
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script defer src="{% static 'galerie/vendor/leaflet/leaflet.js' %}"></script>
+<script defer src="{% static 'galerie/vendor/markercluster/leaflet.markercluster-global.js' %}"></script>
+<script defer src="{% static 'terrain/terrain.js' %}"></script>
+{% endblock %}

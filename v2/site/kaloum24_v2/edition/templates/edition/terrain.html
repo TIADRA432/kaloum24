@@ -1,0 +1,88 @@
+{% extends "edition/base_edition.html" %}
+
+{% block og_title %}Signalements terrain — Espace éditorial Kaloum24{% endblock %}
+{% block title %}Signalements terrain{% endblock title %}
+
+{% block edition_content %}
+<div class="k24-cpt-entete">
+    <h1 class="rp-titre k24-mb-0">Signalements terrain (P4)</h1>
+    <div class="k24-ed-actions">
+        <a class="k24-cpt-btn-sec" href="{% url 'terrain:carte' %}">Voir la carte publique</a>
+        <a class="k24-cpt-btn-sec" href="{% url 'terrain:geojson' %}">Export GeoJSON</a>
+    </div>
+</div>
+
+<section class="k24-cpt-bloc">
+    <h2 class="k24-m-0">Files de modération</h2>
+    <div class="k24-ed-actions k24-mt-1">
+        <a class="{% if filtre == 'tous' %}k24-cpt-btn{% else %}k24-cpt-btn-sec{% endif %}" href="{% url 'edition:terrain' %}">Tous</a>
+        <a class="{% if filtre == 'en_examen' %}k24-cpt-btn{% else %}k24-cpt-btn-sec{% endif %}" href="{% url 'edition:terrain' %}?statut=en_examen">En examen ({{ compteurs.en_examen }})</a>
+        <a class="{% if filtre == 'actif' %}k24-cpt-btn{% else %}k24-cpt-btn-sec{% endif %}" href="{% url 'edition:terrain' %}?statut=actif">Actifs ({{ compteurs.actifs }})</a>
+        <a class="{% if filtre == 'expires' %}k24-cpt-btn{% else %}k24-cpt-btn-sec{% endif %}" href="{% url 'edition:terrain' %}?statut=expires">Expirés ({{ compteurs.expires }})</a>
+        <a class="{% if filtre == 'resolu' %}k24-cpt-btn{% else %}k24-cpt-btn-sec{% endif %}" href="{% url 'edition:terrain' %}?statut=resolu">Résolus ({{ compteurs.resolus }})</a>
+        <a class="{% if filtre == 'rejete' %}k24-cpt-btn{% else %}k24-cpt-btn-sec{% endif %}" href="{% url 'edition:terrain' %}?statut=rejete">Rejetés ({{ compteurs.rejetes }})</a>
+    </div>
+</section>
+
+<section class="k24-cpt-bloc">
+    <h2 class="k24-m-0">Signalements ({{ signalements|length }})</h2>
+    {% if signalements %}
+    <div class="k24-table-wrap">
+        <table class="k24-ed-table">
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Catégorie / Situation</th>
+                    <th>Zone / Repère</th>
+                    <th>Témoins / Abus</th>
+                    <th>Statut</th>
+                    <th>Modération</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for s in signalements %}
+                <tr>
+                    <td>
+                        <strong>#{{ s.pk }}</strong><br>
+                        <small>{{ s.code_suivi }}</small>
+                    </td>
+                    <td>
+                        <strong>{{ s.get_categorie_display }}</strong><br>
+                        {{ s.get_sous_etat_display }}
+                        {% if s.details %}<br><small>{{ s.details }}</small>{% endif %}
+                    </td>
+                    <td>
+                        {{ s.nom_zone }}<br>
+                        <small>{{ s.repere }} ({{ s.latitude }}, {{ s.longitude }})</small>
+                    </td>
+                    <td>
+                        Conf. : {{ s.nb_confirmations }}<br>
+                        Résolu : {{ s.nb_resolutions }}<br>
+                        Abus : {{ s.nb_abus }}
+                    </td>
+                    <td>
+                        {{ s.statut_public_suivi }}<br>
+                        <small>{{ s.cree_le|date:"d/m/Y H:i" }} → {{ s.expire_le|date:"d/m H:i" }}</small>
+                        {% if s.note_moderation %}<br><small>Note : {{ s.note_moderation }}</small>{% endif %}
+                    </td>
+                    <td>
+                        <form method="post" action="{% url 'edition:terrain_moderer' s.pk %}" class="k24-ed-form">
+                            {% csrf_token %}
+                            <input type="text" name="note_moderation" maxlength="240" value="{{ s.note_moderation }}" placeholder="Note interne (facultatif)" aria-label="Note de modération pour le signalement #{{ s.pk }}">
+                            <div class="k24-ed-actions">
+                                <button type="submit" name="action" value="valider" class="k24-cpt-btn-sec">Valider</button>
+                                <button type="submit" name="action" value="resoudre" class="k24-cpt-btn-sec">Résolu</button>
+                                <button type="submit" name="action" value="rejeter" class="k24-cpt-btn-sec">Rejeter</button>
+                            </div>
+                        </form>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <p>Aucun signalement dans cette file.</p>
+    {% endif %}
+</section>
+{% endblock %}
