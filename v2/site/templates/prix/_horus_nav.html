@@ -19,6 +19,7 @@
         <a href="{% url 'prix_comparateur' %}" class="horus-tab {% if onglet_horus == 'comparateur' %}horus-tab--actif{% endif %}" {% if onglet_horus == 'comparateur' %}aria-current="page"{% endif %}>Comparateur régional</a>
         <a href="{% url 'prix_peoa' %}" class="horus-tab {% if onglet_horus == 'peoa' %}horus-tab--actif{% endif %}" {% if onglet_horus == 'peoa' %}aria-current="page"{% endif %}>PEOA</a>
         <a href="{% url 'prix_carte' %}" class="horus-tab {% if onglet_horus == 'carte' %}horus-tab--actif{% endif %}" {% if onglet_horus == 'carte' %}aria-current="page"{% endif %}>Carte</a>
+        <a href="{% url 'prix_mines' %}" class="horus-tab {% if onglet_horus == 'mines' %}horus-tab--actif{% endif %}" {% if onglet_horus == 'mines' %}aria-current="page"{% endif %}>Mines</a>
         <a href="{% url 'prix_analyses' %}" class="horus-tab {% if onglet_horus == 'analyses' %}horus-tab--actif{% endif %}" {% if onglet_horus == 'analyses' %}aria-current="page"{% endif %}>Alertes &amp; analyses</a>
         <a href="{% url 'prix_methodologie' %}" class="horus-tab {% if onglet_horus == 'methodologie' %}horus-tab--actif{% endif %}" {% if onglet_horus == 'methodologie' %}aria-current="page"{% endif %}>Sources &amp; méthode</a>
         <a href="{% url 'prix_signaler' %}" class="horus-tab horus-tab--cta">+ Signaler un prix</a>

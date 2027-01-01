@@ -6,6 +6,7 @@ urlpatterns = [
     path("", views.accueil, name="prix"),
     path("comparer/", views.comparateur, name="prix_comparateur"),
     path("carte/", views.carte_regionale, name="prix_carte"),
+    path("mines/", views.mines, name="prix_mines"),
     path("peoa/", views.peoa_observatoire, name="prix_peoa"),
     path("analyses/", views.analyses_alertes, name="prix_analyses"),
     path("methodologie/", views.methodologie, name="prix_methodologie"),

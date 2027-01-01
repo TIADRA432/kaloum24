@@ -21,6 +21,7 @@ python manage.py importer_prix_pam || echo "importer_prix_pam : échec ignoré, 
 python manage.py importer_change_bcrg || echo "importer_change_bcrg : échec ignoré, le site reste en ligne"
 python manage.py importer_horus_wfp --pays GIN,SEN,MLI,CIV,SLE || echo "importer_horus_wfp : échec ignoré, le site reste en ligne"
 python manage.py importer_change_regional || echo "importer_change_regional : échec ignoré, le site reste en ligne"
+python manage.py importer_horus_mondial --source pink_sheet_xlsx --depuis 2022 || echo "importer_horus_mondial : échec ignoré, le site reste en ligne"
 python manage.py calculer_peoa_et_alertes --init-compositions || echo "calculer_peoa_et_alertes : échec ignoré, le site reste en ligne"
 python manage.py collecter_marches || echo "collecter_marches : échec ignoré, le site reste en ligne"
 python manage.py initialiser_observatoire || echo "initialiser_observatoire : échec ignoré, le site reste en ligne"

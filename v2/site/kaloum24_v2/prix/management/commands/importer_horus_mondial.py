@@ -10,8 +10,9 @@ from datetime import date, datetime
 from decimal import Decimal, InvalidOperation
 import io
 
-from django.core.management.base import BaseCommand
+from django.core.management.base import BaseCommand, CommandError
 
+from kaloum24_v2.prix.mines import collecter_pink_sheet_en_ligne, importer_pink_sheet_xlsx
 from kaloum24_v2.prix.models import Lieu, Observation, Pays, Produit, SourceDonnee
 
 PRODUITS_FFPI = {
@@ -171,10 +172,25 @@ class Command(BaseCommand):
     help = "HORUS H1 — Importe les séries mondiales Niveau 1 (FAO FFPI / World Bank Pink Sheet CSV)."
 
     def add_arguments(self, parser):
-        parser.add_argument("--source", choices=["ffpi", "pink_sheet"], required=True)
-        parser.add_argument("--fichier", required=True, help="Chemin CSV local vérifié.")
+        parser.add_argument("--source", choices=["ffpi", "pink_sheet", "pink_sheet_xlsx"], required=True)
+        parser.add_argument("--fichier", required=False, help="Chemin local vérifié (requis pour ffpi/pink_sheet CSV).")
+        parser.add_argument("--depuis", type=int, default=2022, help="Année minimale pour pink_sheet_xlsx (défaut : 2022).")
 
     def handle(self, *args, **opts):
+        if opts["source"] == "pink_sheet_xlsx":
+            if opts.get("fichier"):
+                with open(opts["fichier"], "rb") as fh:
+                    n = importer_pink_sheet_xlsx(fh.read(), depuis_annee=opts["depuis"])
+                self.stdout.write(f"HORUS Mines/Mondial [pink_sheet_xlsx] : {n} nouveau(x) relevé(s) Niveau 1.")
+            else:
+                res = collecter_pink_sheet_en_ligne(depuis_annee=opts["depuis"])
+                self.stdout.write(
+                    f"HORUS Mines/Mondial [pink_sheet_xlsx] : {res['ajoutes']} nouveau(x) relevé(s) Niveau 1 ({res['octets']} octets)."
+                )
+            return
+
+        if not opts.get("fichier"):
+            raise CommandError(f"--fichier est requis pour --source {opts['source']}.")
         with open(opts["fichier"], encoding="utf-8") as fh:
             contenu = fh.read()
         if opts["source"] == "ffpi":

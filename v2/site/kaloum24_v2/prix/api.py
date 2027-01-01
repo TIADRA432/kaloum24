@@ -48,6 +48,7 @@ def api_index(request):
             "comparer": {"url": _abs("horus_api_comparer"), "params": ["produit (requis)", "devise", "niveau", "pays"]},
             "peoa": {"url": _abs("horus_api_peoa"), "params": ["type (standard|national)", "pays"]},
             "alertes": {"url": _abs("horus_api_alertes"), "params": ["type", "pays"]},
+            "mines": {"url": _abs("horus_api_mines"), "params": []},
         },
     })
 
@@ -236,3 +237,43 @@ def api_alertes(request):
         for a in qs[:100]
     ]
     return _json_public({"count": len(results), "results": results})
+
+
+@require_GET
+def api_mines(request):
+    """Cours mondiaux des matières premières minières (Niveau 1 — World Bank Pink Sheet)."""
+    from .mines import construire_tableau_mines
+
+    tableau = construire_tableau_mines(nb_mois=24)
+    series = [
+        {
+            "code": l["code"],
+            "nom": l["nom"],
+            "niveau_prix": "international",
+            "pays": "WLD",
+            "devise": "USD",
+            "unite": l["unite"],
+            "unite_brute": l["unite_brute"],
+            "date_reference": l["date_reference"].isoformat(),
+            "prix_usd": float(l["prix_usd"]),
+            "equiv_gnf": float(l["equiv_gnf"]) if l["equiv_gnf"] is not None else None,
+            "variation_mm_pct": float(l["var_mm"]) if l["var_mm"] is not None else None,
+            "variation_aa_pct": float(l["var_aa"]) if l["var_aa"] is not None else None,
+            "min_12m_usd": float(l["min_12m"]) if l["min_12m"] is not None else None,
+            "max_12m_usd": float(l["max_12m"]) if l["max_12m"] is not None else None,
+            "note_guinee": l["note_guinee"],
+            "points": l["series_points"],
+        }
+        for l in tableau["lignes"]
+    ]
+    return _json_public({
+        "niveau_prix": "international",
+        "source": tableau["source"].attribution if tableau["source"] else "World Bank Commodity Price Data (The Pink Sheet) — CC BY 4.0",
+        "licence": "CC BY 4.0",
+        "derniere_date": tableau["derniere_date"].isoformat() if tableau["derniere_date"] else None,
+        "taux_usd_gnf": float(tableau["taux_usd_gnf"]) if tableau["taux_usd_gnf"] is not None else None,
+        "date_taux_usd_gnf": tableau["date_taux"].isoformat() if tableau["date_taux"] else None,
+        "avertissement_methodologique": tableau["avertissement_bauxite"],
+        "count": len(series),
+        "results": series,
+    })

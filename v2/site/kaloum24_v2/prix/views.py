@@ -655,6 +655,21 @@ def export_csv(request):
     return resp
 
 
+def mines(request):
+    """Observatoire M2 — Cours mondiaux des matières premières minières (Niveau 1)."""
+    from .mines import construire_tableau_mines
+
+    tableau = construire_tableau_mines(nb_mois=24)
+    return render(
+        request,
+        "prix/mines.html",
+        {
+            "onglet_horus": "mines",
+            **tableau,
+        },
+    )
+
+
 def convertisseur(request):
     """Convertisseur GNF / devises au cours de référence de la BCRG (date et source affichées)."""
     change.rafraichir_si_perime()

@@ -10,4 +10,5 @@ urlpatterns = [
     path("comparer/", api.api_comparer, name="horus_api_comparer"),
     path("peoa/", api.api_peoa, name="horus_api_peoa"),
     path("alertes/", api.api_alertes, name="horus_api_alertes"),
+    path("mines/", api.api_mines, name="horus_api_mines"),
 ]

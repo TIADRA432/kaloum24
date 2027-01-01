@@ -47,6 +47,7 @@ CATEGORIES_PRODUIT = [
     ("construction", "Construction et logement"),
     ("transport", "Transport"),
     ("agriculture", "Agriculture"),
+    ("mines", "Matières premières minières"),
     ("ppn", "Produits de première nécessité"),
 ]
 

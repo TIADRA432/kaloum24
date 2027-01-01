@@ -1,0 +1,92 @@
+{% extends "base_page.html" %}
+{% load static %}
+
+{% block title %}Cours des matières premières minières — HORUS{% endblock title %}
+{% block og_title %}Cours mondiaux des matières premières minières — HORUS / Kaloum24{% endblock %}
+{% block og_description %}Suivi mensuel des cours internationaux (Niveau 1) de l'or, du minerai de fer, de l'aluminium LME, du cuivre, du nickel, du zinc et de l'argent — World Bank Pink Sheet.{% endblock %}
+
+{% block extra_css %}
+    <link rel="stylesheet" type="text/css" href="{% static 'prix/horus.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="site-padding site-container horus-wrap">
+    {% include "prix/_horus_nav.html" %}
+
+    <section class="horus-mines-intro" aria-label="Présentation des cours miniers">
+        <span class="horus-badge-niv">Niveau 1 — Prix internationaux (USD)</span>
+        <h2>Cours mondiaux des matières premières minières</h2>
+        <p>
+            Références mensuelles de la Banque mondiale (<em>The Pink Sheet</em>) pour éclairer les enjeux économiques guinéens et ouest-africains.
+            {% if derniere_date %}Dernière cotation enregistrée : <strong>{{ derniere_date|date:"F Y" }}</strong>.{% endif %}
+            {% if taux_usd_gnf %}Équivalent indicatif calculé au cours de référence BCRG : <strong>1 USD = {{ taux_usd_gnf|floatformat:0 }} GNF</strong>{% if date_taux %} ({{ date_taux|date:"j F Y" }}){% endif %}.{% endif %}
+        </p>
+        <p class="horus-mines-warn" role="note">{{ avertissement_bauxite }}</p>
+    </section>
+
+    {% if lignes %}
+    <section class="horus-mines-grid" aria-label="Séries minières internationales">
+        {% for item in lignes %}
+        <article class="horus-mines-card">
+            <header class="horus-mines-card__head">
+                <div>
+                    <h3>{{ item.nom }}</h3>
+                    <span class="horus-mines-card__unit">{{ item.unite_brute|default:item.unite }} · {{ item.date_reference|date:"M Y" }}</span>
+                </div>
+                <span class="horus-badge-niv">WLD</span>
+            </header>
+
+            <div class="horus-mines-card__prix">
+                <strong>{{ item.prix_usd|floatformat:2 }} USD</strong>
+                {% if item.equiv_gnf is not None %}
+                <span class="horus-mines-card__gnf">≈ {{ item.equiv_gnf|floatformat:0 }} GNF</span>
+                {% endif %}
+            </div>
+
+            <div class="horus-mines-card__vars">
+                <span>M/M :
+                    {% if item.var_mm is not None %}
+                        <strong class="{% if item.var_mm > 0 %}horus-var-hausse{% elif item.var_mm < 0 %}horus-var-baisse{% endif %}">{% if item.var_mm > 0 %}+{% endif %}{{ item.var_mm }} %</strong>
+                    {% else %}—{% endif %}
+                </span>
+                <span>A/A :
+                    {% if item.var_aa is not None %}
+                        <strong class="{% if item.var_aa > 0 %}horus-var-hausse{% elif item.var_aa < 0 %}horus-var-baisse{% endif %}">{% if item.var_aa > 0 %}+{% endif %}{{ item.var_aa }} %</strong>
+                    {% else %}—{% endif %}
+                </span>
+            </div>
+
+            {% if item.courbe %}
+            <svg viewBox="0 0 {{ item.courbe.largeur }} {{ item.courbe.hauteur }}" class="horus-mines-svg" role="img" aria-label="Évolution de {{ item.nom }} de {{ item.courbe.debut }} à {{ item.courbe.fin }}">
+                <polyline fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" points="{{ item.courbe.polyline }}" />
+            </svg>
+            <div class="horus-mines-card__range">
+                <span>{{ item.courbe.debut }} → {{ item.courbe.fin }}</span>
+                <span>12 m : {{ item.min_12m|floatformat:1 }} – {{ item.max_12m|floatformat:1 }}</span>
+            </div>
+            {% endif %}
+
+            {% if item.note_guinee %}
+            <p class="horus-mines-card__note">{{ item.note_guinee }}</p>
+            {% endif %}
+        </article>
+        {% endfor %}
+    </section>
+
+    <div class="horus-actions">
+        <a class="horus-lien-texte" href="{% url 'horus_api_mines' %}">API publique JSON (/api/horus/v1/mines/)</a>
+        <a class="horus-lien-texte" href="{% url 'prix_methodologie' %}">Voir sources et méthodologie complète</a>
+    </div>
+    {% else %}
+    <section class="horus-mines-vide">
+        <p><strong>Aucune cotation minière importée pour l'instant.</strong></p>
+        <p>Les données seront alimentées automatiquement depuis le classeur officiel Banque mondiale (<em>Pink Sheet</em>) : aucune valeur n'est inventée.</p>
+    </section>
+    {% endif %}
+
+    <p class="horus-credit">
+        Source officielle : {% if source %}<a href="{{ source.url }}" target="_blank" rel="noopener">{{ source.attribution }}</a>{% else %}<a href="https://www.worldbank.org/en/research/commodity-markets" target="_blank" rel="noopener">World Bank Commodity Price Data (The Pink Sheet) — CC BY 4.0</a>{% endif %}.
+        Les cotations internationales (Niveau 1) ne doivent jamais être confondues avec les prix locaux de gros ou de détail.
+    </p>
+</div>
+{% endblock %}
