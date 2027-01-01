@@ -1,0 +1,91 @@
+{% extends "base_page.html" %}
+{% load static %}
+
+{% block title %}{{ avis.titre }}{% endblock title %}
+{% block og_title %}{{ avis.titre }} — Marchés publics Kaloum24{% endblock %}
+{% block og_description %}{% firstof avis.resume avis.titre %}{% endblock %}
+
+{% block extra_css %}
+    <link rel="stylesheet" type="text/css" href="{% static 'marches/marches.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="k24-mp-wrap" lang="{{ avis.langue }}">
+    <a class="k24-mp-retour" href="{% url 'marches:liste' %}">← Retour aux appels d'offres et marchés publics</a>
+
+    <header class="k24-mp-head">
+        <div class="k24-mp-meta">
+            <span class="k24-badge k24-badge--or">{{ avis.get_type_avis_display }}</span>
+            {% if avis.categorie_marche != "non_precise" %}
+            <span class="k24-badge">{{ avis.get_categorie_marche_display }}</span>
+            {% endif %}
+            {% if avis.est_clos %}
+            <span class="k24-badge k24-mp-badge-clos">Clôturé</span>
+            {% endif %}
+        </div>
+        <h1>{{ avis.titre }}</h1>
+    </header>
+
+    <section class="k24-mp-detail-card" aria-label="Informations clés de l'avis">
+        {% if avis.resume %}
+        <p>{{ avis.resume }}</p>
+        {% endif %}
+
+        <dl class="k24-mp-dl">
+            <div>
+                <dt>Source officielle</dt>
+                <dd><a href="{{ avis.source.url_site }}" target="_blank" rel="noopener">{{ avis.source.nom }} ↗</a></dd>
+            </div>
+            <div>
+                <dt>Date de publication</dt>
+                <dd>{{ avis.date_publication|date:"j F Y" }}</dd>
+            </div>
+            <div>
+                <dt>Date de clôture</dt>
+                <dd>{% if avis.date_cloture %}{{ avis.date_cloture|date:"j F Y" }}{% else %}Consulter l'avis officiel{% endif %}</dd>
+            </div>
+            {% if avis.reference %}
+            <div>
+                <dt>Référence</dt>
+                <dd>{{ avis.reference }}</dd>
+            </div>
+            {% endif %}
+            {% if avis.autorite_contractante %}
+            <div>
+                <dt>Autorité / Projet</dt>
+                <dd>{{ avis.autorite_contractante }}</dd>
+            </div>
+            {% endif %}
+            {% if avis.methode %}
+            <div>
+                <dt>Procédure</dt>
+                <dd>{{ avis.methode }}</dd>
+            </div>
+            {% endif %}
+        </dl>
+
+        <div class="k24-mp-actions">
+            <a class="k24-btn k24-btn--primary" href="{{ avis.url_officielle }}" target="_blank" rel="noopener">Consulter l'avis officiel ↗</a>
+            <a class="k24-btn k24-btn--secondary" href="{% url 'marches:liste' %}?source={{ avis.source.code|urlencode }}">Tous les avis {{ avis.source.nom }}</a>
+        </div>
+    </section>
+
+    <p class="k24-mp-chapeau">
+        <strong>Rappel :</strong> seul le document publié sur le portail officiel de l'institution ou du bailleur fait foi (conditions, retraits de dossiers, reports et dates exactes).
+    </p>
+
+    {% if autres %}
+    <section class="k24-mp-autres" aria-label="Autres avis de la même source">
+        <h2>Autres avis récents — {{ avis.source.nom }}</h2>
+        <ul>
+            {% for autre in autres %}
+            <li>
+                <a href="{% url 'marches:detail' autre.pk %}">{{ autre.titre }}</a>
+                <span>({{ autre.date_publication|date:"j F Y" }})</span>
+            </li>
+            {% endfor %}
+        </ul>
+    </section>
+    {% endif %}
+</div>
+{% endblock %}

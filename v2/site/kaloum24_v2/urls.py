@@ -61,6 +61,7 @@ urlpatterns = [
     path("api/horus/v1/", include("kaloum24_v2.prix.api_urls")),
     path("horus/", prix_views.rediriger_horus, name="horus_alias"),
     path("prix/", include("kaloum24_v2.prix.urls")),
+    path("marches/", include("kaloum24_v2.marches.urls")),
     path("revue-de-presse/", presse_views.revue, name="revue_de_presse"),
     path("alertes/", include("kaloum24_v2.alertes.urls")),
     path("search/", search_views.search, name="search"),
