@@ -61,6 +61,7 @@ urlpatterns = [
     path("horaires-priere/export.json", home_views.priere_json, name="horaires_priere_json"),
     path("convertisseur/", prix_views.convertisseur, name="convertisseur"),
     path("api/horus/v1/", include("kaloum24_v2.prix.api_urls")),
+    path("api/v1/pulaar/", include("kaloum24_v2.pulaar.api_urls")),
     path("horus/", prix_views.rediriger_horus, name="horus_alias"),
     path("prix/", include("kaloum24_v2.prix.urls")),
     path("marches/", include("kaloum24_v2.marches.urls")),
