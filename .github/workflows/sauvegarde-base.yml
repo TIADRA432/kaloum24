@@ -65,6 +65,11 @@ jobs:
           # La base de test a déjà un schéma « public » vide : la sauvegarde le recrée.
           docker run --rm --network host -e PGPASSWORD=test postgres:17 \
             psql -h localhost -p 5433 -U test -d restore -v ON_ERROR_STOP=1 -c 'DROP SCHEMA public CASCADE'
+          # Les règles RLS de la base visent des rôles propres à Supabase, inconnus de ce PostgreSQL :
+          # sans eux, pg_restore s'arrête sur « role "authenticated" does not exist ».
+          docker run --rm --network host -e PGPASSWORD=test postgres:17 \
+            psql -h localhost -p 5433 -U test -d restore -v ON_ERROR_STOP=1 \
+            -c 'CREATE ROLE anon NOLOGIN' -c 'CREATE ROLE authenticated NOLOGIN' -c 'CREATE ROLE service_role NOLOGIN'
           docker run --rm --network host -i -e PGPASSWORD=test postgres:17 \
             pg_restore --exit-on-error --no-owner --no-acl -h localhost -p 5433 -U test -d restore < kaloum24.dump
           T=$(docker run --rm --network host -e PGPASSWORD=test postgres:17 psql -h localhost -p 5433 -U test -d restore -Atc "select count(*) from information_schema.tables where table_schema='public'")
