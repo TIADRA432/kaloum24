@@ -22,6 +22,7 @@ from .models import (
     PulaarDomain,
     PulaarEntry,
     PulaarRoot,
+    PulaarSenseDomain,
     PulaarSource,
 )
 from .recherche import PORTEES, RAISONS, chercher
@@ -113,6 +114,25 @@ def _queryset_ouvert():
     return PulaarEntry.objects.filter(
         source__rights_status__in=API_DROITS_OUVERTS
     ).exclude(status__in=(PulaarEntry.BROUILLON, PulaarEntry.RENVOI))
+
+
+def _comptes_domaines_ouverts() -> dict[int, int]:
+    """Renvoie {domain_id: nb_entrees_ouvertes} en 2 requêtes légères sans produit cartésien."""
+    ouvertes = _queryset_ouvert()
+    paires: set[tuple[int, int]] = set(
+        ouvertes.exclude(domain_id__isnull=True).values_list("domain_id", "id")
+    )
+    paires.update(
+        PulaarSenseDomain.objects.filter(
+            sense__entry__source__rights_status__in=API_DROITS_OUVERTS
+        )
+        .exclude(sense__entry__status__in=(PulaarEntry.BROUILLON, PulaarEntry.RENVOI))
+        .values_list("domain_id", "sense__entry_id")
+    )
+    comptes: dict[int, int] = {}
+    for dom_id, _ in paires:
+        comptes[dom_id] = comptes.get(dom_id, 0) + 1
+    return comptes
 
 
 def _ser_source(s) -> dict:
@@ -271,13 +291,7 @@ def api_index(request):
     ouvertes = _queryset_ouvert()
     nb_entrees = ouvertes.count()
     nb_sources = PulaarSource.objects.filter(rights_status__in=API_DROITS_OUVERTS).count()
-    nb_domaines = (
-        PulaarDomain.objects.filter(
-            Q(entries__in=ouvertes) | Q(senses__entry__in=ouvertes)
-        )
-        .distinct()
-        .count()
-    )
+    nb_domaines = len(_comptes_domaines_ouverts())
     nb_racines = (
         PulaarRoot.objects.filter(entries__in=ouvertes)
         .filter(Q(source__isnull=True) | Q(source__rights_status__in=API_DROITS_OUVERTS))
@@ -530,19 +544,13 @@ def api_domaines(request):
     if not ok:
         return _reponse_quota_depasse(limite)
 
-    ouvertes = _queryset_ouvert()
-    domaines = (
-        PulaarDomain.objects.filter(
-            Q(entries__in=ouvertes) | Q(senses__entry__in=ouvertes)
-        )
-        .distinct()
-        .order_by("name")
-    )
+    comptes = _comptes_domaines_ouverts()
+    domaines = PulaarDomain.objects.filter(pk__in=comptes.keys()).order_by("name")
     results = [
         {
             "slug": d.slug,
             "name": d.name,
-            "nb_entrees": ouvertes.filter(Q(domain=d) | Q(senses__domains=d)).distinct().count(),
+            "nb_entrees": comptes[d.pk],
         }
         for d in domaines
     ]
