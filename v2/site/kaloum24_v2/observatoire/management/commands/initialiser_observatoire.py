@@ -146,6 +146,17 @@ VERSIONS_INITIALES = [
         "impact_utilisateur": "Information pratique du quotidien sur la disponibilité carburant, les coupures EDG/SEG et le trafic, complétée par les horaires de prière sur 7 jours et des repères économiques sourcés.",
         "notes_techniques_privees": "PR #110 (9c3c89f : app isolée terrain, migration 0001_initial, GeoJSON public, cockpit /edition/terrain/) et PR #111 (6e42e17 : moteur solaire pur stdlib home/priere.py MWL, /horaires-priere/, /horaires-priere/export.json, tags reperes_du_jour et priere_conakry).",
     },
+    {
+        "numero": "1.11.0",
+        "titre": "API publique ouverte Pulaar (/api/v1/pulaar/)",
+        "date_publication": date(2027, 1, 2),
+        "statut_deploiement": "deploye",
+        "visibilite": "public",
+        "commit_sha": "95d33c3",
+        "resume_public": "Ouverture de l'API JSON publique en lecture seule du dictionnaire Pulaar (/api/v1/pulaar/) : recherche classée tolérante au clavier, fiches complètes, sources, domaines et racines morphologiques, strictement limitée aux sources en domaine public ou licence libre, avec attribution obligatoire et rate-limiting.",
+        "impact_utilisateur": "Les chercheurs, étudiants et développeurs peuvent réutiliser les entrées ouvertes du Saggitorde Pulaar de manière fiable et transparente tout en respectant les droits d'auteur.",
+        "notes_techniques_privees": "PR #113 (95d33c3 : pulaar/api.py, pulaar/api_urls.py, pulaar/tests_api_v1.py, zéro migration ; droits stricts public_domain/open_license y compris sur sous-éléments et admin connecté, CORS *, Cache-Control 300 s, 120 req/min/IP).",
+    },
 ]
 
 CHANGEMENTS_INITIAUX = [
@@ -496,6 +507,21 @@ CHANGEMENTS_INITIAUX = [
         "resultat_constate": "PR #111 fusionnée (6e42e17) avec 83/83 tests locaux et 7/7 checks CI verts.",
         "ticket_ref": "PR #111 (6e42e17)",
     },
+    {
+        "code": "K24-CHANGE-024",
+        "version": "1.11.0",
+        "categorie": "integrations",
+        "statut": "deploye",
+        "visibilite": "public",
+        "responsable": "Équipe Kaloum24",
+        "date_changement": date(2027, 1, 2),
+        "description_courte": "API publique lecture seule Saggitorde Pulaar (/api/v1/pulaar/)",
+        "probleme_initial": "Permettre aux chercheurs, étudiants et applications tierces d'interroger le dictionnaire Pulaar sans exposer les sources non libres.",
+        "solution_apportee": "6 endpoints JSON (/api/v1/pulaar/, /termes/, /termes/<slug>/, /sources/, /domaines/, /racines/) strictement filtrés sur public_domain/open_license, attribution obligatoire et limitation 120 req/min/IP.",
+        "resultat_attendu": "Accès ouvert fiable, rapide et juridiquement étanche aux données linguistiques publiables.",
+        "resultat_constate": "PR #113 fusionnée (95d33c3) avec 226/226 tests pulaar locaux et 6/6 GitHub Actions verts.",
+        "ticket_ref": "PR #113 (95d33c3)",
+    },
 ]
 
 ROADMAP_INITIALE = [
@@ -650,6 +676,17 @@ ROADMAP_INITIALE = [
         "priorite": "moyenne",
         "categorie": "fonctionnalites",
         "version_cible": "1.10.0",
+        "visibilite": "public",
+        "ordre": 99,
+    },
+    {
+        "slug": "api-publique-pulaar-v1",
+        "titre": "API publique lecture seule Pulaar (/api/v1/pulaar/)",
+        "description": "Accès JSON ouvert aux entrées public_domain/open_license, recherche classée, attribution obligatoire et rate-limiting.",
+        "statut": "deploye",
+        "priorite": "haute",
+        "categorie": "integrations",
+        "version_cible": "1.11.0",
         "visibilite": "public",
         "ordre": 99,
     },
