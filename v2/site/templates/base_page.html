@@ -20,7 +20,7 @@
 {% if page.social_image %}{% image page.social_image fill-1200x630 as og_photo %}{% elif page.listing_image %}{% image page.listing_image fill-1200x630 as og_photo %}{% endif %}
 <link rel="canonical" href="{% if page.full_url %}{{ page.full_url }}{% else %}{{ request.scheme }}://{{ request.get_host }}{{ request.path }}{% endif %}">
 <meta property="og:site_name" content="Kaloum24">
-<meta property="og:locale" content="{% block og_locale %}fr_FR{% endblock %}">
+<meta property="og:locale" content="{% block og_locale %}{% if UI_LANG == 'en' %}en_US{% else %}fr_FR{% endif %}{% endblock %}">
 {% block extra_head_links %}{% endblock %}
 <meta property="og:type" content="{% block og_type %}website{% endblock %}">
 <meta property="og:title" content="{% block og_title %}{% if page.seo_title %}{{ page.seo_title }}{% elif page.title %}{{ page.title }}{% else %}Kaloum24{% endif %}{% endblock %}">

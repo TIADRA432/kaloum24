@@ -1,6 +1,7 @@
 from django.conf import settings
 
 from ..alertes.envoi import actif
+from .i18n_site import langue_interface
 
 
 def _whatsapp_chaine_url():
@@ -14,6 +15,7 @@ def global_vars(request):
     return {
         "SEO_NOINDEX": settings.SEO_NOINDEX,
         "LANGUAGE_CODE": settings.LANGUAGE_CODE,
+        "UI_LANG": langue_interface(request),
         "GOOGLE_SITE_VERIFICATION": settings.GOOGLE_SITE_VERIFICATION,
         "BING_SITE_VERIFICATION": settings.BING_SITE_VERIFICATION,
         "GTM_CONTAINER_ID": settings.GTM_CONTAINER_ID,

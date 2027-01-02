@@ -1,4 +1,4 @@
-{% load wagtailcore_tags wagtailsettings_tags static vie_site %}
+{% load wagtailcore_tags wagtailsettings_tags static vie_site util_tags %}
 {% wagtail_site as current_site %}
 
 <div class="k24-ftr-trame" aria-hidden="true"></div>
@@ -9,74 +9,74 @@
             <div class="k24-ftr__brandcol">
                 <p class="k24-ftr__nom">{{ current_site.site_name|default:"Kaloum24" }}</p>
                 <p class="k24-ftr__desc">
-                    L'actualité de Guinée et d'Afrique de l'Ouest, rédigée à Conakry — presse, baromètre des prix, carte participative et patrimoine linguistique pulaar.
+                    {% ui 'ftr_desc' %}
                 </p>
                 <a class="k24-btn k24-btn--primary" href="{% url 's_inscrire' %}?origine=pied">
-                    S'inscrire aux nouveautés
+                    {% ui 'ftr_inscrire_cta' %}
                 </a>
             </div>
 
-            <nav aria-label="S'informer">
-                <h2>S'informer</h2>
+            <nav aria-label="{% ui 'drawer_informer' %}">
+                <h2>{% ui 'drawer_informer' %}</h2>
                 <ul>
-                    <li><a href="/actualites/">Actualités</a></li>
-                    <li><a href="{% url 'revue_de_presse' %}">Revue de presse</a></li>
-                    <li><a href="{% url 'search' %}">Rechercher</a></li>
-                    <li><a href="{% url 'flux_rss' %}">Flux RSS</a></li>
-                    {% if VAPID_PUBLIC_KEY %}<li><a href="{% url 'alertes:preferences' %}">Mes alertes</a></li>{% endif %}
-                    {% if WHATSAPP_CHAINE_URL %}<li><a href="{{ WHATSAPP_CHAINE_URL }}" rel="noopener nofollow" target="_blank">Chaîne WhatsApp</a></li>{% endif %}
+                    <li><a href="/actualites/">{% ui 'nav_actualites' %}</a></li>
+                    <li><a href="{% url 'revue_de_presse' %}">{% ui 'drawer_revue_presse' %}</a></li>
+                    <li><a href="{% url 'search' %}">{% ui 'hdr_rechercher' %}</a></li>
+                    <li><a href="{% url 'flux_rss' %}">{% ui 'drawer_flux_rss' %}</a></li>
+                    {% if VAPID_PUBLIC_KEY %}<li><a href="{% url 'alertes:preferences' %}">{% ui 'ftr_alertes' %}</a></li>{% endif %}
+                    {% if WHATSAPP_CHAINE_URL %}<li><a href="{{ WHATSAPP_CHAINE_URL }}" rel="noopener nofollow" target="_blank">{% ui 'ftr_whatsapp' %}</a></li>{% endif %}
                 </ul>
             </nav>
 
-            <nav aria-label="Services et langues">
-                <h2>Services &amp; Langues</h2>
+            <nav aria-label="{% ui 'ftr_col_services' %}">
+                <h2>{% ui 'ftr_col_services' %}</h2>
                 <ul>
-                    <li><a href="{% url 'prix' %}">Baromètre des prix</a></li>
-                    <li><a href="{% url 'prix_signaler' %}">Signaler un prix</a></li>
-                    <li><a href="{% url 'marches:liste' %}">Marchés publics</a></li>
-                    <li><a href="{% url 'prix_mines' %}">Cours miniers (or, fer, alu)</a></li>
-                    <li><a href="{% url 'convertisseur' %}">Convertisseur BCRG</a></li>
-                    <li><a href="{% url 'meteo' %}">Météo</a></li>
-                    <li><a href="{% url 'horaires_priere' %}">Horaires de prière (Guinée)</a></li>
-                    <li><a href="{% url 'terrain:carte' %}">Carte terrain (carburant, EDG, trafic)</a></li>
-                    <li><a href="/galerie/">Carte &amp; galerie Guinée</a></li>
-                    <li><a href="/pulaar/">Dictionnaire pulaar</a></li>
-                    <li><a href="/pulaar/cours/">Cours de pulaar</a></li>
-                    <li><a href="/pulaar/pandialectal/">Comparateur pandialectal</a></li>
+                    <li><a href="{% url 'prix' %}">{% ui 'drawer_barometre' %}</a></li>
+                    <li><a href="{% url 'prix_signaler' %}">{% ui 'drawer_signaler_prix' %}</a></li>
+                    <li><a href="{% url 'marches:liste' %}">{% ui 'drawer_marches' %}</a></li>
+                    <li><a href="{% url 'prix_mines' %}">{% ui 'ftr_mines' %}</a></li>
+                    <li><a href="{% url 'convertisseur' %}">{% ui 'drawer_convertisseur' %}</a></li>
+                    <li><a href="{% url 'meteo' %}">{% ui 'drawer_meteo' %}</a></li>
+                    <li><a href="{% url 'horaires_priere' %}">{% ui 'ftr_priere_guinee' %}</a></li>
+                    <li><a href="{% url 'terrain:carte' %}">{% ui 'drawer_terrain' %}</a></li>
+                    <li><a href="/galerie/">{% ui 'ftr_galerie' %}</a></li>
+                    <li><a href="/pulaar/">{% ui 'drawer_dico_pulaar' %}</a></li>
+                    <li><a href="/pulaar/cours/">{% ui 'drawer_cours_pulaar' %}</a></li>
+                    <li><a href="/pulaar/pandialectal/">{% ui 'ftr_pandialectal' %}</a></li>
                 </ul>
             </nav>
 
-            <nav aria-label="Participer et transparence">
-                <h2>Participer &amp; Sources</h2>
+            <nav aria-label="{% ui 'ftr_col_participer' %}">
+                <h2>{% ui 'ftr_col_participer' %}</h2>
                 <ul>
-                    <li><a href="{% url 'liste_contributeurs' %}">Contributeurs vérifiés</a></li>
-                    <li><a href="{% url 'j_ai_une_info' %}">J'ai une information</a></li>
-                    <li><a href="{% url 'compte:suivi' %}">Suivre une contribution</a></li>
+                    <li><a href="{% url 'liste_contributeurs' %}">{% ui 'ftr_contributeurs_verifies' %}</a></li>
+                    <li><a href="{% url 'j_ai_une_info' %}">{% ui 'ftr_jai_info_long' %}</a></li>
+                    <li><a href="{% url 'compte:suivi' %}">{% ui 'ftr_suivre_contrib' %}</a></li>
                     <li>
                         {% if request.user.is_authenticated %}
-                        <a href="{% url 'compte:tableau' %}">Mon compte</a>
+                        <a href="{% url 'compte:tableau' %}">{% ui 'hdr_mon_compte' %}</a>
                         {% else %}
-                        <a href="{% url 'compte:connexion' %}">Espace membre (connexion)</a>
+                        <a href="{% url 'compte:connexion' %}">{% ui 'ftr_espace_membre' %}</a>
                         {% endif %}
                     </li>
                     {% if request.user.is_authenticated %}
                         {% if request.user.is_superuser or request.user.profil_membre.est_contributeur %}
-                        <li><a href="{% url 'edition:tableau_bord' %}">Espace éditorial (/edition/)</a></li>
+                        <li><a href="{% url 'edition:tableau_bord' %}">{% ui 'drawer_espace_editorial' %} (/edition/)</a></li>
                         {% endif %}
                     {% endif %}
-                    <li><a href="{% url 'observatoire:accueil' %}">Évolutions du site</a></li>
-                    <li><a href="{% url 'credits_images' %}">Crédits des images</a></li>
-                    <li>Météo : <a href="https://www.met.no/" rel="noopener">MET Norway</a></li>
+                    <li><a href="{% url 'observatoire:accueil' %}">{% ui 'ftr_evolutions' %}</a></li>
+                    <li><a href="{% url 'credits_images' %}">{% ui 'ftr_credits_images' %}</a></li>
+                    <li>{% ui 'drawer_meteo' %} : <a href="https://www.met.no/" rel="noopener">MET Norway</a></li>
                     {% pied_liens as cadres %}
                     {% for c in cadres %}<li><a href="{% pageurl c %}">{{ c.title }}</a></li>{% endfor %}
-                    {% if GTM_CONTAINER_ID or GA_MEASUREMENT_ID %}<li><a href="#cookies" onclick="event.preventDefault(); if (window.k24OpenCookieBanner) window.k24OpenCookieBanner();">Gérer les cookies</a></li>{% endif %}
+                    {% if GTM_CONTAINER_ID or GA_MEASUREMENT_ID %}<li><a href="#cookies" onclick="event.preventDefault(); if (window.k24OpenCookieBanner) window.k24OpenCookieBanner();">{% ui 'ftr_cookies' %}</a></li>{% endif %}
                 </ul>
             </nav>
         </div>
 
         <div class="k24-ftr__bottom">
             <span>© {% now "Y" %} {{ current_site.site_name|default:"Kaloum24" }} — Conçu par TIADRA Consortium</span>
-            <span>Données ouvertes : <a href="{% url 'prix_export_json' %}">Prix JSON</a> · <a href="{% url 'prix_export_csv' %}">Prix CSV</a></span>
+            <span>{% ui 'ftr_donnees_ouvertes' %} <a href="{% url 'prix_export_json' %}">Prix JSON</a> · <a href="{% url 'prix_export_csv' %}">Prix CSV</a></span>
         </div>
     </div>
 </footer>

@@ -15,6 +15,14 @@ MODE_TOGGLE = "__toggle"
 register = template.Library()
 
 
+@register.simple_tag(takes_context=True)
+def ui(context, cle: str) -> str:
+    """Libellé d'interface FR/EN (Sprint S6 Lot 2) sans toucher /pulaar/."""
+    from kaloum24_v2.utils.i18n_site import traduire_ui
+
+    return traduire_ui(cle, context.get("UI_LANG", "fr"))
+
+
 @register.simple_tag
 def format_heading_id(text, id) -> str:
     """Generate Unique IDs for page headings"""

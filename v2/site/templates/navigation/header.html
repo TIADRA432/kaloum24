@@ -1,4 +1,4 @@
-{% load wagtailcore_tags wagtailsettings_tags %}
+{% load wagtailcore_tags wagtailsettings_tags util_tags %}
 {% wagtail_site as current_site %}
 
 <header class="k24-hdr">
@@ -10,19 +10,19 @@
         <nav aria-label="Navigation principale" class="k24-hdr__nav">
             <ul class="k24-hdr__list">
                 <li>
-                    <a class="k24-hdr__link" href="/actualites/"{% if request.path|slice:":12" == "/actualites/" %} aria-current="page"{% endif %}>Actualités</a>
+                    <a class="k24-hdr__link" href="/actualites/"{% if request.path|slice:":12" == "/actualites/" %} aria-current="page"{% endif %}>{% ui 'nav_actualites' %}</a>
                 </li>
                 <li>
-                    <a class="k24-hdr__link" href="{% url 'prix' %}"{% if request.path|slice:":6" == "/prix/" %} aria-current="page"{% endif %}>Prix &amp; Services</a>
+                    <a class="k24-hdr__link" href="{% url 'prix' %}"{% if request.path|slice:":6" == "/prix/" %} aria-current="page"{% endif %}>{% ui 'nav_prix_services' %}</a>
                 </li>
                 <li>
-                    <a class="k24-hdr__link" href="/galerie/"{% if request.path|slice:":9" == "/galerie/" %} aria-current="page"{% endif %}>Carte Guinée</a>
+                    <a class="k24-hdr__link" href="/galerie/"{% if request.path|slice:":9" == "/galerie/" %} aria-current="page"{% endif %}>{% ui 'nav_carte_guinee' %}</a>
                 </li>
                 <li>
-                    <a class="k24-hdr__link" href="/pulaar/"{% if request.path|slice:":8" == "/pulaar/" %} aria-current="page"{% endif %}>Pulaar</a>
+                    <a class="k24-hdr__link" href="/pulaar/"{% if request.path|slice:":8" == "/pulaar/" %} aria-current="page"{% endif %}>{% ui 'nav_pulaar' %}</a>
                 </li>
                 <li>
-                    <a class="k24-hdr__link" href="{% url 'liste_contributeurs' %}"{% if request.path|slice:":15" == "/contributeurs/" %} aria-current="page"{% endif %}>Communauté</a>
+                    <a class="k24-hdr__link" href="{% url 'liste_contributeurs' %}"{% if request.path|slice:":15" == "/contributeurs/" %} aria-current="page"{% endif %}>{% ui 'nav_communaute' %}</a>
                 </li>
             </ul>
         </nav>
@@ -30,23 +30,29 @@
         <div class="k24-hdr__actions">
             {% if request.user.is_authenticated %}
                 {% if request.user.is_superuser or request.user.profil_membre.est_contributeur %}
-                <a class="k24-hdr__cta" href="{% url 'edition:tableau_bord' %}">Écrire</a>
+                <a class="k24-hdr__cta" href="{% url 'edition:tableau_bord' %}">{% ui 'hdr_ecrire' %}</a>
                 {% endif %}
-                <a class="k24-hdr__compte" href="{% url 'compte:tableau' %}">Mon compte</a>
+                <a class="k24-hdr__compte" href="{% url 'compte:tableau' %}">{% ui 'hdr_mon_compte' %}</a>
             {% else %}
-                <a class="k24-hdr__cta" href="{% url 'prix_signaler' %}">Contribuer</a>
-                <a class="k24-hdr__compte" href="{% url 'compte:connexion' %}">Connexion</a>
+                <a class="k24-hdr__cta" href="{% url 'prix_signaler' %}">{% ui 'hdr_contribuer' %}</a>
+                <a class="k24-hdr__compte" href="{% url 'compte:connexion' %}">{% ui 'hdr_connexion' %}</a>
             {% endif %}
+
+            <nav class="k24-lang" aria-label="{% ui 'hdr_langue_label' %}">
+                <a href="{% url 'changer_langue_site' 'fr' %}?next={{ request.path|urlencode }}" lang="fr"{% if UI_LANG != 'en' %} aria-current="true"{% endif %}>FR</a>
+                <span aria-hidden="true">/</span>
+                <a href="{% url 'changer_langue_site' 'en' %}?next={{ request.path|urlencode }}" lang="en"{% if UI_LANG == 'en' %} aria-current="true"{% endif %}>EN</a>
+            </nav>
 
             <button
                 data-toggle-search-panel
                 type="button"
                 aria-expanded="false"
                 aria-controls="search-panel"
-                aria-label="Afficher la recherche"
+                aria-label="{% ui 'hdr_afficher_recherche' %}"
                 class="k24-hdr__iconbtn"
             >
-                <span class="sr-only">Rechercher</span>
+                <span class="sr-only">{% ui 'hdr_rechercher' %}</span>
                 {% include "icons/magnifying-glass.html" with class="fill-current w-5 h-5" %}
             </button>
 
@@ -78,53 +84,53 @@
     >
         <nav aria-label="Navigation mobile" class="k24-drawer__inner">
             <div class="k24-drawer__group">
-                <h2>S'informer</h2>
+                <h2>{% ui 'drawer_informer' %}</h2>
                 <ul class="k24-drawer__links">
-                    <li><a href="/actualites/">Actualités</a></li>
-                    <li><a href="{% url 'revue_de_presse' %}">Revue de presse</a></li>
-                    <li><a href="{% url 'search' %}">Rechercher</a></li>
-                    <li><a href="{% url 'flux_rss' %}">Flux RSS</a></li>
+                    <li><a href="/actualites/">{% ui 'nav_actualites' %}</a></li>
+                    <li><a href="{% url 'revue_de_presse' %}">{% ui 'drawer_revue_presse' %}</a></li>
+                    <li><a href="{% url 'search' %}">{% ui 'hdr_rechercher' %}</a></li>
+                    <li><a href="{% url 'flux_rss' %}">{% ui 'drawer_flux_rss' %}</a></li>
                 </ul>
             </div>
 
             <div class="k24-drawer__group">
-                <h2>Services du quotidien</h2>
+                <h2>{% ui 'drawer_services' %}</h2>
                 <ul class="k24-drawer__links">
-                    <li><a href="{% url 'prix' %}">Baromètre des prix</a></li>
-                    <li><a href="{% url 'prix_signaler' %}">Signaler un prix</a></li>
-                    <li><a href="{% url 'marches:liste' %}">Marchés publics</a></li>
-                    <li><a href="{% url 'convertisseur' %}">Convertisseur BCRG</a></li>
-                    <li><a href="{% url 'meteo' %}">Météo</a></li>
-                    <li><a href="{% url 'horaires_priere' %}">Horaires de prière</a></li>
-                    <li><a href="{% url 'terrain:carte' %}">Carte terrain (carburant, EDG, trafic)</a></li>
-                    <li><a href="/galerie/">Carte Guinée</a></li>
-                    <li><a href="/galerie/contribuer/">Ajouter une photo</a></li>
+                    <li><a href="{% url 'prix' %}">{% ui 'drawer_barometre' %}</a></li>
+                    <li><a href="{% url 'prix_signaler' %}">{% ui 'drawer_signaler_prix' %}</a></li>
+                    <li><a href="{% url 'marches:liste' %}">{% ui 'drawer_marches' %}</a></li>
+                    <li><a href="{% url 'convertisseur' %}">{% ui 'drawer_convertisseur' %}</a></li>
+                    <li><a href="{% url 'meteo' %}">{% ui 'drawer_meteo' %}</a></li>
+                    <li><a href="{% url 'horaires_priere' %}">{% ui 'drawer_priere' %}</a></li>
+                    <li><a href="{% url 'terrain:carte' %}">{% ui 'drawer_terrain' %}</a></li>
+                    <li><a href="/galerie/">{% ui 'nav_carte_guinee' %}</a></li>
+                    <li><a href="/galerie/contribuer/">{% ui 'drawer_ajouter_photo' %}</a></li>
                 </ul>
             </div>
 
             <div class="k24-drawer__group">
-                <h2>Langues Pulaar</h2>
+                <h2>{% ui 'drawer_langues_pulaar' %}</h2>
                 <ul class="k24-drawer__links">
-                    <li><a href="/pulaar/">Dictionnaire pulaar</a></li>
-                    <li><a href="/pulaar/cours/">Cours de pulaar</a></li>
-                    <li><a href="/pulaar/pandialectal/">Comparateur</a></li>
-                    <li><a href="{% url 'pulaar:proposer' %}">Proposer un mot</a></li>
+                    <li><a href="/pulaar/">{% ui 'drawer_dico_pulaar' %}</a></li>
+                    <li><a href="/pulaar/cours/">{% ui 'drawer_cours_pulaar' %}</a></li>
+                    <li><a href="/pulaar/pandialectal/">{% ui 'drawer_comparateur' %}</a></li>
+                    <li><a href="{% url 'pulaar:proposer' %}">{% ui 'drawer_proposer_mot' %}</a></li>
                 </ul>
             </div>
 
             <div class="k24-drawer__group">
-                <h2>Communauté &amp; Mon espace</h2>
+                <h2>{% ui 'drawer_communaute_espace' %}</h2>
                 <ul class="k24-drawer__links">
-                    <li><a href="{% url 'liste_contributeurs' %}">Contributeurs</a></li>
-                    <li><a href="{% url 'j_ai_une_info' %}">J'ai une info</a></li>
-                    <li><a href="{% url 'compte:suivi' %}">Suivi K24-</a></li>
+                    <li><a href="{% url 'liste_contributeurs' %}">{% ui 'drawer_contributeurs' %}</a></li>
+                    <li><a href="{% url 'j_ai_une_info' %}">{% ui 'drawer_jai_info' %}</a></li>
+                    <li><a href="{% url 'compte:suivi' %}">{% ui 'drawer_suivi' %}</a></li>
                     {% if request.user.is_authenticated %}
-                    <li><a href="{% url 'compte:tableau' %}">Mon compte</a></li>
+                    <li><a href="{% url 'compte:tableau' %}">{% ui 'hdr_mon_compte' %}</a></li>
                         {% if request.user.is_superuser or request.user.profil_membre.est_contributeur %}
-                        <li><a href="{% url 'edition:tableau_bord' %}">Espace éditorial</a></li>
+                        <li><a href="{% url 'edition:tableau_bord' %}">{% ui 'drawer_espace_editorial' %}</a></li>
                         {% endif %}
                     {% else %}
-                    <li><a href="{% url 'compte:connexion' %}">Connexion / S'inscrire</a></li>
+                    <li><a href="{% url 'compte:connexion' %}">{% ui 'drawer_connexion_inscrire' %}</a></li>
                     {% endif %}
                 </ul>
             </div>
@@ -132,8 +138,16 @@
             {% include "components/search.html" with variant="mobile-menu" %}
 
             <div class="k24-drawer__footer">
-                <span>Thème clair / sombre</span>
+                <span>{% ui 'hdr_theme_label' %}</span>
                 {% include "components/theme-toggle.html" %}
+            </div>
+            <div class="k24-drawer__footer">
+                <span>{% ui 'hdr_langue_label' %}</span>
+                <nav class="k24-lang" aria-label="{% ui 'hdr_langue_label' %}">
+                    <a href="{% url 'changer_langue_site' 'fr' %}?next={{ request.path|urlencode }}" lang="fr"{% if UI_LANG != 'en' %} aria-current="true"{% endif %}>FR</a>
+                    <span aria-hidden="true">/</span>
+                    <a href="{% url 'changer_langue_site' 'en' %}?next={{ request.path|urlencode }}" lang="en"{% if UI_LANG == 'en' %} aria-current="true"{% endif %}>EN</a>
+                </nav>
             </div>
         </nav>
     </section>
@@ -149,15 +163,15 @@
 
 <nav class="k24-ribbon" aria-label="Accès rapide">
     <ul class="k24-ribbon__list">
-        <li><a href="/actualites/">Actualités</a></li>
-        <li><a href="{% url 'prix' %}">Prix</a></li>
-        <li><a href="{% url 'marches:liste' %}">Marchés</a></li>
-        <li><a href="/galerie/">Carte</a></li>
-        <li><a href="/pulaar/">Pulaar</a></li>
-        <li><a href="/pulaar/cours/">Cours</a></li>
-        <li><a href="{% url 'meteo' %}">Météo</a></li>
-        <li><a href="{% url 'convertisseur' %}">Change</a></li>
-        <li><a href="{% url 'liste_contributeurs' %}">Contributeurs</a></li>
-        <li><a href="{% url 'compte:suivi' %}">Suivi</a></li>
+        <li><a href="/actualites/">{% ui 'nav_actualites' %}</a></li>
+        <li><a href="{% url 'prix' %}">{% ui 'rib_prix' %}</a></li>
+        <li><a href="{% url 'marches:liste' %}">{% ui 'rib_marches' %}</a></li>
+        <li><a href="/galerie/">{% ui 'rib_carte' %}</a></li>
+        <li><a href="/pulaar/">{% ui 'nav_pulaar' %}</a></li>
+        <li><a href="/pulaar/cours/">{% ui 'rib_cours' %}</a></li>
+        <li><a href="{% url 'meteo' %}">{% ui 'drawer_meteo' %}</a></li>
+        <li><a href="{% url 'convertisseur' %}">{% ui 'rib_change' %}</a></li>
+        <li><a href="{% url 'liste_contributeurs' %}">{% ui 'drawer_contributeurs' %}</a></li>
+        <li><a href="{% url 'compte:suivi' %}">{% ui 'rib_suivi' %}</a></li>
     </ul>
 </nav>

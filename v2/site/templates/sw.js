@@ -36,6 +36,7 @@ const EXCLUS = [
   /^\/pulaar\/proposer\//,
   /^\/pulaar\/api\//,
   /^\/api\//,
+  /^\/langue\//,
   /^\/evolutions\/statut\//,
 ];
 

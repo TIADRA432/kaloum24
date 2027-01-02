@@ -1285,3 +1285,31 @@
 .k24-theme-track {
   background: var(--k24-ocre);
 }
+
+/* Sélecteur de langue d'interface FR / EN (Sprint S6 Lot 2) */
+.k24-lang {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  font-family: var(--k24-ui);
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+.k24-lang a {
+  padding: 0.2rem 0.42rem;
+  border-radius: 4px;
+  text-decoration: none;
+  color: inherit;
+  opacity: 0.75;
+}
+.k24-lang a:hover,
+.k24-lang a[aria-current="true"] {
+  opacity: 1;
+  background: var(--k24-ocre);
+  color: var(--k24-nuit);
+}
+.k24-lang a:focus-visible {
+  outline: 3px solid var(--k24-ocre);
+  outline-offset: 2px;
+}

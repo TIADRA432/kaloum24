@@ -216,3 +216,33 @@ def priere_json(request):
     reponse = JsonResponse(payload, json_dumps_params={"ensure_ascii": False})
     reponse["Cache-Control"] = "public, max-age=3600"
     return reponse
+
+
+@require_GET
+def changer_langue_site(request, code: str):
+    """Bascule la langue d'interface (fr/en) via un cookie durable et redirige en sécurité."""
+    from django.utils.http import url_has_allowed_host_and_scheme
+
+    from kaloum24_v2.utils.i18n_site import COOKIE_LANGUE, LANGUES_SITE
+
+    langue = (code or "").strip().lower()
+    if langue not in LANGUES_SITE:
+        langue = "fr"
+
+    cible = (request.GET.get("next") or request.META.get("HTTP_REFERER") or "/").strip()[:400]
+    if not url_has_allowed_host_and_scheme(
+        cible,
+        allowed_hosts={request.get_host()},
+        require_https=request.is_secure(),
+    ):
+        cible = "/"
+
+    reponse = redirect(cible)
+    reponse.set_cookie(
+        COOKIE_LANGUE,
+        langue,
+        max_age=365 * 24 * 3600,
+        samesite="Lax",
+        secure=request.is_secure(),
+    )
+    return reponse
