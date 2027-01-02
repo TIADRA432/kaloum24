@@ -1,5 +1,5 @@
 {% extends "base_page.html" %}
-{% load wagtailcore_tags wagtailimages_tags static seo_tags interaction_tags %}
+{% load wagtailcore_tags wagtailimages_tags static seo_tags interaction_tags util_tags %}
 
 {% block og_type %}article{% endblock %}
 {% block og_locale %}{{ page.og_locale }}{% endblock %}
@@ -25,7 +25,7 @@
             {% if page.langue and page.langue != "fr" %}<span class="k24-badge">{{ page.libelle_langue }}</span>{% endif %}
             <span>{{ page.display_date }}</span>
             {% if page.dateline %}<span class="art-dateline">{{ page.dateline }}</span>{% endif %}
-            <span>{{ page.reading_time }}&nbsp;min de lecture</span>
+            <span>{{ page.reading_time }}&nbsp;{% ui 'art_min_lecture' %}</span>
         </p>
         <h1 class="k24-arthead__title">{{ page.title }}</h1>
 
@@ -42,15 +42,15 @@
             {% endif %}
             {% if profil_auteur_editorial %}
             <a href="{% url 'contributeur_public' profil_auteur_editorial.slug %}" class="k24-arthead__author-link">{{ page.author.title }}</a>
-            {% if profil_auteur_editorial.est_contributeur %}<span class="k24-badge">Contributeur vérifié</span>{% endif %}
+            {% if profil_auteur_editorial.est_contributeur %}<span class="k24-badge">{% ui 'art_contributeur_verifie' %}</span>{% endif %}
             {% else %}
             <strong>{{ page.author.title }}</strong>
             {% endif %}
         </div>
 
         {% if versions_traduites %}
-        <nav class="art-langues" aria-label="Autres langues disponibles">
-            <span class="art-langues__label">Lire cet article en :</span>
+        <nav class="art-langues" aria-label="{% ui 'art_autres_langues' %}">
+            <span class="art-langues__label">{% ui 'art_lire_en' %}</span>
             {% for version in versions_traduites %}
             <a href="{% pageurl version %}" hreflang="{{ version.code_bcp47 }}" lang="{{ version.code_bcp47 }}" class="art-langues__lien">{{ version.libelle_langue }}</a>
             {% endfor %}
